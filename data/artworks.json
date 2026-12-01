@@ -77,7 +77,8 @@
    "image": "https://beyondflower.art/img/art1.webp",
    "desc": "Árbol del Barrio는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Árbol del Barrio is a digital print completed by SHO Jang in 2026.",
-   "featured": true
+   "featured": true,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-02",
@@ -95,7 +96,8 @@
    "image": "https://beyondflower.art/img/art2.webp",
    "desc": "Carnaval de Curvas는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Carnaval de Curvas is a digital print completed by SHO Jang in 2026.",
-   "featured": true
+   "featured": true,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-03",
@@ -113,7 +115,8 @@
    "image": "https://beyondflower.art/img/art3.webp",
    "desc": "Espiral Dorada는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Espiral Dorada is a digital print completed by SHO Jang in 2026.",
-   "featured": true
+   "featured": true,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-04",
@@ -131,7 +134,8 @@
    "image": "https://beyondflower.art/img/art4.webp",
    "desc": "Catedral de Luz는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Catedral de Luz is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-05",
@@ -149,7 +153,8 @@
    "image": "https://beyondflower.art/img/art5.webp",
    "desc": "Geometría Navideña는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Geometría Navideña is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-06",
@@ -167,7 +172,8 @@
    "image": "https://beyondflower.art/img/art6.webp",
    "desc": "Remolino는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Remolino is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-07",
@@ -185,7 +191,8 @@
    "image": "https://beyondflower.art/img/art7.webp",
    "desc": "Ola Roja는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Ola Roja is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-08",
@@ -203,7 +210,8 @@
    "image": "https://beyondflower.art/img/art8.webp",
    "desc": "Jardín de Pantallas는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Jardín de Pantallas is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-09",
@@ -221,7 +229,8 @@
    "image": "https://beyondflower.art/img/art9.webp",
    "desc": "Noche de Regalos는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Noche de Regalos is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-10",
@@ -239,7 +248,8 @@
    "image": "https://beyondflower.art/img/art10.webp",
    "desc": "Ventanas de Fuego는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Ventanas de Fuego is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-11",
@@ -257,7 +267,8 @@
    "image": "https://beyondflower.art/img/art11.webp",
    "desc": "Escultura de Nieve는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Escultura de Nieve is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-jangsh-12",
@@ -275,7 +286,8 @@
    "image": "https://beyondflower.art/img/art12.webp",
    "desc": "Arco de Neón는 장승효 작가가 2026년에 완성한 디지털판화 작품입니다.",
    "desc_en": "Arco de Neón is a digital print completed by SHO Jang in 2026.",
-   "featured": false
+   "featured": false,
+   "cell": "c011"
   },
   {
    "work_id": "w-sample-1",
