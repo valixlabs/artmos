@@ -18,6 +18,7 @@ export function init3D(canvas, dpr) {
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   } catch (e) { return false; }
   renderer.setPixelRatio(dpr);
+  ANI = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 4); // 비스듬히 봐도 물감 결이 뭉개지지 않게
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.useLegacyLights = true;
   renderer.setClearColor(0x000000, 0);
@@ -50,7 +51,8 @@ function radial() { // 벽에 비친 조명 웅덩이
 }
 
 const loader = new THREE.TextureLoader();
-function tex(url, srgb) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; }
+let ANI = 8;
+function tex(url, srgb) { const t = loader.load(url); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANI; return t; }
 
 // 미리 받기(장이 가까워지면)
 export function prefetch(id, small) {
@@ -62,7 +64,7 @@ export function prefetch(id, small) {
     e.map.colorSpace = THREE.SRGBColorSpace;
   } else {
     e.map = loader.load(M + id + '-c.webp', (t) => { e.ready = true; e.aspect = t.image.width / t.image.height; e.avg = avgColor(t.image); });
-    e.map.colorSpace = THREE.SRGBColorSpace; e.map.anisotropy = 4;
+    e.map.colorSpace = THREE.SRGBColorSpace; e.map.anisotropy = ANI;
     e.nrm = tex(MH + id + '-n.webp'); e.hgt = tex(MH + id + '-h.webp'); e.lay = tex(M + id + '-k.webp'); e.lin = tex(M + id + '-l.webp');
   }
   return e;
@@ -79,14 +81,13 @@ function patch(mat, kind, U) {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = VHEAD + sh.vertexShader.replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>
       ${kind === 'base' ? `
-        float wm = smoothstep(0.6, 0.36, uv.y);
-        transformed.z += uWave * 0.05 * sin(uv.x * 17.0 + uTime * 3.4 + uv.y * 9.0) * wm;
-        transformed.x += uWave * 0.012 * sin(uv.y * 26.0 + uTime * 2.6) * wm;
+        transformed.z += uWave * 0.05 * sin(uv.x * 17.0 + uTime * 3.4 + uv.y * 9.0);
+        transformed.x += uWave * 0.012 * sin(uv.y * 26.0 + uTime * 2.6);
         { vec2 pd = uv - uPush.xy; float pf = uPush.z * exp(-dot(pd, pd) / 0.02); transformed.z -= pf * 0.025; }` : ''}
       ${kind === 'layer' ? `
         float ph = uv.x * 13.0 + uv.y * 7.0;
         transformed.z += uSep * uK * 0.42 + 0.006 * uK;
-        transformed.xy += (uv - 0.5) * uSep * uK * 0.035;
+        transformed.xy += (uv - 0.5) * uSep * uK * 0.01;
         float fw = smoothstep(0.02, 0.85, uv.y) * (0.65 + 0.35 * sin(uTime * 2.3 + uv.x * 9.0));
         transformed.x += uWind * 0.05 * fw;
         transformed.z += (abs(uWind) * 0.05) * sin(uTime * 3.0 + uv.x * 14.0 + uv.y * 6.0) * fw;
@@ -104,15 +105,19 @@ function patch(mat, kind, U) {
       sh.fragmentShader = 'uniform vec3 uCh;\n' + sh.fragmentShader.replace('#include <alphamap_fragment>', 'diffuseColor.a *= dot(texture2D(alphaMap, vAlphaMapUv).rgb, uCh);');
     }
     if (kind === 'base') { // 겹이 떠나간 자리는 밑칠처럼 어둡게(떠오를수록)
-      sh.fragmentShader = 'uniform sampler2D uLay; uniform vec3 uHole;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-        { vec3 kk = texture2D(uLay, vMapUv).rgb; float hole = clamp(kk.r * uHole.z + kk.g * uHole.y + kk.b * uHole.x, 0.0, 0.85);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.28, hole); }`);
+      // + 꽃·잎이 바탕에 드리우는 그림자(왼쪽 위 빛) — 떠오를수록 멀고 짙게 → 꽃과 바탕이 또렷이 나뉨
+      sh.fragmentShader = 'uniform sampler2D uLay; uniform vec3 uHole; uniform vec3 uShade;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        { vec3 kk = texture2D(uLay, vMapUv).rgb; vec3 ks = texture2D(uLay, vMapUv + uShade.xy).rgb;
+          float hole = clamp(kk.b * uHole.x + kk.g * uHole.y, 0.0, 0.85);
+          float sd = clamp(ks.b + ks.g * 0.7 - (kk.b + kk.g) * 0.6, 0.0, 1.0) * uShade.z;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.25, hole) * (1.0 - sd * 0.55); }`);
     }
   };
   mat.customProgramCacheKey = () => kind;
 }
-const LK = [1, 0.62, 0.3]; // 앞·가운데·먼 겹이 얼마나 앞에 있는지
-const LCH = [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0), new THREE.Vector3(1, 0, 0)];
+// 겹은 둘(앞=꽃, 가운데=잎·줄기·짙은 결), 바탕은 캔버스 판 자체(2026-12-02: 같은 그림이 두 번 그려져 흐려 보이던 것 없앰)
+const LK = [1, 0.55]; // 얼마나 앞에 있는지
+const LCH = [new THREE.Vector3(0, 0, 1), new THREE.Vector3(0, 1, 0)];
 const mkU = () => ({ uTime: { value: 0 }, uWind: { value: 0 }, uWave: { value: 0 }, uLift: { value: 0 }, uK: { value: 0 }, uSep: { value: 0 }, uBeat: { value: 0 }, uScat: { value: 0 }, uPush: { value: new THREE.Vector3() } });
 
 function build(e, u0 = 0, u1 = 1) { // 작품(또는 3폭 중 한 폭) 하나 만들기
@@ -125,27 +130,26 @@ function build(e, u0 = 0, u1 = 1) { // 작품(또는 3폭 중 한 폭) 하나 �
   const U = mkU();
   const base = new THREE.MeshStandardMaterial({ map: sub(e.map), roughness: 0.62, metalness: 0 });
   if (!e.small) Object.assign(base, { normalMap: sub(e.nrm), normalScale: new THREE.Vector2(1.15, 1.15), displacementMap: sub(e.hgt), displacementScale: 0.045 });
-  const UB = Object.assign({}, U, { uLay: { value: e.small ? null : sub(e.lay) }, uHole: { value: new THREE.Vector3() } });
+  const UB = Object.assign({}, U, { uLay: { value: e.small ? null : sub(e.lay) }, uHole: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uWave: { value: 0 } });
   patch(base, e.small ? 'plain' : 'base', UB);
   const front = new THREE.Mesh(geo, base); g.add(front);
   // 캔버스 상자(옆면): 작품 평균색을 어둡게
   const side = new THREE.MeshStandardMaterial({ color: (e.avg || new THREE.Color(0.2, 0.2, 0.2)).clone().multiplyScalar(0.55), roughness: 0.9 });
   const box = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), side); g.add(box);
   // 소스 세 겹 · 흰 선 층
-  const L = []; let ln = null, lgeo = null;
+  const L = []; let ln = null;
   if (!e.small) {
-    lgeo = new THREE.PlaneGeometry(1, 1, Math.max(2, Math.round(sx * 0.6)), Math.max(2, Math.round(sy * 0.6)));
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 2; i++) {
       const LU = mkU(); LU.uK.value = LK[i]; LU.uCh = { value: LCH[i] };
-      const m = new THREE.MeshStandardMaterial({ map: sub(e.map), alphaMap: sub(e.lay), transparent: true, depthWrite: false, normalMap: sub(e.nrm), displacementMap: sub(e.hgt), displacementScale: 0.06, roughness: 0.55 });
+      const m = new THREE.MeshStandardMaterial({ map: sub(e.map), alphaMap: sub(e.lay), transparent: true, depthWrite: false, normalMap: sub(e.nrm), normalScale: new THREE.Vector2(1.15, 1.15), displacementMap: sub(e.hgt), displacementScale: 0.045, roughness: 0.6 });
       patch(m, 'layer', LU);
-      const mesh = new THREE.Mesh(lgeo, m); mesh.renderOrder = 4 - i; mesh.position.z = 0.004; g.add(mesh);
+      const mesh = new THREE.Mesh(geo, m); mesh.renderOrder = 4 - i; mesh.position.z = 0.0015; g.add(mesh); // 바탕과 같은 그물·같은 높낮이 → 가만히 있을 땐 딱 겹침
       L.push({ mesh, U: LU });
     }
     const lm = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.55, alphaMap: sub(e.lin), transparent: true, depthWrite: false, displacementMap: sub(e.hgt), displacementScale: 0.05, roughness: 0.4 });
     patch(lm, 'line', U); ln = new THREE.Mesh(geo, lm); ln.position.z = 0.03; ln.renderOrder = 6; g.add(ln);
   }
-  return { g, front, box, L, ln, U, UB, mats: [base, side, ...L.map((l) => l.mesh.material), ln && ln.material].filter(Boolean), asp, geo, lgeo };
+  return { g, front, box, L, ln, U, UB, mats: [base, side, ...L.map((l) => l.mesh.material), ln && ln.material].filter(Boolean), asp, geo };
 }
 
 function ensure(e, panels) {
@@ -162,7 +166,7 @@ function ensure(e, panels) {
 }
 
 const arr = (v, d) => (Array.isArray(v) ? v : [v ?? d, v ?? d, v ?? d]);
-const hole = (sp, sc) => Math.min(1, Math.max(0, (sp - 0.12) * 1.6) + (sc || 0) * 0.9); // 많이 떠오른 겹만 자리를 비움
+const hole = (sp, sc) => Math.min(1, (sp > 0.02 ? 0.3 : 0) + Math.max(0, sp - 0.05) * 1.6 + (sc || 0) * 0.9); // 떠오른 겹 밑은 밑칠처럼 어둡게 — 기울이면 꽃 둘레에 그늘이 생겨 또렷해짐
 export function begin(t) { T = t; used = new Set(); }
 
 // 작품 한 점을 화면 사각형(뷰포트 px)에 맞춰 놓음. 준비 안 됐으면 false(그럼 2D로 그림)
@@ -195,7 +199,12 @@ export function show(id, r, o = {}) {
       U.uWind.value = (o.wind || 0) * lw[j]; U.uWave.value = (o.wave || 0) * lv[j]; U.uPush.value.copy(p.U.uPush.value);
       l.mesh.material.opacity = a; l.mesh.material.color.setScalar(dim);
     });
-    if (p.UB.uHole) p.UB.uHole.value.set(hole(sep[0], o.scat), hole(sep[1], o.scat), hole(sep[2], o.scat));
+    if (p.UB.uHole) {
+      p.UB.uWave.value = (o.wave || 0) * lv[2];
+      p.UB.uHole.value.set(hole(sep[0], o.scat), hole(sep[1], o.scat), 0);
+      const sh = 0.004 + sep[0] * 0.02 + (o.scat || 0) * 0.02; // 그림자 거리(그림 폭 비율)
+      p.UB.uShade.value.set(-sh * 0.7 / Math.max(0.3, p.asp), sh, Math.min(1, 0.55 + sep[0] * 0.8)); // 빛 쪽(왼쪽 위)에 꽃이 있으면 이 자리는 그늘
+    }
     p.mats.forEach((m) => { m.opacity = a; m.transparent = a < 0.999 || m !== p.front.material && m !== p.box.material; });
     p.front.material.color.setScalar(dim);
     if (p.ln) { p.ln.visible = !o.noLines; p.ln.material.opacity = a * (o.lineA ?? 0.9); p.ln.material.emissiveIntensity = 0.45 + (o.lift || 0) * 0.8; }
@@ -226,7 +235,7 @@ export function end() {
 }
 function dispose(k) { // 오래 안 쓴 작품은 메모리에서 내림
   const e = E[k]; if (!e) return;
-  e.parts && e.parts.forEach((p) => { p.geo.dispose(); p.lgeo && p.lgeo.dispose(); p.box.geometry.dispose(); p.mats.forEach((m) => { ['map', 'normalMap', 'displacementMap', 'alphaMap'].forEach((s) => m[s] && m[s] !== e.map && m[s].dispose()); m.dispose(); }); });
+  e.parts && e.parts.forEach((p) => { p.geo.dispose(); p.box.geometry.dispose(); p.mats.forEach((m) => { ['map', 'normalMap', 'displacementMap', 'alphaMap'].forEach((s) => m[s] && m[s] !== e.map && m[s].dispose()); m.dispose(); }); });
   [e.map, e.nrm, e.hgt, e.lay, e.lin].forEach((t) => t && t.dispose());
   if (e.root) scene.remove(e.root, e.pool, e.shadow);
   delete E[k];

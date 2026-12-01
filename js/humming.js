@@ -3,7 +3,7 @@
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=6';
 import { voice, startVoice } from './humming-voice.js?v=2';
 import { snd } from './humming-sound.js?v=1';
-import * as G3 from './humming-3d.js?v=3';
+import * as G3 from './humming-3d.js?v=4';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -680,7 +680,7 @@ document.addEventListener('click', (e) => {
 
 // ── 스크롤 · 그리기
 let cur = null, vh = innerHeight, vw = innerWidth, lastT = performance.now();
-const DPR = Math.min(devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
+const DPR = Math.min(devicePixelRatio || 1, 2); // 휴대폰도 2배(2026-12-02 소유자: 화질)
 function sizeAll() {
   readSat(); vw = innerWidth; vh = innerHeight;
   CH.forEach((d) => { const c = d._c, w = c.cv.clientWidth || vw, h = c.cv.clientHeight || vh; c.W = w; c.H = h; c.cv.width = Math.round(w * DPR); c.cv.height = Math.round(h * DPR); });
