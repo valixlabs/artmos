@@ -9,7 +9,7 @@ export const BIZ = {
   bizNo: '877-86-03639',
   address: '전남광주통합특별시 동구 중앙로 358, 2층 292-13호(계림동, 금호계림주상복합)',
   mailOrderNo: '', // 통신판매업 신고번호(신고 후 채움)
-  email: '', phone: '', // 고객센터(정해지면 채움)
+  email: 'winwtr@valixlab.com', phone: '', // 고객센터
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function bizHTML(base = '') {
@@ -23,7 +23,7 @@ export function bizHTML(base = '') {
     BIZ.email && [ko ? '이메일' : 'Email', BIZ.email],
     BIZ.phone && [ko ? '고객센터' : 'Support', BIZ.phone],
   ].filter(Boolean);
-  const links = [['terms.html', ko ? '이용약관' : 'Terms'], ['privacy.html', ko ? '개인정보처리방침' : 'Privacy'], ['refund.html', ko ? '환불 정책' : 'Refunds']];
+  const links = [['support.html', ko ? '고객지원' : 'Support'], ['terms.html', ko ? '이용약관' : 'Terms'], ['privacy.html', ko ? '개인정보처리방침' : 'Privacy'], ['refund.html', ko ? '환불 정책' : 'Refunds']];
   return `<footer class="biz-info"><p class="biz-links">${links.map(([h, l]) => `<a href="${base ? base + h : web(h)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('<span>·</span>')}</p>
     <p class="biz-rows">${rows.map(([k, v]) => `<span><b>${esc(k)}</b> ${esc(v)}</span>`).join('')}</p><p class="biz-copy">© ${new Date().getFullYear()} ${esc(BIZ.nameEn)}. ARTMOS</p></footer>`;
 }
