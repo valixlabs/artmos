@@ -3,7 +3,7 @@
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=6';
 import { voice, startVoice } from './humming-voice.js?v=2';
 import { snd } from './humming-sound.js?v=1';
-import * as G3 from './humming-3d.js?v=2';
+import * as G3 from './humming-3d.js?v=3';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -92,7 +92,9 @@ function drawStrips(x, im, r, off, n = 28) {
 let TX = 0, TY = 0; // 지금 기울기(휴대폰)·마우스(PC) — 작품이 따라 돎
 function art(c, id, r, a = 1, o = {}) {
   if (a <= 0.003) return;
-  if (G3.G.ok && G3.show(id, { x: r.x, y: r.y + (c.top || 0), w: r.w, h: r.h }, Object.assign({ a, dim: c.artA * (o.dim2 ?? 1), tx: TX * (o.tk ?? 1), ty: TY * (o.tk ?? 1) }, o))) return;
+  // 손끝(PC는 마우스) 자리의 소스가 들림 — 모든 장 공통
+  const pr = c.ptr, push = pr && c.ps > 0.01 ? [(pr.x - r.x) / r.w, 1 - (pr.y - r.y) / r.h, c.ps] : null;
+  if (G3.G.ok && G3.show(id, { x: r.x, y: r.y + (c.top || 0), w: r.w, h: r.h }, Object.assign({ a, dim: c.artA * (o.dim2 ?? 1), tx: TX * (o.tk ?? 1), ty: TY * (o.tk ?? 1), push, sep: c.sep0 || 0 }, o))) return;
   const x = c.x; shadowFrame(x, r); drawImg(x, img(id), r, a * c.artA * (o.dim2 ?? 1));
 }
 function particles(x, list, dt, draw) {
@@ -114,7 +116,7 @@ def({
   frame(c, dt) {
     const x = c.x, im = img('hl-01'), r = fit(im, artBox(c)); c.r = r;
     if (!c.mask.width || c.mask._w !== Math.round(r.w)) { c.mask.width = Math.round(r.w / 2); c.mask.height = Math.round(r.h / 2); c.mask._w = Math.round(r.w); c.dirty = true; }
-    art(c, 'hl-01', r);
+    art(c, 'hl-01', r, 1, { sep: 0.05 + c.open * 0.22 + (c.done ? 0.55 * Math.exp(-(c.t - c.doneAt) * 0.9) : 0) }); // 틈이 열릴수록 소스가 숨 쉴 자리를 얻고, 다 열리면 한 번 떠올랐다 내려앉음
     if (c.play && !c.done) { const add = dt * 0.015; c.open = clamp(c.open + add); c.dirty = true; }
     if (c.dirty) { // 막 다시 그리기
       const m = c.mask.getContext('2d'), mw = c.mask.width, mh = c.mask.height;
@@ -164,7 +166,7 @@ def({
     }
     c.pan = clamp(c.pan + c.v * dt, 0, range); c.v *= Math.pow(0.04, dt);
     const r = { x: range ? -c.pan : (c.W - w) / 2, y: box.y + (box.h - h) / 2, w, h }; c.r = r;
-    art(c, 'hl-monet', r, 1, { panels: 3, tk: 0.35, wave: Math.min(0.6, c.rip.length * 0.25) });
+    art(c, 'hl-monet', r, 1, { panels: 3, tk: 0.35, wave: Math.min(0.8, 0.12 + c.rip.length * 0.3), sep: [0.32, 0.18, 0.04], lwave: [0.15, 0.45, 1.3] }); // 수련·꽃은 물 위에 떠 있고 물만 출렁
     // 걸어 본 곳
     for (let i = 0; i < 24; i++) { const sx = r.x + (i + 0.5) / 24 * w; if (sx > 0 && sx < c.W) c.seen[i] = 1; }
     // 물결
@@ -196,7 +198,9 @@ def({
     c.lx += (lt - c.lx) * Math.min(1, dt * 4);
     const box = artBox(c), r = fit(a._ok ? a : b, box), r2 = fit(b._ok ? b : a, box);
     const sh = c.lx * 10; c.r = mix < 0.5 ? r : r2;
-    art(c, 'hl-path', r, 1 - mix, { wind: Math.sin(c.t * 0.7) * 0.25 }); art(c, 'hl-lake', r2, mix);
+    c.rise = (c.rise || 0) + ((c.hold && c.play ? 1 : 0) - (c.rise || 0)) * Math.min(1, dt * (c.hold ? 0.8 : 1.6)); // 누르고 있으면 꽃 겹이 천천히 떠오름(향기)
+    const hs = [0.08 + c.rise * 0.75, 0.06 + c.rise * 0.28, 0.03];
+    art(c, 'hl-path', r, 1 - mix, { wind: Math.sin(c.t * 0.7) * 0.25, sep: hs }); art(c, 'hl-lake', r2, mix, { sep: hs, wave: 0.15 + c.rise * 0.3, lwave: [0.1, 0.4, 1] });
     // 빛줄기(그림 안에서만)
     x.save(); x.beginPath(); x.rect(c.r.x, c.r.y, c.r.w, c.r.h); x.clip(); x.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 4; i++) {
@@ -237,7 +241,8 @@ def({
     c.wind += (tgt - c.wind) * Math.min(1, dt * 3); c.gust *= Math.pow(0.25, dt);
     const amp = Math.min(7, c.W * 0.018), t = c.t, wv = c.wind;
     const off = (f) => wv * amp * Math.sin(f * Math.PI) * (0.6 + 0.4 * Math.sin(t * 2.3 + f * 6));
-    if (G3.G.ok) { art(c, 'hl-red', ra, 1 - mix, { wind: wv * 1.6 }); art(c, 'hl-garden', rb, mix, { wind: wv * 1.6 }); }
+    const ws = [0.14 + Math.min(0.45, Math.abs(wv) * 0.28), 0.08 + Math.min(0.2, Math.abs(wv) * 0.1), 0.03], wl = [1.25, 0.7, 0.12]; // 꽃 겹이 가장 크게, 잎은 늦게, 하늘은 거의 그대로
+    if (G3.G.ok) { art(c, 'hl-red', ra, 1 - mix, { wind: wv * 1.6, sep: ws, lwind: wl }); art(c, 'hl-garden', rb, mix, { wind: wv * 1.6, sep: ws, lwind: wl }); }
     else { shadowFrame(x, c.r); x.globalAlpha = c.artA * (1 - mix); if (mix < 1) drawStrips(x, a, ra, off); x.globalAlpha = c.artA * mix; if (mix > 0) drawStrips(x, b, rb, off); x.globalAlpha = 1; }
     // 꽃잎
     const n = Math.abs(c.wind) * 60 * dt + (c.play ? 0.3 * dt * 10 : 0);
@@ -275,7 +280,7 @@ def({
       const m = c.cov.getContext('2d', { willReadFrequently: true }); m.fillStyle = '#efe9de'; m.fillRect(0, 0, c.cov.width, c.cov.height);
       for (let i = 0; i < 900; i++) { m.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '190,180,165'},${rnd(0.05, 0.18)})`; m.beginPath(); m.ellipse(rnd(c.cov.width), rnd(c.cov.height), rnd(4, 18), rnd(1, 4), rnd(3.14), 0, 6.283); m.fill(); }
     }
-    art(c, 'hl-sun', r, 1, { tk: c.state === 'paint' ? 0.15 : 1 }); x.drawImage(c.cov, r.x, r.y, r.w, r.h);
+    art(c, 'hl-sun', r, 1, { tk: c.state === 'paint' ? 0.15 : 1, sep: c.state === 'paint' ? 0.08 + c.pct * 0.005 : c.state === 'dry' ? 0.02 : 0.08 }); // 젖은 동안 드러난 만큼 소스가 들뜨고, 마르면 내려앉아 굳음 x.drawImage(c.cov, r.x, r.y, r.w, r.h);
     // 손가락 결(흰 하이라이트, 마르면 굳음)
     x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1.2; x.lineCap = 'round';
     c.trail.forEach((s) => { x.beginPath(); x.moveTo(r.x + s[0] * r.w, r.y + s[1] * r.h); x.lineTo(r.x + s[2] * r.w, r.y + s[3] * r.h); x.stroke(); });
@@ -316,6 +321,7 @@ def({
   setup(c) { c.taps = []; c.bands = []; c.pulse = 0; c.bpm = 0; c.auto = 0; c.next = 0; c.bur = []; c.done = false; sensor.onShake(() => { if (c.play && cur === c) this.tap(c); }); },
   tap(c, px, py, auto) {
     const now = c.t; c.pulse = 1; snd.beat(auto ? 0.7 : 1); sensor.vibrate(10);
+    c.lb = c.lb || [0, 0, 0]; c.lb[(c.ti = (c.ti || 0) + 1) % 3] = 1; // 박자마다 꽃 → 잎 → 바탕 겹이 차례로 튐
     const r = c.r || { x: 0, y: 0, w: c.W, h: c.H };
     c.bands.push({ y: py != null ? py : r.y + rnd(r.h), t: 0, life: 1.1 });
     const id = c.p > 0.64 ? 'hl-pink' : 'hl-amber';
@@ -334,7 +340,8 @@ def({
     if (c.auto > 0 && c.t >= c.next) { c.auto--; c.next += c.iv; this.tap(c, null, null, true); }
     c.pulse *= Math.pow(0.02, dt);
     const s = 1 + c.pulse * 0.014, sc = (r) => ({ x: r.x - (r.w * (s - 1)) / 2, y: r.y - (r.h * (s - 1)) / 2, w: r.w * s, h: r.h * s });
-    art(c, 'hl-amber', ra, 1 - mix, { scale: s, wave: c.pulse * 0.6 }); art(c, 'hl-pink', rb, mix, { scale: s, wind: Math.sin(c.t * 6) * c.pulse * 1.2 });
+    const lb = (c.lb = (c.lb || [0, 0, 0]).map((v) => v * Math.pow(0.015, dt)));
+    art(c, 'hl-amber', ra, 1 - mix, { scale: s, wave: c.pulse * 0.6, beat: lb, sep: 0.1 }); art(c, 'hl-pink', rb, mix, { scale: s, wind: Math.sin(c.t * 6) * c.pulse * 1.2, beat: lb, sep: 0.1 });
     x.save(); x.globalCompositeOperation = 'lighter';
     particles(x, c.bands, dt, (p) => { const k = p.t / p.life, w = c.r.w * Math.min(1, k * 2.2); const g = x.createLinearGradient(0, p.y - 10, 0, p.y + 10); g.addColorStop(0, 'rgba(255,240,210,0)'); g.addColorStop(0.5, `rgba(255,240,210,${0.5 * (1 - k)})`); g.addColorStop(1, 'rgba(255,240,210,0)'); x.fillStyle = g; x.fillRect(c.r.x + (c.r.w - w) / 2, p.y - 10, w, 20); });
     particles(x, c.bur, dt, (p) => { p.vy += 220 * dt; p.x += p.vx * dt; p.y += p.vy * dt; x.globalAlpha = 1 - p.t / p.life; x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, p.s, 0, 6.283); x.fill(); });
@@ -365,7 +372,7 @@ def({
     PLANTED.push(text); if (PLANTED.length > 6) PLANTED.shift();
     c.flw.push({ text, u: 0.12 + ((c.flw.length * 0.37) % 0.76), t: 0, col: ['#e8304a', '#f05a78', '#ff8aa0', '#d81e3c'][c.flw.length % 4] });
     if (c.flw.length > 6) c.flw.shift();
-    snd.bloom(); sensor.vibrate(15);
+    snd.bloom(); sensor.vibrate(15); c.pop = 1;
   },
   frame(c, dt) {
     const x = c.x, a = img('hl-blue'), b = img('hl-vase'), mix = smooth(0.5, 0.6, c.p);
@@ -375,9 +382,10 @@ def({
     if (c.play && !PC) c.wave = Math.min(1.6, c.wave + Math.abs(sensor.tiltX - (c._tx ?? sensor.tiltX)) * 3); c._tx = sensor.tiltX;
     c.wave *= Math.pow(0.35, dt);
     const t = c.t, wv = c.wave;
-    if (G3.G.ok) art(c, 'hl-blue', ra, 1 - mix, { wave: wv * 1.4 });
+    if (G3.G.ok) art(c, 'hl-blue', ra, 1 - mix, { wave: wv * 1.4, lwave: [0, 0.9, 1.7], sep: [0.16 + Math.min(0.3, wv * 0.2), 0.07, 0.03], push: null }); // 물 겹만 출렁, 꽃 겹은 그 자리에(손끝에도 들리지 않음)
     else if (mix < 1) { shadowFrame(x, c.r); x.globalAlpha = c.artA * (1 - mix); drawStrips(x, a, ra, (f) => (f < 0.42 ? 0 : wv * 9 * Math.sin(f * 22 - t * 5) * smooth(0.42, 0.6, f)), 36); x.globalAlpha = 1; }
-    art(c, 'hl-vase', rb, mix);
+    c.pop = (c.pop || 0) * Math.pow(0.3, dt);
+    art(c, 'hl-vase', rb, mix, { sep: [0.1 + c.pop * 0.6, 0.07, 0.03], beat: [c.pop * 0.5, 0, 0] }); // 꽃을 심으면 화분의 꽃 겹이 한 번 피어오름
     if (mix < 0.5 && c.play && wv > 0.3) { x.fillStyle = 'rgba(255,255,255,.85)'; x.font = '600 13px Pretendard, sans-serif'; x.textAlign = 'center'; x.globalAlpha = Math.min(1, wv); x.fillText('꽃은 그대로예요', ra.x + ra.w / 2, ra.y + ra.h * 0.2); x.globalAlpha = 1; }
     // 심은 꽃
     if (mix > 0.5) c.flw.forEach((f) => {
@@ -410,7 +418,8 @@ def({
     c._tx = sensor.tiltX; c._ty = sensor.tiltY;
     c.cool = Math.max(0, c.cool - dt);
     if (c.play && !c.cool) { c.still = mot > 0.35 ? Math.max(0, c.still - dt * 2) : c.still + dt / 3; if (c.still >= 1) this.shot(c); }
-    art(c, 'hl-pale', r, 1, { tk: c.play ? 0.4 : 1 });
+    const blur = c.play && !c.cool ? 1 - c.still : 0; // 움직이면 소스가 흩어지고, 가만히 있으면 하나로 모여 찍힘
+    art(c, 'hl-pale', r, 1, { tk: c.play ? 0.4 : 1, sep: 0.04 + blur * 0.5, scat: blur * 0.3 });
     // 안개
     const mist = c.play ? (1 - c.still) * 0.55 * (c.cool ? 0 : 1) : 0.3;
     if (mist > 0.01) { x.fillStyle = `rgba(230,232,236,${mist})`; x.fillRect(r.x, r.y, r.w, r.h); }
@@ -447,7 +456,8 @@ def({
     const x = c.x, im = img('hl-03'), r = fit(im, artBox(c)); c.r = r;
     c.ui.querySelector('[data-act=mic]').hidden = (voice.on && voice.ready) || !c.play;
     c.liftT = LETTER.done ? 1 : voice.on ? Math.min(0.6, voice.level * 1.2) : 0; c.liftV = (c.liftV || 0) + (c.liftT - (c.liftV || 0)) * Math.min(1, dt * 3);
-    art(c, 'hl-03', r, 1, { dim2: LETTER.done ? 1 : 0.55, lift: c.liftV, lineA: 1 });
+    const lv = voice.on ? voice.level : 0;
+    art(c, 'hl-03', r, 1, { dim2: LETTER.done ? 1 : 0.55, lift: c.liftV, lineA: 1, sep: [0.08 + lv * 0.5 + (LETTER.done ? 0.2 : 0), 0.05 + lv * 0.18, 0.03], beat: [voice.voiced ? voice.note * 0.25 : 0, 0, 0] }); // 허밍 크기만큼 꽃 겹이 떠오르고, 높낮이에 따라 떨림
     const rh = r.h * 0.12;
     if (!LETTER.done) { // 줄 안내
       x.strokeStyle = 'rgba(255,255,255,.14)'; x.lineWidth = 1; x.setLineDash([3, 6]);
@@ -530,7 +540,8 @@ def({
       else { x.globalAlpha = al * c.artA; x.drawImage(t, fr.x, fr.y, fr.w, fr.h); }
     });
     x.globalAlpha = 1;
-    art(c, 'hl-tide', r, 1, { wave: Math.min(0.8, c.E * 0.4 + (voice.on ? voice.level : 0)), scale: 1 + c.full * 0.04 });
+    const E = c.E, scat = c.full ? 0.95 * Math.sin(Math.min(1, c.full) * Math.PI) + 0.18 * c.full * (0.5 + 0.5 * Math.sin(c.t * 1.2)) : 0; // 만개 때 소스가 모두 흩어졌다가 다시 모여 숨 쉼
+    art(c, 'hl-tide', r, 1, { wave: Math.min(0.8, E * 0.4 + (voice.on ? voice.level : 0)), scale: 1 + c.full * 0.04, sep: [0.1 + E * 0.6, 0.08 + E * 0.38, 0.04 + E * 0.18], scat, beat: [E * 0.2 * (0.5 + 0.5 * Math.sin(c.t * 5)), 0, 0] });
     // 입력 → 꽃
     if (c.play) {
       let v = 0;
@@ -597,15 +608,17 @@ function bindPointer(c, d) {
   const pos = (e) => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
   // 작품 위에서 시작한 터치만 스크롤 대신 체험 (그 밖은 그대로 스크롤)
   cv.addEventListener('touchstart', (e) => { if (!c.play || !d.grab || !c.r) return; const t = e.touches[0], b = cv.getBoundingClientRect(); if (inR(c.r, t.clientX - b.left, t.clientY - b.top)) e.preventDefault(); }, { passive: false });
-  cv.addEventListener('pointerdown', (e) => { if (!c.play) return; first(); const [x, y] = pos(e); last = [x, y]; try { cv.setPointerCapture(e.pointerId); } catch (er) {} d.down && d.down.call(d, c, x, y); });
+  cv.addEventListener('pointerdown', (e) => { if (!c.play) return; first(); const [x, y] = pos(e); last = [x, y]; c.ptr = { x, y, down: true }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} d.down && d.down.call(d, c, x, y); });
   cv.addEventListener('pointermove', (e) => {
     const [x, y] = pos(e);
+    c.ptr = { x, y, down: !!last };
     if (!last) { d.hover && c.play && d.hover.call(d, c, x, y); return; }
     const dx = x - last[0], dy = y - last[1]; last = [x, y];
     d.move && d.move.call(d, c, x, y, Math.hypot(dx, dy), dx, dy);
   });
-  const end = (e) => { if (!last) return; const [x, y] = pos(e); last = null; d.up && d.up.call(d, c, x, y); snd.rustle(0); };
+  const end = (e) => { if (c.ptr) c.ptr.down = false; if (!last) return; const [x, y] = pos(e); last = null; d.up && d.up.call(d, c, x, y); snd.rustle(0); };
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerleave', () => { if (!last) c.ptr = null; });
 }
 addEventListener('keydown', (e) => { if (cur && cur.key && cur.play && !/input|textarea/i.test(document.activeElement && document.activeElement.tagName)) cur.key.call(Object.getPrototypeOf(cur), cur, e); });
 
@@ -617,7 +630,7 @@ function worksHTML() {
     <h3>작품 ${WORKS.length}점</h3>
     <ul class="hl-grid">${WORKS.map((w) => `<li><img src="${w.thumb}" alt="${esc(w.title)}" loading="lazy"><b>${esc(w.title)}</b><span>${esc(w.size)} · ${esc(w.material)} · ${w.year}</span></li>`).join('')}</ul>
     <div class="hl-collect"><p>전시와 함께, 작품을 소장해 보세요.</p><a class="hl-btn" href="collect.html?cell=c010" id="hl-col">소장 상담</a></div>
-    <p class="hl-credit">© 권지안. 작품 이미지는 작가의 허락을 받아 사용했습니다.<br>화면 속 꽃잎·빛·물결·선·안개는 이 화면에만 그려지는 효과이며 작품의 실제 모습이 아닙니다.<br>마이크·센서는 이 기기 안에서만 쓰고 녹음·저장·전송하지 않습니다.<br>기획 ARTMOS · VALIX LAB</p>
+    <p class="hl-credit">© 권지안. 작품 이미지는 작가의 허락을 받아 사용했습니다.<br>화면 속 꽃잎·빛·물결·선·안개, 작품 속 꽃·잎·물을 나눠 띄운 층은 이 화면에만 그려지는 효과이며 작품의 실제 모습이 아닙니다.<br>마이크·센서는 이 기기 안에서만 쓰고 녹음·저장·전송하지 않습니다.<br>기획 ARTMOS · VALIX LAB</p>
     <button class="hl-btn line hl-exit">전시 행성 나가기</button>
   </section>`;
 }
@@ -694,6 +707,8 @@ function tick(now) {
     // 다음 장 그림 미리 받기
     if (!c._pre) { c._pre = 1; d.works.forEach((id) => { img(id); G3.prefetch(id); }); (CH[i + 1] || { works: [] }).works.forEach((id) => { img(id); G3.prefetch(id); }); if (d.k === 'finale') WORKS.forEach((w) => G3.prefetch(w.id, true)); }
     c.t += dt; c.top = c.stk.getBoundingClientRect().top;
+    { const pt = c.play && c.ptr && c.r && inR(c.r, c.ptr.x, c.ptr.y, 30) ? (c.ptr.down ? 1 : PC ? 0.45 : 0) : 0; c.ps = (c.ps || 0) + (pt - (c.ps || 0)) * Math.min(1, dt * (pt > (c.ps || 0) ? 6 : 2.5)); }
+    c.sep0 = (c.sep0 || 0) + ((c.play ? 0.1 : 0) - (c.sep0 || 0)) * Math.min(1, dt * 2);
     const story = 1 - smooth(0.16, 0.3, c.p), story2 = d.story2 ? smooth(0.52, 0.58, c.p) * (1 - smooth(0.64, 0.7, c.p)) : 0;
     c.artA = 0.28 + 0.72 * (1 - Math.max(story, story2));
     c.play = entered && c.p > 0.24 && c.p < 0.985 && story2 < 0.5;
