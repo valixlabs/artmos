@@ -47,3 +47,11 @@ body[data-ch="7"] #bottom{opacity:.0}
 #intro small{display:block;margin-top:26px;font-size:10px;opacity:.5;line-height:1.7;max-width:320px}
 #loading{font-size:12px;opacity:.7;margin-top:14px;height:16px}
 html:lang(ja) .card p,html:lang(zh) .card p{word-break:normal;line-break:strict}
+/* 화면 가득 보기(길게 누르기) */
+#dive-x{position:fixed;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 56px);transform:translate(-50%,-10px);z-index:4;
+  background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:20px;font-size:13px;padding:8px 16px;
+  opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
+body.diving #dive-x{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+#sho{transition:opacity .5s}
+body.diving #sho{opacity:0}
+body.diving #sho .card{pointer-events:none}
