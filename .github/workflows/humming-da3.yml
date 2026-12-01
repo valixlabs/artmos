@@ -25,7 +25,8 @@ jobs:
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
           git clone --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3 /tmp/da3
           pip install -e /tmp/da3 --no-deps
-          pip install einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict
+          pip install einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict "moviepy==1.0.3" pillow_heif open3d evo e3nn pycolmap fastapi uvicorn
+          python -c "from depth_anything_3.api import DepthAnything3; print('import ok')"
       - name: 깊이 뽑기
         run: |
           set -o pipefail
