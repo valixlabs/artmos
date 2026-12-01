@@ -3,7 +3,7 @@
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=6';
 import { voice, startVoice } from './humming-voice.js?v=2';
 import { snd } from './humming-sound.js?v=1';
-import * as G3 from './humming-3d.js?v=1';
+import * as G3 from './humming-3d.js?v=2';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';

@@ -4,6 +4,8 @@
 import * as THREE from './vendor/three.module.js';
 
 const M = 'assets/humming/m/';
+// ?depth=da3 이면 물감 높낮이(높이·노멀)만 AI 깊이(Depth Anything 3)를 섞은 지도로 — 비교용, 기본은 그대로
+const MH = /[?&]depth=da3\b/.test(location.search) ? 'assets/humming/m-da3/' : M;
 export const G = { ok: false };
 let renderer, scene, camera, light, amb, vw = 1, vh = 1, K = 1;
 const E = {}; // id → 작품 모델
@@ -60,7 +62,7 @@ export function prefetch(id, small) {
   } else {
     e.map = loader.load(M + id + '-c.webp', (t) => { e.ready = true; e.aspect = t.image.width / t.image.height; e.avg = avgColor(t.image); });
     e.map.colorSpace = THREE.SRGBColorSpace; e.map.anisotropy = 4;
-    e.nrm = tex(M + id + '-n.webp'); e.hgt = tex(M + id + '-h.webp'); e.flw = tex(M + id + '-f.webp'); e.lin = tex(M + id + '-l.webp');
+    e.nrm = tex(MH + id + '-n.webp'); e.hgt = tex(MH + id + '-h.webp'); e.flw = tex(M + id + '-f.webp'); e.lin = tex(M + id + '-l.webp');
   }
   return e;
 }

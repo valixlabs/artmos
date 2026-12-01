@@ -5,6 +5,9 @@
   -f  꽃 층(알파): 채도 높은 꽃 색 덩어리 — 바람에 따로 흔들리는 앞 층
   -l  흰 선 층(알파): 그림 위를 지나는 가는 흰 선(허밍 편지)
 쓰는 법: python3 tools/humming-model/model.py <원본 폴더> assets/humming/m
+AI 깊이 섞기(2026-12-02): DA3_DIR=<depth_da3.py 출력 폴더>를 주면 Depth Anything 3 깊이에서
+  그림 장면의 원근(하늘은 멀고 앞 꽃은 가까움 같은 큰 모양)은 빼고 물감 덩어리 크기의 높낮이만 골라
+  높이에 섞습니다(DA3_MIX, 기본 0.6). 결과는 assets/humming/m-da3 에 두고 humming.html?depth=da3 로 비교.
 작품 사진의 색은 바꾸지 않습니다. 지도는 화면 연출(빛·흔들림·떠오름)에만 씁니다.
 """
 import sys, os, glob, json
@@ -12,6 +15,8 @@ import numpy as np, cv2
 
 SRC, DST = sys.argv[1], sys.argv[2]
 os.makedirs(DST, exist_ok=True)
+DA3 = os.environ.get('DA3_DIR', '')
+MIX = float(os.environ.get('DA3_MIX', '0.6'))
 # 작품마다 꽃 층·흰 선 층을 쓸지 (색만 보고 자르면 주황 결·호수처럼 전체가 잡히는 그림이 있어서)
 CFG = {
   'hl-01': dict(flower=True, lines=False), 'hl-03': dict(flower=True, lines=True),
@@ -60,6 +65,15 @@ for f in sorted(glob.glob(os.path.join(SRC, 'hl-*.webp'))):
   h = mid * 2.2 + low * 0.9 + tex * 0.5 + line_a * 0.25
   h = (h - np.percentile(h, 1)) / (np.percentile(h, 99) - np.percentile(h, 1) + 1e-6)
   h = np.clip(h, 0, 1)
+  if DA3 and os.path.exists(os.path.join(DA3, k + '.npy')):
+    d = np.load(os.path.join(DA3, k + '.npy')).astype(np.float32)
+    d = cv2.resize(d, (h.shape[1], h.shape[0]), interpolation=cv2.INTER_CUBIC)
+    z = -d                                   # 깊이(멀수록 큼) → 높이(가까울수록 큼)
+    big = max(h.shape) / 10                  # 그림 장면의 원근·기울어진 사진면은 빼고
+    a = cv2.GaussianBlur(z, (0, 0), 1.0) - cv2.GaussianBlur(z, (0, 0), big)
+    a = (a - np.percentile(a, 1)) / (np.percentile(a, 99) - np.percentile(a, 1) + 1e-6)
+    a = np.clip(a, 0, 1)
+    h = np.clip(h * (1 - MIX) + a * MIX, 0, 1)
   save(f'{DST}/{k}-h.webp', (resize(h, 384) * 255).astype(np.uint8), 90)
 
   # ── 노멀: 높이의 기울기 + 잔결

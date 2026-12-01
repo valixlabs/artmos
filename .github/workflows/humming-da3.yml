@@ -1,0 +1,53 @@
+# Humming Letter 작품의 물감 높낮이를 Depth Anything 3(DA3MONO-LARGE, Apache 2.0)로 다시 뽑아
+# assets/humming/m-da3 (높이·노멀)와 비교 그림을 main에 올립니다. 손으로 실행(Actions → Humming 깊이 AI → Run).
+# 기본 화면은 그대로이고, humming.html?depth=da3 일 때만 새 지도를 씀.
+name: Humming 깊이 AI
+on:
+  workflow_dispatch:
+    inputs:
+      mix:
+        description: 'AI 깊이를 섞는 비율 (0~1)'
+        default: '0.6'
+permissions:
+  contents: write
+jobs:
+  depth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Depth Anything 3 설치
+        run: |
+          python -m pip install -U pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          git clone --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3 /tmp/da3
+          pip install -e /tmp/da3 --no-deps
+          pip install einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict
+      - name: 깊이 뽑기
+        run: |
+          set -o pipefail
+          python tools/humming-model/depth_da3.py assets/humming/m /tmp/da3out 2>&1 | tee /tmp/da3.log
+      - name: 높이·노멀 다시 만들기
+        run: |
+          mkdir -p /tmp/src
+          for f in assets/humming/m/hl-*-c.webp; do b=$(basename "$f"); cp "$f" "/tmp/src/${b%-c.webp}.webp"; done
+          DA3_DIR=/tmp/da3out DA3_MIX='${{ inputs.mix }}' python tools/humming-model/model.py /tmp/src /tmp/m-da3
+          mkdir -p assets/humming/m-da3
+          cp /tmp/m-da3/hl-*-h.webp /tmp/m-da3/hl-*-n.webp assets/humming/m-da3/
+          python tools/humming-model/compare.py assets/humming/m assets/humming/m-da3 docs/exhibitions/c010-humming/da3-compare.webp
+      - name: main에 올리기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/humming/m-da3 docs/exhibitions/c010-humming/da3-compare.webp
+          git commit -m "Humming Letter: AI 깊이(DA3MONO-LARGE) 섞은 높이·노멀 지도 (mix ${{ inputs.mix }})" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: da3-log
+          path: /tmp/da3.log
