@@ -44,7 +44,7 @@ function mount(list) {
   setTimeout(() => mo.disconnect(), 60000);
 }
 
-if (CELL) fetch('data/artists.json?v=1').then((r) => r.json()).then((d) => {
+if (CELL) fetch('data/artists.json?v=2').then((r) => r.json()).then((d) => {
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);
 }).catch(() => {});

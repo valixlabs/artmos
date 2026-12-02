@@ -1,5 +1,5 @@
 {
-  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌.",
+  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src).",
   "artists": [
     {
       "id": "kim-gyuzin",
@@ -31,7 +31,62 @@
       ],
       "cells": [
         "c008"
-      ]
+      ],
+      "works": [
+        {
+          "img": "assets/muchloved/r/snow_color.webp",
+          "title": "SNOW",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/dino_color.webp",
+          "title": "DINO",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/floopy_color.webp",
+          "title": "FLOOPY",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/hobby_color.webp",
+          "title": "HOBBY",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/fufu_color.webp",
+          "title": "FU FU",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/moon_color.webp",
+          "title": "MOON",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/jake_color.webp",
+          "title": "JAKE",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/peanut_color.webp",
+          "title": "PEANUT",
+          "meta": "레진, 아크릴 · 2025"
+        },
+        {
+          "img": "assets/muchloved/r/mas_color.webp",
+          "title": "MAS",
+          "meta": "레진, 아크릴 · 2025"
+        }
+      ],
+      "articles": [
+        {
+          "title": "김규진 작가 소개",
+          "src": "URBK LAB",
+          "url": "https://urbanbreak.com/kim-gyuzin"
+        }
+      ],
+      "videos": []
     },
     {
       "id": "kwon-jian",
@@ -59,6 +114,125 @@
       "source": "작가 노트(작가 프로필), 언론 보도",
       "cells": [
         "c010"
+      ],
+      "quote": {
+        "text": "저거는 허밍이에요. 허밍을 시각화시킨 거예요.",
+        "src": "서울경제 인터뷰, 2023"
+      },
+      "videos": [
+        {
+          "src": "https://youtu.be/Y6yfh9gbebQ",
+          "title": "작가가 들려주는 작업노트 — 허밍레터 & 애플 시리즈",
+          "by": "청문당 초대전",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/9exshh3qIVo",
+          "title": "바르셀로나 국제예술상 대상 수상 인터뷰",
+          "by": "KBS 최경영의 최강시사 · 2021",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/gviqUrr3J1c",
+          "title": "가수에서 화가로, 제2의 인생",
+          "by": "YTN · 2019",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/EW4a17ck1cQ",
+          "title": "고군분투 미술 생존기",
+          "by": "화가입덕프로젝트 10터뷰",
+          "kind": "doc"
+        }
+      ],
+      "works": [
+        {
+          "img": "assets/humming/hl-01-s.webp",
+          "title": "Humming Letter #01",
+          "meta": "146×112cm · 2022"
+        },
+        {
+          "img": "assets/humming/hl-monet-s.webp",
+          "title": "Humming Letter with the Monet",
+          "meta": "351×91cm(3폭) · 2023"
+        },
+        {
+          "img": "assets/humming/hl-path-s.webp",
+          "title": "Humming Letter",
+          "meta": "131×163cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-lake-s.webp",
+          "title": "Humming Letter",
+          "meta": "131×163cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-red-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×63cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-garden-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×63cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-sun-s.webp",
+          "title": "Humming Letter",
+          "meta": "117×91cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-amber-s.webp",
+          "title": "Humming Letter",
+          "meta": "131×163cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-pink-s.webp",
+          "title": "Humming Letter",
+          "meta": "131×163cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-blue-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×63cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-vase-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×63cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-pale-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×73cm · 2023"
+        },
+        {
+          "img": "assets/humming/hl-03-s.webp",
+          "title": "Humming Letter #03",
+          "meta": "146×112cm · 2022"
+        },
+        {
+          "img": "assets/humming/hl-tide-s.webp",
+          "title": "Humming Letter",
+          "meta": "91×63cm · 2023"
+        }
+      ],
+      "articles": [
+        {
+          "title": "1년 만의 개인전 ‘Humming Road’ — 붓 대신 손가락으로",
+          "src": "스포츠경향 · 2026",
+          "url": "https://sports.khan.co.kr/article/202602261418003"
+        },
+        {
+          "title": "[인터뷰] 가수에서 화가로…제2의 인생",
+          "src": "YTN · 2019",
+          "url": "https://www.ytn.co.kr/_ln/0106_201907041947455308"
+        },
+        {
+          "title": "뉴저지 초대전 ‘허밍’ 개최",
+          "src": "노컷뉴스 · 2022",
+          "url": "https://nocutnews.co.kr/news/5751425"
+        }
       ]
     },
     {
@@ -69,13 +243,15 @@
       "line": "수많은 이미지 조각을 이어 붙여, 하나로 숨 쉬는 몸을 짓는 작가.",
       "story": [
         "장승효는 사진과 이미지 조각 수백 개를 이어 붙여 하나의 형상을 만듭니다. 조각 하나하나는 작지만, 이어지면 몸이 되고 건축이 됩니다.",
+        "작가에게는 주변의 모든 사진 이미지가 물감입니다. 색과 형태를 사진 조각에서 찾아 회화·조각·설치·영상·판화를 넘나들며 꼴라주로 엮습니다. 바탕에는 사람도 자연의 일부라는 생각이 깔려 있습니다.",
         "작가는 자기 이름에서 출발한 ‘SHO(Super Hyper Connected Organism, 초연결 유기체)’라는 세계관을 세웠습니다. 가장 존경하는 예술가인 백남준과 가우디에 SHO를 더해 《남준쇼》와 《쇼니가우디》로 다시 불러냈습니다.",
         "AI가 구분하고 판단하는 일을 빠르게 대신하는 시대일수록, 사람은 공감과 연결에 더 마음을 쏟을 수 있다고 작가는 말합니다."
       ],
       "bio": [
-        "Col.l.age+ 설립자",
+        "Col.l.age+(콜라쥬플러스) 설립자 — 회화·조각·설치·비디오·판화를 넘나드는 꼴라주 작업",
         "2026 〈SHO: Becoming HANA〉 메인 초청 작가 — 백남준 서거 20주기·가우디 서거 100주년 기념, 하나아트뱅크 갤러리(서울), DMAF 2026 연계",
-        "2025 〈HI vs AI〉 미디어아트전 참여"
+        "2025 〈HI vs AI〉 미디어아트전 참여",
+        "2022 개인전 〈STAY〉, 삼정갤러리(부산)"
       ],
       "check": [
         "학력·개인전 등 전체 약력은 작가에게 받아 보충할 것"
@@ -88,6 +264,119 @@
         {
           "label": "인스타그램 @shojang71",
           "url": "https://www.instagram.com/shojang71/"
+        }
+      ],
+      "quote": {
+        "text": "제 주변의 모든 사진적 이미지들이 저에게는 물감이 되기에",
+        "src": "일요서울 인터뷰, 2022"
+      },
+      "videos": [
+        {
+          "src": "https://youtu.be/4ME2pJtqtjc",
+          "title": "Artist 장승효 인터뷰 — 메타휴먼 프로젝트와 쇼인전",
+          "by": "AIN Creators",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/jobuD5r65KY",
+          "title": "인공지능과 메타버스에 빠진 아티스트, 장승효",
+          "by": "AI 플래닛",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/5nP1s7aZe2Q",
+          "title": "작품 ‘Moon Rise’",
+          "by": "SDF",
+          "kind": "work"
+        }
+      ],
+      "works": [
+        {
+          "img": "assets/sho/robot.webp",
+          "title": "남준쇼 · TV 로봇",
+          "meta": ""
+        },
+        {
+          "img": "assets/sho/gaudi.webp",
+          "title": "쇼니가우디 · Becoming one",
+          "meta": ""
+        },
+        {
+          "img": "assets/sho/spire.webp",
+          "title": "쇼니가우디 · 첨탑",
+          "meta": ""
+        },
+        {
+          "img": "assets/sho/mona.webp",
+          "title": "모나리자와 조충도",
+          "meta": "2017"
+        },
+        {
+          "img": "assets/sho/pearl.webp",
+          "title": "진주귀걸이를 한 소녀",
+          "meta": "2017"
+        },
+        {
+          "img": "assets/sho/kiss.webp",
+          "title": "클림트 연인",
+          "meta": "2017"
+        },
+        {
+          "img": "assets/sho/danae.webp",
+          "title": "클림트 다나에",
+          "meta": "2017"
+        },
+        {
+          "img": "assets/sho/butterfly.webp",
+          "title": "Dreaming butterfly",
+          "meta": "2017"
+        },
+        {
+          "img": "assets/sho/bloom.webp",
+          "title": "Blooming memories",
+          "meta": "2018"
+        },
+        {
+          "img": "assets/sho/yinyang.webp",
+          "title": "음과 양",
+          "meta": "2018"
+        },
+        {
+          "img": "assets/sho/gold.webp",
+          "title": "Goldflower",
+          "meta": "2019"
+        },
+        {
+          "img": "assets/sho/moon.webp",
+          "title": "The Moon Rise",
+          "meta": "2019"
+        },
+        {
+          "img": "assets/sho/sun.webp",
+          "title": "The Sun Rise",
+          "meta": "2019"
+        },
+        {
+          "img": "assets/sho/time.webp",
+          "title": "Time Upon Art",
+          "meta": "2021"
+        }
+      ],
+      "articles": [
+        {
+          "title": "백남준·가우디 잇는 미디어아트전 ‘SHO’",
+          "src": "뉴스핌 · 2026",
+          "url": "https://www.newspim.com/news/view/20260903000635"
+        },
+        {
+          "title": "[진로 멘토링] 장승효 “삶 속의 예술 추구”",
+          "src": "일요서울 · 2022",
+          "url": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=466015"
+        },
+        {
+          "title": "콜라쥬플러스 장승효·김용민 작가 인터뷰",
+          "src": "LG디스플레이 블로그 · 2017",
+          "url": "https://blog.lgdisplay.com/2017/03/미디어아트-콜라쥬플러스-장승효-김용민-인터뷰-1/"
         }
       ]
     },
@@ -123,6 +412,29 @@
           "label": "작가 웹사이트",
           "url": "https://www.shinyejin.com/"
         }
+      ],
+      "quote": {
+        "text": "결핍된 두 가지를 서로 뒤섞어 공존과 상생, 새로운 탄생을 만들어보고자 했습니다.",
+        "src": "마음운동장 2인전 인터뷰"
+      },
+      "videos": [],
+      "works": [],
+      "articles": [
+        {
+          "title": "자연과 기계가 마주하는 공간 ‘기이한 하나, 익숙한 둘’",
+          "src": "경기일보 · 2025",
+          "url": "https://www.kyeonggi.com/article/20251127580101"
+        },
+        {
+          "title": "숭고한 도시생태학 — 상상의 도시/숲 (김성호 평론)",
+          "src": "작가 웹사이트 · 2024",
+          "url": "https://www.shinyejin.com/single-post/2024-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EC%9C%A0%EB%A6%AC%EC%83%81%EC%9E%90-%EC%95%84%ED%8A%B8%EC%8A%A4%ED%83%80-%EC%97%B4-%EB%AA%85%EC%9D%98-%EB%82%98%EB%AC%B4-%EA%B0%80%EC%9A%B4%EB%8D%B0-%ED%95%9C-%EC%95%84%EC%9D%B4%EA%B0%80-%EC%9E%88%EC%96%B4%EC%9A%94-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EB%8C%80%EA%B5%AC"
+        },
+        {
+          "title": "신예진·박진흥 2인전 ‘자연과 공생, 쉼, 명상을 그리다’",
+          "src": "마음운동장",
+          "url": "https://www.mindfulground.co.kr/34/?bmode=view&idx=163405324"
+        }
       ]
     },
     {
@@ -143,15 +455,88 @@
         "진시영 — 2005–2006 국립현대미술관 창동 창작스튜디오 입주 작가",
         "진시영 — 2006 서울국제미디어아트비엔날레, 광주비엔날레 참여",
         "진시영 — 2011 제17회 광주미술상",
-        "진시영 — 2012 광주 미디어아트페스티벌 초대감독, 광주 유네스코 미디어아트 창의벨트 조성사업 예술감독"
+        "진시영 — 2012 광주 미디어아트페스티벌 초대감독, 광주 유네스코 미디어아트 창의벨트 조성사업 예술감독",
+        "진시영 — 2015 〈Light Club〉, 이랜드 스페이스(서울)",
+        "진시영 — 2017 〈다큐르포&미디어아트 진시영 전〉, 빛고을아트스페이스(광주)",
+        "진시영 — 시온미디어 대표, 융복합 레지던스 ‘뉴폼스’ 운영"
       ],
       "check": [
         "김동선 작가 약력은 아직 없음 — 검색되는 유리조형 작가 김동선(유리섬박물관 관장, 국민대 대학원 유리조형 석사)이 같은 분인지 확인 후 넣을 것",
         "로마자 표기(Jin Siyoung · Kim Dongsun) 확인 — 진시영은 다른 곳에서 Siyon Jin으로도 씀"
       ],
-      "source": "진시영 · 김동선, 《빛쌀》 작업노트 · Korean Artist Project, 언론 보도",
+      "source": "진시영 · 김동선, 《빛쌀》 작업노트 · Korean Artist Project, 광주미술 우리시대의작가들, 언론 보도",
       "cells": [
         "c005"
+      ],
+      "quote": {
+        "text": "누구나 언제든지 즐길 수 있는 예술이 되어야 하며",
+        "src": "진시영, 조선대 강연"
+      },
+      "videos": [
+        {
+          "src": "https://drive.google.com/file/d/1IskIt7_532XzkI-EFmp4HIVoULe07rLm/view",
+          "title": "《빛쌀》 작품 영상",
+          "by": "유리 오브제 위 단채널 영상 프로젝션 · 2026",
+          "kind": "work"
+        },
+        {
+          "src": "https://drive.google.com/file/d/1IhotvWTDYgaouAzXPX6IeqXgYHuP4oK-/view",
+          "title": "쌀의 축적과 부족",
+          "by": "《빛쌀》 작품 영상",
+          "kind": "work"
+        },
+        {
+          "src": "https://drive.google.com/file/d/1sOsHOO04lWBDgpbmUepU-k42aVMKaksF/view",
+          "title": "입자의 확산과 빛",
+          "by": "《빛쌀》 작품 영상",
+          "kind": "work"
+        },
+        {
+          "src": "https://youtu.be/0g-o0e1_5DI",
+          "title": "광주에 새로운 바람, 미디어아티스트 진시영",
+          "by": "전남일보",
+          "kind": "doc"
+        },
+        {
+          "src": "https://youtu.be/jCKNbTOvpdo",
+          "title": "진시영 미디어파사드 공연",
+          "by": "2021 광주디자인비엔날레 개막식",
+          "kind": "doc"
+        }
+      ],
+      "works": [
+        {
+          "img": "https://drive.google.com/thumbnail?id=15d1sLu91hipfxO8ddm25u4n7qco7alsc&sz=w900",
+          "title": "《빛쌀》 설치 전경",
+          "meta": "2026"
+        },
+        {
+          "img": "https://drive.google.com/thumbnail?id=1MY-CUpUsRSLZhghj0w4i4Hs9bEIZyedL&sz=w900",
+          "title": "《빛쌀》 설치 전경",
+          "meta": "2026"
+        },
+        {
+          "img": "https://drive.google.com/thumbnail?id=1ngIx4QLpCHLUA4gwIs5opQ3-g_Uvly5F&sz=w900",
+          "title": "《빛쌀》 설치 전경",
+          "meta": "2026"
+        }
+      ],
+      "articles": [
+        {
+          "title": "진시영: 빛과 소통, 그리고 사람",
+          "src": "Korean Artist Project",
+          "url": "http://www.koreanartistproject.com/kor_artist.art?method=artistView&auth_reg_no=52&flag=crit"
+        },
+        {
+          "title": "빛을 그리는 작가 진시영 인터뷰",
+          "src": "LG디스플레이 블로그 · 2015",
+          "url": "https://blog.lgdisplay.com/2015/04/siyon-jin/"
+        },
+        {
+          "title": "“미디어아트 통해 광주에 활력 불어넣고 싶어”",
+          "src": "전남일보 · 명인·명장",
+          "url": "https://rcef.or.kr/board/boards/member?index=subject&page=1&path=view&searchword=&seq=1284"
+        }
       ]
     },
     {

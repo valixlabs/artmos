@@ -31,7 +31,7 @@ const T = {
 Object.keys(APP_COPY).forEach((language) => Object.assign(T[language], APP_COPY[language]));
 const t = (k, n) => { let s = (T[lang] && T[lang][k]) ?? k; if (n != null) s = s.replace('{n}', n).replace(/^n/, n); return s; };
 const br = (s) => esc(s).replace(/\n/g, '<br>');
-const TAB_WORDS = { en: { '홈': 'Home', '스크린': 'Screen' }, zh: { '홈': '首页', '스크린': '大屏' }, ja: { '홈': 'ホーム', '스크린': 'スクリーン' } };
+const TAB_WORDS = { en: { '홈': 'Home', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '스크린': 'スクリーン', '아티스트': 'アーティスト' } };
 document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = (TAB_WORDS[lang] && TAB_WORDS[lang][el.dataset.t]) || t(el.dataset.t); });
 
 const VERSION = '0.9.0';
@@ -294,7 +294,7 @@ onPlanet((k, u) => { document.querySelectorAll('img[data-pl]').forEach((im) => {
 
 /* ---------- 탭 화면 ---------- */
 let tab = 'home', ticker = 0, revealIO = null;
-const tabScroll = { home: 0, screen: 0, play: 0, shop: 0, my: 0 };
+const tabScroll = { home: 0, artists: 0, screen: 0, play: 0, shop: 0, my: 0 };
 let countdownNodes = [];
 function stopViewEffects() {
   revealIO?.disconnect(); revealIO = null;
@@ -444,6 +444,26 @@ const screens = {
         <p>${t('스탬프와 기록은 이 기기에만 저장돼요.')}</p></div>`;
   },
   shop() { return SHOP.screenHTML(bell()); },
+  // 아티스트 플래닛(2026-12-02 소유자: 스크린 탭 대신, 작가별로 정렬·다큐·작가 정보). 데이터는 웹 data/artists.json(앱을 다시 내지 않아도 고칠 수 있음),
+  // 작가를 누르면 웹 artist.html을 전시 틀에 띄움(openArtist). 스크린 화면 코드(screen)는 남겨 둠(들어갈 탭 없음).
+  artists() {
+    const head = `<header class="page-h"><div><small class="nb-page-kicker">ARTMOS · ARTIST PLANET</small><h1>${t('아티스트 플래닛')}</h1></div><div class="icons">${bell()}</div></header>`;
+    if (!ARTISTS) { loadArtists().then(() => { if (tab === 'artists') go('artists', true); }, () => {}); return `${head}<p class="empty ap-wait">${t('작가 행성을 불러오는 중…')}</p>`; }
+    const list = artistList();
+    if (!list.length) return `${head}<p class="empty">${t('아직 소개할 작가가 없어요.')}</p>`;
+    const S = { new: '최근 전시순', name: '이름순', film: '영상 많은순' };
+    const docs = list.flatMap((a) => (a.videos || []).filter((v) => v.kind !== 'work' && ytId(v.src)).map((v) => ({ url: v.src, title: v.title, source: `${a.name} · ${v.by || ''}` })));
+    return `<div class="tv-home ap">${head}
+      <p class="ap-lead">${t('전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.')}</p>
+      <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl"><img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt=""></span><b>${esc(a.name)}</b></button>`).join('')}</div>
+      <div class="chips ap-sort">${Object.entries(S).map(([k, v]) => `<button data-asort="${k}" class="${artistSort === k ? 'on' : ''}">${t(v)}</button>`).join('')}</div>
+      <div class="ap-list">${list.map((a) => { const th = artOf(a.last).thumb, nv = (a.videos || []).length, nw = (a.works || []).length;
+        return `<button class="ap-card" data-aplanet="${esc(a.id)}">${th ? `<img class="ap-bg" src="${esc(th)}" loading="lazy" decoding="async" alt="">` : ''}
+          <span class="ap-in"><small>${esc(a.role || t('작가'))}</small><b>${esc(a.name)}</b>${a.en ? `<i>${esc(a.en)}</i>` : ''}<p>${esc(a.line || '')}</p>
+          <span class="ap-meta">${a.open.map((c) => `<em>${esc(name(c))}</em>`).join('')}${nv ? `<em>${t('영상')} ${nv}</em>` : ''}${nw ? `<em>${t('작품')} ${nw}</em>` : ''}</span></span></button>`; }).join('')}</div>
+      ${docs.length ? `<section class="tv-sec">${rowH(t('작가 다큐 모아 보기'))}<div class="tv-row">${docs.map(ytCard).join('')}</div></section>` : ''}
+      <p class="ap-note">${t('영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.')}</p></div>`;
+  },
   // 스크린(2026-11-19): 큰 화면(사이니지·노트북·데스크톱)의 screen.html을 휴대폰으로 조작. 컨트롤러는 웹 remote.html을 전시 틀에 띄움(앱을 다시 내지 않아도 고칠 수 있게)
   screen() {
     const url = SCREEN_URL.replace(/^https?:\/\//, '');
@@ -580,7 +600,7 @@ function bindHero() {
   }, { passive: true });
 }
 
-const TAB_I = { home: 0, screen: 1, shop: 2, my: 3 };
+const TAB_I = { home: 0, artists: 1, shop: 2, my: 3 };
 function go(next, keepScroll) {
   if (!Object.hasOwn(screens, next)) return;
   const previous = tab, oldScroll = scrollY;
@@ -685,6 +705,8 @@ function onAction(e) {
   if ((b = q('[data-cat]'))) { homeCat = b.dataset.cat; if (sheet.isOpen) sheet.close({ restoreFocus: false }); tabScroll.home = 0; go('home'); return true; }
   if ((b = q('[data-gotab]'))) { go(b.dataset.gotab); return true; }
   if (q('[data-scr-go]')) { const inp = view.querySelector('[data-scr-code]'), c = (inp && inp.value || '').replace(/\D/g, ''); if (c.length !== 4) { toast('숫자 4자리를 넣어 주세요'); inp && inp.focus(); } else { inp.blur(); openRemote(c); } return true; }
+  if ((b = q('[data-aplanet]'))) { openArtist(b.dataset.aplanet); return true; }
+  if ((b = q('[data-asort]'))) { artistSort = b.dataset.asort; try { localStorage.setItem('valix-artist-sort', artistSort); } catch (er) {} go('artists', true); return true; }
   if (q('[data-scr-copy]')) { (navigator.clipboard ? navigator.clipboard.writeText(SCREEN_URL) : Promise.reject()).then(() => toast('주소를 복사했어요'), () => toast(SCREEN_URL)); return true; }
   if (q('[data-scr-share]')) { if (navigator.share) navigator.share({ title: 'ARTMOS SCREEN', url: SCREEN_URL }).catch(() => {}); else toast(SCREEN_URL); return true; }
   if (q('[data-search]')) { discover.open('all', true); return true; }
@@ -826,6 +848,28 @@ MB.initStore().catch(() => {});
 AU.onAuth?.((u) => { MB.initStore(u && u.id).catch(() => {}); });
 view.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-scr-code]'); if (i) i.value = i.value.replace(/\D/g, '').slice(0, 4); });
 view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-scr-code]')) { e.preventDefault(); view.querySelector('[data-scr-go]')?.click(); } });
+// 아티스트 플래닛 데이터·정렬·열기
+let ARTISTS = null, artistSort = 'new';
+try { artistSort = localStorage.getItem('valix-artist-sort') || 'new'; } catch (e) {}
+function loadArtists() { return fetch(web('data/artists.json?v=2'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; }); }
+function artistList() {
+  const order = (c) => Number(c.order) || 0;
+  const L = ARTISTS.map((a) => { const open = (a.cells || []).map((id) => cells.find((c) => c.id === id)).filter((c) => c && isOpen(c)); return { ...a, open, last: open.sort((x, y) => order(x) - order(y))[open.length - 1] }; })
+    .filter((a) => a.open.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
+  const key = (a) => String(a.name || '').replace(/\s/g, '');
+  if (artistSort === 'name') L.sort((x, y) => key(x).localeCompare(key(y), 'ko'));
+  else if (artistSort === 'film') L.sort((x, y) => (y.videos || []).length - (x.videos || []).length || order(y.last) - order(x.last));
+  else L.sort((x, y) => order(y.last) - order(x.last));
+  return L;
+}
+function openArtist(id) { // 작가 페이지를 전시 틀에 띄움 (착륙 화면 없이)
+  if (!viewer.hidden) return;
+  stopVideos(); current = null; enteredAt = 0;
+  const u = new URL(web('artist.html'), location.href);
+  u.searchParams.set('id', id); u.searchParams.set('src', 'tab'); u.searchParams.set('app', '1'); u.searchParams.set('lang', lang);
+  $('#toast').hidden = true; viewer.hidden = false; replaceFrame(u.href);
+  history.pushState({ viewer: true }, ''); syncRuntime();
+}
 const SCREEN_URL = new URL(web('screen.html'), location.href).href;
 function openRemote(code) { // 스크린 컨트롤러를 전시 틀에 띄움 (착륙 화면 없이)
   if (!viewer.hidden) return;
