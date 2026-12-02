@@ -146,6 +146,75 @@
     "period": "",
     "summary": "すり減り、ほつれ、一部がなくなったお気に入りの人形を、直さずにレジンとアルミニウムで固めた彫刻。なでて、吹いて、引き出しを開け、ソファのすき間から取り出し、両手で包み、いっしょに眠ってみます。Kim Gyuzin の連作『MUCH LOVED』。"
    }
+  },
+  "c009": {
+   "en": {
+    "title": "Natural Selection",
+    "subtitle": "The Beginning of a New Coexistence — a tree that embraces a machine",
+    "artist": "Shin Yejin",
+    "period": "",
+    "summary": "An old tree with an engine in its roots stands in the fog. Rub the tree awake with your fingertips and press the engine to start it. When the two move together, the engine’s light flows into the branches and moss and birdsong return. A new coexistence, where nature takes in the machine and grows stronger. A 3D exhibition by ARTMOS inspired by Shin Yejin’s tree-and-machine works."
+   },
+   "zh": {
+    "title": "自然选择",
+    "subtitle": "新共存的开始——怀抱机器的树",
+    "artist": "Shin Yejin",
+    "period": "",
+    "summary": "根部嵌着引擎的老树立在雾中。用指尖摩擦唤醒树木，按下引擎让它转动。两者一起运转时，引擎的光流入枝条，青苔和鸟鸣回来了。自然接纳机器、自己变得更强大的新共存的开始。由 Shin Yejin 的树与机器作品出发的 ARTMOS 3D 策划展。"
+   },
+   "ja": {
+    "title": "自然選択",
+    "subtitle": "新しい共存のはじまり — 機械を抱いた木",
+    "artist": "Shin Yejin",
+    "period": "",
+    "summary": "根元にエンジンを抱いた老木が霧の中に立っています。指先で木をこすって目覚めさせ、エンジンを押して回してみてください。ふたつが一緒に動くと、エンジンの光が枝へと流れ、苔と鳥の声が戻ってきます。自然が機械を受け入れて自ら強くなる、新しい共存のはじまり。Shin Yejin の木と機械の作品から出発した ARTMOS の 3D 企画展。"
+   }
+  },
+  "c010": {
+   "en": {
+    "title": "Humming Letter",
+    "subtitle": "Humming over a flower field — a letter written in humming",
+    "artist": "Kwon Jian",
+    "period": "",
+    "summary": "Hum, and a letter of white lines is written over the painting. Rub open the dark veil of a weary day, walk through Monet’s garden, tilt to send the wind, and uncover sunflowers with your fingers. Like her father’s words that flowers are always right where they are — an ordinary day, hummed over a field of flowers. Fourteen finger paintings from Kwon Jian’s 《Humming Letter》."
+   },
+   "zh": {
+    "title": "Humming Letter",
+    "subtitle": "花田上的哼唱——用哼唱写的信",
+    "artist": "Kwon Jian",
+    "period": "",
+    "summary": "哼唱时，画面上会写出白线的信。擦开疲惫日子的暗幕，漫步莫奈的花园，倾斜手机送去风，用手指让向日葵显露出来。就像父亲说“花总是在那里”，把平凡的今天化作花田上的哼唱。Kwon Jian 的指头画《Humming Letter》14 幅。"
+   },
+   "ja": {
+    "title": "Humming Letter",
+    "subtitle": "花畑の上のハミング — ハミングで書く手紙",
+    "artist": "Kwon Jian",
+    "period": "",
+    "summary": "口ずさむと、絵の上に白い線の手紙が書かれます。疲れた日の暗い幕をこすって開き、モネの庭を歩き、傾けて風を送り、指でひまわりを浮かび上がらせてください。花はいつもそこにあると言った父の言葉のように、平凡な今日を花畑の上のハミングに。Kwon Jian の指頭画《Humming Letter》14点。"
+   }
+  },
+  "c011": {
+   "en": {
+    "title": "SHO",
+    "subtitle": "Super Hyper Connected Organism — a body that becomes one by connecting",
+    "artist": "SHO Jang",
+    "period": "",
+    "summary": "《Nam June SHO》, where TVs become head and chest; 《SHOni Gaudí》, the Sagrada Família rebuilt from fragments; a flower mandala blooming from hundreds of pieces. Tap the screens to tune the channels, link flower to flower into a neural network, and rub sleeping masterpieces awake. The pieces you wake become cells of a single breathing body — SHO Jang’s media art, connected in 3D."
+   },
+   "zh": {
+    "title": "SHO",
+    "subtitle": "Super Hyper Connected Organism——连接成一体的身体",
+    "artist": "SHO Jang",
+    "period": "",
+    "summary": "电视成为头部和胸膛的《Nam June SHO》，用碎片重新建造的圣家堂《SHOni Gaudí》，数百块碎片汇聚绽放的花之曼陀罗。点击屏幕调好频道，把花与花连成神经网络，摩擦唤醒沉睡的名画。你唤醒的碎片成为细胞，化作共同呼吸的一个身体——以 3D 连接 SHO Jang 媒体艺术的展览。"
+   },
+   "ja": {
+    "title": "SHO",
+    "subtitle": "Super Hyper Connected Organism — つながってひとつになる体",
+    "artist": "SHO Jang",
+    "period": "",
+    "summary": "テレビが頭と胸になる《Nam June SHO》、断片で建て直したサグラダ・ファミリア《SHOni Gaudí》、数百のかけらが集まって咲く花のマンダラ。画面をタップしてチャンネルを合わせ、花と花をつないで神経網をつくり、眠る名画をこすって目覚めさせてください。あなたが目覚めさせたかけらが細胞となり、ひとつに息づく体へ — SHO Jang のメディアアートを 3D でつなぐ展示。"
+   }
   }
  },
  "blocks": {

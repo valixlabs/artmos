@@ -12,7 +12,8 @@ const T = {
   more: { ko: '작가 이야기 보기', en: 'Read the artist’s story', zh: '阅读艺术家的故事', ja: 'アーティストの物語を読む' },
 };
 const tx = (k) => T[k][lang] || T[k].ko;
-const loc = (a, k) => (lang !== 'ko' && a[lang] && a[lang][k]) || a[k];
+const loc = (a, k) => { const t = lang !== 'ko' && a.i18n && a.i18n[lang]; return (t && t[k]) || a[k]; };
+const sub = (a) => (lang === 'ko' ? a.en : a.name);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const CSS = `.am-artist{box-sizing:border-box;width:100%;max-width:560px;margin:28px auto 18px;padding:22px 20px 20px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(0,0,0,.72);color:#fff;text-align:left;font:15px/1.65 Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -26,7 +27,7 @@ html:lang(ja) .am-artist,html:lang(zh) .am-artist{word-break:normal;line-break:s
 
 function cardHTML(a) {
   const href = `artist.html?id=${encodeURIComponent(a.id)}&from=${encodeURIComponent(CELL)}${lang !== 'ko' ? '&lang=' + lang : ''}`;
-  return `<aside class="am-artist"><small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${a.en ? `<i>${esc(a.en)}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p><a href="${href}">${tx('more')} →</a></aside>`;
+  return `<aside class="am-artist"><small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${sub(a) ? `<i>${esc(sub(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p><a href="${href}">${tx('more')} →</a></aside>`;
 }
 
 function mount(list) {
@@ -44,7 +45,7 @@ function mount(list) {
   setTimeout(() => mo.disconnect(), 60000);
 }
 
-if (CELL) fetch('data/artists.json?v=2').then((r) => r.json()).then((d) => {
+if (CELL) fetch('data/artists.json?v=3').then((r) => r.json()).then((d) => {
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);
 }).catch(() => {});

@@ -29,6 +29,15 @@ const T = {
   ja: { '마지막으로\n이 우주에서 불릴\n이름을 정해주세요': '最後に\nこの宇宙で呼ばれる\n名前を決めてください', '항해명': '航海名', '이름은 이 기기에만 저장돼요.': '名前はこの端末にのみ保存されます。', '탑승하기': '搭乗する', '먼저 우주 둘러보기': 'まず宇宙を見てみる', '다른 이름 뽑기': '別の名前をひく', '이름 바꾸기': '名前を変える', '탑승': '搭乗', '곳 착륙': 'つの惑星に着陸', '최대 12자까지 입력 가능해요': '12文字まで入力できます', '전시': '展示', '플레이': 'プレイ', '리워드': 'リワード', '마이': 'マイ', '일상은 작고,\n우주는 넓으니까': '日常は小さく、\n宇宙は広いから', '잠시 고개를 들어 더 큰 것을 바라보는 시간': '少し顔を上げて、もっと大きなものを見る時間', '전시 하나가\n행성 하나가 되는 곳': 'ひとつの展示が\nひとつの惑星になる場所', '매주 새로운 행성에 착륙해 보세요': '毎週、新しい惑星に着陸してみましょう', '다음': '次へ', '건너뛰기': 'スキップ', '매주 착륙하는\n온라인 인터랙티브 전시': '毎週着陸する\nオンライン・インタラクティブ展示', '생각과 마음의 폭을 넓히는 시간': '考えと心の幅を広げる時間', '카카오로 시작하기': 'Kakaoではじめる', 'Apple로 계속하기': 'Appleで続ける', '로그인 전 둘러보기': 'ログインせずに見る', '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.': 'ログインはまもなく公開します。まずは見てみましょう。', '마지막으로\n닉네임을 정해주세요': '最後に\nニックネームを決めてください', '닉네임': 'ニックネーム', '최대 8자까지 입력 가능해요': '8文字まで入力できます', '닉네임은 이 기기에만 저장돼요.': 'ニックネームはこの端末にのみ保存されます。', '시작하기': 'はじめる', '입장하기': '入場する', '이번 주 열린 행성': '今週ひらいた惑星', '지금 상영 중': '公開中', '곧 착륙할 행성': 'まもなく着陸', '기획전': '企画展', '단독전': '個展', '공개': '公開', '예정': '予定', '남음': '残り', '일': '日', '체험 방법': '体験方法', '휴대폰에서 더 많은 체험을 할 수 있어요.': 'スマートフォンではさらに体験できます。', 'n주차, 함께 시작해요!': '{n}週目、一緒に始めましょう！', 'n주차': '{n}週目', '참여 안내': '参加案内', '3주 연속 착륙하면 <em>항해 리포트</em>가 열려요': '3週連続で着陸すると<em>航海レポート</em>がひらきます', '이번 주 행성 3곳에 착륙하면\n항해 스탬프 완성!': '今週3つの惑星に着陸すると\nスタンプ完成！', '행성 3곳에 착륙하면 완성돼요': '3つの惑星に着陸すると完成します', '이번 주 스탬프 완성!': '今週のスタンプ完成！', '스탬프와 기록은 이 기기에만 저장돼요.': 'スタンプと記録はこの端末にのみ保存されます。', '매주 월요일에 새 주차가 시작돼요. 그 주에 전시에 한 번 이상 입장하면 그 주의 책이 채워져요.': '毎週月曜日に新しい週が始まります。その週に展示へ一度でも入場すると、その週の本が埋まります。', '내 프로필': 'マイプロフィール', '나의 기록': 'わたしの記録', '항해 리포트': '航海レポート', '다녀온 행성': '訪れた惑星', '머문 시간': '滞在時間', '최근 본 전시': '最近見た展示', '아직 다녀온 행성이 없어요.': 'まだ訪れた惑星はありません。', '언어': '言語', '체험 권한': '体験の権限', '기울기·흔들기·마이크·카메라·위치는 전시 안에서 체험할 때만 쓰고, 기기 밖으로 저장하거나 보내지 않아요.': '傾き・振る・マイク・カメラ・位置情報は体験中にのみ使い、保存・送信しません。', '관람 기록 지우기': '記録を消去', '버전': 'バージョン', '닉네임을 바꿀까요?': 'ニックネームを変更しますか？', '우주인': '宇宙飛行士', '분': '分', '시간': '時間', '착륙하는 중': '着陸中', '대기권 진입': '大気圏突入', '착륙 완료': '着陸完了', '신호가 약해요. 연결을 확인해 주세요.': '電波が弱いようです。接続を確認してください。', '다시 시도': '再試行', '전시를 불러오지 못했어요.': '展示を読み込めませんでした。', '기록을 지웠어요.': '記録を消去しました。' },
 };
 Object.keys(APP_COPY).forEach((language) => Object.assign(T[language], APP_COPY[language]));
+// 아티스트 플래닛 탭 문구(2026-12-02, 글로벌: 영어 필수·중국어·일본어)
+const AP_COPY = {
+  en: { '아티스트 플래닛': 'Artist Planet', '아티스트': 'Artists', '작가 행성을 불러오는 중…': 'Loading artist planets…', '아직 소개할 작가가 없어요.': 'No artists to show yet.', '최근 전시순': 'Newest', '이름순': 'A–Z', '영상 많은순': 'Most films', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': 'Planets of the people behind the exhibitions. Meet their stories, documentaries and works.', '작가': 'Artist', '영상': 'Films', '작품': 'Works', '작가 다큐 모아 보기': 'Artist documentaries', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': 'Films and articles belong to their publishers. Biographies are compiled from public sources.' },
+  zh: { '아티스트 플래닛': '艺术家星球', '아티스트': '艺术家', '작가 행성을 불러오는 중…': '正在加载艺术家星球…', '아직 소개할 작가가 없어요.': '暂时还没有可介绍的艺术家。', '최근 전시순': '最新展览', '이름순': '按姓名', '영상 많은순': '影像最多', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': '这里是创作展览的人们的星球。来看看艺术家的故事、纪录片和作品吧。', '작가': '艺术家', '영상': '影像', '작품': '作品', '작가 다큐 모아 보기': '艺术家纪录片合集', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': '影像与报道版权归各媒体所有。艺术家简历根据公开资料整理。' },
+  ja: { '아티스트 플래닛': 'アーティスト・プラネット', '아티스트': 'アーティスト', '작가 행성을 불러오는 중…': 'アーティストの惑星を読み込み中…', '아직 소개할 작가가 없어요.': 'まだ紹介できるアーティストがいません。', '최근 전시순': '新着順', '이름순': '名前順', '영상 많은순': '映像が多い順', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': '展示をつくった人たちの惑星です。アーティストの物語やドキュメンタリー、作品に出会ってください。', '작가': 'アーティスト', '영상': '映像', '작품': '作品', '작가 다큐 모아 보기': 'アーティスト・ドキュメンタリー', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': '映像・記事は各媒体のものです。略歴は公開資料をもとにまとめました。' },
+};
+Object.keys(AP_COPY).forEach((language) => Object.assign(T[language], AP_COPY[language]));
+const al = (o, k) => { const x = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return x && x[k] != null ? x[k] : (o ? o[k] : ''); }; // data/artists.json 번역
+const asub = (a) => (lang === 'ko' ? a.en : a.name);
 const t = (k, n) => { let s = (T[lang] && T[lang][k]) ?? k; if (n != null) s = s.replace('{n}', n).replace(/^n/, n); return s; };
 const br = (s) => esc(s).replace(/\n/g, '<br>');
 const TAB_WORDS = { en: { '홈': 'Home', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '스크린': 'スクリーン', '아티스트': 'アーティスト' } };
@@ -452,14 +461,14 @@ const screens = {
     const list = artistList();
     if (!list.length) return `${head}<p class="empty">${t('아직 소개할 작가가 없어요.')}</p>`;
     const S = { new: '최근 전시순', name: '이름순', film: '영상 많은순' };
-    const docs = list.flatMap((a) => (a.videos || []).filter((v) => v.kind !== 'work' && ytId(v.src)).map((v) => ({ url: v.src, title: v.title, source: `${a.name} · ${v.by || ''}` })));
+    const docs = list.flatMap((a) => (a.videos || []).filter((v) => v.kind !== 'work' && ytId(v.src)).map((v) => ({ url: v.src, title: al(v, 'title'), source: `${al(a, 'name')} · ${al(v, 'by') || ''}` })));
     return `<div class="tv-home ap">${head}
       <p class="ap-lead">${t('전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.')}</p>
-      <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl"><img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt=""></span><b>${esc(a.name)}</b></button>`).join('')}</div>
+      <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl"><img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt=""></span><b>${esc(al(a, 'name'))}</b></button>`).join('')}</div>
       <div class="chips ap-sort">${Object.entries(S).map(([k, v]) => `<button data-asort="${k}" class="${artistSort === k ? 'on' : ''}">${t(v)}</button>`).join('')}</div>
       <div class="ap-list">${list.map((a) => { const th = artOf(a.last).thumb, nv = (a.videos || []).length, nw = (a.works || []).length;
         return `<button class="ap-card" data-aplanet="${esc(a.id)}">${th ? `<img class="ap-bg" src="${esc(th)}" loading="lazy" decoding="async" alt="">` : ''}
-          <span class="ap-in"><small>${esc(a.role || t('작가'))}</small><b>${esc(a.name)}</b>${a.en ? `<i>${esc(a.en)}</i>` : ''}<p>${esc(a.line || '')}</p>
+          <span class="ap-in"><small>${esc(al(a, 'role') || t('작가'))}</small><b>${esc(al(a, 'name'))}</b>${asub(a) ? `<i>${esc(asub(a))}</i>` : ''}<p>${esc(al(a, 'line') || '')}</p>
           <span class="ap-meta">${a.open.map((c) => `<em>${esc(name(c))}</em>`).join('')}${nv ? `<em>${t('영상')} ${nv}</em>` : ''}${nw ? `<em>${t('작품')} ${nw}</em>` : ''}</span></span></button>`; }).join('')}</div>
       ${docs.length ? `<section class="tv-sec">${rowH(t('작가 다큐 모아 보기'))}<div class="tv-row">${docs.map(ytCard).join('')}</div></section>` : ''}
       <p class="ap-note">${t('영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.')}</p></div>`;
@@ -851,13 +860,13 @@ view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.clos
 // 아티스트 플래닛 데이터·정렬·열기
 let ARTISTS = null, artistSort = 'new';
 try { artistSort = localStorage.getItem('valix-artist-sort') || 'new'; } catch (e) {}
-function loadArtists() { return fetch(web('data/artists.json?v=2'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; }); }
+function loadArtists() { return fetch(web('data/artists.json?v=3'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; }); }
 function artistList() {
   const order = (c) => Number(c.order) || 0;
   const L = ARTISTS.map((a) => { const open = (a.cells || []).map((id) => cells.find((c) => c.id === id)).filter((c) => c && isOpen(c)); return { ...a, open, last: open.sort((x, y) => order(x) - order(y))[open.length - 1] }; })
     .filter((a) => a.open.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   const key = (a) => String(a.name || '').replace(/\s/g, '');
-  if (artistSort === 'name') L.sort((x, y) => key(x).localeCompare(key(y), 'ko'));
+  if (artistSort === 'name') L.sort((x, y) => String(al(x, 'name')).localeCompare(String(al(y, 'name')), lang));
   else if (artistSort === 'film') L.sort((x, y) => (y.videos || []).length - (x.videos || []).length || order(y.last) - order(x.last));
   else L.sort((x, y) => order(y.last) - order(x.last));
   return L;

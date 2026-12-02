@@ -1,5 +1,5 @@
 {
-  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src).",
+  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src). 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py.",
   "artists": [
     {
       "id": "kim-gyuzin",
@@ -26,7 +26,18 @@
       "links": [
         {
           "label": "URBK LAB 작가 페이지",
-          "url": "https://urbanbreak.com/kim-gyuzin"
+          "url": "https://urbanbreak.com/kim-gyuzin",
+          "i18n": {
+            "en": {
+              "label": "URBK LAB artist page"
+            },
+            "zh": {
+              "label": "URBK LAB 艺术家页面"
+            },
+            "ja": {
+              "label": "URBK LAB 作家ページ"
+            }
+          }
         }
       ],
       "cells": [
@@ -36,62 +47,234 @@
         {
           "img": "assets/muchloved/r/snow_color.webp",
           "title": "SNOW",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/dino_color.webp",
           "title": "DINO",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/floopy_color.webp",
           "title": "FLOOPY",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/hobby_color.webp",
           "title": "HOBBY",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/fufu_color.webp",
           "title": "FU FU",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/moon_color.webp",
           "title": "MOON",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/jake_color.webp",
           "title": "JAKE",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/peanut_color.webp",
           "title": "PEANUT",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         },
         {
           "img": "assets/muchloved/r/mas_color.webp",
           "title": "MAS",
-          "meta": "레진, 아크릴 · 2025"
+          "meta": "레진, 아크릴 · 2025",
+          "i18n": {
+            "en": {
+              "meta": "Resin, acrylic · 2025"
+            },
+            "zh": {
+              "meta": "树脂、亚克力 · 2025"
+            },
+            "ja": {
+              "meta": "レジン、アクリル · 2025"
+            }
+          }
         }
       ],
       "articles": [
         {
           "title": "김규진 작가 소개",
           "src": "URBK LAB",
-          "url": "https://urbanbreak.com/kim-gyuzin"
+          "url": "https://urbanbreak.com/kim-gyuzin",
+          "i18n": {
+            "en": {
+              "title": "About Kim Gyuzin"
+            },
+            "zh": {
+              "title": "Kim Gyuzin 艺术家介绍"
+            },
+            "ja": {
+              "title": "Kim Gyuzin 作家紹介"
+            }
+          }
         }
       ],
-      "videos": []
+      "videos": [],
+      "i18n": {
+        "en": {
+          "name": "Kim Gyuzin",
+          "role": "Sculptor",
+          "line": "A sculptor who leaves worn comfort dolls unmended and sets them in resin and metal — keeping the places where love stayed.",
+          "story": [
+            "The dolls we held as children and slept beside carry grime, threadbare patches and lost stuffing.",
+            "Kim Gyuzin does not repair them. Missing ears and frayed arms are cast as they are in resin and aluminium. As the soft doll hardens, a childhood that would have faded takes a shape that lasts.",
+            "For the artist, a worn spot is not damage but proof of how long it was held."
+          ],
+          "bio": [
+            "BFA in Sculpture, Chungnam National University",
+            "MFA in Sculpture, PhD coursework completed, Sungshin Women’s University",
+            "2024 Solo exhibition 〈Kidult〉, Vista Valley",
+            "2023 Solo exhibition 〈Journey to Childhood〉, Sungshin Univ. Pi Room",
+            "2025 〈Next-Generation Artists: Forefesta〉 (Zaha Museum) and many group exhibitions",
+            "Grand Prize, Sculpture, Hoguk Art Competition",
+            "2020 Critics’ Award, Non-figurative category, Grand Art Exhibition of Korea"
+          ],
+          "source": "Catalogue 《MUCH LOVED》 (2026), URBK LAB"
+        },
+        "zh": {
+          "name": "Kim Gyuzin",
+          "role": "雕塑家",
+          "line": "不去修补磨旧的安抚玩偶，而是用树脂与金属将其凝固，留下爱停留过的地方。",
+          "story": [
+            "小时候握在手里、抱着入睡的玩偶，留下了污渍、磨损的地方和漏出的棉絮。",
+            "Kim Gyuzin 不去修补它们。消失的耳朵、磨破的手臂，就这样用树脂和铝凝固下来。柔软的玩偶变得坚硬，终将消逝的童心便有了长久留存的形状。",
+            "对艺术家而言，磨损之处不是损坏的痕迹，而是证明它被紧握了多久。"
+          ],
+          "bio": [
+            "忠南大学 雕塑系 毕业",
+            "诚信女子大学 雕塑系 硕士、博士课程结业",
+            "2024 个展〈Kidult〉，Vista Valley",
+            "2023 个展〈Journey to Childhood〉，诚信女大 Pi Room",
+            "2025〈新一代艺术家展 Forefesta〉（紫霞美术馆）等多次群展",
+            "护国美术大展 雕塑部门 最优秀奖",
+            "2020 大韩民国美术大展 非具象部门 评论家奖"
+          ],
+          "source": "图录《MUCH LOVED》（2026），URBK LAB"
+        },
+        "ja": {
+          "name": "Kim Gyuzin",
+          "role": "彫刻家",
+          "line": "すり減った愛着のぬいぐるみを直さずに、レジンと金属で固め、愛がとどまった場所を残す彫刻家。",
+          "story": [
+            "幼いころ手に握り、抱きしめて眠ったぬいぐるみには、汚れやすり切れた跡、抜けた綿が残っています。",
+            "Kim Gyuzin はそれを直しません。なくなった耳やほつれた腕をそのままレジンとアルミニウムで固めます。柔らかかったぬいぐるみが硬くなり、消えてしまうはずの童心が長く残るかたちになります。",
+            "作家にとって、すり減った跡は壊れた痕跡ではなく、どれほど長く抱きしめていたかの証です。"
+          ],
+          "bio": [
+            "忠南大学校 彫塑科 卒業",
+            "誠信女子大学校 彫塑科 修士、博士課程修了",
+            "2024 個展〈Kidult〉、Vista Valley",
+            "2023 個展〈Journey to Childhood〉、誠信女子大学 Pi Room",
+            "2025〈次世代作家展 Forefesta〉（紫霞美術館）ほか グループ展多数",
+            "護国美術大展 彫刻部門 最優秀賞",
+            "2020 大韓民国美術大展 非具象部門 評論家賞"
+          ],
+          "source": "図録《MUCH LOVED》（2026）、URBK LAB"
+        }
+      }
     },
     {
       "id": "kwon-jian",
       "name": "권지안",
-      "en": "KWON JI-AN",
+      "en": "KWON JIAN",
       "role": "화가",
       "line": "음악에서 시작해, 바람과 꽃의 풍경을 손가락으로 그리는 화가.",
       "story": [
@@ -117,123 +300,448 @@
       ],
       "quote": {
         "text": "저거는 허밍이에요. 허밍을 시각화시킨 거예요.",
-        "src": "서울경제 인터뷰, 2023"
+        "src": "서울경제 인터뷰, 2023",
+        "i18n": {
+          "en": {
+            "text": "That’s humming. It’s humming made visible.",
+            "src": "Seoul Economic Daily interview, 2023"
+          },
+          "zh": {
+            "text": "那是哼唱。是把哼唱变成了看得见的东西。",
+            "src": "《首尔经济》采访，2023"
+          },
+          "ja": {
+            "text": "あれはハミングです。ハミングを目に見えるようにしたものです。",
+            "src": "ソウル経済インタビュー、2023"
+          }
+        }
       },
       "videos": [
         {
           "src": "https://youtu.be/Y6yfh9gbebQ",
           "title": "작가가 들려주는 작업노트 — 허밍레터 & 애플 시리즈",
           "by": "청문당 초대전",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "An artist’s working notes — Humming Letter & Apple series",
+              "by": "Cheongmundang invitational"
+            },
+            "zh": {
+              "title": "艺术家讲述的创作笔记——Humming Letter 与苹果系列",
+              "by": "清闻堂邀请展"
+            },
+            "ja": {
+              "title": "作家が語る制作ノート — Humming Letter & アップルシリーズ",
+              "by": "清聞堂招待展"
+            }
+          }
         },
         {
           "src": "https://youtu.be/9exshh3qIVo",
           "title": "바르셀로나 국제예술상 대상 수상 인터뷰",
           "by": "KBS 최경영의 최강시사 · 2021",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "Interview on winning the Barcelona International Art Award",
+              "by": "KBS radio · 2021"
+            },
+            "zh": {
+              "title": "荣获巴塞罗那国际艺术奖大奖采访",
+              "by": "KBS 电台 · 2021"
+            },
+            "ja": {
+              "title": "バルセロナ国際芸術賞 大賞受賞インタビュー",
+              "by": "KBS ラジオ · 2021"
+            }
+          }
         },
         {
           "src": "https://youtu.be/gviqUrr3J1c",
           "title": "가수에서 화가로, 제2의 인생",
           "by": "YTN · 2019",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "From singer to painter: a second life",
+              "by": "YTN · 2019"
+            },
+            "zh": {
+              "title": "从歌手到画家：人生第二幕",
+              "by": "YTN · 2019"
+            },
+            "ja": {
+              "title": "歌手から画家へ、第二の人生",
+              "by": "YTN · 2019"
+            }
+          }
         },
         {
           "src": "https://youtu.be/EW4a17ck1cQ",
           "title": "고군분투 미술 생존기",
           "by": "화가입덕프로젝트 10터뷰",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "An artist’s struggle to survive in the art world",
+              "by": "web interview series"
+            },
+            "zh": {
+              "title": "艺术生存奋斗记",
+              "by": "网络访谈"
+            },
+            "ja": {
+              "title": "美術界サバイバル奮闘記",
+              "by": "Web インタビュー"
+            }
+          }
         }
       ],
       "works": [
         {
           "img": "assets/humming/hl-01-s.webp",
           "title": "Humming Letter #01",
-          "meta": "146×112cm · 2022"
+          "meta": "146×112cm · 2022",
+          "i18n": {
+            "en": {
+              "meta": "146×112cm · 2022"
+            },
+            "zh": {
+              "meta": "146×112cm · 2022"
+            },
+            "ja": {
+              "meta": "146×112cm · 2022"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-monet-s.webp",
           "title": "Humming Letter with the Monet",
-          "meta": "351×91cm(3폭) · 2023"
+          "meta": "351×91cm(3폭) · 2023",
+          "i18n": {
+            "en": {
+              "meta": "351×91cm (triptych) · 2023"
+            },
+            "zh": {
+              "meta": "351×91cm（三联） · 2023"
+            },
+            "ja": {
+              "meta": "351×91cm（三連） · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-path-s.webp",
           "title": "Humming Letter",
-          "meta": "131×163cm · 2023"
+          "meta": "131×163cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "131×163cm · 2023"
+            },
+            "zh": {
+              "meta": "131×163cm · 2023"
+            },
+            "ja": {
+              "meta": "131×163cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-lake-s.webp",
           "title": "Humming Letter",
-          "meta": "131×163cm · 2023"
+          "meta": "131×163cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "131×163cm · 2023"
+            },
+            "zh": {
+              "meta": "131×163cm · 2023"
+            },
+            "ja": {
+              "meta": "131×163cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-red-s.webp",
           "title": "Humming Letter",
-          "meta": "91×63cm · 2023"
+          "meta": "91×63cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×63cm · 2023"
+            },
+            "zh": {
+              "meta": "91×63cm · 2023"
+            },
+            "ja": {
+              "meta": "91×63cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-garden-s.webp",
           "title": "Humming Letter",
-          "meta": "91×63cm · 2023"
+          "meta": "91×63cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×63cm · 2023"
+            },
+            "zh": {
+              "meta": "91×63cm · 2023"
+            },
+            "ja": {
+              "meta": "91×63cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-sun-s.webp",
           "title": "Humming Letter",
-          "meta": "117×91cm · 2023"
+          "meta": "117×91cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "117×91cm · 2023"
+            },
+            "zh": {
+              "meta": "117×91cm · 2023"
+            },
+            "ja": {
+              "meta": "117×91cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-amber-s.webp",
           "title": "Humming Letter",
-          "meta": "131×163cm · 2023"
+          "meta": "131×163cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "131×163cm · 2023"
+            },
+            "zh": {
+              "meta": "131×163cm · 2023"
+            },
+            "ja": {
+              "meta": "131×163cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-pink-s.webp",
           "title": "Humming Letter",
-          "meta": "131×163cm · 2023"
+          "meta": "131×163cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "131×163cm · 2023"
+            },
+            "zh": {
+              "meta": "131×163cm · 2023"
+            },
+            "ja": {
+              "meta": "131×163cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-blue-s.webp",
           "title": "Humming Letter",
-          "meta": "91×63cm · 2023"
+          "meta": "91×63cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×63cm · 2023"
+            },
+            "zh": {
+              "meta": "91×63cm · 2023"
+            },
+            "ja": {
+              "meta": "91×63cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-vase-s.webp",
           "title": "Humming Letter",
-          "meta": "91×63cm · 2023"
+          "meta": "91×63cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×63cm · 2023"
+            },
+            "zh": {
+              "meta": "91×63cm · 2023"
+            },
+            "ja": {
+              "meta": "91×63cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-pale-s.webp",
           "title": "Humming Letter",
-          "meta": "91×73cm · 2023"
+          "meta": "91×73cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×73cm · 2023"
+            },
+            "zh": {
+              "meta": "91×73cm · 2023"
+            },
+            "ja": {
+              "meta": "91×73cm · 2023"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-03-s.webp",
           "title": "Humming Letter #03",
-          "meta": "146×112cm · 2022"
+          "meta": "146×112cm · 2022",
+          "i18n": {
+            "en": {
+              "meta": "146×112cm · 2022"
+            },
+            "zh": {
+              "meta": "146×112cm · 2022"
+            },
+            "ja": {
+              "meta": "146×112cm · 2022"
+            }
+          }
         },
         {
           "img": "assets/humming/hl-tide-s.webp",
           "title": "Humming Letter",
-          "meta": "91×63cm · 2023"
+          "meta": "91×63cm · 2023",
+          "i18n": {
+            "en": {
+              "meta": "91×63cm · 2023"
+            },
+            "zh": {
+              "meta": "91×63cm · 2023"
+            },
+            "ja": {
+              "meta": "91×63cm · 2023"
+            }
+          }
         }
       ],
       "articles": [
         {
           "title": "1년 만의 개인전 ‘Humming Road’ — 붓 대신 손가락으로",
           "src": "스포츠경향 · 2026",
-          "url": "https://sports.khan.co.kr/article/202602261418003"
+          "url": "https://sports.khan.co.kr/article/202602261418003",
+          "i18n": {
+            "en": {
+              "title": "Her first solo show in a year, ‘Humming Road’ — painting with fingers, not brushes",
+              "src": "Sports Kyunghyang · 2026"
+            },
+            "zh": {
+              "title": "时隔一年的个展《Humming Road》——用手指代替画笔",
+              "src": "Sports Kyunghyang · 2026"
+            },
+            "ja": {
+              "title": "1年ぶりの個展『Humming Road』— 筆の代わりに指で",
+              "src": "スポーツ京郷 · 2026"
+            }
+          }
         },
         {
           "title": "[인터뷰] 가수에서 화가로…제2의 인생",
           "src": "YTN · 2019",
-          "url": "https://www.ytn.co.kr/_ln/0106_201907041947455308"
+          "url": "https://www.ytn.co.kr/_ln/0106_201907041947455308",
+          "i18n": {
+            "en": {
+              "title": "[Interview] From singer to painter… a second life",
+              "src": "YTN · 2019"
+            },
+            "zh": {
+              "title": "[采访] 从歌手到画家……人生第二幕",
+              "src": "YTN · 2019"
+            },
+            "ja": {
+              "title": "[インタビュー] 歌手から画家へ…第二の人生",
+              "src": "YTN · 2019"
+            }
+          }
         },
         {
           "title": "뉴저지 초대전 ‘허밍’ 개최",
           "src": "노컷뉴스 · 2022",
-          "url": "https://nocutnews.co.kr/news/5751425"
+          "url": "https://nocutnews.co.kr/news/5751425",
+          "i18n": {
+            "en": {
+              "title": "‘Humming’ invitational exhibition in New Jersey",
+              "src": "Nocut News · 2022"
+            },
+            "zh": {
+              "title": "新泽西邀请展《Humming》开幕",
+              "src": "Nocut News · 2022"
+            },
+            "ja": {
+              "title": "ニュージャージー招待展『ハミング』開催",
+              "src": "ノーカットニュース · 2022"
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "Kwon Jian",
+          "role": "Painter",
+          "line": "A painter who began in music and paints landscapes of wind and flowers with her fingers.",
+          "story": [
+            "Exhausted after finishing her fifth self-collaboration, “Blue,” she happened upon Monet’s garden in Giverny while travelling in Europe. A place she had only known from paintings felt like heaven, and the scent of flowers — and the wind that stirred that calm — stayed with her long after.",
+            "She lays the canvas on the floor and, instead of a brush, places and pushes the paint with her fingers. Without waiting for it to dry, she paints a trembling moment in one go. Painting with the fingers like this is called finger painting (jiduhwa).",
+            "Her father, who loved flowers, used to say, “Flowers are always right where they are.” She paints what does not change in a changing world — not the most beautiful moment, but the most ordinary day.",
+            "The white lines that run across her paintings are letters written in humming instead of words."
+          ],
+          "bio": [
+            "2018 Invited to 〈La Nuit Blanche Paris〉, France",
+            "2021 Grand Prize, “Grand Artist Award,” Barcelona International Art Award, Spain",
+            "2022 Solo exhibition 〈Systemized Language: Humming〉, Paris Koh Fine Arts (New Jersey, USA)",
+            "2025 Solo exhibition 〈FLOWERS FROM HEAVEN〉",
+            "2026 Solo exhibition 〈Humming Road〉, Gallery We Cheongdam (Seoul)"
+          ],
+          "source": "Artist’s notes (artist profile), press reports"
+        },
+        "zh": {
+          "name": "Kwon Jian",
+          "role": "画家",
+          "line": "从音乐出发，用手指描绘风与花之风景的画家。",
+          "story": [
+            "完成第五次自我合作《Blue》而疲惫不堪时，她在欧洲旅行途中偶然来到法国吉维尼的莫奈花园。只在画中见过的地方宛如天堂，回来之后，花香和扰动那份宁静的风依然留在心里。",
+            "她把画布铺在地上，不用画笔，而是用手指放上颜料、推开颜料。不等它干，一气呵成地画下摇曳的瞬间。这样用手指作画，称为指头画。",
+            "喜欢花的父亲常说：“花总是在那里啊。”她描绘的是变化世界中不变的东西——不是最美的瞬间，而是最平凡的一天。",
+            "划过画面的白线，是用哼唱代替语言写成的信。"
+          ],
+          "bio": [
+            "2018 受邀参加法国〈La Nuit Blanche Paris（巴黎白夜）〉",
+            "2021 西班牙巴塞罗那国际艺术奖“Grand Artist Award”大奖",
+            "2022 个展〈Systemized Language: Humming〉，Paris Koh Fine Arts（美国新泽西）",
+            "2025 个展〈FLOWERS FROM HEAVEN〉",
+            "2026 个展〈Humming Road〉，Gallery We 清潭（首尔）"
+          ],
+          "source": "艺术家笔记（艺术家简介）、媒体报道"
+        },
+        "ja": {
+          "name": "Kwon Jian",
+          "role": "画家",
+          "line": "音楽から出発し、風と花の風景を指で描く画家。",
+          "story": [
+            "5回目のセルフコラボレーション「Blue」を終えて疲れていたころ、ヨーロッパ旅行の途中でフランス・ジヴェルニーのモネの庭に偶然出会いました。絵でしか見たことのなかった場所は天国のようで、帰ってからも花の香りと、その静けさを揺らす風が残りました。",
+            "キャンバスを床に置き、筆の代わりに指で絵の具をのせ、押し広げます。乾くのを待たずに、揺れる瞬間を一気に描きます。このように指で描く絵を指頭画といいます。",
+            "花が好きだった父は「花はいつもそこにあるだろう」と言いました。作家が描くのは、変わりゆく世界で変わらないもの——いちばん美しい瞬間よりも、いちばん平凡な一日です。",
+            "絵の上を通る白い線は、言葉の代わりにハミングで書いた手紙です。"
+          ],
+          "bio": [
+            "2018 フランス〈La Nuit Blanche Paris〉招待",
+            "2021 スペイン・バルセロナ国際芸術賞「グランドアーティストアワード」大賞",
+            "2022 個展〈Systemized Language: Humming〉、Paris Koh Fine Arts（米国ニュージャージー）",
+            "2025 個展〈FLOWERS FROM HEAVEN〉",
+            "2026 個展〈Humming Road〉、Gallery We 清潭（ソウル）"
+          ],
+          "source": "作家ノート（作家プロフィール）、報道"
+        }
+      }
     },
     {
       "id": "jang-seunghyo",
@@ -263,68 +771,212 @@
       "links": [
         {
           "label": "인스타그램 @shojang71",
-          "url": "https://www.instagram.com/shojang71/"
+          "url": "https://www.instagram.com/shojang71/",
+          "i18n": {
+            "en": {
+              "label": "Instagram @shojang71"
+            },
+            "zh": {
+              "label": "Instagram @shojang71"
+            },
+            "ja": {
+              "label": "Instagram @shojang71"
+            }
+          }
         }
       ],
       "quote": {
         "text": "제 주변의 모든 사진적 이미지들이 저에게는 물감이 되기에",
-        "src": "일요서울 인터뷰, 2022"
+        "src": "일요서울 인터뷰, 2022",
+        "i18n": {
+          "en": {
+            "text": "every photographic image around me becomes paint for me",
+            "src": "Ilyo Seoul interview, 2022"
+          },
+          "zh": {
+            "text": "我身边所有的照片图像，对我来说都是颜料",
+            "src": "《日曜首尔》采访，2022"
+          },
+          "ja": {
+            "text": "私の周りのあらゆる写真的イメージが、私にとっては絵の具になる",
+            "src": "日曜ソウル インタビュー、2022"
+          }
+        }
       },
       "videos": [
         {
           "src": "https://youtu.be/4ME2pJtqtjc",
           "title": "Artist 장승효 인터뷰 — 메타휴먼 프로젝트와 쇼인전",
           "by": "AIN Creators",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "Artist SHO Jang interview — the metahuman project and his solo show",
+              "by": "AIN Creators"
+            },
+            "zh": {
+              "title": "艺术家 SHO Jang 采访——元人类项目与个展",
+              "by": "AIN Creators"
+            },
+            "ja": {
+              "title": "作家 SHO Jang インタビュー — メタヒューマン・プロジェクトと個展",
+              "by": "AIN Creators"
+            }
+          }
         },
         {
           "src": "https://youtu.be/jobuD5r65KY",
           "title": "인공지능과 메타버스에 빠진 아티스트, 장승효",
           "by": "AI 플래닛",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "An artist immersed in AI and the metaverse: SHO Jang",
+              "by": "AI Planet"
+            },
+            "zh": {
+              "title": "沉浸于人工智能与元宇宙的艺术家 SHO Jang",
+              "by": "AI Planet"
+            },
+            "ja": {
+              "title": "AIとメタバースにのめり込んだアーティスト SHO Jang",
+              "by": "AI Planet"
+            }
+          }
         },
         {
           "src": "https://youtu.be/5nP1s7aZe2Q",
           "title": "작품 ‘Moon Rise’",
           "by": "SDF",
-          "kind": "work"
+          "kind": "work",
+          "i18n": {
+            "en": {
+              "title": "Artwork ‘Moon Rise’",
+              "by": "SDF"
+            },
+            "zh": {
+              "title": "作品《Moon Rise》",
+              "by": "SDF"
+            },
+            "ja": {
+              "title": "作品『Moon Rise』",
+              "by": "SDF"
+            }
+          }
         }
       ],
       "works": [
         {
           "img": "assets/sho/robot.webp",
           "title": "남준쇼 · TV 로봇",
-          "meta": ""
+          "meta": "",
+          "i18n": {
+            "en": {
+              "title": "Nam June SHO · TV robot"
+            },
+            "zh": {
+              "title": "Nam June SHO · 电视机器人"
+            },
+            "ja": {
+              "title": "Nam June SHO · テレビロボット"
+            }
+          }
         },
         {
           "img": "assets/sho/gaudi.webp",
           "title": "쇼니가우디 · Becoming one",
-          "meta": ""
+          "meta": "",
+          "i18n": {
+            "en": {
+              "title": "SHOni Gaudí · Becoming one"
+            },
+            "zh": {
+              "title": "SHOni Gaudí · Becoming one"
+            },
+            "ja": {
+              "title": "SHOni Gaudí · Becoming one"
+            }
+          }
         },
         {
           "img": "assets/sho/spire.webp",
           "title": "쇼니가우디 · 첨탑",
-          "meta": ""
+          "meta": "",
+          "i18n": {
+            "en": {
+              "title": "SHOni Gaudí · Spire"
+            },
+            "zh": {
+              "title": "SHOni Gaudí · 尖塔"
+            },
+            "ja": {
+              "title": "SHOni Gaudí · 尖塔"
+            }
+          }
         },
         {
           "img": "assets/sho/mona.webp",
           "title": "모나리자와 조충도",
-          "meta": "2017"
+          "meta": "2017",
+          "i18n": {
+            "en": {
+              "title": "Mona Lisa and Insects & Plants"
+            },
+            "zh": {
+              "title": "蒙娜丽莎与草虫图"
+            },
+            "ja": {
+              "title": "モナ・リザと草虫図"
+            }
+          }
         },
         {
           "img": "assets/sho/pearl.webp",
           "title": "진주귀걸이를 한 소녀",
-          "meta": "2017"
+          "meta": "2017",
+          "i18n": {
+            "en": {
+              "title": "Girl with a Pearl Earring"
+            },
+            "zh": {
+              "title": "戴珍珠耳环的少女"
+            },
+            "ja": {
+              "title": "真珠の耳飾りの少女"
+            }
+          }
         },
         {
           "img": "assets/sho/kiss.webp",
           "title": "클림트 연인",
-          "meta": "2017"
+          "meta": "2017",
+          "i18n": {
+            "en": {
+              "title": "Klimt · The Lovers"
+            },
+            "zh": {
+              "title": "克里姆特 · 恋人"
+            },
+            "ja": {
+              "title": "クリムト・恋人"
+            }
+          }
         },
         {
           "img": "assets/sho/danae.webp",
           "title": "클림트 다나에",
-          "meta": "2017"
+          "meta": "2017",
+          "i18n": {
+            "en": {
+              "title": "Klimt · Danaë"
+            },
+            "zh": {
+              "title": "克里姆特 · 达那厄"
+            },
+            "ja": {
+              "title": "クリムト・ダナエ"
+            }
+          }
         },
         {
           "img": "assets/sho/butterfly.webp",
@@ -339,7 +991,18 @@
         {
           "img": "assets/sho/yinyang.webp",
           "title": "음과 양",
-          "meta": "2018"
+          "meta": "2018",
+          "i18n": {
+            "en": {
+              "title": "Yin and Yang"
+            },
+            "zh": {
+              "title": "阴与阳"
+            },
+            "ja": {
+              "title": "陰と陽"
+            }
+          }
         },
         {
           "img": "assets/sho/gold.webp",
@@ -366,19 +1029,117 @@
         {
           "title": "백남준·가우디 잇는 미디어아트전 ‘SHO’",
           "src": "뉴스핌 · 2026",
-          "url": "https://www.newspim.com/news/view/20260903000635"
+          "url": "https://www.newspim.com/news/view/20260903000635",
+          "i18n": {
+            "en": {
+              "title": "‘SHO’, a media art show linking Nam June Paik and Gaudí",
+              "src": "Newspim · 2026"
+            },
+            "zh": {
+              "title": "连接白南准与高迪的媒体艺术展《SHO》",
+              "src": "Newspim · 2026"
+            },
+            "ja": {
+              "title": "ナム・ジュン・パイクとガウディをつなぐメディアアート展『SHO』",
+              "src": "ニュースピム · 2026"
+            }
+          }
         },
         {
           "title": "[진로 멘토링] 장승효 “삶 속의 예술 추구”",
           "src": "일요서울 · 2022",
-          "url": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=466015"
+          "url": "https://www.ilyoseoul.co.kr/news/articleView.html?idxno=466015",
+          "i18n": {
+            "en": {
+              "title": "[Career mentoring] SHO Jang: “Pursuing art within life”",
+              "src": "Ilyo Seoul · 2022"
+            },
+            "zh": {
+              "title": "[职业指导] SHO Jang：“追求生活中的艺术”",
+              "src": "日曜首尔 · 2022"
+            },
+            "ja": {
+              "title": "[進路メンタリング] SHO Jang「暮らしの中の芸術を」",
+              "src": "日曜ソウル · 2022"
+            }
+          }
         },
         {
           "title": "콜라쥬플러스 장승효·김용민 작가 인터뷰",
           "src": "LG디스플레이 블로그 · 2017",
-          "url": "https://blog.lgdisplay.com/2017/03/미디어아트-콜라쥬플러스-장승효-김용민-인터뷰-1/"
+          "url": "https://blog.lgdisplay.com/2017/03/미디어아트-콜라쥬플러스-장승효-김용민-인터뷰-1/",
+          "i18n": {
+            "en": {
+              "title": "Interview with Col.l.age+ artists SHO Jang and Kim Yongmin",
+              "src": "LG Display blog · 2017"
+            },
+            "zh": {
+              "title": "Col.l.age+ 艺术家 SHO Jang、Kim Yongmin 访谈",
+              "src": "LG Display 博客 · 2017"
+            },
+            "ja": {
+              "title": "Col.l.age+ の SHO Jang・Kim Yongmin インタビュー",
+              "src": "LG Display ブログ · 2017"
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "SHO Jang",
+          "role": "Multidisciplinary contemporary artist",
+          "line": "An artist who joins countless image fragments into a single body that breathes.",
+          "story": [
+            "SHO Jang pieces together hundreds of photographs and image fragments into a single form. Each piece is small, but joined together they become a body, a building.",
+            "For the artist, every photographic image around him is paint. He finds colour and form in photo fragments and weaves them into collage across painting, sculpture, installation, video and print. Beneath it all lies the idea that people, too, are part of nature.",
+            "He built a world he calls ‘SHO’ (Super Hyper Connected Organism), starting from his own name. Adding SHO to the artists he admires most, Nam June Paik and Gaudí, he brought them back as 《Nam June SHO》 and 《SHOni Gaudí》.",
+            "The more AI takes over the work of sorting and judging, he says, the more people can devote themselves to empathy and connection."
+          ],
+          "bio": [
+            "Founder of Col.l.age+ — collage work spanning painting, sculpture, installation, video and print",
+            "2026 Main invited artist, 〈SHO: Becoming HANA〉 — marking the 20th anniversary of Nam June Paik’s death and the centenary of Gaudí’s death, Hana Art Bank Gallery (Seoul), with DMAF 2026",
+            "2025 Media art exhibition 〈HI vs AI〉",
+            "2022 Solo exhibition 〈STAY〉, Samjung Gallery (Busan)"
+          ],
+          "source": "Artist’s Instagram, press reports (2025–2026)"
+        },
+        "zh": {
+          "name": "SHO Jang",
+          "role": "跨领域当代艺术家",
+          "line": "把无数图像碎片拼接起来，建造一个共同呼吸之身体的艺术家。",
+          "story": [
+            "SHO Jang 把数百张照片和图像碎片拼接成一个形象。每一片都很小，连在一起就成了身体，成了建筑。",
+            "对艺术家来说，身边所有的照片图像都是颜料。他从照片碎片中寻找色彩与形态，跨越绘画、雕塑、装置、影像和版画，编织成拼贴。其底色是“人也是自然的一部分”这一想法。",
+            "他从自己的名字出发，建立了名为“SHO（Super Hyper Connected Organism，超连接有机体）”的世界观。他在最敬仰的艺术家白南准和高迪身上加上 SHO，以《Nam June SHO》和《SHOni Gaudí》重新唤回他们。",
+            "他说，越是 AI 迅速取代区分与判断的时代，人越能把心思放在共情与连接上。"
+          ],
+          "bio": [
+            "Col.l.age+ 创始人——跨越绘画、雕塑、装置、影像、版画的拼贴创作",
+            "2026〈SHO: Becoming HANA〉主邀艺术家——纪念白南准逝世 20 周年、高迪逝世 100 周年，Hana Art Bank 画廊（首尔），DMAF 2026 联动",
+            "2025 参加媒体艺术展〈HI vs AI〉",
+            "2022 个展〈STAY〉，三井画廊（釜山）"
+          ],
+          "source": "艺术家 Instagram、媒体报道（2025–2026）"
+        },
+        "ja": {
+          "name": "SHO Jang",
+          "role": "複合領域の現代美術家",
+          "line": "無数のイメージの断片をつなぎ合わせ、ひとつに息づく体をつくる作家。",
+          "story": [
+            "SHO Jang は数百枚の写真やイメージの断片をつなぎ合わせ、ひとつのかたちをつくります。ひとつひとつは小さくても、つながれば体になり、建築になります。",
+            "作家にとって、身の回りのあらゆる写真イメージが絵の具です。写真の断片から色とかたちを見つけ、絵画・彫刻・インスタレーション・映像・版画を行き来しながらコラージュに編み上げます。その根底には、人も自然の一部だという考えがあります。",
+            "自分の名前から出発した「SHO（Super Hyper Connected Organism、超連結有機体）」という世界観を築きました。最も尊敬する芸術家ナム・ジュン・パイクとガウディに SHO を加え、《Nam June SHO》《SHOni Gaudí》としてよみがえらせました。",
+            "AI が区別や判断を素早く肩代わりする時代ほど、人は共感とつながりにもっと心を注げる、と作家は語ります。"
+          ],
+          "bio": [
+            "Col.l.age+ 設立者 — 絵画・彫刻・インスタレーション・映像・版画を行き来するコラージュ作品",
+            "2026〈SHO: Becoming HANA〉メイン招待作家 — ナム・ジュン・パイク没後20年・ガウディ没後100年記念、ハナアートバンクギャラリー（ソウル）、DMAF 2026 連携",
+            "2025 メディアアート展〈HI vs AI〉参加",
+            "2022 個展〈STAY〉、三井ギャラリー（釜山）"
+          ],
+          "source": "作家 Instagram、報道（2025–2026）"
+        }
+      }
     },
     {
       "id": "shin-yejin",
@@ -410,12 +1171,37 @@
       "links": [
         {
           "label": "작가 웹사이트",
-          "url": "https://www.shinyejin.com/"
+          "url": "https://www.shinyejin.com/",
+          "i18n": {
+            "en": {
+              "label": "Artist website"
+            },
+            "zh": {
+              "label": "艺术家网站"
+            },
+            "ja": {
+              "label": "作家ウェブサイト"
+            }
+          }
         }
       ],
       "quote": {
         "text": "결핍된 두 가지를 서로 뒤섞어 공존과 상생, 새로운 탄생을 만들어보고자 했습니다.",
-        "src": "마음운동장 2인전 인터뷰"
+        "src": "마음운동장 2인전 인터뷰",
+        "i18n": {
+          "en": {
+            "text": "I wanted to mix two things that each lack something, to make coexistence, mutual flourishing and a new birth.",
+            "src": "Mindfulground two-person show interview"
+          },
+          "zh": {
+            "text": "我想把各自有所缺失的两者混在一起，创造共存、共生与新的诞生。",
+            "src": "Mindfulground 双人展采访"
+          },
+          "ja": {
+            "text": "欠けたもの同士を混ぜ合わせ、共存と共生、新しい誕生をつくりたかったのです。",
+            "src": "Mindfulground 二人展インタビュー"
+          }
+        }
       },
       "videos": [],
       "works": [],
@@ -423,19 +1209,120 @@
         {
           "title": "자연과 기계가 마주하는 공간 ‘기이한 하나, 익숙한 둘’",
           "src": "경기일보 · 2025",
-          "url": "https://www.kyeonggi.com/article/20251127580101"
+          "url": "https://www.kyeonggi.com/article/20251127580101",
+          "i18n": {
+            "en": {
+              "title": "Where nature and machine meet: ‘A Strange One, A Familiar Two’",
+              "src": "Kyeonggi Ilbo · 2025"
+            },
+            "zh": {
+              "title": "自然与机器相遇的空间《奇异的一，熟悉的二》",
+              "src": "京畿日报 · 2025"
+            },
+            "ja": {
+              "title": "自然と機械が向き合う空間『奇妙なひとつ、見慣れたふたつ』",
+              "src": "京畿日報 · 2025"
+            }
+          }
         },
         {
           "title": "숭고한 도시생태학 — 상상의 도시/숲 (김성호 평론)",
           "src": "작가 웹사이트 · 2024",
-          "url": "https://www.shinyejin.com/single-post/2024-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EC%9C%A0%EB%A6%AC%EC%83%81%EC%9E%90-%EC%95%84%ED%8A%B8%EC%8A%A4%ED%83%80-%EC%97%B4-%EB%AA%85%EC%9D%98-%EB%82%98%EB%AC%B4-%EA%B0%80%EC%9A%B4%EB%8D%B0-%ED%95%9C-%EC%95%84%EC%9D%B4%EA%B0%80-%EC%9E%88%EC%96%B4%EC%9A%94-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EB%8C%80%EA%B5%AC"
+          "url": "https://www.shinyejin.com/single-post/2024-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EC%9C%A0%EB%A6%AC%EC%83%81%EC%9E%90-%EC%95%84%ED%8A%B8%EC%8A%A4%ED%83%80-%EC%97%B4-%EB%AA%85%EC%9D%98-%EB%82%98%EB%AC%B4-%EA%B0%80%EC%9A%B4%EB%8D%B0-%ED%95%9C-%EC%95%84%EC%9D%B4%EA%B0%80-%EC%9E%88%EC%96%B4%EC%9A%94-%EB%B4%89%EC%82%B0%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80-%EB%8C%80%EA%B5%AC",
+          "i18n": {
+            "en": {
+              "title": "Sublime urban ecology — an imagined city/forest (critique by Kim Sungho)",
+              "src": "Artist’s website · 2024"
+            },
+            "zh": {
+              "title": "崇高的城市生态学——想象的城市/森林（金圣浩 评论）",
+              "src": "艺术家网站 · 2024"
+            },
+            "ja": {
+              "title": "崇高な都市生態学 — 想像の都市／森（キム・ソンホ評論）",
+              "src": "作家ウェブサイト · 2024"
+            }
+          }
         },
         {
           "title": "신예진·박진흥 2인전 ‘자연과 공생, 쉼, 명상을 그리다’",
           "src": "마음운동장",
-          "url": "https://www.mindfulground.co.kr/34/?bmode=view&idx=163405324"
+          "url": "https://www.mindfulground.co.kr/34/?bmode=view&idx=163405324",
+          "i18n": {
+            "en": {
+              "title": "Shin Yejin · Park Jinheung two-person show",
+              "src": "Mindfulground"
+            },
+            "zh": {
+              "title": "Shin Yejin · Park Jinheung 双人展",
+              "src": "Mindfulground"
+            },
+            "ja": {
+              "title": "Shin Yejin・Park Jinheung 二人展",
+              "src": "Mindfulground"
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "Shin Yejin",
+          "role": "Installation artist",
+          "line": "An artist who binds trees and machines into a single body.",
+          "story": [
+            "Shin Yejin starts from memories of the vast nature she saw as a child. For her, nature never stands still — it is a world of countless lives, always moving, never fully knowable.",
+            "In her work, trees seem to chew up and swallow machines, or to lock them inside. Every one of those machines is a part that has stopped after its use ran out. She works mainly with mangrove wood, a tree said to connect water and land.",
+            "Nature pushed out by human society takes in industrial civilisation and comes back to life — by mixing two things that each lack something, she seeks coexistence, mutual flourishing and a new birth.",
+            "The ARTMOS exhibition 《Natural Selection》 grew from this idea: a 3D exhibition newly created by ARTMOS. (In discussion with the artist)"
+          ],
+          "bio": [
+            "2025–2026 Solo exhibition 〈A Strange One, A Familiar Two〉, Lighting Museum (Yangju) — selected for the 14th Philux Light Art open call",
+            "2024 6th solo exhibition 〈Among Ten Trees There Is One Child〉, Bongsan Cultural Center Glass Box–Art Star (Daegu)",
+            "2022 Solo exhibition 〈Non-deterministic Aperiodic Flow〉, Jiwoong Fine Art",
+            "2022 Solo exhibition 〈A Desirable Method of Propagation for Building a Forest Complex〉, Utdari Culture Village (Pyeongtaek)",
+            "Two-person exhibition 〈Painting Coexistence, Rest and Meditation with Nature〉 (Shin Yejin · Park Jinheung), Mindfulground"
+          ],
+          "source": "Artist’s website, exhibition venues, press reports"
+        },
+        "zh": {
+          "name": "Shin Yejin",
+          "role": "装置艺术家",
+          "line": "把树木与机器编织成一个身体的艺术家。",
+          "story": [
+            "Shin Yejin 从童年时望见的广阔自然的记忆出发。对她来说，自然从不静止，而是不断运动、无法完全了解的生命世界。",
+            "作品中的树木，仿佛把机器嚼碎吞下，又仿佛把它们关在里面。那些机器都是用尽了用途、停止运转的零件。她主要使用据说连接水与陆地的红树林木材。",
+            "被人类社会挤出去的自然，接纳工业文明而重获新生——她把各自有所缺失的两者混在一起，想要创造共存、共生与新的诞生。",
+            "ARTMOS 展览《自然选择》由此出发，是 ARTMOS 新创作的 3D 策划展。（正在与艺术家协商）"
+          ],
+          "bio": [
+            "2025–2026 个展〈奇异的一，熟悉的二〉，照明博物馆（杨州）——入选第 14 届 Philux 光艺术公募",
+            "2024 第 6 次个展〈十棵树中有一个孩子〉，凤山文化会馆 玻璃箱—艺术之星（大邱）",
+            "2022 个展〈非决定论的非周期之流〉，Jiwoong Fine Art",
+            "2022 个展〈为营造森林园区的理想增殖法〉，Utdari 文化村（平泽）",
+            "双人展〈描绘与自然的共生、休憩与冥想〉（Shin Yejin · Park Jinheung），Mindfulground"
+          ],
+          "source": "艺术家网站、展览机构、媒体报道"
+        },
+        "ja": {
+          "name": "Shin Yejin",
+          "role": "インスタレーション作家",
+          "line": "木と機械をひとつの体に編み上げる作家。",
+          "story": [
+            "Shin Yejin は、幼いころに見上げた大きな自然の記憶から出発します。作家にとって自然は止まっておらず、絶えず動き続ける、すべては知りえない生命の世界です。",
+            "作品の中の木は、機械をかみ砕いて飲み込んだようにも、閉じ込めてしまったようにも見えます。その機械はどれも役目を終えて止まった部品です。作家は水と陸をつなぐといわれるマングローブの木を主に使います。",
+            "人間社会から追いやられた自然が、産業文明を受け入れてふたたび生き返る姿 — 作家は欠けたもの同士を混ぜ合わせ、共存と共生、新しい誕生をつくろうとします。",
+            "ARTMOS の展示《自然選択》はこの考えから出発し、ARTMOS が新たにつくった 3D 企画展です。（作家と協議中）"
+          ],
+          "bio": [
+            "2025–2026 個展〈奇妙なひとつ、見慣れたふたつ〉、照明博物館（楊州）— 第14回フィルックス・ライトアート公募選定",
+            "2024 第6回個展〈十本の木の中にひとりの子どもがいます〉、鳳山文化会館 ガラスの箱—アートスター（大邱）",
+            "2022 個展〈非決定論的な非周期の流れ〉、Jiwoong Fine Art",
+            "2022 個展〈森林団地造成のための望ましい増殖法〉、ウッタリ文化村（平沢）",
+            "二人展〈自然との共生、休息、瞑想を描く〉（Shin Yejin・Park Jinheung）、Mindfulground"
+          ],
+          "source": "作家ウェブサイト、展示施設、報道"
+        }
+      }
     },
     {
       "id": "jin-kim",
@@ -470,74 +1357,304 @@
       ],
       "quote": {
         "text": "누구나 언제든지 즐길 수 있는 예술이 되어야 하며",
-        "src": "진시영, 조선대 강연"
+        "src": "진시영, 조선대 강연",
+        "i18n": {
+          "en": {
+            "text": "it must become art anyone can enjoy, anytime",
+            "src": "Jin Siyoung, lecture at Chosun University"
+          },
+          "zh": {
+            "text": "它应当成为任何人随时都能享受的艺术",
+            "src": "Jin Siyoung，朝鲜大学讲座"
+          },
+          "ja": {
+            "text": "誰でもいつでも楽しめる芸術にならなければならず",
+            "src": "Jin Siyoung、朝鮮大学校講演"
+          }
+        }
       },
       "videos": [
         {
           "src": "https://drive.google.com/file/d/1IskIt7_532XzkI-EFmp4HIVoULe07rLm/view",
           "title": "《빛쌀》 작품 영상",
           "by": "유리 오브제 위 단채널 영상 프로젝션 · 2026",
-          "kind": "work"
+          "kind": "work",
+          "i18n": {
+            "en": {
+              "title": "《Bitssal》 artwork film",
+              "by": "Single-channel video projected on glass objects · 2026"
+            },
+            "zh": {
+              "title": "《光之米》作品影像",
+              "by": "玻璃物件上的单频道影像投影 · 2026"
+            },
+            "ja": {
+              "title": "《光の米》作品映像",
+              "by": "ガラスのオブジェに投影するシングルチャンネル映像 · 2026"
+            }
+          }
         },
         {
           "src": "https://drive.google.com/file/d/1IhotvWTDYgaouAzXPX6IeqXgYHuP4oK-/view",
           "title": "쌀의 축적과 부족",
           "by": "《빛쌀》 작품 영상",
-          "kind": "work"
+          "kind": "work",
+          "i18n": {
+            "en": {
+              "title": "Accumulation and scarcity of rice",
+              "by": "《Bitssal》 artwork film"
+            },
+            "zh": {
+              "title": "米的累积与匮乏",
+              "by": "《光之米》作品影像"
+            },
+            "ja": {
+              "title": "米の蓄積と欠乏",
+              "by": "《光の米》作品映像"
+            }
+          }
         },
         {
           "src": "https://drive.google.com/file/d/1sOsHOO04lWBDgpbmUepU-k42aVMKaksF/view",
           "title": "입자의 확산과 빛",
           "by": "《빛쌀》 작품 영상",
-          "kind": "work"
+          "kind": "work",
+          "i18n": {
+            "en": {
+              "title": "Diffusion of particles and light",
+              "by": "《Bitssal》 artwork film"
+            },
+            "zh": {
+              "title": "粒子的扩散与光",
+              "by": "《光之米》作品影像"
+            },
+            "ja": {
+              "title": "粒子の拡散と光",
+              "by": "《光の米》作品映像"
+            }
+          }
         },
         {
           "src": "https://youtu.be/0g-o0e1_5DI",
           "title": "광주에 새로운 바람, 미디어아티스트 진시영",
           "by": "전남일보",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "A new wind in Gwangju: media artist Jin Siyoung",
+              "by": "Jeonnam Ilbo"
+            },
+            "zh": {
+              "title": "为光州带来新风的媒体艺术家 Jin Siyoung",
+              "by": "全南日报"
+            },
+            "ja": {
+              "title": "光州に新しい風を — メディアアーティスト Jin Siyoung",
+              "by": "全南日報"
+            }
+          }
         },
         {
           "src": "https://youtu.be/jCKNbTOvpdo",
           "title": "진시영 미디어파사드 공연",
           "by": "2021 광주디자인비엔날레 개막식",
-          "kind": "doc"
+          "kind": "doc",
+          "i18n": {
+            "en": {
+              "title": "Jin Siyoung media façade performance",
+              "by": "Opening of the 2021 Gwangju Design Biennale"
+            },
+            "zh": {
+              "title": "Jin Siyoung 媒体立面演出",
+              "by": "2021 光州设计双年展 开幕式"
+            },
+            "ja": {
+              "title": "Jin Siyoung メディアファサード公演",
+              "by": "2021 光州デザイン・ビエンナーレ開幕式"
+            }
+          }
         }
       ],
       "works": [
         {
           "img": "https://drive.google.com/thumbnail?id=15d1sLu91hipfxO8ddm25u4n7qco7alsc&sz=w900",
           "title": "《빛쌀》 설치 전경",
-          "meta": "2026"
+          "meta": "2026",
+          "i18n": {
+            "en": {
+              "title": "《Bitssal》 installation view"
+            },
+            "zh": {
+              "title": "《光之米》展场实景"
+            },
+            "ja": {
+              "title": "《光の米》展示風景"
+            }
+          }
         },
         {
           "img": "https://drive.google.com/thumbnail?id=1MY-CUpUsRSLZhghj0w4i4Hs9bEIZyedL&sz=w900",
           "title": "《빛쌀》 설치 전경",
-          "meta": "2026"
+          "meta": "2026",
+          "i18n": {
+            "en": {
+              "title": "《Bitssal》 installation view"
+            },
+            "zh": {
+              "title": "《光之米》展场实景"
+            },
+            "ja": {
+              "title": "《光の米》展示風景"
+            }
+          }
         },
         {
           "img": "https://drive.google.com/thumbnail?id=1ngIx4QLpCHLUA4gwIs5opQ3-g_Uvly5F&sz=w900",
           "title": "《빛쌀》 설치 전경",
-          "meta": "2026"
+          "meta": "2026",
+          "i18n": {
+            "en": {
+              "title": "《Bitssal》 installation view"
+            },
+            "zh": {
+              "title": "《光之米》展场实景"
+            },
+            "ja": {
+              "title": "《光の米》展示風景"
+            }
+          }
         }
       ],
       "articles": [
         {
           "title": "진시영: 빛과 소통, 그리고 사람",
           "src": "Korean Artist Project",
-          "url": "http://www.koreanartistproject.com/kor_artist.art?method=artistView&auth_reg_no=52&flag=crit"
+          "url": "http://www.koreanartistproject.com/kor_artist.art?method=artistView&auth_reg_no=52&flag=crit",
+          "i18n": {
+            "en": {
+              "title": "Jin Siyoung: light, communication and people",
+              "src": "Korean Artist Project"
+            },
+            "zh": {
+              "title": "Jin Siyoung：光、沟通与人",
+              "src": "Korean Artist Project"
+            },
+            "ja": {
+              "title": "Jin Siyoung：光とコミュニケーション、そして人",
+              "src": "Korean Artist Project"
+            }
+          }
         },
         {
           "title": "빛을 그리는 작가 진시영 인터뷰",
           "src": "LG디스플레이 블로그 · 2015",
-          "url": "https://blog.lgdisplay.com/2015/04/siyon-jin/"
+          "url": "https://blog.lgdisplay.com/2015/04/siyon-jin/",
+          "i18n": {
+            "en": {
+              "title": "Interview with Jin Siyoung, an artist who paints with light",
+              "src": "LG Display blog · 2015"
+            },
+            "zh": {
+              "title": "用光作画的艺术家 Jin Siyoung 采访",
+              "src": "LG Display 博客 · 2015"
+            },
+            "ja": {
+              "title": "光で描く作家 Jin Siyoung インタビュー",
+              "src": "LG Display ブログ · 2015"
+            }
+          }
         },
         {
           "title": "“미디어아트 통해 광주에 활력 불어넣고 싶어”",
           "src": "전남일보 · 명인·명장",
-          "url": "https://rcef.or.kr/board/boards/member?index=subject&page=1&path=view&searchword=&seq=1284"
+          "url": "https://rcef.or.kr/board/boards/member?index=subject&page=1&path=view&searchword=&seq=1284",
+          "i18n": {
+            "en": {
+              "title": "“I want to bring new energy to Gwangju through media art”",
+              "src": "Jeonnam Ilbo · Masters series"
+            },
+            "zh": {
+              "title": "“想通过媒体艺术为光州注入活力”",
+              "src": "全南日报 · 名人名匠"
+            },
+            "ja": {
+              "title": "「メディアアートで光州に活力を」",
+              "src": "全南日報 · 名人名匠"
+            }
+          }
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "name": "Jin Siyoung · Kim Dongsun",
+          "role": "Co-creators of 《Bitssal》",
+          "line": "Two artists who shine light on a single grain of rice to read one person’s life and memory.",
+          "story": [
+            "《Bitssal》 projects video onto glass objects. It reads a single grain of rice as one person’s life.",
+            "Jin Siyoung is a media artist who works with light. Born in Gwangju, he studied painting and has drawn artificial and natural light with LEDs and video. He has also carried Gwangju’s memories into light, as in the media façade for the 40th anniversary of the May 18 Democratic Uprising.",
+            "According to the artists’ notes, the round glass bowl below catches the falling grains of rice while also holding the tears of the victims and their families.",
+            "The two artists wrote that the rice demanded in Daegu in order to live became, in Gwangju, food shared to keep one another alive."
+          ],
+          "bio": [
+            "Jin Siyoung — Born 1971, Gwangju",
+            "Jin Siyoung — MFA, New Forms, Pratt Institute (USA); PhD in Fine Arts, Chosun University",
+            "Jin Siyoung — 2005–2006 Resident artist, MMCA Changdong Residency",
+            "Jin Siyoung — 2006 Seoul International Media Art Biennale; Gwangju Biennale",
+            "Jin Siyoung — 2011 17th Gwangju Art Award",
+            "Jin Siyoung — 2012 Guest director, Gwangju Media Art Festival; art director, Gwangju UNESCO Media Art Creative Belt project",
+            "Jin Siyoung — 2015 〈Light Club〉, E-Land Space (Seoul)",
+            "Jin Siyoung — 2017 〈Docu-Report & Media Art: Jin Siyoung〉, Bitgoeul Art Space (Gwangju)",
+            "Jin Siyoung — CEO of Sion Media; runs the convergence residency ‘New Forms’"
+          ],
+          "source": "Jin Siyoung · Kim Dongsun, 《Bitssal》 working notes · Korean Artist Project, Gwangju art archives, press reports"
+        },
+        "zh": {
+          "name": "Jin Siyoung · Kim Dongsun",
+          "role": "《光之米》共同创作",
+          "line": "用光照亮一粒米，读出一个人的生命与记忆的两位艺术家。",
+          "story": [
+            "《光之米》是在玻璃物件上投射影像的作品。它把一粒米读作一个人的生命。",
+            "Jin Siyoung 是用光创作的媒体艺术家。他生于光州，学习绘画，用 LED 和影像描绘人造之光与自然之光。他也曾把光州的记忆化为光，例如五一八民主化运动 40 周年的媒体立面作品。",
+            "据创作笔记，下方圆形的玻璃碗既接住落下的米粒，也盛着牺牲者与遗属的眼泪。",
+            "两位艺术家写道：在大邱为活下去而要求的米，在光州成了为彼此活下去而分享的食物。"
+          ],
+          "bio": [
+            "Jin Siyoung — 1971 年生于光州",
+            "Jin Siyoung — 美国普瑞特艺术学院 New Forms 硕士，朝鲜大学 美术学博士",
+            "Jin Siyoung — 2005–2006 国立现代美术馆 仓洞创作工作室 驻留艺术家",
+            "Jin Siyoung — 2006 首尔国际媒体艺术双年展、光州双年展",
+            "Jin Siyoung — 2011 第 17 届光州美术奖",
+            "Jin Siyoung — 2012 光州媒体艺术节 特邀总监，光州 UNESCO 媒体艺术创意带 艺术总监",
+            "Jin Siyoung — 2015〈Light Club〉，E-Land Space（首尔）",
+            "Jin Siyoung — 2017〈纪实报道与媒体艺术：Jin Siyoung 展〉，光州 Bitgoeul Art Space",
+            "Jin Siyoung — Sion Media 代表，运营跨界驻留项目“New Forms”"
+          ],
+          "source": "Jin Siyoung · Kim Dongsun《光之米》创作笔记 · Korean Artist Project、光州美术资料、媒体报道"
+        },
+        "ja": {
+          "name": "Jin Siyoung・Kim Dongsun",
+          "role": "《光の米》共同制作",
+          "line": "一粒の米に光を当て、ひとりの人生と記憶を読み取るふたりの作家。",
+          "story": [
+            "《光の米》は、ガラスのオブジェの上に映像を映す作品です。一粒の米を、ひとりの人生として読み取ります。",
+            "Jin Siyoung は光を扱うメディアアーティストです。光州に生まれて絵画を学び、LED と映像で人工の光と自然の光を描いてきました。5・18民主化運動40周年のメディアファサードのように、光州の記憶を光に移す作品もつくってきました。",
+            "作業ノートによれば、下の丸いガラスの器は、落ちてくる米粒を受け止めると同時に、犠牲者と遺族の涙を湛えています。",
+            "大邱で生きるために求めた米が、光州では互いを生かすために分け合う食べ物になった、とふたりの作家は記しました。"
+          ],
+          "bio": [
+            "Jin Siyoung — 1971年 光州生まれ",
+            "Jin Siyoung — 米国プラット・インスティテュート大学院 New Forms 修士、朝鮮大学校大学院 美術学博士",
+            "Jin Siyoung — 2005–2006 国立現代美術館 倉洞創作スタジオ 入居作家",
+            "Jin Siyoung — 2006 ソウル国際メディアアート・ビエンナーレ、光州ビエンナーレ参加",
+            "Jin Siyoung — 2011 第17回 光州美術賞",
+            "Jin Siyoung — 2012 光州メディアアート・フェスティバル招待ディレクター、光州ユネスコ・メディアアート創意ベルト造成事業 芸術監督",
+            "Jin Siyoung — 2015〈Light Club〉、E-Land Space（ソウル）",
+            "Jin Siyoung — 2017〈ドキュルポ＆メディアアート Jin Siyoung 展〉、ピッコウル・アートスペース（光州）",
+            "Jin Siyoung — シオンメディア代表、融合レジデンス「New Forms」運営"
+          ],
+          "source": "Jin Siyoung・Kim Dongsun《光の米》作業ノート · Korean Artist Project、光州美術資料、報道"
+        }
+      }
     },
     {
       "id": "kim-baneul",
