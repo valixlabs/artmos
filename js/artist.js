@@ -5,7 +5,7 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { talkHTML, mountTalk } from './talk.js?v=1';
+import { talkHTML, mountTalk } from './talk.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -104,37 +104,69 @@ function renderList() {
 }
 
 /* ---------- 작가 한 명 ---------- */
+// 작가 한 명 — 위버스 아티스트 홈처럼: 첫 화면(포스터·이름·함께하기) → 탭(홈·피드·미디어·작품), 탭은 주소 #feed 처럼 남음
+const FOLLOW_KEY = 'valix-artist-follow';
+const follows = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY)) || []; } catch (e) { return []; } };
+const TABS = [['home', '홈'], ['feed', '피드'], ['media', '미디어'], ['works', '작품']];
+let ART = null, SHOP = [];
+
 function renderOne(a) {
+  ART = a;
   document.title = `ARTMOS — ${loc(a, 'name')}`;
   const story = loc(a, 'story') || [], bio = loc(a, 'bio') || [], vids = a.videos || [], works = a.works || [], press = a.articles || [];
   const from = FROM && a.open.find((c) => c.id === FROM);
   const hero = a.open[a.open.length - 1];
   const docs = vids.filter((v) => v.kind !== 'work'), wv = vids.filter((v) => v.kind === 'work');
-  const secs = [['talk', 'TALK'], story.length && ['story', tx('story')], vids.length && ['videos', tx('videos')], works.length && ['pieces', tx('pieces')], bio.length && ['bio', tx('bio')], press.length && ['press', tx('press')], ['shows', tx('works')]].filter(Boolean);
+  const joined = follows().includes(a.id);
   const vidList = (list) => `<div class="ar-vids">${list.map((v) => `<figure class="ar-vid">${videoHTML(v.src, { cls: 'ar-vx', w: 900 })}<figcaption><b>${esc(loc(v, 'title'))}</b>${v.by ? `<span>${esc(v.by)}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
-  $('#ar-main').innerHTML = `
-    <header class="ar-hero">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
-      <div class="ar-hero-in">
-        <p class="ar-kick">${tx('artist')}${a.role ? ' · ' + esc(loc(a, 'role')) : ''}${a.born ? ' · ' + esc(a.born) : ''}</p>
-        <h1 class="ar-name">${esc(loc(a, 'name'))}</h1>${a.en ? `<p class="ar-en">${esc(a.en)}</p>` : ''}
-        ${a.line ? `<p class="ar-line">${esc(loc(a, 'line'))}</p>` : ''}
-      </div></header>
-    <nav class="ar-nav">${secs.map(([k, lab]) => `<button data-go="${k}">${lab}</button>`).join('')}</nav>
-    ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(a.quote.src || '')}</cite></blockquote>` : ''}
-    ${talkHTML()}
-    ${story.length ? `<section class="ar-sec ar-story" id="s-story"><h2>${tx('story')}</h2>${story.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
-    ${vids.length ? `<section class="ar-sec" id="s-videos"><h2>${tx('videos')} <span>${vids.length}</span></h2>
-      ${docs.length ? `<h3 class="ar-h3">${tx('doc')}</h3>${vidList(docs)}` : ''}${wv.length ? `<h3 class="ar-h3">${tx('workVid')}</h3>${vidList(wv)}` : ''}</section>` : ''}
-    ${works.length ? `<section class="ar-sec" id="s-pieces"><h2>${tx('pieces')} <span>${works.length}</span></h2>
-      <div class="ar-gal">${works.map((w, i) => `<button class="ar-pc" data-pc="${i}"><span><img src="${esc(w.img)}" alt="${esc(w.title)}" loading="lazy"></span><b>${esc(w.title)}</b>${w.meta ? `<small>${esc(w.meta)}</small>` : ''}</button>`).join('')}</div></section>` : ''}
-    ${bio.length ? `<section class="ar-sec" id="s-bio"><h2>${tx('bio')}</h2><ul class="ar-bio">${bio.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></section>` : ''}
-    ${press.length ? `<section class="ar-sec" id="s-press"><h2>${tx('press')}</h2><div class="ar-press">${press.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(p.title)}</b><span>${esc(p.src || '')} ↗</span></a>`).join('')}</div></section>` : ''}
-    <section class="ar-sec" id="s-shows"><h2>${tx('works')}</h2><div class="ar-works">${a.open.map((c) => `
+  const shows = `<div class="ar-works">${a.open.map((c) => `
       <button class="ar-work${c.id === FROM ? ' here' : ''}" data-cell="${esc(c.id)}">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
-        <span class="ar-wt"><b>${esc(plainTitle(c))}</b><small>${c.id === FROM ? tx('here') : esc(c.subtitle || '')}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`).join('')}</div></section>
-    ${a.links && a.links.length ? `<section class="ar-sec ar-links"><h2>${tx('links')}</h2>${a.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</section>` : ''}
-    ${a.source ? `<p class="ar-src">${tx('src')}: ${esc(a.source)}</p>` : ''}
-    ${vids.length || press.length ? `<p class="ar-src">${tx('note')}</p>` : ''}
+        <span class="ar-wt"><b>${esc(plainTitle(c))}</b><small>${c.id === FROM ? tx('here') : esc(c.subtitle || '')}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`).join('')}</div>`;
+  const nV = vids.length, nW = works.length;
+  $('#ar-main').innerHTML = `
+    <header class="ar-hero wv">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
+      <div class="ar-hero-in">
+        ${joined ? '<p class="ar-joined">✓ 함께하는 중</p>' : ''}
+        <h1 class="ar-name">${esc(loc(a, 'name'))}</h1>${a.en ? `<p class="ar-en">${esc(a.en)}</p>` : ''}
+        <button class="ar-join${joined ? ' on' : ''}" data-join aria-pressed="${joined}">${joined ? '✓ 함께하는 중' : '+ 함께하기'}</button>
+      </div></header>
+    <nav class="ar-tabs" role="tablist">${TABS.map(([k, lab]) => `<button role="tab" data-tab="${k}">${lab}${k === 'media' && nV ? ` <i>${nV}</i>` : ''}</button>`).join('')}</nav>
+
+    <div class="ar-panel" data-panel="home">
+      ${a.line ? `<p class="ar-line first">${esc(loc(a, 'line'))}</p>` : ''}
+      ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(a.quote.src || '')}</cite></blockquote>` : ''}
+      <section class="ar-sec"><div class="ar-sh"><h2>NOW</h2></div>
+        <div class="ar-now" id="ar-now">
+          <button class="ar-now-c" data-go-tab="feed" data-sub="letter"><small>작가 레터</small><b id="ar-now-letter">불러오는 중…</b><span>피드에서 보기 →</span></button>
+          <button class="ar-now-c" data-go-tab="feed" data-sub="lounge"><small>라운지</small><b id="ar-now-lounge">팬들의 이야기</b><span>함께 이야기하기 →</span></button>
+          ${nV ? `<button class="ar-now-c" data-go-tab="media"><small>미디어</small><b>${esc(loc(vids[0], 'title'))}</b><span>영상 ${nV}개 →</span></button>` : ''}
+          ${nW ? `<button class="ar-now-c img" data-go-tab="works"><img src="${esc(works[0].img)}" alt="" loading="lazy"><small>작품</small><b>${esc(works[0].title)}</b><span>${nW}점 보기 →</span></button>` : ''}
+        </div></section>
+      <section class="ar-sec"><div class="ar-sh"><h2>${tx('works')}</h2></div>${shows}</section>
+      ${story.length ? `<section class="ar-sec ar-story"><div class="ar-sh"><h2>${tx('story')}</h2></div>${story.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
+      ${bio.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('bio')}</h2></div><ul class="ar-bio">${bio.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></section>` : ''}
+      ${press.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('press')}</h2></div><div class="ar-press">${press.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(p.title)}</b><span>${esc(p.src || '')} ↗</span></a>`).join('')}</div></section>` : ''}
+      ${a.links && a.links.length ? `<section class="ar-sec ar-links"><div class="ar-sh"><h2>${tx('links')}</h2></div>${a.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</section>` : ''}
+      ${a.source ? `<p class="ar-src">${tx('src')}: ${esc(a.source)}</p>` : ''}
+      ${nV || press.length ? `<p class="ar-src">${tx('note')}</p>` : ''}
+    </div>
+
+    <div class="ar-panel" data-panel="feed" hidden>${talkHTML()}</div>
+
+    <div class="ar-panel" data-panel="media" hidden>
+      ${nV ? `${docs.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('doc')}</h2><span>${docs.length}</span></div>${vidList(docs)}</section>` : ''}
+        ${wv.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('workVid')}</h2><span>${wv.length}</span></div>${vidList(wv)}</section>` : ''}
+        <p class="ar-src">${tx('note')}</p>`
+        : `<p class="ar-empty">아직 올라온 영상이 없어요.</p>`}
+    </div>
+
+    <div class="ar-panel" data-panel="works" hidden>
+      ${nW ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('pieces')}</h2><span>${nW}</span></div>
+        <div class="ar-grid">${works.map((w, i) => `<button class="ar-pc" data-pc="${i}"><span><img src="${esc(w.img)}" alt="${esc(w.title)}" loading="lazy"></span><b>${esc(w.title)}</b>${w.meta ? `<small>${esc(w.meta)}</small>` : ''}</button>`).join('')}</div></section>` : ''}
+      <section class="ar-sec" id="ar-shop" hidden></section>
+      ${!nW ? `<p class="ar-empty">작품 사진은 전시에서 만나 보세요.</p>${shows}` : ''}
+    </div>
+
     <div class="ar-btns">
       ${from ? `<button class="ar-btn" data-cell="${esc(from.id)}">${tx('back')}</button>` : ''}
       <button class="ar-btn line" data-all>${tx('all')}</button>
@@ -142,9 +174,47 @@ function renderOne(a) {
     </div>
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="닫기">✕</button><img alt=""><p></p></div>`;
   mountVideos($('#ar-main'));
-  mountTalk(a, { toast });
+  mountTalk(a, { toast, onData: nowFill });
   backTo(from);
   window.__works = works;
+  showTab((location.hash || '').slice(1) || 'home', false);
+  loadShop(a);
+}
+
+// 홈 NOW 카드에 최신 레터·라운지 글 한 줄
+function nowFill(d) {
+  const L = $('#ar-now-letter'), G = $('#ar-now-lounge'); if (!L) return;
+  if (d.off) { L.textContent = '작가 톡은 곧 열려요'; G.textContent = '라운지도 함께 열려요'; return; }
+  const l = d.letters && d.letters[0], p = d.posts && d.posts[0];
+  L.textContent = l ? String(l.body).replace(/\{(이름|nick|name)\}/g, d.nick || '당신').slice(0, 60) : '첫 레터를 기다리고 있어요';
+  G.textContent = p ? `${p.nick || ''} · ${String(p.body).slice(0, 50)}` : '첫 이야기를 남겨 주세요';
+}
+
+function showTab(k, push = true) {
+  if (!TABS.some(([x]) => x === k)) k = 'home';
+  document.querySelectorAll('.ar-tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  document.querySelectorAll('.ar-panel').forEach((p) => { p.hidden = p.dataset.panel !== k; });
+  if (k !== 'media') stopVideos();
+  if (push) { try { history.replaceState(null, '', '#' + k); } catch (e) {} }
+  const nav = $('.ar-tabs'); if (nav && push) { const y = nav.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(nav).top) || 0); if (scrollY > y) scrollTo({ top: y }); }
+}
+
+// 소장할 수 있는 작품(컬렉트 data/artworks.json에서 이 작가 전시와 이어진 것)
+function loadShop(a) {
+  fetch('data/artworks.json').then((r) => r.json()).then((d) => {
+    SHOP = (d.works || []).filter((w) => w.cell && (a.cells || []).includes(w.cell) && !w.sample && w.status !== 'hidden');
+    const box = $('#ar-shop'); if (!box || !SHOP.length) return;
+    const price = (w) => w.price_krw ? Number(w.price_krw).toLocaleString('ko-KR') + '원' : '가격 문의';
+    box.innerHTML = `<div class="ar-sh"><h2>소장할 수 있는 작품</h2><span>${SHOP.length}</span></div>
+      <div class="ar-gal">${SHOP.slice(0, 12).map((w) => `<button class="ar-pc shop" data-collect="${esc(w.cell)}"><span><img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy"></span><b>${esc(w.title)}</b><small>${esc(w.status === 'sold' ? '소장됨' : price(w))}</small></button>`).join('')}</div>
+      <button class="ar-btn" data-collect="${esc(SHOP[0].cell)}">${esc(loc(a, 'name'))} 작품 소장하기</button>`;
+    box.hidden = false;
+  }).catch(() => {});
+}
+function goCollect(cell) {
+  stopVideos();
+  if (IN_FRAME && q.get('app')) { try { parent.postMessage({ type: 'artmos:go-tab', tab: 'shop' }, '*'); return; } catch (e) {} }
+  location.href = L('collect.html?cell=' + encodeURIComponent(cell));
 }
 
 function renderNone() {
@@ -188,6 +258,15 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-leave]')) { e.preventDefault(); leave(); return; }
   if (e.target.closest('[data-all]')) { e.preventDefault(); stopVideos(); if (FROM_TAB && IN_FRAME) leave(); else location.href = L('artist.html'); return; }
   if ((b = e.target.closest('[data-sort]'))) { SORT = b.dataset.sort; try { localStorage.setItem('valix-artist-sort', SORT); } catch (er) {} renderList(); return; }
+  if ((b = e.target.closest('[data-tab]'))) { showTab(b.dataset.tab); return; }
+  if ((b = e.target.closest('[data-go-tab]'))) { showTab(b.dataset.goTab); if (b.dataset.sub) { const t = document.querySelector(`[data-tk-tab="${b.dataset.sub}"]`); if (t) t.click(); } return; }
+  if ((b = e.target.closest('[data-collect]'))) { goCollect(b.dataset.collect); return; }
+  if (e.target.closest('[data-join]') && ART) {
+    const f = follows(), on = f.includes(ART.id), nf = on ? f.filter((x) => x !== ART.id) : f.concat(ART.id);
+    try { localStorage.setItem(FOLLOW_KEY, JSON.stringify(nf)); } catch (er) {}
+    const jb = document.querySelector('[data-join]'); jb.classList.toggle('on', !on); jb.setAttribute('aria-pressed', !on); jb.textContent = !on ? '✓ 함께하는 중' : '+ 함께하기';
+    toast(!on ? `${loc(ART, 'name')} 작가와 함께해요` : '함께하기를 그만뒀어요'); return;
+  }
   if ((b = e.target.closest('[data-go]'))) { const el = document.getElementById('s-' + b.dataset.go); if (el) { const y = el.getBoundingClientRect().top + scrollY - 110; scrollTo({ top: y, behavior: 'smooth' }); } return; }
   if ((b = e.target.closest('[data-pc]'))) { lightbox(Number(b.dataset.pc)); return; }
   const lb = $('#ar-lb');

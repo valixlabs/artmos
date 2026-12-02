@@ -47,12 +47,12 @@ async function makeClient() {
 }
 
 export function talkHTML() {
-  return `<section class="ar-sec ar-talk" id="s-talk"><h2>TALK <span class="tk-live">작가와 이야기</span></h2>
+  return `<section class="ar-sec ar-talk" id="s-talk">
     <div class="tk-tabs"><button class="on" data-tk-tab="letter">작가 레터</button><button data-tk-tab="lounge">라운지</button></div>
     <div class="tk-body" id="tk-body"><p class="tk-wait">불러오는 중…</p></div></section>`;
 }
 
-export function mountTalk(artist, { toast = () => {} } = {}) {
+export function mountTalk(artist, { toast = () => {}, onData = () => {} } = {}) {
   const box = document.getElementById('tk-body'); if (!box) return;
   const S = { tab: 'letter', sb: null, uid: null, nick: '', isArtist: false, letters: [], replies: [], posts: [], hearts: new Set(), sort: 'new', replyTo: null, off: false, busy: false };
   const aName = artist.name;
@@ -89,6 +89,7 @@ export function mountTalk(artist, { toast = () => {} } = {}) {
   }
 
   function draw() {
+    try { onData({ off: S.off, letters: S.letters, posts: S.posts, nick: S.nick, isArtist: S.isArtist }); } catch (e) {}
     if (S.off) { box.innerHTML = `<div class="tk-soon"><b>작가 톡은 곧 열려요</b><p>${esc(aName)} 작가와 직접 이야기하는 창구를 준비하고 있어요.</p></div>`; return; }
     const keep = box.querySelector('textarea'); const kept = keep ? { id: keep.id, v: keep.value } : null;
     box.innerHTML = S.tab === 'letter' ? letterView() : loungeView();

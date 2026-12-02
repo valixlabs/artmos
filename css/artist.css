@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; }
 .ar-sp { width: 40px; }
 
 .ar-main { max-width: 680px; margin: 0 auto; padding: 0 0 calc(80px + env(safe-area-inset-bottom)); }
-.ar-main > :not(.ar-hero):not(.ar-nav):not(.ar-lb) { margin-left: 22px; margin-right: 22px; }
+.ar-main > :not(.ar-hero):not(.ar-nav):not(.ar-tabs):not(.ar-lb) { margin-left: 22px; margin-right: 22px; }
 .ar-main > .ar-kick:first-child { margin-top: 34px; }
 .ar-kick { font-size: 12px; letter-spacing: .14em; color: rgba(255,255,255,.6); margin: 0 0 10px; }
 .ar-name { font-size: 40px; line-height: 1.2; font-weight: 800; margin: 0; }
@@ -153,3 +153,36 @@ button { font: inherit; color: inherit; }
 .tk-p .tk-heart.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
 .ar-toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 60; padding: 11px 18px; border-radius: 999px; background: #fff; color: #000; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 90vw; text-align: center; }
 .ar-toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* 위버스 아티스트 홈처럼 (2026-12-02): 첫 화면 → 탭(홈·피드·미디어·작품) */
+.ar-hero.wv { min-height: 64svh; align-items: flex-end; text-align: center; }
+.ar-hero.wv .ar-hero-bg { filter: grayscale(.15) brightness(.62); }
+.ar-hero.wv::after { background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,.55) 70%, #000 100%); }
+.ar-hero.wv .ar-hero-in { padding: 0 22px 22px; display: flex; flex-direction: column; align-items: center; }
+.ar-hero.wv .ar-name { font-size: 44px; letter-spacing: -.01em; }
+.ar-joined { margin: 0 0 6px; font-size: 13px; color: rgba(255,255,255,.85); }
+.ar-join { margin-top: 16px; padding: 10px 22px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); background: rgba(0,0,0,.35); font-size: 15px; font-weight: 700; cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ar-join.on { background: #fff; color: #000; border-color: #fff; }
+.ar-tabs { position: sticky; top: calc(var(--sat) + 65px); z-index: 10; display: flex; background: #000; border-bottom: 1px solid rgba(255,255,255,.14); }
+.ar-tabs button { flex: 1; padding: 15px 4px 13px; border: 0; background: none; font-size: 15px; font-weight: 600; color: rgba(255,255,255,.5); border-bottom: 2px solid transparent; cursor: pointer; }
+.ar-tabs button.on { color: #fff; border-bottom-color: #fff; font-weight: 800; }
+.ar-tabs button i { font-style: normal; font-size: 11px; opacity: .7; }
+
+.ar-panel[hidden] { display: none; }
+.ar-line.first { border-top: 0; padding-top: 0; margin-top: 26px; }
+.ar-sh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
+.ar-sh h2 { margin: 0 !important; font-size: 18px !important; letter-spacing: 0 !important; color: #fff !important; font-weight: 800 !important; }
+.ar-sh span { font-size: 13px; color: rgba(255,255,255,.5); }
+.ar-now { display: flex; gap: 10px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ar-now::-webkit-scrollbar { display: none; }
+.ar-now-c { flex: none; width: 70%; max-width: 280px; min-height: 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; border: 1px solid rgba(255,255,255,.2); background: #0e0e0e; text-align: left; cursor: pointer; position: relative; overflow: hidden; }
+.ar-now-c small { font-size: 12px; letter-spacing: .08em; color: rgba(255,255,255,.55); }
+.ar-now-c b { font-size: 16px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.ar-now-c span { margin-top: auto; font-size: 13px; color: rgba(255,255,255,.7); }
+.ar-now-c.img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .38; }
+.ar-now-c.img > :not(img) { position: relative; }
+.ar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ar-grid .ar-pc { width: auto; max-width: none; }
+.ar-pc.shop small { color: #fff; font-weight: 600; }
+#ar-shop .ar-btn { margin-top: 16px; }
+.ar-panel .ar-empty { margin: 34px 0 18px; }
