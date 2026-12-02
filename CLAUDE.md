@@ -146,4 +146,4 @@
 - `artist.html` + `js/artist.js` + `css/artist.css`: `artist.html?id=작가ID`는 작가 한 명(한 줄 소개 → 작가 이야기 → 약력 → ARTMOS에서 만나는 전시 → 더 알아보기·출처), id 없으면 작가 목록. 흑백. 앱 안(전시 틀)에서도 그대로 열림 — 다른 전시는 `artmos:open-exhibit`, 나가기는 `artmos:close-exhibit`, 온 전시로는 history.back.
 - 데이터 `data/artists.json`: `cells`에 적힌 전시가 하나라도 열려 있고(`data/remote.json` closed 제외) 이야기나 약력이 있어야 보임. `bio`가 비면 약력 칸을 숨김. `check`는 작가 확인 전 메모(화면에 안 나옴). 외국어는 `en`/`zh`/`ja` 객체가 없으면 한국어.
 - 전시 끝 카드 `js/artist-card.js`: 전시 html에 `<script type="module" src="js/artist-card.js?v=1" data-cell="셀ID">` 한 줄 → '전시 행성 나가기' 버튼(`.ml-exit`·`.hl-exit`·`.btn.sho-exit`·`.btn.co-exit`·`.bs-back`, 새 전시는 `data-artist-slot`) 바로 위에 '이 전시를 만든 작가' 카드. 지금 c005·c008·c009·c010·c011.
-- 약력 상태: 김규진(도록) 있음, 권지안(언론 보도로 정리 — 작가 확인 필요), 장승효·신예진·진시영·김동선은 비어 있음(작가에게 받기). 신예진은 계약 전이라 이야기도 작가 확인 필요.
+- 약력 상태(2026-12-02 공개 자료로 채움): 김규진(도록), 권지안·장승효·신예진·진시영(언론·기관·작가 사이트 — 작가 확인 필요), 김동선은 같은 분인지 확인 전이라 비움. 각 작가의 `check` 참고. 신예진은 계약 전이라 이야기도 작가 확인 필요.
