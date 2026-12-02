@@ -237,13 +237,13 @@ let orgRot=0,orgVel=.08,orgDone=false;
 const kalMat=new THREE.ShaderMaterial({uniforms:{map:{value:M('bloom').still},uT:{value:0},uAmt:{value:.3},uAsp:{value:innerWidth/innerHeight},uSeg:{value:8},uZoom:{value:1.1}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.9999,1.);}',
   fragmentShader:`uniform sampler2D map;uniform float uT,uAmt,uAsp,uSeg,uZoom;varying vec2 vUv;
-  void main(){vec2 p=(vUv-.5)*vec2(uAsp,1.);float r=length(p);float a=atan(p.y,p.x)+uT*.06;float s=6.2831853/uSeg;a=mod(a,s);a=abs(a-s*.5);
-    vec2 q=vec2(cos(a),sin(a))*r*uZoom+vec2(.5)+vec2(sin(uT*.07),cos(uT*.05))*.12;q=abs(mod(q,2.)-1.);
+  void main(){vec2 p=(vUv-.5)*vec2(uAsp,1.);float r=length(p);float a=atan(p.y,p.x)+uT*.012;float s=6.2831853/uSeg;a=mod(a,s);a=abs(a-s*.5);
+    vec2 q=vec2(cos(a),sin(a))*r*uZoom+vec2(.5,.47);q=abs(mod(q,2.)-1.);
     vec3 c=texture2D(map,q).rgb;float v=smoothstep(1.25,.05,r);gl_FragColor=vec4(c*uAmt*(.35+.65*v),1.);
     #include <colorspace_fragment>
   }`,depthTest:false,depthWrite:false});
 const kal=new THREE.Mesh(new THREE.PlaneGeometry(2,2),kalMat);kal.frustumCulled=false;kal.renderOrder=-10;scene.add(kal);
-const KAL_BASE=[.42,.26,.14,.32,.3,.24,.26,.42],KAL_SEG=[6,8,10,12,6,8,6,12];
+const KAL_BASE=[.34,.22,.12,.26,.24,.2,.22,.34],KAL_SEG=[6,8,10,12,6,8,6,12];
 let kalBoost=0,kalSpin=0,kalT=0,kalOver=null,kalOverT=0,lastNet='nouveau2',lastRub='kiss',rubSpeed=0;
 function kalId(){if(dive)return dive.id;if(kalOver&&kalOverT>0)return kalOver;
   return ['bloom',CH1[tvs[0].ch],'arch',lastNet,lastRub,OH_IDS[ohFront],night>.5?'moon':'sun','gold'][ch]||'bloom';}
@@ -254,7 +254,7 @@ for(let i=0;i<CF_N;i++){cfP[i*3+2]=-50;cfV.push({x:0,y:0,l:0});}
 cfG.setAttribute('position',new THREE.BufferAttribute(cfP,3));cfG.setAttribute('color',new THREE.BufferAttribute(cfC,3));
 const confetti=new THREE.Points(cfG,new THREE.PointsMaterial({size:.13,map:flowers.material.map,vertexColors:true,transparent:true,depthTest:false,depthWrite:false,alphaTest:.05,fog:false}));
 confetti.frustumCulled=false;confetti.renderOrder=20;camera.add(confetti);let cfI=0;
-function burst(id,k=1){kalBoost=Math.max(kalBoost,1.1*k);kalSpin=4*k;kalOver=id;kalOverT=4;
+function burst(id,k=1){kalBoost=Math.max(kalBoost,1.1*k);kalSpin=1.2*k;kalOver=id;kalOverT=4;
   const n=Math.round(420*k);for(let j=0;j<n;j++){const i=cfI++%CF_N;const a=rnd(0,Math.PI*2),sp=rnd(.6,3.2)*k;
     cfV[i]={x:Math.cos(a)*sp,y:Math.sin(a)*sp+rnd(.2,1.2),l:rnd(1.6,3.2)};cfP[i*3]=rnd(-.15,.15);cfP[i*3+1]=rnd(-.15,.15);cfP[i*3+2]=-3;
     const c=new THREE.Color().setHSL(rnd(0,1),.9,rnd(.55,.7));cfC[i*3]=c.r;cfC[i*3+1]=c.g;cfC[i*3+2]=c.b;}
@@ -270,7 +270,7 @@ paints.forEach(p=>{const s=p.userData.cv.geometry.parameters.width;divable(p.use
 ohPanels.forEach((m,i)=>divable(m,OH_IDS[i],m.geometry.parameters.width,m.geometry.parameters.height,5));
 divable(moonM,'moon',4.6,4.6,6);divable(sunM,'sun',4.6,4.6,6);
 let dive=null,diveY=0;
-function startDive(e){dive=e;diveY=scrollY;document.body.classList.add('diving');snd.dive(true);kalBoost=Math.max(kalBoost,.8);kalSpin=3;updateWant();
+function startDive(e){dive=e;diveY=scrollY;document.body.classList.add('diving');snd.dive(true);kalBoost=Math.max(kalBoost,.5);kalSpin=.8;updateWant();
   sayNow(TITLE[e.id]||'');if(e.id){woke.add(e.id);}}
 function endDive(){if(!dive)return;dive=null;document.body.classList.remove('diving');snd.dive(false);updateWant();}
 function diveGoal(){const m=dive.mesh;const P=m.getWorldPosition(V(0,0,0));let N;
@@ -289,7 +289,7 @@ measure();addEventListener('load',measure);
 addEventListener('resize',()=>{measure();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 function readScroll(){const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
   const [top,h]=secTop[k]||[0,1];chP=clamp((mid-top)/h,0,1);
-  if(k!==ch){ch=k;document.body.dataset.ch=ch;holdCell=holdFly=false;selNode=null;tempLine.visible=false;if(dive)endDive();updateWant();snd.chapter(ch);kalBoost=Math.max(kalBoost,.55);kalSpin=2;}}
+  if(k!==ch){ch=k;document.body.dataset.ch=ch;holdCell=holdFly=false;selNode=null;tempLine.visible=false;if(dive)endDive();updateWant();snd.chapter(ch);kalBoost=Math.max(kalBoost,.35);kalSpin=.8;}}
 // 지금 장에 필요한 영상만 재생
 function chapterIds(k){switch(k){case 0:return born>.3?KID_IDS.slice(0,0):[];case 1:return [...new Set(tvs.map(o=>CH1[o.ch]))];case 2:return ['tunnel','gaudi','spire','arch'];
   case 3:{const on=nodes.filter(n=>n.userData.lit>0||links.some(l=>l.a===n.userData.i||l.b===n.userData.i)).map(n=>n.userData.id);return on.slice(-6);}
@@ -394,7 +394,7 @@ const clock=new THREE.Clock();const tmp=V(0,0,0);
 function frame(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   readScroll();
-  tX+=((IS_MOBILE?sensor.tiltX:0)-tX)*.08;tY+=((IS_MOBILE?sensor.tiltY:0)-tY)*.08;
+  {const dz=v=>Math.abs(v)<.06?0:v-Math.sign(v)*.06;const k=1-Math.exp(-dt*2);tX+=((IS_MOBILE?dz(sensor.tiltX):0)*.6-tX)*k;tY+=((IS_MOBILE?dz(sensor.tiltY):0)*.6-tY)*k;}
   if(performance.now()-lastTouch>3500&&!mode)theta+=dt*.06;
   // 0 세포
   if(ch===0||born>0){
@@ -416,7 +416,7 @@ function frame(){
   if(!synced&&tvs.every(o=>o.ch===tvs[0].ch)){synced=true;snd.win();burst(CH1[tvs[0].ch],1);showCaption('하나의 몸','일곱 대의 TV가 같은 꿈을 꿔요.<br>머리도 가슴도 팔다리도 하나의 채널로 이어졌어요.');}
   else if(synced&&!tvs.every(o=>o.ch===tvs[0].ch))synced=false;
   // 2 터널
-  if(ch===2){const push=(holdFly?1:0)+(IS_MOBILE?clamp((tY-.12)*2,0,1):0);flyV+=(push*7-flyV)*dt*1.5;
+  if(ch===2){const push=(holdFly?1:0)+(IS_MOBILE?clamp((tY-.06)*3,0,1):0);flyV+=(push*7-flyV)*dt*1.5;
     flyZ=Math.max(flyZ+flyV*dt,chP*32);if(flyZ>TUN_L-16){flyZ=TUN_L-16;if(!arrived){arrived=true;snd.win();burst('gaudi',1);showCaption('빛의 신전','조각 하나하나가 모여 다시 지어진 사그라다 파밀리아.<br>가우디와 SHO가 하나가 되는 곳이에요.');}}}
   tunnel.rotation.y=t*.05;arches.forEach((a,i)=>{a.material.emissiveIntensity=1+Math.sin(t*3-i*.7+flyZ*.3)*.6;});
   // 3 신경망
@@ -440,7 +440,7 @@ function frame(){
       let target=(sensor.heading-headRef)*Math.PI/180;ohRot+=(((target-ohRot+Math.PI*3)%(Math.PI*2))-Math.PI)*dt*3;}
     else if(mode!=='oh'){ohRot+=ohVel*dt;ohVel*=Math.pow(.3,dt);}}
   ohRing.rotation.y=-ohRot;ohCore.rotation.x+=dt*.4;ohCore.rotation.y+=dt*.6;
-  {const f=((Math.round(ohRot/(Math.PI*2/OH_N))%OH_N)+OH_N)%OH_N;if(f!==ohFront){ohFront=f;ohSeen.add(f);if(ch===5){snd.element(f);kalBoost=Math.max(kalBoost,.6);kalSpin=2;updateWant();}
+  {const f=((Math.round(ohRot/(Math.PI*2/OH_N))%OH_N)+OH_N)%OH_N;if(f!==ohFront){ohFront=f;ohSeen.add(f);if(ch===5){snd.element(f);kalBoost=Math.max(kalBoost,.4);kalSpin=.6;updateWant();}
     if(!ohDone&&ohSeen.size===OH_N){ohDone=true;snd.win();burst('yinyang',1);showCaption('오행 · 음과 양','쇠와 흙, 음과 양.<br>서로 다른 기운이 돌고 돌며 하나로 이어져요.');}}
     ohPanels.forEach((p,i)=>{const on=i===ohFront;p.material.color.setScalar(on?1:.35);p.scale.setScalar(1+(on?.06:0));});}
   // 6 해와 달
@@ -462,8 +462,8 @@ function frame(){
   if(ch===2){const ai=Math.floor((flyZ+2)/5.6);if(ai!==lastArch){lastArch=ai;if(ai>0)snd.arch(ai);}}
   // 만화경 배경(박자에 맞춰 숨 쉼)
   {const pu=snd.pulse();kalBoost=Math.max(0,kalBoost-dt*.35);kalSpin=Math.max(0,kalSpin-dt*1.2);kalOverT-=dt;kalT+=dt*(1+kalSpin);
-    const base=dive?.55:KAL_BASE[ch]||.3;kalMat.uniforms.uAmt.value=Math.min(1.15,base+kalBoost+pu*.07);kalMat.uniforms.uT.value=kalT;
-    kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1-pu*.05-kalBoost*.15;kalMat.uniforms.map.value=texOf(kalId());
+    const base=dive?.55:KAL_BASE[ch]||.3;kalMat.uniforms.uAmt.value=Math.min(1,base+kalBoost+pu*.02);kalMat.uniforms.uT.value=kalT;
+    kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1;kalMat.uniforms.map.value=M(kalId()).still;
     kalMat.uniforms.uAsp.value=camera.aspect;}
   stepConfetti(dt);rubSpeed=Math.max(0,rubSpeed-dt*3);
   if(dive){dive.mesh.material.color&&dive.mesh.material.color.setScalar(1);if(Math.abs(scrollY-diveY)>80)endDive();}
