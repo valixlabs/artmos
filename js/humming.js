@@ -2,8 +2,8 @@
 // 세로 스크롤 한 줄, 장마다 작품 한두 점과 체험 하나. 작품 사진 자체는 고치지 않고 위에 덮인 층(빛·꽃잎·선·안개)만 움직입니다.
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=7';
 import { voice, startVoice } from './humming-voice.js?v=3';
-import { snd } from './humming-sound.js?v=1';
-import * as G3 from './humming-3d.js?v=4';
+import { snd } from './humming-sound.js?v=2';
+import * as G3 from './humming-3d.js?v=6';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -94,13 +94,86 @@ function art(c, id, r, a = 1, o = {}) {
   if (a <= 0.003) return;
   // 손끝(PC는 마우스) 자리의 소스가 들림 — 모든 장 공통
   const pr = c.ptr, push = pr && c.ps > 0.01 ? [(pr.x - r.x) / r.w, 1 - (pr.y - r.y) / r.h, c.ps] : null;
-  if (G3.G.ok && G3.show(id, { x: r.x, y: r.y + (c.top || 0), w: r.w, h: r.h }, Object.assign({ a, dim: c.artA * (o.dim2 ?? 1), tx: TX * (o.tk ?? 1), ty: TY * (o.tk ?? 1), push, sep: c.sep0 || 0 }, o))) return;
+  if (G3.G.ok && G3.show(id, { x: r.x, y: r.y + (c.top || 0), w: r.w, h: r.h }, Object.assign({ a, dim: c.artA * (o.dim2 ?? 1), tx: TX * (o.tk ?? 1), ty: TY * (o.tk ?? 1), push, sep: c.sep0 || 0, pieces: piecesOut(id) }, o))) return;
   const x = c.x; shadowFrame(x, r); drawImg(x, img(id), r, a * c.artA * (o.dim2 ?? 1));
 }
 function particles(x, list, dt, draw) {
   for (let i = list.length - 1; i >= 0; i--) { const p = list[i]; p.t += dt; if (p.t > p.life) { list.splice(i, 1); continue; } draw(p); }
 }
 const inR = (r, px, py, pad = 0) => px >= r.x - pad && px <= r.x + r.w + pad && py >= r.y - pad && py <= r.y + r.h + pad;
+
+// ── 작품 속 꽃 한 송이씩(2026-12-02 소유자: 파티클 대신 작품 안에 있는 것을 쓰기)
+// 꽃 번호는 tools/humming-model/pieces.py가 매김(앞 층에서 붙어 있는 꽃 덩어리). 한 송이를 집거나 날리거나 피우면 그 꽃만 그림에서 빠져나와 움직이고,
+// 떠난 자리는 밑칠처럼 비어 보였다가 꽃이 돌아오면 다시 채워짐.
+const PK = {}; // 작품 id → { 꽃 번호 → 상태 }
+const pk = (wid) => PK[wid] || (PK[wid] = {});
+const uvOf = (r, px, py) => [(px - r.x) / r.w, (py - r.y) / r.h];
+function piece(wid, i) { const m = pk(wid); return m[i] || (m[i] = { i, dx: 0, dy: 0, z: 0, s: 1, rot: 0, glow: 0, vx: 0, vy: 0, vr: 0, mode: 'home', t: 0, b: 0 }); }
+function piecesOut(wid) {
+  const m = PK[wid]; if (!m) return [];
+  const out = [];
+  for (const k in m) { const q = m[k]; out.push({ i: q.i, dx: q.dx, dy: q.dy, z: q.z, s: q.s, rot: q.rot, ry: q.ry || 0, glow: q.glow, hole: q.mode === 'bloom' ? q.b * 0.2 : Math.min(1, Math.hypot(q.dx, q.dy) * 7 + q.z * 1.4 + (q.mode === 'held' ? 0.4 : 0)) }); }
+  return out;
+}
+// 매 프레임 꽃 움직임: held(손에 들림) · fly(날아감) · rise(피어오름) · bloom(피어남, b로) · home(제자리로)
+function stepPieces(wid, dt, o = {}) {
+  const m = PK[wid]; if (!m) return;
+  for (const k in m) {
+    const q = m[k]; q.t += dt;
+    if (q.mode === 'held') { q.z += (0.32 - q.z) * Math.min(1, dt * 10); q.s += (1.35 - q.s) * Math.min(1, dt * 10); q.rot += (q.vx * 0.6 - q.rot) * Math.min(1, dt * 6); q.glow += (0.15 - q.glow) * dt * 4; continue; }
+    if (q.mode === 'fly') {
+      q.vx += (o.wind || 0) * 0.9 * dt; q.vy += (o.lift ?? -0.05) * dt; q.vx *= Math.pow(0.55, dt); q.vy *= Math.pow(0.55, dt);
+      q.dx += q.vx * dt; q.dy += q.vy * dt; q.rot += q.vr * dt; q.vr *= Math.pow(0.6, dt); q.ry = Math.sin(q.t * 5 + q.i) * 0.6;
+      q.z += ((q.zt ?? 0.4) - q.z) * Math.min(1, dt * 3); q.s += (1.15 - q.s) * dt * 3;
+      if (q.t > (q.life || 2)) { q.mode = 'home'; q.t = 0; }
+      continue;
+    }
+    if (q.mode === 'rise') {
+      q.dy -= dt * 0.025; q.dx += Math.sin(q.t * 1.7 + q.i) * dt * 0.012; q.z += (0.5 - q.z) * dt * 1.2; q.s += (1.25 - q.s) * dt * 2; q.rot = Math.sin(q.t * 1.3 + q.i) * 0.25; q.glow += (0.35 - q.glow) * dt * 2;
+      if (q.t > (q.life || 2.8)) { q.mode = 'home'; q.t = 0; }
+      continue;
+    }
+    if (q.mode === 'bloom') { // 피어남: b(0~1)만큼 커지고 떠오르고 빛남
+      const b = q.b; q.s = 1 + b * 0.8; q.z = b * 0.32; q.glow = b * 0.55; q.rot = Math.sin(q.t * 2 + q.i) * 0.07 * b; q.dx = 0; q.dy = -b * 0.006;
+      if (b < 0.005) delete m[k];
+      continue;
+    }
+    // home: 제자리로 부드럽게 돌아와 다시 그림에 붙음
+    const f = Math.min(1, dt * 4.5);
+    q.dx -= q.dx * f; q.dy -= q.dy * f; q.z -= q.z * f; q.s += (1 - q.s) * f; q.rot -= q.rot * f; q.glow -= q.glow * f; q.ry = (q.ry || 0) * (1 - f);
+    if (Math.abs(q.dx) + Math.abs(q.dy) + q.z + Math.abs(q.s - 1) + Math.abs(q.rot) < 0.004) delete m[k];
+  }
+}
+// 손끝으로 꽃 집기 — 집었으면 true
+function pickDown(c, wid, px, py) {
+  if (!G3.G.ok || !c.r) return false;
+  const [u, v] = uvOf(c.r, px, py), i = G3.pieceAt(wid, u, v); if (!i) return false;
+  const q = piece(wid, i); q.mode = 'held'; q.t = 0; q.g = [u - q.dx, v - q.dy]; q.vx = q.vy = 0; q.hist = [];
+  c.held = { wid, q }; snd.pluck ? snd.pluck() : snd.drop(); sensor.vibrate(12);
+  return true;
+}
+function pickMove(c, px, py) {
+  const h = c.held; if (!h || !c.r) return;
+  const [u, v] = uvOf(c.r, px, py), q = h.q, now = performance.now();
+  q.dx = u - q.g[0]; q.dy = v - q.g[1];
+  (q.hist = q.hist || []).push([now, q.dx, q.dy]); while (q.hist.length > 2 && now - q.hist[0][0] > 160) q.hist.shift(); // 놓기 직전 0.12초의 빠르기로 던짐
+  const h0 = q.hist[0], dts = Math.max(0.016, (now - h0[0]) / 1000); q.vx = (q.dx - h0[1]) / dts; q.vy = (q.dy - h0[2]) / dts;
+}
+function pickUp(c, life = 2.2) {
+  const h = c.held; if (!h) return null; c.held = null;
+  const q = h.q, now = performance.now(); if (q.hist && q.hist.length && now - q.hist[q.hist.length - 1][0] > 320) q.vx = q.vy = 0; // 멈췄다 놓으면 그냥 내려놓음
+  const sp = Math.hypot(q.vx, q.vy);
+  if (sp > 0.18) { q.mode = 'fly'; q.t = 0; q.life = life; q.vr = (Math.random() - 0.5) * 8; q.zt = 0.45; } else { q.mode = 'home'; q.t = 0; }
+  return q;
+}
+// 그림의 꽃 몇 송이를 바람에 날림
+function blowPieces(wid, n, dir, r) {
+  const L = G3.pieceList(wid); if (!L.length) return;
+  for (let k = 0; k < n; k++) {
+    const p = L[Math.floor(Math.random() * L.length)], q = piece(wid, p.i); if (q.mode === 'held') continue;
+    q.mode = 'fly'; q.t = 0; q.life = rnd(1.4, 2.6); q.vx = dir * rnd(0.25, 0.6); q.vy = rnd(-0.25, 0.05); q.vr = rnd(-6, 6); q.zt = rnd(0.25, 0.6);
+  }
+}
 
 // ── 1. 블루, 지친 날 — #01: 어두운 파랑 막에 금이 가 있고, 문지르면 틈이 열려 그림이 드러남
 def({
@@ -151,8 +224,8 @@ def({
 def({
   k: 'garden', works: ['hl-monet'], title: '정원을 걷다',
   story: ['2018년, 환경을 바꾸려 떠난 유럽 여행.', '우연히 프랑스 지베르니, 모네의 정원에 닿았습니다. 그림으로만 보던 곳이었습니다.'],
-  hint: '몸을 돌리거나 좌우로 기울여 연못을 따라 걸어요 · 수면을 톡', hintPc: '끌어서 연못을 따라 걸어요 · 수면을 눌러 물결을',
-  setup(c) { c.pan = 0; c.v = 0; c.rip = []; c.seen = new Array(24).fill(0); c.h0 = null; c.done = false; },
+  hint: '꾹 누르고 있으면 그림 속으로 걸어 들어가요 · 몸을 돌리거나 기울여 연못을 따라 걸어요 · 수면을 톡', hintPc: '꾹 누르고 있으면 그림 속으로 들어가요 · 끌어서 연못을 따라 걸어요 · 수면을 톡',
+  setup(c) { c.pan = 0; c.v = 0; c.rip = []; c.seen = new Array(24).fill(0); c.h0 = null; c.done = false; c.dive = 0; c.inside = 0; },
   frame(c, dt) {
     const x = c.x, im = img('hl-monet'); if (!im._ok) return;
     const box = artBox(c), ratio = im.naturalWidth / im.naturalHeight;
@@ -166,7 +239,16 @@ def({
     }
     c.pan = clamp(c.pan + c.v * dt, 0, range); c.v *= Math.pow(0.04, dt);
     const r = { x: range ? -c.pan : (c.W - w) / 2, y: box.y + (box.h - h) / 2, w, h }; c.r = r;
-    art(c, 'hl-monet', r, 1, { panels: 3, tk: 0.35, wave: Math.min(0.8, 0.12 + c.rip.length * 0.3), sep: [0.32, 0.18, 0.04], lwave: [0.15, 0.45, 1.3] }); // 수련·꽃은 물 위에 떠 있고 물만 출렁
+    // 그림 속으로: 꾹 누르면 들어가고(0.9초), 떼면 천천히 나옴. 들어가면 수련 한 송이 한 송이가 물 위로 떠올라 출렁이고, 기울이면 사이로 보임
+    const want = c.play && c.hold && performance.now() - c.hold.t0 > 260 && c.hold.moved < 14 ? 1 : c.hold && c.dive > 0.2 ? 1 : 0;
+    c.dive += (want - c.dive) * Math.min(1, dt * (want ? 1.4 : 1.1));
+    if (c.dive > 0.5) c.inside += dt;
+    const dv = c.dive, fu = clamp((c.W / 2 - r.x) / r.w), fv = c.hold ? clamp((c.hold.y - r.y) / r.h, 0.25, 0.8) : 0.55;
+    if (dv > 0.03) { // 수련들이 물 위로
+      G3.pieceList('hl-monet').forEach((p) => { const q = piece('hl-monet', p.i); if (q.mode === 'held' || q.mode === 'fly') return; q.mode = 'bloom'; q.b = dv * (0.35 + 0.25 * Math.sin(c.t * 1.6 + p.i * 1.7)); });
+    } else if (PK['hl-monet']) for (const k in PK['hl-monet']) { const q = PK['hl-monet'][k]; if (q.mode === 'bloom') q.b *= 0.8; }
+    stepPieces('hl-monet', dt);
+    art(c, 'hl-monet', r, 1, { panels: 3, tk: 0.35 + dv * 0.9, wave: Math.min(0.8, 0.12 + c.rip.length * 0.3 + dv * 0.2), sep: [0.32 + dv * 0.9, 0.18 + dv * 0.45, 0.04], lwave: [0.15, 0.45, 1.3], dive: dv, focus: [fu, fv] }); // 수련·꽃은 물 위에 떠 있고 물만 출렁
     // 걸어 본 곳
     for (let i = 0; i < 24; i++) { const sx = r.x + (i + 0.5) / 24 * w; if (sx > 0 && sx < c.W) c.seen[i] = 1; }
     // 물결
@@ -178,19 +260,20 @@ def({
     // 아래 작은 지도(지금 보는 자리)
     if (range) { const mw = Math.min(160, c.W * 0.4), mx = (c.W - mw) / 2, my = r.y + h + 14; x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(mx, my, mw, 3); x.fillStyle = '#fff'; x.fillRect(mx + (c.pan / w) * mw, my, (c.W / w) * mw, 3); }
     const pct = Math.round((c.seen.reduce((a, b) => a + b, 0) / 24) * 100);
-    if (!c.done && pct >= 100 && c.play) { c.done = true; snd.chime(79); meter(c, '연못을 끝까지 걸었어요. 351cm의 정원'); }
-    else if (!c.done) meter(c, `걸어 본 연못 ${pct}%`);
+    if (!c.done && pct >= 100 && c.inside > 3 && c.play) { c.done = true; snd.chime(79); meter(c, '연못 속을 끝까지 걸었어요. 351cm의 정원'); }
+    else if (!c.done) meter(c, dv > 0.5 ? `그림 속 · 걸어 본 연못 ${pct}%` : `걸어 본 연못 ${pct}% · 꾹 눌러 들어가 보세요`);
+    snd.wind(c.play ? dv * 0.15 : 0);
   },
-  down(c, px, py) { c.dx = px; c.moved = 0; },
-  move(c, px, py, d, dx) { c.moved += d; c.pan = clamp(c.pan - dx, 0, 1e9); },
-  up(c, px, py) { if (c.moved < 10 && c.r && inR(c.r, px, py)) { c.rip.push({ x: px - c.r.x, y: py, t: 0, life: 2.2 }); snd.drop(); sensor.vibrate(8); } },
+  down(c, px, py) { c.dx = px; c.moved = 0; c.hold = { t0: performance.now(), moved: 0, y: py }; },
+  move(c, px, py, d, dx) { c.moved += d; if (c.hold) { c.hold.moved += d; c.hold.y = py; } c.pan = clamp(c.pan - dx * (1 - c.dive * 0.6), 0, 1e9); },
+  up(c, px, py) { const tap = c.moved < 10 && c.hold && performance.now() - c.hold.t0 < 260; c.hold = null; if (tap && c.r && inR(c.r, px, py)) { c.rip.push({ x: px - c.r.x, y: py, t: 0, life: 2.2 }); snd.drop(); sensor.vibrate(8); } },
 });
 
 // ── 3. 천국 그 자체 — 꽃나무 물길 → 호수: 꾹 누르면 향기가 피어오르고, 기울이면 빛이 움직임
 def({
   k: 'heaven', works: ['hl-path', 'hl-lake'], title: '천국 그 자체',
   story: ['실제로 본 그 광경은 천국 그 자체였습니다.', '돌아와서 남은 것은 자연의 향기, 그리고 그 평온함을 가끔 흩뜨리며 춤추는 바람.'],
-  hint: '꾹 누르고 있으면 향기가 피어올라요 · 기울이면 빛이 움직여요', hintPc: '꾹 누르고 있으면 향기가 피어올라요 · 마우스로 빛을 움직여요',
+  hint: '꽃 위를 꾹 누르고 있으면 그 꽃들이 향기처럼 피어올라요 · 기울이면 빛이 움직여요', hintPc: '꽃 위를 꾹 누르고 있으면 그 꽃들이 향기처럼 피어올라요 · 마우스로 빛을 움직여요',
   setup(c) { c.par = []; c.scent = 0; c.hold = null; c.lx = 0; c.done = false; },
   frame(c, dt) {
     const x = c.x, a = img('hl-path'), b = img('hl-lake'), mix = smooth(0.55, 0.68, c.p);
@@ -209,16 +292,18 @@ def({
       x.fillStyle = g; x.beginPath(); x.moveTo(cx - w0 / 2, top); x.lineTo(cx + w0 / 2, top); x.lineTo(cx + w0 * 2 + c.lx * 120, c.r.y + c.r.h); x.lineTo(cx - w0 + c.lx * 120, c.r.y + c.r.h); x.fill();
     }
     x.restore();
-    // 향기
+    // 향기: 손끝 둘레의 그림 속 꽃들이 한 송이씩 떠올라 위로 흘러갔다가 제자리로
+    const wid = mix < 0.5 ? 'hl-path' : 'hl-lake';
     if (c.hold && c.play) {
-      c.hold.t += dt; const n = Math.min(4, 1 + c.hold.t * 2);
-      for (let i = 0; i < n; i++) c.par.push({ x: c.hold.x + rnd(-14, 14), y: c.hold.y, vx: rnd(-20, 20), vy: rnd(-70, -30), s: rnd(2, 5), col: pal(mix < 0.5 ? 'hl-path' : 'hl-lake'), t: 0, life: rnd(1.6, 3) });
+      c.hold.t += dt;
+      if ((c._rk = (c._rk || 0) + dt) > 0.12) { c._rk = 0;
+        const [u, v] = uvOf(c.r, c.hold.x, c.hold.y), rad = 0.08 + Math.min(0.14, c.hold.t * 0.03);
+        G3.pieceList(wid).forEach((p) => { if (Math.hypot((p.cx - u) * c.r.w / c.r.h, p.cy - v) < rad) { const q = piece(wid, p.i); if (q.mode === 'home') { q.mode = 'rise'; q.t = 0; q.life = rnd(2.2, 3.4); snd.drop && Math.random() < 0.15 && snd.drop(); } } });
+      }
       if (!c.done) c.scent = clamp(c.scent + dt / 7);
       snd.wind(0.12);
     } else snd.wind(0);
-    x.save(); x.globalCompositeOperation = 'lighter';
-    particles(x, c.par, dt, (p) => { p.x += (p.vx + Math.sin(p.t * 3 + p.s) * 20) * dt; p.y += p.vy * dt; const k = p.t / p.life; x.globalAlpha = (1 - k) * 0.85; x.fillStyle = p.col; x.beginPath(); x.arc(p.x, p.y, p.s * (1 + k), 0, 6.283); x.fill(); });
-    x.restore(); x.globalAlpha = 1;
+    stepPieces('hl-path', dt); stepPieces('hl-lake', dt);
     if (!c.done && c.scent >= 1) { c.done = true; snd.bloom(true); meter(c, '향기가 오래 남았어요'); } else if (!c.done) meter(c, `향기 ${Math.round(c.scent * 100)}%`);
   },
   down(c, px, py) { c.hold = { x: px, y: py, t: 0 }; },
@@ -231,81 +316,100 @@ def({
 def({
   k: 'wind', works: ['hl-red', 'hl-garden'], title: '바람의 춤',
   story: ['평온함을 흩뜨리는 바람이 불면', '작가의 손은 그 바람을 따라 춤을 춥니다.'],
-  hint: '기울이면 바람이 불어요 · 흔들면 돌풍 · 후~ 불어도 돼요', hintPc: '옆으로 쓸어 바람을 보내요 · 마이크가 있으면 후~',
-  setup(c) { c.wind = 0; c.gust = 0; c.pet = []; c.count = 0; c.done = false; sensor.onShake(() => { if (c.play && cur === c) { c.gust = (Math.random() < 0.5 ? -1 : 1) * 1.4; c.count++; } }); },
+  hint: '꽃 한 송이를 집어 바람에 던져 보세요 · 기울이면 바람, 흔들면 돌풍 · 후~', hintPc: '꽃 한 송이를 잡아 던져 보세요 · 빈 곳을 옆으로 쓸면 바람 · 마이크가 있으면 후~',
+  setup(c) { c.wind = 0; c.gust = 0; c.count = 0; c.thrown = 0; c.done = false; sensor.onShake(() => { if (c.play && cur === c) { c.gust = (Math.random() < 0.5 ? -1 : 1) * 1.4; c.count++; this.blow(c, c.gust, 12); } }); },
+  wid(c) { return smooth(0.58, 0.7, c.p) < 0.5 ? 'hl-red' : 'hl-garden'; },
+  blow(c, dir, n) { blowPieces(this.wid(c), n, Math.sign(dir) || 1); snd.wind(1); },
   frame(c, dt) {
     const x = c.x, a = img('hl-red'), b = img('hl-garden'), mix = smooth(0.58, 0.7, c.p), id = mix < 0.5 ? 'hl-red' : 'hl-garden';
     const box = artBox(c), ra = fit(a, box), rb = fit(b, box); c.r = mix < 0.5 ? ra : rb;
     let tgt = (c.play ? (PC ? 0 : sensor.tiltX * 0.9) : 0) + c.gust;
-    if (c.play && voice.blow > 0.3) { tgt += voice.blow * 1.2; if (!c._bl) { c._bl = 1; c.count++; } } else c._bl = 0;
+    if (c.play && voice.blow > 0.3) { tgt += voice.blow * 1.2; if (!c._bl) { c._bl = 1; c.count++; this.blow(c, 1, 8); } } else c._bl = 0;
+    stepPieces('hl-red', dt, { wind: c.wind }); stepPieces('hl-garden', dt, { wind: c.wind });
     c.wind += (tgt - c.wind) * Math.min(1, dt * 3); c.gust *= Math.pow(0.25, dt);
     const amp = Math.min(7, c.W * 0.018), t = c.t, wv = c.wind;
     const off = (f) => wv * amp * Math.sin(f * Math.PI) * (0.6 + 0.4 * Math.sin(t * 2.3 + f * 6));
     const ws = [0.14 + Math.min(0.45, Math.abs(wv) * 0.28), 0.08 + Math.min(0.2, Math.abs(wv) * 0.1), 0.03], wl = [1.25, 0.7, 0.12]; // 꽃 겹이 가장 크게, 잎은 늦게, 하늘은 거의 그대로
     if (G3.G.ok) { art(c, 'hl-red', ra, 1 - mix, { wind: wv * 1.6, sep: ws, lwind: wl }); art(c, 'hl-garden', rb, mix, { wind: wv * 1.6, sep: ws, lwind: wl }); }
     else { shadowFrame(x, c.r); x.globalAlpha = c.artA * (1 - mix); if (mix < 1) drawStrips(x, a, ra, off); x.globalAlpha = c.artA * mix; if (mix > 0) drawStrips(x, b, rb, off); x.globalAlpha = 1; }
-    // 꽃잎
-    const n = Math.abs(c.wind) * 60 * dt + (c.play ? 0.3 * dt * 10 : 0);
-    for (let i = 0; i < n; i++) { if (c.pet.length > 260) break; c.pet.push({ x: c.r.x + rnd(c.r.w), y: c.r.y + c.r.h * rnd(0.25, 0.95), vx: 0, vy: rnd(-10, 10), s: rnd(2.5, 6), a: rnd(6.28), col: pal(id), t: 0, life: rnd(2, 4) }); }
-    particles(x, c.pet, dt, (p) => {
-      p.vx += (c.wind * 260 - p.vx) * dt * 1.5; p.vy += (Math.sin(p.t * 4 + p.a) * 40 - 8) * dt;
-      p.x += p.vx * dt; p.y += p.vy * dt; p.a += dt * (2 + Math.abs(p.vx) / 60);
-      const k = p.t / p.life; x.globalAlpha = (1 - k * k) * 0.95; x.fillStyle = p.col;
-      x.save(); x.translate(p.x, p.y); x.rotate(p.a); x.beginPath(); x.ellipse(0, 0, p.s, p.s * 0.5, 0, 0, 6.283); x.fill(); x.restore();
-    });
-    x.globalAlpha = 1;
+    // 바람이 세면 그림 속 꽃이 저절로 한두 송이씩 떨어져 날아감
+    if (c.play && Math.abs(c.wind) > 0.6 && Math.random() < Math.abs(c.wind) * dt * 3) blowPieces(id, 1, Math.sign(c.wind));
     snd.wind(c.play ? Math.min(1, Math.abs(c.wind)) : 0);
-    if (!c.done && c.count >= 6) { c.done = true; snd.chime(76); meter(c, '바람과 함께 춤췄어요'); } else if (!c.done) meter(c, `지나간 바람 ${c.count} / 6`);
+    if (!c.done && c.count + c.thrown >= 6) { c.done = true; snd.chime(76); meter(c, '바람과 함께 춤췄어요'); } else if (!c.done) meter(c, `바람에 날린 꽃 ${c.count + c.thrown} / 6`);
   },
-  down(c, px) { c.sx = px; c.st = performance.now(); },
-  move(c, px, py, d, dx) { c.wind = clamp(c.wind + dx / 120, -2, 2); },
-  up(c, px) { const dx = px - (c.sx ?? px), ms = performance.now() - (c.st || 0); if (Math.abs(dx) > 60 && ms < 600) { c.gust = Math.sign(dx) * 1.3; c.count++; } },
+  down(c, px, py) { c.sx = px; c.st = performance.now(); c.pick = pickDown(c, this.wid(c), px, py); },
+  move(c, px, py, d, dx) { if (c.pick) { pickMove(c, px, py); return; } c.wind = clamp(c.wind + dx / 120, -2, 2); },
+  up(c, px) {
+    if (c.pick) { c.pick = false; const q = pickUp(c, 2.4); if (q && q.mode === 'fly') { c.thrown++; c.wind = clamp(c.wind + q.vx * 1.5, -2, 2); snd.wind(0.8); } return; }
+    const dx = px - (c.sx ?? px), ms = performance.now() - (c.st || 0); if (Math.abs(dx) > 60 && ms < 600) { c.gust = Math.sign(dx) * 1.3; c.count++; this.blow(c, dx, 8); }
+  },
 });
 
-// ── 5. 손가락으로 — 해바라기: 바닥에 깔고(평평하게), 마르기 전 40초 안에 문질러 그림을 드러냄
+// ── 5. 손가락으로 — 해바라기: 작가처럼 손가락으로 그림(2026-12-02 소유자). 손끝이 닿는 자리의 그림 물감 색이 묻어나고,
+// 지나간 자리에 물감이 두툼하게 쌓임(가운데는 눌려 얕고 가장자리는 솟음 — 지두화의 손가락 자국). 40초 지나면 물감이 말라 무광으로 굳음.
 const DRY = 40;
 def({
   k: 'finger', works: ['hl-sun'], title: '손가락으로',
   story: ['캔버스를 바닥에 깔고, 손이 가는 대로 물감을 뿌리고, 나만의 리듬에 몸을 맡깁니다.', '붓 대신 손가락. 재료가 마르기 전에, 흔들리는 순간을 한 번에 그려 내야 합니다.'],
-  hint: '휴대폰을 탁자에 평평하게 내려놓고 문질러 보세요 · 40초 안에', hintPc: '마우스로 문질러 그림을 드러내요 · 물감이 마르기 전 40초 안에',
-  ui: (c) => `<button class="hl-btn" data-act="start">${PC ? '시작' : '바닥에 깔았어요'}</button><button class="hl-btn line" data-act="again" hidden>다시</button>`,
-  setup(c) { c.state = 'wait'; c.left = DRY; c.flat = 0; c.cov = document.createElement('canvas'); c.pct = 0; c.trail = []; },
-  reset(c) { c.state = 'wait'; c.left = DRY; c.cov._w = 0; c.pct = 0; c.trail = []; c.ui.querySelector('[data-act=again]').hidden = true; c.ui.querySelector('[data-act=start]').hidden = false; },
+  hint: '손가락으로 그려 보세요 · 닿는 자리의 그림 물감이 손끝에 묻어나요 · 마르기 전 40초', hintPc: '마우스로 끌어 그려 보세요 · 지나간 자리의 물감 색이 묻어나요 · 마르기 전 40초',
+  ui: (c) => `<button class="hl-btn" data-act="start">${PC ? '시작' : '바닥에 깔았어요'}</button><button class="hl-btn line" data-act="again" hidden>새 캔버스</button>`,
+  setup(c) { c.state = 'wait'; c.left = DRY; c.flat = 0; c.pct = 0; c.cells = new Uint8Array(1600); c.brush = null; c.last = null; },
+  reset(c) {
+    c.state = 'wait'; c.left = DRY; c.pct = 0; c.cells.fill(0); c.brush = null;
+    const P = G3.paintCanvas('hl-sun'); if (P) { P.col.getContext('2d').clearRect(0, 0, P.col.width, P.col.height); const h = P.hgt.getContext('2d'); h.globalCompositeOperation = 'source-over'; h.fillStyle = '#000'; h.fillRect(0, 0, P.hgt.width, P.hgt.height); G3.paintDirty('hl-sun'); }
+    c.ui.querySelector('[data-act=again]').hidden = true; c.ui.querySelector('[data-act=start]').hidden = false;
+  },
   act(c, a) { if (a === 'start') this.begin(c); if (a === 'again') this.reset(c); },
   begin(c) { if (c.state !== 'wait') return; c.state = 'paint'; c.left = DRY; snd.chime(72, 0.7); sensor.vibrate(20); c.ui.querySelector('[data-act=start]').hidden = true; },
+  sample(u, v) { // 그림의 그 자리 물감 색
+    const im = img('hl-sun'); if (!im._ok) return [200, 160, 60];
+    if (!this._sm) { const w = 240, h = Math.round(w * im.naturalHeight / im.naturalWidth), cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h); this._sm = { d: x.getImageData(0, 0, w, h).data, w, h }; }
+    const S = this._sm, x = Math.min(S.w - 1, Math.max(0, Math.floor(u * S.w))), y = Math.min(S.h - 1, Math.max(0, Math.floor(v * S.h))), i = (y * S.w + x) * 4;
+    return [S.d[i], S.d[i + 1], S.d[i + 2]];
+  },
   frame(c, dt) {
     const x = c.x, im = img('hl-sun'), r = fit(im, artBox(c)); c.r = r;
-    if (c.cov._w !== Math.round(r.w)) { // 흰 물감 막
-      c.cov.width = Math.round(r.w); c.cov.height = Math.round(r.h); c.cov._w = Math.round(r.w);
-      const m = c.cov.getContext('2d', { willReadFrequently: true }); m.fillStyle = '#efe9de'; m.fillRect(0, 0, c.cov.width, c.cov.height);
-      for (let i = 0; i < 900; i++) { m.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '190,180,165'},${rnd(0.05, 0.18)})`; m.beginPath(); m.ellipse(rnd(c.cov.width), rnd(c.cov.height), rnd(4, 18), rnd(1, 4), rnd(3.14), 0, 6.283); m.fill(); }
-    }
-    art(c, 'hl-sun', r, 1, { tk: c.state === 'paint' ? 0.15 : 1, sep: c.state === 'paint' ? 0.08 + c.pct * 0.005 : c.state === 'dry' ? 0.02 : 0.08 }); // 젖은 동안 드러난 만큼 소스가 들뜨고, 마르면 내려앉아 굳음 x.drawImage(c.cov, r.x, r.y, r.w, r.h);
-    // 손가락 결(흰 하이라이트, 마르면 굳음)
-    x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 1.2; x.lineCap = 'round';
-    c.trail.forEach((s) => { x.beginPath(); x.moveTo(r.x + s[0] * r.w, r.y + s[1] * r.h); x.lineTo(r.x + s[2] * r.w, r.y + s[3] * r.h); x.stroke(); });
+    const ghost = c.state === 'wait' ? 0.85 : 0.3; // 그리기 시작하면 원화는 밑그림처럼 흐려지고, 내 손가락 그림이 위에
+    c.gh = (c.gh ?? 0.85) + (ghost - (c.gh ?? 0.85)) * Math.min(1, dt * 2);
+    G3.G.ok && G3.paintCanvas('hl-sun');
+    art(c, 'hl-sun', r, 1, { tk: c.state === 'paint' ? 0.15 : 1, dim2: c.gh, sep: 0.02, paint: true, paintDry: c.state === 'dry' });
     if (c.state === 'wait' && c.play && sensor.on) { // 평평하게 놓였나
       const flat = sensor.tiltY < -0.72 && Math.abs(sensor.tiltX) < 0.2 && !sensor.faceDown;
       c.flat = flat ? c.flat + dt : 0; if (c.flat > 1.2) this.begin(c);
     }
     if (c.state === 'paint') {
       c.left -= dt;
-      if ((c._pc = (c._pc || 0) + dt) > 0.4) { c._pc = 0; c.pct = coverPct(c.cov); }
-      if (c.left <= 0) { c.state = 'dry'; c.pct = coverPct(c.cov); snd.chime(69); c.ui.querySelector('[data-act=again]').hidden = false; }
-      // 마르는 동안 막이 조금씩 누렇게
-      x.fillStyle = `rgba(120,95,40,${(1 - c.left / DRY) * 0.06})`; x.fillRect(r.x, r.y, r.w, r.h);
+      if (c.left <= 0) { c.state = 'dry'; snd.chime(69); c.ui.querySelector('[data-act=again]').hidden = false; }
     }
-    meter(c, c.state === 'wait' ? (PC ? '시작을 누르거나 바로 문질러 보세요' : sensor.on ? `탁자에 평평하게 내려놓으면 시작해요${c.flat ? ' …' : ''}` : '‘바닥에 깔았어요’를 누르거나 바로 문질러 보세요')
-      : c.state === 'paint' ? `마르기까지 ${Math.ceil(c.left)}초 · 드러난 그림 ${c.pct}%` : `물감이 말랐어요. 당신의 손이 드러낸 해바라기 ${c.pct}%`);
+    meter(c, c.state === 'wait' ? (PC ? '시작을 누르거나 바로 그려 보세요' : sensor.on ? `탁자에 평평하게 내려놓으면 시작해요${c.flat ? ' …' : ''}` : '‘바닥에 깔았어요’를 누르거나 바로 그려 보세요')
+      : c.state === 'paint' ? `마르기까지 ${Math.ceil(c.left)}초 · 손가락으로 채운 캔버스 ${c.pct}%` : `물감이 말랐어요. 당신의 손가락이 그린 해바라기 ${c.pct}%`);
   },
-  move(c, px, py, d, dx, dy) {
+  down(c) { c.brush = null; c.last = null; },
+  move(c, px, py, d) {
     if (!c.r || !inR(c.r, px, py) || c.state === 'dry') return;
     if (c.state === 'wait') this.begin(c);
-    const m = c.cov.getContext('2d'), u = px - c.r.x, v = py - c.r.y, rad = Math.max(14, c.r.w * 0.045);
-    m.globalCompositeOperation = 'destination-out';
-    const g = m.createRadialGradient(u, v, 0, u, v, rad); g.addColorStop(0, 'rgba(0,0,0,.9)'); g.addColorStop(0.7, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    m.fillStyle = g; m.fillRect(u - rad, v - rad, rad * 2, rad * 2); m.globalCompositeOperation = 'source-over';
-    if (d > 2 && c.trail.length < 1500) for (let k = -1; k <= 1; k++) c.trail.push([(u - dx + k * 5) / c.r.w, (v - dy + k * 4) / c.r.h, (u + k * 5) / c.r.w, (v + k * 4) / c.r.h]);
+    const P = G3.paintCanvas('hl-sun'); if (!P) return;
+    const [u, v] = uvOf(c.r, px, py), smp = this.sample(u, v);
+    c.brush = c.brush ? c.brush.map((q, k) => q + (smp[k] - q) * 0.16) : smp.slice(); // 물감이 묻어나고 조금씩 섞임
+    const W = P.col.width, H = P.col.height, X = u * W, Y = v * H, L = c.last || [X, Y], ang = Math.atan2(Y - L[1], X - L[0]);
+    const R = W * 0.026 * (1 + Math.min(0.6, d / 40)), steps = Math.max(1, Math.ceil(Math.hypot(X - L[0], Y - L[1]) / (R * 0.3)));
+    const cx = P.col.getContext('2d'), hx = P.hgt.getContext('2d'), k = P.hgt.width / W;
+    const [br, bg, bb] = c.brush.map(Math.round);
+    for (let s = 1; s <= steps; s++) {
+      const px2 = L[0] + (X - L[0]) * s / steps, py2 = L[1] + (Y - L[1]) * s / steps;
+      cx.save(); cx.translate(px2, py2); cx.rotate(ang);
+      cx.fillStyle = `rgba(${br},${bg},${bb},.88)`; cx.beginPath(); cx.ellipse(0, 0, R * 0.7, R, 0, 0, 6.283); cx.fill();
+      for (let j = -3; j <= 3; j++) { const f = j % 2 ? 0.78 : 1.18; cx.fillStyle = `rgba(${Math.min(255, br * f) | 0},${Math.min(255, bg * f) | 0},${Math.min(255, bb * f) | 0},.35)`; cx.fillRect(-R * 0.5, j * R * 0.26, R, R * 0.07); } // 손가락 결
+      cx.restore();
+      // 두께: 가장자리가 솟고 가운데가 눌린 고리 + 결
+      const hx0 = px2 * k, hy0 = py2 * k, hr = R * k;
+      hx.globalCompositeOperation = 'lighter';
+      const g = hx.createRadialGradient(hx0, hy0, 0, hx0, hy0, hr); g.addColorStop(0, 'rgba(255,255,255,.05)'); g.addColorStop(0.72, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      hx.fillStyle = g; hx.fillRect(hx0 - hr, hy0 - hr, hr * 2, hr * 2);
+      hx.save(); hx.translate(hx0, hy0); hx.rotate(ang); hx.fillStyle = 'rgba(255,255,255,.07)'; for (let j = -3; j <= 3; j++) hx.fillRect(-hr * 0.5, j * hr * 0.26, hr, hr * 0.08); hx.restore();
+      const ci = Math.min(39, Math.floor(u * 40)) + Math.min(39, Math.floor(v * 40)) * 40; if (!c.cells[ci]) { c.cells[ci] = 1; c.pct = Math.round(c.cells.reduce((a, b) => a + b, 0) / 16); }
+    }
+    c.last = [X, Y]; G3.paintDirty('hl-sun');
     snd.rustle(Math.min(1, d / 25));
   },
 });
@@ -518,14 +622,15 @@ function saveLetter() { // 작품 그림은 넣지 않고, 내가 쓴 선과 날
 def({
   k: 'finale', works: ['hl-tide'], title: '꽃밭 위에 허밍', len: 380,
   story: ['‘꽃밭 위에 허밍’을 경쾌하게.', '움츠러들었던 모두의 마음이 힘차게 피어오르는, 충만한 춤.'],
-  hint: '허밍하고, 기울이고, 흔들고, 두드려 보세요. 무엇이든 꽃이 돼요', hintPc: '허밍하고, 클릭하고, 끌어 보세요. 무엇이든 꽃이 돼요',
-  setup(c) { c.E = 0; c.fl = []; c.full = 0; sensor.onShake((v) => { if (c.play && cur === c) this.push(c, 0.6 + v, null, null, 10); }); },
-  push(c, v, px, py, n = 4) {
-    if (!c.full) c.E = clamp(c.E + v * 0.012);
-    const ids = WORKS.map((w) => w.id);
-    for (let i = 0; i < n; i++) { const id = ids[Math.floor(Math.random() * ids.length)]; c.fl.push({ x: px != null ? px + rnd(-30, 30) : rnd(c.W), y: py != null ? py : c.H + 10, vx: rnd(-30, 30), vy: rnd(-180, -70), s: rnd(5, 12), col: pal(id), t: 0, life: rnd(2, 3.6), k: Math.floor(rnd(5, 8)) }); }
-    if (c.fl.length > 420) c.fl.splice(0, c.fl.length - 420);
+  hint: '허밍해 보세요 · 낮은 음은 파랑·보라 꽃, 높은 음은 노랑 꽃이 그림 속에서 피어나요 · 꽃을 눌러도 돼요', hintPc: '허밍해 보세요 · 음 높이에 맞는 색의 꽃이 그림 속에서 피어나요 · 꽃을 눌러도 돼요',
+  setup(c) { c.E = 0; c.full = 0; c.note = -1; sensor.onShake(() => { if (c.play && cur === c) this.bloomRandom(c, 10); }); },
+  order(c) { // 꽃을 색으로 줄 세움: 낮은 음 = 파랑·보라 → 분홍·빨강 → 노랑 → 초록 = 높은 음
+    if (c.ord) return c.ord; const L = G3.pieceList('hl-tide'); if (!L.length) return null;
+    const key = (p) => (p.hue - 200 + 360) % 360, S = L.slice().sort((a, b) => key(a) - key(b));
+    c.ord = { list: S, rank: {} }; S.forEach((p, k) => (c.ord.rank[p.i] = S.length > 1 ? k / (S.length - 1) : 0.5)); return c.ord;
   },
+  bloomAt(c, rk, amt, w) { const O = this.order(c); if (!O) return 0; let n = 0; O.list.forEach((p) => { if (Math.abs(O.rank[p.i] - rk) < w) { const q = piece('hl-tide', p.i); q.mode = 'bloom'; q.b = Math.min(1, q.b + amt); n++; } }); return n; },
+  bloomRandom(c, n) { const O = this.order(c); if (!O) return; for (let k = 0; k < n; k++) { const p = O.list[Math.floor(Math.random() * O.list.length)], q = piece('hl-tide', p.i); q.mode = 'bloom'; q.b = Math.min(1, q.b + 0.5); } snd.bloom(); },
   frame(c, dt) {
     const x = c.x, im = img('hl-tide'), box = artBox(c), r = fit(im, box); c.r = r;
     // 둘레를 도는 작품들
@@ -542,22 +647,23 @@ def({
     x.globalAlpha = 1;
     const E = c.E, scat = c.full ? 0.95 * Math.sin(Math.min(1, c.full) * Math.PI) + 0.18 * c.full * (0.5 + 0.5 * Math.sin(c.t * 1.2)) : 0; // 만개 때 소스가 모두 흩어졌다가 다시 모여 숨 쉼
     art(c, 'hl-tide', r, 1, { wave: Math.min(0.8, E * 0.4 + (voice.on ? voice.level : 0)), scale: 1 + c.full * 0.04, sep: [0.1 + E * 0.6, 0.08 + E * 0.38, 0.04 + E * 0.18], scat, beat: [E * 0.2 * (0.5 + 0.5 * Math.sin(c.t * 5)), 0, 0] });
-    // 입력 → 꽃
-    if (c.play) {
-      let v = 0;
-      if (voice.on) v += voice.level * 1.6;
-      if (!PC) v += Math.abs(sensor.tiltX - (c._tx ?? sensor.tiltX)) * 8 + Math.abs(sensor.tiltY - (c._ty ?? sensor.tiltY)) * 8;
-      c._tx = sensor.tiltX; c._ty = sensor.tiltY;
-      if (v > 0.05) this.push(c, v * dt * 6, null, null, Math.min(6, Math.ceil(v * 3)));
+    // 허밍 → 그 높이의 색을 가진 그림 속 꽃들이 피어남(낮은 음 = 파랑·보라 꽃, 높은 음 = 노랑·초록 쪽)
+    const O = this.order(c);
+    if (c.play && O) {
+      if (voice.on && voice.voiced) { c.note = voice.note; if (this.bloomAt(c, voice.note, dt * (0.9 + voice.level * 1.6), 0.1) && (c._nt = (c._nt || 0) + dt) > 0.35) { c._nt = 0; snd.note(voice.note, 0.7); } }
+      if (!PC) { const tv = Math.abs(sensor.tiltX - (c._tx ?? sensor.tiltX)) + Math.abs(sensor.tiltY - (c._ty ?? sensor.tiltY)); c._tx = sensor.tiltX; c._ty = sensor.tiltY; if (tv > 0.04 && Math.random() < tv * 4) this.bloomRandom(c, 1); }
+      if (!c.full) for (const k in PK['hl-tide'] || {}) { const q = PK['hl-tide'][k]; if (q.mode === 'bloom') q.b = Math.max(0, q.b - dt * 0.035); } // 오래 두면 조금씩 오므라듦
+      else for (const k in PK['hl-tide'] || {}) { const q = PK['hl-tide'][k]; q.b = Math.min(1, q.b + dt); }
+      const m = PK['hl-tide'] || {}; let sum = 0; for (const k in m) sum += m[k].b > 0.55 ? 1 : m[k].b; if (!c.full) c.E = clamp(sum / (O.list.length * 0.7));
     }
-    x.save(); x.globalCompositeOperation = 'lighter';
-    particles(x, c.fl, dt, (p) => {
-      p.x += (p.vx + Math.sin(p.t * 2 + p.s) * 30) * dt; p.y += p.vy * dt; p.vy *= 0.995;
-      const k = p.t / p.life, g = Math.min(1, p.t * 2.5), rr = p.s * g;
-      x.globalAlpha = (1 - k) * 0.9; x.fillStyle = p.col;
-      for (let j = 0; j < p.k; j++) { const a = (j / p.k) * 6.283 + p.t; x.beginPath(); x.ellipse(p.x + Math.cos(a) * rr * 0.7, p.y + Math.sin(a) * rr * 0.7, rr * 0.55, rr * 0.3, a, 0, 6.283); x.fill(); }
-    });
-    x.restore(); x.globalAlpha = 1;
+    stepPieces('hl-tide', dt);
+    // 음 높이 띠: 그림 속 꽃 색을 낮은 음(아래)→높은 음(위)으로 늘어놓고, 지금 허밍 자리를 표시
+    if (O && c.play) {
+      const bw = 6, bx = Math.min(c.W - 14, r.x + r.w + 12), bh = r.h * 0.8, by = r.y + r.h * 0.1;
+      O.list.forEach((p, k) => { const y0 = by + bh - ((k + 1) / O.list.length) * bh; x.fillStyle = `rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')})`; x.fillRect(bx, y0, bw, bh / O.list.length + 0.5); });
+      if (c.note >= 0) { const yy = by + bh - c.note * bh; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 6, yy); x.lineTo(bx + bw + 6, yy); x.stroke(); }
+      x.font = '500 10px Pretendard, sans-serif'; x.fillStyle = 'rgba(255,255,255,.55)'; x.textAlign = 'center'; x.fillText('높게', bx + bw / 2, by - 6); x.fillText('낮게', bx + bw / 2, by + bh + 12);
+    }
     // 앞에서 남긴 것들: 심은 꽃 이름·허밍 편지 선
     if (c.E > 0.3 || c.full) {
       x.font = '500 12px Pretendard, sans-serif'; x.textAlign = 'center'; x.fillStyle = 'rgba(255,255,255,.8)';
@@ -565,7 +671,7 @@ def({
       x.globalAlpha = 1;
       if (LETTER.rows.length && LETTER.rows[0].length) { x.save(); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 1.2; LETTER.rows.forEach((row) => { let pr = null; row.forEach((p) => { if (!p) { pr = null; return; } if (pr) { x.beginPath(); x.moveTo(r.x + pr[0] * r.w, r.y + pr[1] * r.h); x.lineTo(r.x + p[0] * r.w, r.y + p[1] * r.h); x.stroke(); } pr = p; }); }); x.restore(); }
     }
-    if (!c.full && c.E >= 1) { c.full = 0.001; snd.bloom(true); sensor.vibrate([30, 60, 30, 60, 80]); for (let i = 0; i < 12; i++) setTimeout(() => this.push(c, 0, null, null, 14), i * 90); }
+    if (!c.full && c.E >= 1) { c.full = 0.001; snd.bloom(true); sensor.vibrate([30, 60, 30, 60, 80]); }
     if (c.full) c.full = Math.min(1, c.full + dt / 2);
     // 진행 고리
     const rad = 22, gx = c.W / 2, gy = r.y + r.h + 30;
@@ -574,9 +680,13 @@ def({
     snd.wind(c.play ? Math.min(0.5, (voice.on ? voice.level : 0) + c.E * 0.1) : 0);
     meter(c, c.full ? '만개했어요. 꽃밭 위에 허밍' : `피어난 꽃 ${Math.round(c.E * 100)}%`);
   },
-  down(c, px, py) { this.push(c, 1.4, px, py, 8); sensor.vibrate(8); snd.bloom(); },
-  move(c, px, py, d) { if (d > 3) this.push(c, d / 60, px, py, 1); },
-  key(c, e) { if (e.code === 'Space') { e.preventDefault(); this.push(c, 1.2, null, null, 8); snd.beat(0.6); } },
+  down(c, px, py) { // 꽃을 누르면 그 꽃과 같은 색 꽃들이 함께 피어남
+    const O = this.order(c); if (!O || !c.r) return; const [u, v] = uvOf(c.r, px, py), i = G3.pieceAt('hl-tide', u, v);
+    if (i && O.rank[i] != null) { c.note = O.rank[i]; this.bloomAt(c, O.rank[i], 0.7, 0.05); snd.note(O.rank[i]); } else this.bloomRandom(c, 3);
+    sensor.vibrate(8);
+  },
+  move(c, px, py, d) { if (d < 3 || !c.r) return; const O = this.order(c); const [u, v] = uvOf(c.r, px, py), i = G3.pieceAt('hl-tide', u, v); if (O && i && O.rank[i] != null) { c.note = O.rank[i]; this.bloomAt(c, O.rank[i], d / 160, 0.02); } },
+  key(c, e) { if (e.code === 'Space') { e.preventDefault(); this.bloomRandom(c, 6); snd.beat(0.6); } },
 });
 
 // ── 화면 만들기
@@ -745,4 +855,4 @@ function drawGate(t) {
 requestAnimationFrame(tick);
 img('hl-01'); img('hl-monet');
 
-if (location.hash === '#debug') window.__hl = { CH, voice, sensor, snd, LETTER, PLANTED, enter, cur: () => cur, G3 };
+if (location.hash === '#debug') window.__hl = { CH, voice, sensor, snd, LETTER, PLANTED, enter, cur: () => cur, G3, PK };

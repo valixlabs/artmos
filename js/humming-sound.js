@@ -92,6 +92,8 @@ export const snd = {
   beat(v = 1) { tone(90, { vol: 0.32 * v, a: 0.003, d: 0.25, glide: 0.5 }); const m = [65, 67, 69, 72, 74][Math.floor(Math.random() * 5)]; tone(mtof(m), { type: 'triangle', vol: 0.09 * v, a: 0.003, d: 0.5 }); },
   crack() { burst({ vol: 0.12, d: 0.08, hp: 2500 }); tone(mtof(84 + Math.floor(Math.random() * 5)), { vol: 0.03, d: 0.6 }); },
   shutter() { burst({ vol: 0.3, d: 0.05, hp: 3000 }); burst({ vol: 0.2, d: 0.06, hp: 2000, when: 0.09 }); },
+  pluck() { tone(mtof(79 + Math.floor(Math.random() * 3) * 2), { type: 'triangle', vol: 0.07, a: 0.002, d: 0.4, glide: 1.06 }); }, // 꽃을 집을 때
+  note(n, v = 1) { const sc = [60, 62, 65, 67, 69, 72, 74, 77, 79, 81, 84]; tone(mtof(sc[Math.max(0, Math.min(sc.length - 1, Math.round(n * (sc.length - 1))))]), { vol: 0.05 * v, d: 1.1 }); }, // 허밍 높이에 맞춘 꽃 피는 소리
   bloom(big) { const ns = big ? [65, 69, 72, 77, 81, 84] : [72 + Math.floor(Math.random() * 3) * 2]; ns.forEach((m, i) => tone(mtof(m), { vol: big ? 0.08 : 0.04, d: big ? 2.4 : 0.9, when: i * 0.11 })); },
   pen(v) { this.rustle(v * 0.5); },
   level() { return out ? out.gain.value : 0; },

@@ -32,7 +32,8 @@ function cardHTML(a) {
 
 function mount(list) {
   const put = () => {
-    const exit = document.querySelector(EXIT);
+    // 자리 표시가 있으면 거기, 없으면 문서 맨 끝 쪽 '나가기' 버튼 — 맨 위 머리의 로고(.hl-exit 등)에 붙지 않게(2026-12-02: Humming Letter에서 카드가 화면 위에 떠 있었음)
+    const all = document.querySelectorAll(EXIT), exit = document.querySelector('[data-artist-slot]') || [...all].reverse().find((el) => !el.closest('header, .hl-top, .hl-head, nav')) || all[all.length - 1];
     if (!exit || document.querySelector('.am-artist')) return !!exit;
     const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
     exit.insertAdjacentHTML('beforebegin', list.map(cardHTML).join(''));
