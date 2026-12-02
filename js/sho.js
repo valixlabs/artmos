@@ -11,7 +11,7 @@
 //   7 하나의 유기체(사진 30장이 세포 구가 되어 이웃과 이어짐, 앞에서 깨운 세포는 밝음) + 크레딧·소장
 // 영상은 지금 장에 필요한 것만 재생(그 밖엔 멈춤·사진). #debug면 window.__sho.
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=6';
+import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=7';
 import { snd } from './sho-sound.js?v=1';
 const IN_FRAME = window !== window.top;
 const rnd=(a,b)=>a+Math.random()*(b-a);

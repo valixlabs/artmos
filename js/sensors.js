@@ -103,18 +103,23 @@ export async function startCamera(videoEl) {
 // 마이크: '후~' 불기 감지. 소리는 이 기기 안에서만 분석되고 녹음·전송되지 않음
 export async function startMic() {
   if (mic) { try { mic.ac.resume(); } catch (e) {} return true; }
-  // 아이폰: 소리 장치는 터치 순간에 만들고 바로 깨워야 함(권한 창을 기다린 뒤 만들면 '멈춤' 상태라 소리가 0으로만 들어옴)
-  const ac = new (window.AudioContext || window.webkitAudioContext)();
-  try { ac.resume(); } catch (e) {}
+  // 2026-12-02 고침: 마이크를 먼저 받고 그 뒤 소리 장치를 만듦(먼저 만든 장치는 아이폰·앱 안에서 멈추거나 0만 받는 일이 있었음)
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-  catch (e) { try { ac.close(); } catch (x) {} throw e; }
-  try { await ac.resume(); } catch (e) {}
-  const src = ac.createMediaStreamSource(stream), an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.3;
-  src.connect(an);
-  mic = { ac, an, stream, src, tb: new Float32Array(an.fftSize), fb: new Float32Array(an.frequencyBinCount), floor: 0, last: 0, t: 0, poke: 0 };
+  catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  mic = { stream, floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: 0, rebuilds: 0 };
+  buildMic();
   sensor.micOn = true;
   return true;
+}
+function buildMic() {
+  try { mic.ac && mic.ac.close(); } catch (e) {}
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const src = ac.createMediaStreamSource(mic.stream), an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.3;
+  src.connect(an);
+  const mute = ac.createGain(); mute.gain.value = 0; an.connect(mute); mute.connect(ac.destination); // 끝까지 이어야 소리가 흐르는 기기가 있음
+  Object.assign(mic, { ac, an, src, tb: new Float32Array(an.fftSize), fb: new Float32Array(an.frequencyBinCount), floor: 0, zero: 0, built: performance.now() });
+  try { ac.resume(); } catch (e) {}
 }
 // 멈춘 소리 장치는 다음 터치 때 다시 깨움
 ['touchend', 'pointerup', 'click'].forEach((t) => addEventListener(t, () => { if (mic && mic.ac.state !== 'running') { try { mic.ac.resume(); } catch (e) {} } }, { capture: true, passive: true }));
@@ -123,9 +128,16 @@ export async function startMic() {
 // 폰마다 마이크 감도가 달라도 '평소보다 크게'로 보므로 잘 맞음
 function readMic(now) {
   if (now - mic.t < 30) return; mic.t = now; // 초당 약 30번
-  if (mic.ac.state !== 'running') { if (now - mic.poke > 1000) { mic.poke = now; try { mic.ac.resume(); } catch (e) {} } return; }
+  if (mic.ac.state !== 'running') {
+    if (now - mic.poke > 1000) { mic.poke = now; try { mic.ac.resume(); } catch (e) {} }
+    if (now - mic.built > 2500 && mic.rebuilds < 4 && mic.stream.active) { mic.rebuilds++; buildMic(); } // 멈춘 채(interrupted)면 새로 만듦
+    return;
+  }
   const { an, tb, fb } = mic;
   an.getFloatTimeDomainData(tb);
+  { let z = true; for (let i = 0; i < tb.length; i += 16) if (tb[i] !== 0) { z = false; break; } // 0만 들어오면 1.5초 뒤 새로 만듦
+    if (z) { if (!mic.zero) mic.zero = now; else if (now - mic.zero > 1500 && mic.rebuilds < 4 && mic.stream.active) { mic.rebuilds++; buildMic(); } sensor.micLevel = 0; return; }
+    mic.zero = 0; }
   let sq = 0; for (let i = 0; i < tb.length; i++) sq += tb[i] * tb[i];
   const rms = Math.sqrt(sq / tb.length) || 1e-6;
   an.getFloatFrequencyData(fb);

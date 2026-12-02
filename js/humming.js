@@ -1,7 +1,7 @@
 // c010 Humming Letter — 권지안 (ARTMOS 온라인 전시)
 // 세로 스크롤 한 줄, 장마다 작품 한두 점과 체험 하나. 작품 사진 자체는 고치지 않고 위에 덮인 층(빛·꽃잎·선·안개)만 움직입니다.
-import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=6';
-import { voice, startVoice } from './humming-voice.js?v=2';
+import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=7';
+import { voice, startVoice } from './humming-voice.js?v=3';
 import { snd } from './humming-sound.js?v=1';
 import * as G3 from './humming-3d.js?v=4';
 

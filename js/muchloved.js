@@ -7,7 +7,7 @@
 // 알루미늄은 사진: 만지면 입김처럼 뿌옇게 흐렸다가 다시 맑아짐(닳지 않는 금속).
 // 모든 센서에 버튼·끌기 대체. 마이크·카메라는 누른 사람에게만. 문서: docs/exhibitions/c008-muchloved/
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=6';
+import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=7';
 import { lang, langSwitcher } from './i18n.js?v=7';
 import { t, ARTIST } from './muchloved-i18n.js?v=4';
 import { snd } from './muchloved-sound.js?v=1';
