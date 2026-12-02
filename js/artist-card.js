@@ -1,0 +1,50 @@
+// 전시 끝 '작가 이야기' 카드. 전시 페이지에 <script type="module" src="js/artist-card.js?v=1" data-cell="c008"></script> 한 줄만 넣으면
+// 마지막 '전시 행성 나가기' 버튼 바로 위에 이 전시를 만든 작가 카드가 붙음(작가는 data/artists.json의 cells로 찾음).
+// 카드를 누르면 artist.html?id=…&from=셀ID (같은 틀 안에서 열리니 앱·웹 모두 그대로 동작).
+const me = document.currentScript || document.querySelector('script[data-cell][src*="artist-card"]');
+const CELL = (me && me.dataset.cell) || new URLSearchParams(location.search).get('id') || '';
+const EXIT = '.ml-exit, .hl-exit, .btn.sho-exit, .btn.co-exit, .bs-back, [data-artist-slot]';
+let lang = new URLSearchParams(location.search).get('lang');
+try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
+lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
+const T = {
+  kick: { ko: '이 전시를 만든 작가', en: 'The artist behind this exhibition', zh: '本次展览的艺术家', ja: 'この展示のアーティスト' },
+  more: { ko: '작가 이야기 보기', en: 'Read the artist’s story', zh: '阅读艺术家的故事', ja: 'アーティストの物語を読む' },
+};
+const tx = (k) => T[k][lang] || T[k].ko;
+const loc = (a, k) => (lang !== 'ko' && a[lang] && a[lang][k]) || a[k];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const CSS = `.am-artist{box-sizing:border-box;width:100%;max-width:560px;margin:28px auto 18px;padding:22px 20px 20px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(0,0,0,.72);color:#fff;text-align:left;font:15px/1.65 Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.am-artist+.am-artist{margin-top:0}
+.am-artist small{display:block;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.6);margin-bottom:8px}
+.am-artist b{display:block;font-size:22px;font-weight:700;line-height:1.3}
+.am-artist i{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.55);margin:2px 0 10px}
+.am-artist p{margin:0 0 16px;color:rgba(255,255,255,.86)}
+.am-artist a{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#fff;color:#000;font-weight:700;font-size:14px;text-decoration:none}
+html:lang(ja) .am-artist,html:lang(zh) .am-artist{word-break:normal;line-break:strict}`;
+
+function cardHTML(a) {
+  const href = `artist.html?id=${encodeURIComponent(a.id)}&from=${encodeURIComponent(CELL)}${lang !== 'ko' ? '&lang=' + lang : ''}`;
+  return `<aside class="am-artist"><small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${a.en ? `<i>${esc(a.en)}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p><a href="${href}">${tx('more')} →</a></aside>`;
+}
+
+function mount(list) {
+  const put = () => {
+    const exit = document.querySelector(EXIT);
+    if (!exit || document.querySelector('.am-artist')) return !!exit;
+    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    exit.insertAdjacentHTML('beforebegin', list.map(cardHTML).join(''));
+    return true;
+  };
+  if (put()) return;
+  // 몇몇 전시는 끝 화면을 나중에 그림 → 나타날 때까지 지켜봄(최대 60초)
+  const mo = new MutationObserver(() => { if (put()) mo.disconnect(); });
+  mo.observe(document.body, { childList: true, subtree: true });
+  setTimeout(() => mo.disconnect(), 60000);
+}
+
+if (CELL) fetch('data/artists.json?v=1').then((r) => r.json()).then((d) => {
+  const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
+  if (list.length) mount(list);
+}).catch(() => {});

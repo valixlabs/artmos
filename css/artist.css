@@ -1,0 +1,48 @@
+/* 작가 섹션(artist.html) — 검은 바탕 + 흰 글자, 강조는 굵기·크기·테두리 */
+:root { --sat: env(safe-area-inset-top, 0px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #000; color: #fff; }
+body { font: 16px/1.75 Pretendard, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; word-break: keep-all; -webkit-font-smoothing: antialiased; overscroll-behavior-y: none; }
+html:lang(ja) body, html:lang(zh) body { word-break: normal; line-break: strict; }
+a { color: inherit; }
+
+.ar-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; padding: calc(var(--sat) + 12px) 16px 12px; background: rgba(0,0,0,.86); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255,255,255,.1); }
+.ar-back { width: 40px; height: 40px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.3); border-radius: 50%; text-decoration: none; font-size: 18px; }
+.ar-brand { font-size: 13px; }
+.ar-sp { width: 40px; }
+
+.ar-main { max-width: 640px; margin: 0 auto; padding: 34px 22px calc(80px + env(safe-area-inset-bottom)); }
+.ar-kick { font-size: 12px; letter-spacing: .14em; color: rgba(255,255,255,.55); margin: 0 0 10px; }
+.ar-name { font-size: 40px; line-height: 1.2; font-weight: 800; margin: 0; }
+.ar-en { font-size: 12px; letter-spacing: .2em; color: rgba(255,255,255,.55); margin: 8px 0 0; }
+.ar-line { font-size: 19px; line-height: 1.6; font-weight: 600; margin: 26px 0 0; padding: 18px 0 0; border-top: 1px solid rgba(255,255,255,.2); }
+
+.ar-sec { margin-top: 44px; }
+.ar-sec h2 { font-size: 13px; letter-spacing: .14em; font-weight: 700; color: rgba(255,255,255,.6); margin: 0 0 14px; }
+.ar-story p { margin: 0 0 16px; color: rgba(255,255,255,.9); font-size: 17px; line-height: 1.85; }
+.ar-bio { list-style: none; margin: 0; padding: 0; }
+.ar-bio li { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.12); color: rgba(255,255,255,.86); font-size: 15px; }
+.ar-bio li:first-child { border-top: 1px solid rgba(255,255,255,.12); }
+.ar-src { margin-top: 12px; font-size: 12px; color: rgba(255,255,255,.45); }
+
+.ar-works { display: grid; gap: 12px; }
+.ar-work { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; text-decoration: none; background: #000; width: 100%; text-align: left; color: #fff; font: inherit; cursor: pointer; }
+.ar-work img { width: 64px; height: 85px; object-fit: cover; border-radius: 8px; background: #111; flex: none; }
+.ar-work b { display: block; font-size: 17px; line-height: 1.35; }
+.ar-work span { display: block; font-size: 13px; color: rgba(255,255,255,.6); margin-top: 3px; }
+.ar-work em { margin-left: auto; font-style: normal; font-size: 18px; opacity: .7; }
+.ar-work.here { border-color: #fff; }
+
+.ar-links a { display: inline-block; margin: 0 8px 8px 0; padding: 9px 14px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; font-size: 14px; text-decoration: none; }
+.ar-btns { margin-top: 48px; display: grid; gap: 10px; }
+.ar-btn { display: block; width: 100%; padding: 15px; border-radius: 999px; border: 1px solid #fff; background: #fff; color: #000; font: 700 15px/1.2 inherit; font-family: inherit; text-align: center; text-decoration: none; cursor: pointer; }
+.ar-btn.line { background: transparent; color: #fff; border-color: rgba(255,255,255,.4); }
+
+/* 작가 목록 */
+.ar-list { display: grid; gap: 14px; margin-top: 26px; }
+.ar-card { display: block; padding: 20px; border: 1px solid rgba(255,255,255,.22); border-radius: 16px; text-decoration: none; }
+.ar-card b { display: block; font-size: 22px; font-weight: 800; }
+.ar-card i { display: block; font-style: normal; font-size: 11px; letter-spacing: .18em; color: rgba(255,255,255,.5); margin-top: 2px; }
+.ar-card p { margin: 10px 0 0; color: rgba(255,255,255,.82); font-size: 15px; }
+.ar-card small { display: block; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.5); }
+.ar-empty { color: rgba(255,255,255,.6); margin-top: 40px; }
