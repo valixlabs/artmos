@@ -210,7 +210,7 @@ function pieceMesh(e, q, n) {
 }
 
 const arr = (v, d) => (Array.isArray(v) ? v : [v ?? d, v ?? d, v ?? d]);
-const hole = (sp, sc) => Math.min(1, (sp > 0.02 ? 0.3 : 0) + Math.max(0, sp - 0.05) * 1.6 + (sc || 0) * 0.9); // 떠오른 겹 밑은 밑칠처럼 어둡게 — 기울이면 꽃 둘레에 그늘이 생겨 또렷해짐
+const hole = (sp, sc) => Math.min(0.6, (sp > 0.02 ? 0.3 : 0) + Math.max(0, sp - 0.05) * 1.6 + (sc || 0) * 0.9); // 많이 떠도 0.6까지만(그림 속으로 들어갔을 때 검은 얼룩이 되지 않게) // 떠오른 겹 밑은 밑칠처럼 어둡게 — 기울이면 꽃 둘레에 그늘이 생겨 또렷해짐
 export function begin(t) { T = t; used = new Set(); }
 
 // 작품 한 점을 화면 사각형(뷰포트 px)에 맞춰 놓음. 준비 안 됐으면 false(그럼 2D로 그림)

@@ -3,7 +3,7 @@
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=7';
 import { voice, startVoice } from './humming-voice.js?v=3';
 import { snd } from './humming-sound.js?v=2';
-import * as G3 from './humming-3d.js?v=6';
+import * as G3 from './humming-3d.js?v=7';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -740,7 +740,7 @@ function worksHTML() {
     <h3>작품 ${WORKS.length}점</h3>
     <ul class="hl-grid">${WORKS.map((w) => `<li><img src="${w.thumb}" alt="${esc(w.title)}" loading="lazy"><b>${esc(w.title)}</b><span>${esc(w.size)} · ${esc(w.material)} · ${w.year}</span></li>`).join('')}</ul>
     <div class="hl-collect"><p>전시와 함께, 작품을 소장해 보세요.</p><a class="hl-btn" href="collect.html?cell=c010" id="hl-col">소장 상담</a></div>
-    <p class="hl-credit">© 권지안. 작품 이미지는 작가의 허락을 받아 사용했습니다.<br>화면 속 꽃잎·빛·물결·선·안개, 작품 속 꽃·잎·물을 나눠 띄운 층은 이 화면에만 그려지는 효과이며 작품의 실제 모습이 아닙니다.<br>마이크·센서는 이 기기 안에서만 쓰고 녹음·저장·전송하지 않습니다.<br>기획 ARTMOS · VALIX LAB</p>
+    <p class="hl-credit">© 권지안. 작품 이미지는 작가의 허락을 받아 사용했습니다.<br>화면 속 빛·물결·선·안개, 작품 속 꽃·잎·물을 나눠 띄운 층, 한 송이씩 떼어 낸 꽃, 손가락으로 그린 물감은 이 화면에만 그려지는 효과이며 작품의 실제 모습이 아닙니다.<br>마이크·센서는 이 기기 안에서만 쓰고 녹음·저장·전송하지 않습니다.<br>기획 ARTMOS · VALIX LAB</p>
     <button class="hl-btn line hl-exit">전시 행성 나가기</button>
   </section>`;
 }
