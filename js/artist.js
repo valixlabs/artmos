@@ -5,6 +5,7 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
+import { talkHTML, mountTalk } from './talk.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -72,6 +73,11 @@ Promise.all([
   else renderList();
 }).catch(() => renderNone());
 
+function toast(m) {
+  let t = document.getElementById('ar-toast'); if (!t) { t = document.createElement('div'); t.id = 'ar-toast'; t.className = 'ar-toast'; document.body.appendChild(t); }
+  t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2400);
+}
+
 /* ---------- 작가 목록 ---------- */
 const latest = (a) => Math.max(...a.open.map((c) => Number(c.order) || 0));
 function sorted() {
@@ -104,7 +110,7 @@ function renderOne(a) {
   const from = FROM && a.open.find((c) => c.id === FROM);
   const hero = a.open[a.open.length - 1];
   const docs = vids.filter((v) => v.kind !== 'work'), wv = vids.filter((v) => v.kind === 'work');
-  const secs = [story.length && ['story', tx('story')], vids.length && ['videos', tx('videos')], works.length && ['pieces', tx('pieces')], bio.length && ['bio', tx('bio')], press.length && ['press', tx('press')], ['shows', tx('works')]].filter(Boolean);
+  const secs = [['talk', 'TALK'], story.length && ['story', tx('story')], vids.length && ['videos', tx('videos')], works.length && ['pieces', tx('pieces')], bio.length && ['bio', tx('bio')], press.length && ['press', tx('press')], ['shows', tx('works')]].filter(Boolean);
   const vidList = (list) => `<div class="ar-vids">${list.map((v) => `<figure class="ar-vid">${videoHTML(v.src, { cls: 'ar-vx', w: 900 })}<figcaption><b>${esc(loc(v, 'title'))}</b>${v.by ? `<span>${esc(v.by)}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
   $('#ar-main').innerHTML = `
     <header class="ar-hero">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
@@ -115,6 +121,7 @@ function renderOne(a) {
       </div></header>
     <nav class="ar-nav">${secs.map(([k, lab]) => `<button data-go="${k}">${lab}</button>`).join('')}</nav>
     ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(a.quote.src || '')}</cite></blockquote>` : ''}
+    ${talkHTML()}
     ${story.length ? `<section class="ar-sec ar-story" id="s-story"><h2>${tx('story')}</h2>${story.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
     ${vids.length ? `<section class="ar-sec" id="s-videos"><h2>${tx('videos')} <span>${vids.length}</span></h2>
       ${docs.length ? `<h3 class="ar-h3">${tx('doc')}</h3>${vidList(docs)}` : ''}${wv.length ? `<h3 class="ar-h3">${tx('workVid')}</h3>${vidList(wv)}` : ''}</section>` : ''}
@@ -135,6 +142,7 @@ function renderOne(a) {
     </div>
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="닫기">✕</button><img alt=""><p></p></div>`;
   mountVideos($('#ar-main'));
+  mountTalk(a, { toast });
   backTo(from);
   window.__works = works;
 }

@@ -106,3 +106,50 @@ button { font: inherit; color: inherit; }
 .ar-card p { margin: 10px 0 0; color: rgba(255,255,255,.88); font-size: 15px; }
 .ar-card small { display: block; margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.6); }
 .ar-empty { color: rgba(255,255,255,.6); margin-top: 40px; }
+
+/* 아티스트 톡 — 버블(작가 레터)·위버스(라운지) 참고 */
+.ar-talk h2 .tk-live { margin-left: 8px; font-size: 12px; letter-spacing: 0; color: rgba(255,255,255,.5); font-weight: 500; }
+.tk-tabs { display: flex; gap: 0; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 3px; margin-bottom: 16px; }
+.tk-tabs button { flex: 1; padding: 10px; border: 0; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; }
+.tk-tabs button.on { background: #fff; color: #000; }
+.tk-wait, .tk-empty, .tk-note { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.6; }
+.tk-note { margin: 8px 0 14px; }
+.tk-soon { border: 1px dashed rgba(255,255,255,.3); border-radius: 16px; padding: 22px; text-align: center; }
+.tk-soon b { display: block; font-size: 16px; }
+.tk-soon p { margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,.6); }
+.tk-chat { display: grid; gap: 22px; padding: 6px 0 10px; }
+.tk-from { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.tk-from i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; font-style: normal; font-weight: 800; font-size: 14px; }
+.tk-from b { font-size: 14px; }
+.tk-from small, .tk-me span { font-size: 11px; color: rgba(255,255,255,.45); }
+.tk-bubble { display: inline-block; max-width: 86%; padding: 12px 15px; border-radius: 4px 18px 18px 18px; background: #1b1b1b; border: 1px solid rgba(255,255,255,.12); font-size: 15px; line-height: 1.6; white-space: normal; }
+.tk-me { display: flex; flex-direction: column; align-items: flex-end; margin-top: 8px; }
+.tk-me.fan { align-items: flex-start; padding-left: 38px; }
+.tk-me small { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 3px; }
+.tk-bubble.me { border-radius: 18px 4px 18px 18px; background: #fff; color: #000; border-color: #fff; }
+.tk-me.fan .tk-bubble.me { border-radius: 4px 18px 18px 18px; background: #2a2a2a; color: #fff; border-color: rgba(255,255,255,.15); }
+.tk-me span button, .tk-act button, .tk-p footer button { background: none; border: 0; padding: 0; font-size: 12px; color: rgba(255,255,255,.55); text-decoration: underline; cursor: pointer; }
+.tk-act { display: flex; gap: 14px; margin-top: 8px; padding-left: 2px; }
+.tk-act button { text-decoration: none; padding: 6px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; }
+.tk-compose { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0 14px; }
+.tk-compose textarea { flex: 1; min-height: 46px; resize: vertical; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: #0d0d0d; color: #fff; font: 15px/1.5 inherit; font-family: inherit; }
+.tk-compose.art textarea { border-color: #fff; }
+.tk-compose button, .tk-login button { flex: none; padding: 12px 16px; border-radius: 999px; border: 0; background: #fff; color: #000; font-weight: 700; font-size: 14px; cursor: pointer; }
+.tk-login { border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+.tk-login p { margin: 0; font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.5; }
+.tk-sort { display: flex; gap: 8px; margin: 6px 0 12px; }
+.tk-sort button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: transparent; font-size: 13px; cursor: pointer; }
+.tk-sort button.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+.tk-posts { display: grid; gap: 10px; }
+.tk-p { border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 14px 16px; }
+.tk-p.art { border-color: #fff; border-width: 2px; }
+.tk-p header { display: flex; align-items: center; gap: 8px; }
+.tk-p header b { font-size: 14px; }
+.tk-p header em { font-style: normal; font-size: 10px; letter-spacing: .12em; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fff; color: #000; }
+.tk-p header small { margin-left: auto; font-size: 11px; color: rgba(255,255,255,.45); }
+.tk-p p { margin: 8px 0 10px; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.92); }
+.tk-p footer { display: flex; gap: 14px; align-items: center; }
+.tk-p .tk-heart { text-decoration: none; font-size: 13px; padding: 5px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; }
+.tk-p .tk-heart.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
+.ar-toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 60; padding: 11px 18px; border-radius: 999px; background: #fff; color: #000; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 90vw; text-align: center; }
+.ar-toast.on { opacity: 1; transform: translate(-50%, 0); }
