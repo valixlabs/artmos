@@ -1,11 +1,11 @@
-// 앱 첫 화면 인트로: 꾹 눌러 우주로 들어가기 → 작은 ART COSMOS가 ARTMOS로 (앱을 켤 때마다 한 번)
-// 1) 대기: 검은 우주에 작은 빛 하나와 둥근 링. 별 터널이 느리게 흐름. 화면을 꾹 누르면 링이 차오르고 별이 빨라지며 낮은 화음이 차오름
-//    (첫 터치가 소리를 풀어 주므로 이후 연출 소리가 처음부터 화면과 맞음). 중간에 떼면 다시 식음.
+// 앱 첫 화면 인트로: 우주로 들어가기 → 작은 ART COSMOS가 ARTMOS로 (앱을 켤 때마다 한 번)
+// 1) 시작: 검은 우주에 작은 빛 하나와 둥근 링. 누를 것 없이(2026-12-03 소유자: 꾹 누르기 뺌) 잠깐 뒤 링이 저절로 차오르고 별이 빨라지며 낮은 화음이 차오름.
+//    소리는 기기가 허락하면 바로, 막히면 화면을 한 번 만질 때 풀림(만져도 건너뛰지는 않음).
 // 2) 다 차면: 'ART COSMOS'가 작게 나타남 → COS가 흩어지고 MOS가 붙어 ARTMOS → 빛·북·종 화음, 로고가 커짐 → 카피 → 자동으로 앱.
 //    연출이 시작된 뒤에는 눌러서 건너뛸 수 없음(소유자 요청: 꼭 끝까지 봄).
 // 가볍게: 별 터널은 한 캔버스에 색·밝기별로 묶어 한 번에 긋고(상태 변경 최소화), 느린 기기는 별 수·해상도를 자동으로 낮춤.
 //        글자 연출은 transform/opacity만 씀(blur·글자 그림자 애니메이션 없음, 위치 이동도 top 대신 transform). 소리 잔향은 짧게·가볍게 만듦.
-// 모션 줄이기: 별 터널 없이 정지 화면(꾹 누르기는 똑같이 필요). 소리 끄기(xpace-sound=off): 소리만 없음.
+// 모션 줄이기: 별 터널 없이 정지 화면(링은 똑같이 저절로 참). 소리 끄기(xpace-sound=off): 소리만 없음.
 (() => {
   const L = (() => { // 앱(i18n.js)과 같은 순서: 주소 ?lang= → 지난번 선택 → 기기 언어 → 한국어
     const ok = (l) => ['ko', 'en', 'zh', 'ja'].includes(l);
@@ -31,11 +31,11 @@
     let last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
     return !!last && Date.now() - last >= 0 && Date.now() - last < DAY;
   })();
-  const T = { art: 300, cosmos: 650, scatter: 1850, join: 1900, hit: 2600, copy: 3200, end: 3950 }; // ms (꾹 누르기가 끝난 순간부터)
-  const HOLD = 1500, RELEASE = 650, TAIL = 1200; // 꾹 누르는 시간 / 떼면 식는 시간 / 연출 끝난 뒤 머무는 시간(ms)
+  const T = { art: 300, cosmos: 650, scatter: 1850, join: 1900, hit: 2600, copy: 3200, end: 3950 }; // ms (링이 다 찬 순간부터)
+  const WAIT = 600, HOLD = 1500, TAIL = 1200; // 링이 차기 시작하기 전 / 링이 차는 시간 / 연출 끝난 뒤 머무는 시간(ms)
 
   const css = `
-  .ai{position:fixed;inset:0;z-index:80;background:#000;overflow:hidden;color:#fff;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;transition:opacity .7s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+  .ai{position:fixed;inset:0;z-index:80;background:#000;overflow:hidden;color:#fff;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;transition:opacity .7s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent;outline:none}
   .ai.out{opacity:0;pointer-events:none}
   .ai canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   @font-face{font-family:'ARTMOS Michroma';src:url('assets/fonts/michroma-latin-400.woff2') format('woff2');font-display:block}
@@ -72,7 +72,7 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const el = document.createElement('div'); el.className = 'ai' + (reduce ? ' rm' : '') + (brief ? ' brief' : ''); el.dataset.phase = 'idle';
-  if (brief) el.setAttribute('aria-label', 'ARTMOS'); else { el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'ARTMOS — ' + C[1]); }
+  if (brief) el.setAttribute('aria-label', 'ARTMOS'); else el.setAttribute('aria-label', 'ARTMOS');
   const span = (t, cls = '') => `<span class="ch ${cls}" data-c="${t}">${t}</span>`;
   el.innerHTML = `<canvas></canvas>
     <div class="stage">
@@ -84,7 +84,6 @@
       <span class="flash"></span>
     </div>
     <div class="copy"><b>${C[0]}</b></div>
-    <div class="hint"><span>${C[1]}</span></div>
     <p class="by">ARTMOS · BY VALIX LAB</p>`;
   document.body.appendChild(el);
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
@@ -196,17 +195,12 @@
 
   // ---------- 진행: 대기 → 꾹 누르기 → 연출(run) → 앱 ----------
   let phase = 'idle', pressed = false, p = 0, raf = 0, lt = 0, t0 = 0, tRun = 0, ev = [], evI = 0, closing = false, spCur = 0.07, lastDrone = 0, qN = 0, qAcc = 0;
-  const held = new Set();
   const setPhase = (v) => { phase = v; el.dataset.phase = v; };
-  function press(id) { if (phase !== 'idle') return; held.add(id); pressed = true; el.classList.add('press'); audioInit(); droneStart(); }
-  function release(id) { held.delete(id); if (held.size) return; pressed = false; el.classList.remove('press'); }
-  el.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} press('p' + e.pointerId); });
-  const up = (e) => release('p' + e.pointerId);
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+  function startFill() { if (pressed) return; pressed = true; audioInit(); droneStart(); } // 링이 저절로 차기 시작(누를 것 없음)
+  const unlock = () => { audioInit(); if (phase === 'idle' && pressed) droneStart(); }; // 소리가 막혀 있던 기기: 만지면 소리만 풀림(건너뛰기 없음)
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); unlock(); });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
-  el.addEventListener('keydown', (e) => { if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) { e.preventDefault(); press('key'); } });
-  el.addEventListener('keyup', (e) => { if (e.code === 'Space' || e.code === 'Enter') release('key'); });
-  const onHide = () => { held.clear(); pressed = false; el.classList.remove('press'); };
+  const onHide = () => {}; // (예전 꾹 누르기 정리용 — 지금은 할 일 없음)
   addEventListener('blur', onHide); document.addEventListener('visibilitychange', onHide);
 
   function finish() {
@@ -218,7 +212,7 @@
   }
   function commit(now) { // 링이 다 참 → 연출 시작
     try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-    setPhase('run'); el.classList.remove('press'); el.classList.add('run'); tRun = now; pressed = false; held.clear(); p = 1;
+    setPhase('run'); el.classList.add('run'); tRun = now; pressed = false; p = 1;
     try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
     droneStop(0.25);
     const live = $('.live'), E = (ms, fn) => ev.push([ms, fn]);
@@ -251,10 +245,11 @@
     if (qN < 70) { qN++; if (qN > 20) qAcc += dt; if (qN === 70 && qAcc / 50 > 0.026 && ns > 110) { ns = 110; if (dpr > 1) { dpr = 1; size(); } } } // 느린 기기: 별 수·해상도 자동으로 낮춤
     let e = 0;
     if (phase === 'idle') {
-      p = pressed ? Math.min(1, p + dt * 1000 / HOLD) : Math.max(0, p - dt * 1000 / RELEASE);
+      if (!pressed && now - t0 >= WAIT && !document.hidden) startFill();
+      if (pressed && !document.hidden) p = Math.min(1, p + dt * 1000 / HOLD);
       e = p * p * (3 - 2 * p);
       if (p >= 1) commit(now);
-      else if (now - lastDrone > 60) { lastDrone = now; droneSet(e); if (!pressed && p === 0) droneStop(); }
+      else if (now - lastDrone > 60) { lastDrone = now; droneSet(e); }
     }
     const tr = phase === 'run' ? now - tRun : 0;
     if (phase === 'run') while (evI < ev.length && tr >= ev[evI][0]) ev[evI++][1]();
@@ -284,7 +279,7 @@
         cx.stroke();
       }
     }
-    if (phase === 'idle') { // 가운데 빛 + 링(꾹 누르면 차오름)
+    if (phase === 'idle') { // 가운데 빛 + 링(저절로 차오름)
       const r = 9 + 2 * Math.sin(now / 650) + 30 * e, R = r * 2.4;
       cx.globalAlpha = Math.min(1, 0.55 + 0.45 * e); cx.drawImage(spr, mx - R, my - R, 2 * R, 2 * R);
       cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(mx, my, 2.2 + 2.5 * e, 0, 6.283); cx.fill();
