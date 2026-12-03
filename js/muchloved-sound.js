@@ -115,6 +115,10 @@ const FX = {
   stitch() { burst({ type: 'highpass', f: 4000, d: 0.012, v: 0.06 }); },
   wake() { FX.chime([72, 76, 79, 84], 0.2, 0.12); },
   reset() { FX.chime([84, 79], 0.12, 0.08); },
+  // 첫 장면: 현관 발소리·문·코트 스치는 소리
+  step(v = 1) { tone(70, { d: 0.12, v: 0.22 * v, to: 48 }); burst({ type: 'lowpass', f: 380, a: 0.004, d: 0.09, v: 0.16 * v, rate: 0.6 }); burst({ t: 0.02, type: 'bandpass', f: 1800, q: 2, d: 0.03, v: 0.04 * v }); },
+  door() { burst({ type: 'bandpass', f: 900, q: 6, a: 0.08, d: 0.5, v: 0.05, rate: 0.4 }); tone(310, { a: 0.1, d: 0.45, v: 0.03, to: 240, wave: 'triangle' }); setTimeout(() => FX.clunk(), 520); },
+  rustle(v = 1) { burst({ type: 'bandpass', f: 2600 + Math.random() * 1200, q: 0.7, a: 0.05, d: 0.22, v: 0.07 * v, rate: 0.9 }); },
 };
 
 // ── 배경음: 직접 지은 자장가(8마디, 8분음표) + 화음

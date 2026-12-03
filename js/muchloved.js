@@ -9,8 +9,8 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=9';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=4';
-import { snd } from './muchloved-sound.js?v=1';
+import { t, ARTIST } from './muchloved-i18n.js?v=5';
+import { snd } from './muchloved-sound.js?v=2';
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -98,12 +98,36 @@ const floorSec = (id) => `
 const main = $('#ml');
 main.innerHTML = `
 <section class="sc" id="s0" data-i="0">
-  <div>
-    <h1 class="s0-name"><img src="assets/posters/c008-logo.webp" alt="MUCH LOVED" width="900" height="391"></h1>
-    <p class="s0-by">${lang === 'ko' ? '김규진 · KIM GYUZIN' : 'KIM GYUZIN'}</p>
+  <div class="s0-wrap">
+    <p class="s0-cap" id="cap"></p>
+    <div class="coat" id="coat" aria-label="${t('아버지의 코트')}">
+      <svg class="coat-back" viewBox="0 0 300 360" aria-hidden="true">
+        <defs>
+          <radialGradient id="lin" cx="50%" cy="38%" r="62%"><stop offset="0" stop-color="#8a4a22"/><stop offset=".55" stop-color="#4a2410"/><stop offset="1" stop-color="#1a0b05"/></radialGradient>
+          <linearGradient id="slv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d3b39"/><stop offset="1" stop-color="#1f1e1d"/></linearGradient>
+        </defs>
+        <path d="M34 24 Q8 40 6 96 L4 336 Q20 346 40 340 Z" fill="url(#slv)"/>
+        <path d="M266 24 Q292 40 294 96 L296 336 Q280 346 260 340 Z" fill="url(#slv)"/>
+        <path d="M34 22 L120 2 Q150 14 180 2 L266 22 L262 360 L38 360 Z" fill="url(#lin)"/>
+        <path d="M122 2 Q150 16 178 2 L162 70 L150 96 L138 70 Z" fill="#d9d6cf"/>
+        <path d="M146 20 L154 20 L158 92 L150 104 L142 92 Z" fill="#5a2020"/>
+      </svg>
+      <div class="coat-in"><i class="glow"></i><img class="toy" id="toy" src="${A}r/snow_color.webp?v=2" alt="${t('작은 곰 인형 SNOW')}" draggable="false"></div>
+      ${['l', 'r'].map((k) => `<div class="lap ${k}"><svg viewBox="0 0 150 360" aria-hidden="true"><defs><linearGradient id="wool${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a4743"/><stop offset=".6" stop-color="#34322f"/><stop offset="1" stop-color="#232220"/></linearGradient><radialGradient id="bul${k}" cx="${k === 'l' ? '100%' : '0%'}" cy="40%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+        <g transform="${k === 'r' ? 'translate(150 0) scale(-1 1)' : ''}">
+          <path d="M34 22 L120 2 L162 150 L162 360 L38 360 Z" fill="url(#wool${k})"/>
+          <path d="M34 22 L120 2 L162 150 L162 360 L38 360 Z" fill="url(#bul${k})"/>
+          <path d="M120 2 L100 44 L128 70 L162 150" fill="#3f3d3a" stroke="#1c1b1a" stroke-width="1.2"/>
+          <path d="M60 250 L110 246" stroke="#1c1b1a" stroke-width="2" stroke-linecap="round"/>
+          ${k === 'r' ? '<circle cx="150" cy="176" r="5" fill="#141312"/><circle cx="150" cy="236" r="5" fill="#141312"/><circle cx="150" cy="296" r="5" fill="#141312"/>' : ''}
+        </g></svg></div>`).join('')}
+    </div>
+    <div class="s0-end" id="s0end">
+      <h1 class="s0-name"><img src="assets/posters/c008-logo.webp" alt="MUCH LOVED" width="900" height="391"></h1>
+      <p class="s0-by">${lang === 'ko' ? '김규진 · KIM GYUZIN' : 'KIM GYUZIN'}</p>
+    </div>
     <div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="39"/><circle class="fg" cx="42" cy="42" r="39"/></svg></div>
-    <p class="hint" id="h0">${t(PC ? '마우스나 스페이스바를 꾹 누르고 있어 보세요' : '화면을 꾹 누르고 있어 보세요')}</p>
-    <div class="lines" id="lines"></div>
+    <p class="hint" id="h0"></p>
     <div class="under"><button class="btn" id="go1" hidden>${t('들어가기')}</button></div>
   </div>
 </section>
@@ -154,8 +178,10 @@ ${FLOOR.map(floorSec).join('')}
 <section class="sc" id="s6" data-i="6" style="display:block">
   <p class="end-msg">${t('닳은 자리마다,<br>사랑이 머물렀다.')}</p>
   <div class="note">
-    <p>${t('아기에게 인형은 장난감이라기보다 불안을 견디게 해 준 첫 번째 타자에 가깝습니다. 쥐고, 물고, 끌어안고 잠든 시간이 때와 닳음과 찢어짐으로 남습니다.')}</p>
+    <p>${t('작업은 어린 시절, 아버지가 퇴근길에 몰래 건네주던 작은 장난감에서 시작됩니다. 어른이 되어 다시 마주한 장난감은 도장이 벗겨지고 망가져 있었지만, 작가는 그 흔적 속에서 아련한 슬픔과 따뜻한 향수를 함께 발견했습니다.')}</p>
+    <p>${t('동심, 유년 시절의 추억, 그리고 자란 나와 어린 나 사이의 거리. 작가는 한 사람의 기억을 넘어 한 세대가 함께 나눈 추억을 망가진 장난감의 모습으로 담아, 각박한 하루 속에 잊혀 가는 순수함을 다시 불러냅니다.')}</p>
     <p>${t('작가는 그 흔적을 고치지 않습니다. 사라진 자리를 그대로 굳혀, 결핍을 슬픔이 아니라 사랑이 머문 자리로, 상처를 시간이 남긴 문장으로 보여 줍니다.')}</p>
+    <p>${t('작품 앞에서 당신만의 어린 시절을 떠올리고, 그때와 달라진 지금의 나를 잠시 돌아보는 시간이 되기를 바랍니다.')}</p>
     <small>${t('작가 노트에서 (요약)')}</small>
   </div>
   <img class="space" src="${A}p/space-wall.webp" alt="${t('액자 벽과 서랍장 설치 전경')}" loading="lazy">
@@ -798,25 +824,58 @@ function interact() {
   }
 }
 
-// ════════════════ 0 쥐기 ════════════════
-const LINES = ['당신이 가장 오래 쥐고 있던 것은<br>무엇인가요?', '손에 쥐고, 입에 넣고,<br>끌어안고 잠들던 것.', '그것은 닳고, 해지고,<br>어느 부분은 사라졌습니다.', '그래도 놓지 않았습니다.', '지금 손에 쥔 그것일지도 모릅니다.', 'MUCH LOVED · 많이 사랑받은 것들'].map((l) => t(l));
+// ════════════════ 0 퇴근길, 아버지의 품 ════════════════
+// 작가의 출발점: 어린 시절 아버지가 퇴근길에 몰래 건네주던 작은 장난감.
+// 꾹 누르기 하나로 이어짐 — 코트 품을 열고(심장 소리) → 장난감을 받아 쥐고 → 시간이 흘러 지금의 닳은 모습(실제 작품)으로.
+const CAP_OPEN = ['어린 시절, 아버지의 퇴근을 기다리던 저녁.', '현관문이 열리고, 아버지의 코트 품이 불룩합니다.', '퇴근길, 아버지는 품 안에 무언가를 숨겨 왔습니다.'].map((l) => t(l));
+const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 밤, 장난감을 꼭 쥐고 잠들었습니다.', '시간이 흘러, 어른이 되었습니다.', '다시 마주한 장난감은 도장이 벗겨지고,<br>여기저기 망가져 있었습니다.', '그 흔적 속에 아련한 슬픔과<br>따뜻한 그리움이 함께 있었습니다.', '자란 나와 어린 나 사이의 거리.<br>당신에게도 그런 장난감이 있었나요?'].map((l) => t(l));
 (() => {
-  const s0 = $('#s0'), fg = $('#s0 .fg'), h0 = $('#h0'), box = $('#lines'), go = $('#go1');
-  box.innerHTML = LINES.map((l, i) => `<p class="${i === LINES.length - 1 ? 'big' : ''}">${l}</p>`).join('');
-  let n = 0, held = false, timer = 0, hold0 = 0;
-  const step = () => {
-    if (!held || n >= LINES.length) return;
-    beat(); box.children[n].classList.add('in'); n++;
-    fg.style.strokeDashoffset = 245 * (1 - n / LINES.length);
-    if (n >= LINES.length) { held = false; h0.textContent = ''; go.hidden = false; mark(0); return; }
-    timer = setTimeout(step, 1200);
+  const s0 = $('#s0'), coat = $('#coat'), cap = $('#cap'), fg = $('#s0 .fg'), h0 = $('#h0'), go = $('#go1'), toy = $('#toy'), endEl = $('#s0end');
+  let phase = 'wait', open = 0, time = 0, held = false, last = performance.now(), lastBeat = 0, lastRustle = 0, capKey = '', started = false, dragX = null;
+  const say = (html) => { if (html === capKey) return; capKey = html; cap.classList.remove('in'); setTimeout(() => { cap.innerHTML = html; cap.classList.add('in'); }, RM ? 0 : 260); };
+  const hint = (k) => { h0.textContent = k ? t(k) : ''; };
+  say(CAP_OPEN[0]); hint(PC ? '아버지의 코트 품을 마우스로 꾹 누르고 있어 보세요 (스페이스바도 돼요)' : '아버지의 코트 품을 꾹 누르고 있어 보세요');
+  const arrive = () => { if (started) return; started = true; setTimeout(() => { snd.fx('step'); setTimeout(() => snd.fx('step', 0.8), 420); setTimeout(() => snd.fx('door'), 900); }, 150); coat.classList.add('here'); say(CAP_OPEN[1]); };
+  const down = (e) => {
+    if (phase === 'done' || (e.target && e.target.closest && e.target.closest('button,a,.ml-top'))) return;
+    held = true; arrive(); dragX = e.clientX != null ? e.clientX : null; s0.classList.add('held');
+    if (phase === 'given') { phase = 'time'; coat.classList.add('taken'); }
   };
-  const down = (e) => { if (n >= LINES.length || (e.target && e.target.closest && e.target.closest('button,a'))) return; held = true; h0.textContent = t('그대로 쥐고 있어요'); clearTimeout(hold0); hold0 = setTimeout(step, 600); };
-  const up = () => { if (!held) return; held = false; clearTimeout(hold0); clearTimeout(timer); if (n < LINES.length) h0.textContent = t('다시 꾹 누르면 이어져요'); };
-  s0.addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  const up = () => { held = false; dragX = null; s0.classList.remove('held'); if (phase === 'open' || phase === 'wait') hint(open > 0 ? '다시 꾹 누르면 이어져요' : null); if (phase === 'time') hint('다시 꾹 누르면 이어져요'); };
+  const move = (e) => { if (!held || dragX == null || phase === 'given' || phase === 'time') return; const dx = Math.abs(e.clientX - dragX); dragX = e.clientX; open = Math.min(1, open + dx / 900); };
+  s0.addEventListener('pointerdown', down); s0.addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => { if (e.code === 'Space' && cur === 0 && !e.repeat) { e.preventDefault(); down(e); } });
-  addEventListener('keyup', (e) => { if (e.code === 'Space') up(); });
+  addEventListener('keyup', (e) => { if (e.code === 'Space' && cur === 0) up(); });
+  // 처음 보이면 아버지가 어둠 속에서 다가옴
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) coat.classList.add('near'); }), { threshold: 0.3 }).observe(coat);
+  (function tick(now) {
+    requestAnimationFrame(tick);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (held && (phase === 'wait' || phase === 'open')) {
+      phase = 'open'; open = Math.min(1, open + dt / 2.8);
+      if (now - lastBeat > 1050) { lastBeat = now; beat([25, 110, 25]); }
+      if (now - lastRustle > 380 && open > 0.04) { lastRustle = now; snd.fx('rustle', 0.5 + open * 0.5); }
+      hint(open < 0.5 ? '아버지의 심장 소리가 들려요. 그대로 누르고 있어요' : '품이 열리고 있어요');
+      if (open > 0.12) say(CAP_OPEN[2]);
+      if (open >= 1) { phase = 'given'; held = false; s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '장난감을 받아 꼭 쥐고 있어 보세요 (꾹 누르기)'); }
+    } else if (held && phase === 'time') {
+      time = Math.min(1, time + dt / 11);
+      const k = Math.min(CAP_TIME.length - 1, 1 + Math.floor(time * (CAP_TIME.length - 1)));
+      if (CAP_TIME[k] !== capKey) { say(CAP_TIME[k]); beat([18, 90, 18]); }
+      hint(time < 0.3 ? '그대로 꼭 쥐고 있어요' : time < 0.75 ? '시간이 흘러요' : '');
+      if (time >= 1) {
+        phase = 'done'; held = false; s0.classList.remove('held'); s0.classList.add('fin'); hint(''); go.hidden = false; mark(0);
+        snd.fx('chime', [79, 76, 72], 0.3, 0.1);
+      }
+    }
+    // 화면에 반영: 코트가 열림(양쪽 섶이 바깥으로 돎), 장난감은 기억 속 새것 → 지금의 닳은 모습
+    coat.style.setProperty('--o', open.toFixed(3));
+    const age = clamp((time - 0.22) / 0.5, 0, 1);
+    coat.style.setProperty('--age', age.toFixed(3));
+    fg.style.strokeDashoffset = 245 * (1 - (open * 0.4 + time * 0.6));
+  })(performance.now());
   go.addEventListener('click', async () => { await sensor.enable(); keepAwake(); goto(document.querySelector('.chap')); });
+  if (location.hash.includes('debug')) window.__ml0 = { get open() { return open; }, set open(v) { open = v; }, get time() { return time; }, set time(v) { time = v; }, get phase() { return phase; }, set phase(v) { phase = v; } };
 })();
 // 휴대폰: 들어가기를 안 누르고 내려온 사람도 첫 탭에 센서 켜기
 if (IS_MOBILE) addEventListener('click', () => { if (!sensor.on) sensor.enable(); }, { once: true });

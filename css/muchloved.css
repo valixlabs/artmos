@@ -60,7 +60,7 @@ button { font: inherit; color: inherit; }
 .s0-name { margin: 0; line-height: 0; }
 .s0-name img { width: min(78vw, 360px); height: auto; }
 .s0-by { margin: 12px 0 0; font-size: 13px; letter-spacing: .2em; color: var(--g1); }
-.ring { width: 84px; height: 84px; margin: 34px auto 14px; position: relative; }
+.ring { width: 56px; height: 56px; margin: 18px auto 10px; position: relative; }
 .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
 .ring circle { fill: none; stroke-width: 2; }
 .ring .bg { stroke: #333; } .ring .fg { stroke: #fff; stroke-dasharray: 245; stroke-dashoffset: 245; transition: stroke-dashoffset .25s linear; }
@@ -185,3 +185,38 @@ button { font: inherit; color: inherit; }
 .dsec.done .d-verb span { color: #e9dcc4; animation: mlDone 1.2s .25s ease both; }
 @keyframes mlDone { from { opacity: 0; transform: translateY(8px); letter-spacing: .3em; } to { opacity: 1; transform: none; } }
 .marks-done { margin: 0 0 8px; font-size: 13px; color: #ffe6b8; letter-spacing: .06em; }
+
+/* ── 0 퇴근길, 아버지의 품 (2026-12-03) ── */
+#s0 { background: radial-gradient(120% 70% at 50% 8%, rgba(255,196,120,.13), transparent 60%); }
+.s0-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
+.s0-cap { min-height: 3.4em; margin: 0 0 14px; max-width: 22em; font-size: 17px; line-height: 1.65; opacity: 0; transform: translateY(6px); transition: opacity .9s ease, transform .9s ease; }
+.s0-cap.in { opacity: 1; transform: none; }
+.coat { --o: 0; --age: 0; position: relative; width: min(66vw, 290px, 38svh); aspect-ratio: 300 / 360; perspective: 900px; opacity: 0; transform: translateY(18px) scale(.96); filter: brightness(.35) blur(2px);
+  transition: opacity 1.6s ease, transform 1.6s ease, filter 1.6s ease; }
+.coat.near { opacity: .55; transform: none; filter: brightness(.55) blur(1px); }
+.coat.here { opacity: 1; filter: none; }
+.coat svg { display: block; width: 100%; height: 100%; }
+.coat-back { position: absolute; inset: 0; }
+.coat-in { position: absolute; left: 22%; right: 22%; top: 18%; height: 54%; display: grid; place-items: center; }
+.coat-in .glow { position: absolute; inset: -30%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,214,150,calc(.85 * var(--o) * (1 - var(--age) * .75))), rgba(255,160,80,calc(.25 * var(--o))) 55%, transparent 75%); pointer-events: none; }
+.coat .toy { position: relative; height: 100%; width: auto; max-width: 100%; object-fit: contain;
+  transform: translateY(calc((1 - var(--o)) * 8%)) scale(calc(.82 + var(--o) * .14));
+  /* 기억 속 새것(밝고 선명·살짝 흐릿) → 지금의 닳은 모습(실제 작품 사진 그대로) */
+  filter: brightness(calc(1.28 - .28 * var(--age))) saturate(calc(1.85 - .85 * var(--age))) contrast(calc(.92 + .08 * var(--age))) sepia(calc((1 - var(--age)) * .12)) blur(calc((1 - var(--age)) * 1.1px)) drop-shadow(0 10px 18px rgba(0,0,0,.55));
+  transition: transform .6s ease; }
+.coat.taken .toy { transform: translateY(-4%) scale(1.22); }
+.coat .lap { position: absolute; top: 0; bottom: 0; width: 50%; transform-style: preserve-3d; transition: opacity 1.4s ease; }
+.coat .lap.l { left: 0; transform-origin: 12% 50%; transform: rotateY(calc(var(--o) * -118deg)); }
+.coat .lap.r { right: 0; transform-origin: 88% 50%; transform: rotateY(calc(var(--o) * 118deg)); }
+.coat .lap svg { overflow: visible; filter: drop-shadow(0 6px 10px rgba(0,0,0,.5)); }
+.coat:not(.opened) .lap { animation: coatBreath 3.6s ease-in-out infinite; }
+#s0.held .coat:not(.opened) .lap { animation-duration: 1.05s; }
+@keyframes coatBreath { 50% { scale: 1.012 1.006; } }
+.coat.taken .lap, .coat.taken .coat-back { opacity: calc(1 - var(--age)); transition: opacity 1.2s ease; }
+.coat.taken .coat-back { opacity: calc(.9 - var(--age) * .9); }
+.s0-end { max-height: 0; overflow: hidden; opacity: 0; transition: max-height 1.4s ease, opacity 1.4s ease .4s; }
+#s0.fin .s0-end { max-height: 220px; opacity: 1; margin-top: 16px; }
+#s0 .s0-name img { width: min(62vw, 300px); }
+#s0.fin .ring { display: none; }
+@media (max-height: 700px) { .s0-cap { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .coat, .coat .lap, .s0-cap { transition: none; animation: none; } }
