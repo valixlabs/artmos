@@ -144,7 +144,7 @@ drop trigger if exists talk_comments_before on public.talk_comments;
 create trigger talk_comments_before before insert on public.talk_comments for each row execute function public.talk_comment_before();
 
 -- 예전 판의 라운지 트리거는 없앰(글은 이제 작가만)
-drop trigger if exists talk_replies_before on public.talk_replies;
+do $$ begin if to_regclass('public.talk_replies') is not null then drop trigger if exists talk_replies_before on public.talk_replies; end if; end $$;
 
 -- 하트 수·댓글 수 맞추기
 create or replace function public.talk_heart_count() returns trigger
