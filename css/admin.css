@@ -1,0 +1,42 @@
+/* ARTMOS 운영 페이지 (admin.html) — 흑백 */
+.ad-tag { font-size: 10px; letter-spacing: .18em; padding: 2px 7px; border: 1px solid rgba(255,255,255,.5); border-radius: 999px; margin-left: 6px; vertical-align: middle; }
+.ad-main { padding-top: 22px; }
+.ad-wait { color: rgba(255,255,255,.55); text-align: center; padding: 50px 0; }
+.ad-kick { margin: 0 0 4px; font-size: 11px; letter-spacing: .2em; color: rgba(255,255,255,.55); }
+.ad-head h1, .ad-card h1 { margin: 0 0 6px; font-size: 26px; }
+.ad-me { font-size: 13px; color: rgba(255,255,255,.6); }
+.ad-me button, .ad-list button, .ad-act button, .ad-filter button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); background: transparent; color: #fff; font-size: 12px; cursor: pointer; }
+.ad-tabs { margin: 10px -22px 16px; }
+.ad-tabs button.on { color: #fff; }
+.ad-card { border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 20px; margin: 0 0 14px; }
+.ad-card h2 { margin: 0 0 8px; font-size: 18px; }
+.ad-card h2 small { color: rgba(255,255,255,.5); font-weight: 500; }
+.ad-card p { color: rgba(255,255,255,.75); font-size: 14px; line-height: 1.6; }
+.ad-note { font-size: 13px !important; color: rgba(255,255,255,.55) !important; }
+.ad-grid, .ad-login form { display: grid; gap: 12px; margin-top: 10px; }
+.ad-grid label, .ad-login label { display: grid; gap: 6px; font-size: 13px; color: rgba(255,255,255,.7); }
+.ad-grid input, .ad-grid select, .ad-login input { width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: #0b0b0b; color: #fff; font-size: 16px; }
+.ad-err { min-height: 1.2em; margin: 0; font-size: 13px !important; color: #fff !important; }
+.ad-soc { display: block; width: 100%; padding: 14px; margin: 8px 0; border-radius: 999px; border: 0; font-weight: 700; font-size: 15px; cursor: pointer; }
+.ad-soc.kakao { background: #FEE500; color: #191919; }
+.ad-soc.google { background: #fff; color: #1f1f1f; }
+.ad-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ad-list li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.1); }
+.ad-list li > div { flex: 1; min-width: 0; font-size: 14px; }
+.ad-list li small { color: rgba(255,255,255,.5); }
+.ad-list li span { font-size: 12px; color: rgba(255,255,255,.6); overflow-wrap: anywhere; }
+.ad-list a, .ad-act a { color: rgba(255,255,255,.75); font-size: 12px; }
+.ad-filter { display: flex; gap: 8px; margin-bottom: 12px; }
+.ad-filter button.on { background: #fff; color: #000; font-weight: 700; }
+.ad-item { border: 1px solid rgba(255,255,255,.15); border-radius: 14px; padding: 12px 14px; margin-bottom: 10px; }
+.ad-item.hid { border-style: dashed; opacity: .75; }
+.ad-meta { margin: 0; font-size: 12px; color: rgba(255,255,255,.6); display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
+.ad-meta em { font-style: normal; padding: 1px 7px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; }
+.ad-meta b { color: #fff; }
+.ad-meta i { font-style: normal; font-size: 9px; letter-spacing: .12em; padding: 1px 6px; border-radius: 999px; background: #fff; color: #000; font-weight: 800; }
+.ad-meta strong { padding: 1px 7px; border-radius: 999px; background: #fff; color: #000; font-size: 11px; }
+.ad-body { margin: 6px 0; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ad-imgs { display: flex; gap: 6px; margin: 6px 0; }
+.ad-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
+.ad-act { margin: 0; display: flex; gap: 8px; align-items: center; }
+.ad-act .del { border-color: #fff; }

@@ -1,0 +1,20 @@
+# ARTMOS 운영 페이지 (2026-12-03)
+
+주소: **https://valixlabs.github.io/artmos/admin.html** (웹 전용, 검색엔진 제외). 코드 `admin.html` · `js/admin.js` · `css/admin.css`, 서버 규칙 `schema.sql`.
+
+## 누가 들어가나
+- `public.admins` 표에 있는 계정만. 처음 운영자: winwtr@valixlab.com (2026-12-03 넣음).
+- 운영자 추가·빼기는 **SQL로만**(화면에서는 못 함 — 실수·계정 탈취 대비):
+  ```sql
+  insert into public.admins (user_id) select id from auth.users where email = '…';
+  delete from public.admins where user_id = (select id from auth.users where email = '…');
+  ```
+- 모든 운영 기능은 서버 함수 안에서 운영자인지 다시 확인함(화면을 조작해도 운영자가 아니면 안 됨).
+
+## 할 수 있는 것 (1단계)
+- **작가 권한**: 가입한 이메일 + 작가 고르기(+ 글에 보일 이름) → 권한 주기. 지금 권한 목록(작가 계정 이메일만 보임), 빼기.
+- **피드 관리**: 신고·숨김만 / 최근 전체. 글·댓글마다 신고 수, 숨기기·되살리기(되살리면 그 신고 기록은 지움), 지우기(글 사진도 함께).
+
+## 일부러 안 넣은 것
+- 회원 전체 목록·이메일 보기(개인정보 최소), 결제 금액 수정·환불(토스 관리자 화면에서), 운영자 추가(SQL로만).
+- 2단계 후보: 소장 주문 보기, 전시 열고 닫기 버튼(지금은 `data/remote.json`), 공지 글.
