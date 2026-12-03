@@ -37,6 +37,7 @@ const W = {
   photo: ['사진', 'Photo', '图片', '写真'], post: ['게시하기', 'Post', '发布', '投稿する'], posting: ['올리는 중…', 'Posting…', '发布中…', '投稿中…'],
   maxImg: ['사진은 4장까지예요.', 'Up to 4 photos.', '最多 4 张图片。', '写真は4枚までです。'],
   artistBadge: ['ARTIST', 'ARTIST', 'ARTIST', 'ARTIST'],
+  asAdmin: ['운영자로 올리는 글이에요 · {a} 피드에 ARTMOS 이름으로 보여요', 'Posting as operator · shows as ARTMOS on {a}’s feed', '以运营方身份发布 · 在 {a} 的动态中显示为 ARTMOS', '運営として投稿 · {a} のフィードに ARTMOS として表示されます'],
   comments: ['댓글', 'Comments', '评论', 'コメント'], cmPh: ['댓글 남기기', 'Write a comment', '写评论', 'コメントを書く'],
   replyTo: ['{a}님에게 답글', 'Replying to {a}', '回复 {a}', '{a} さんに返信'], cancel: ['취소', 'Cancel', '取消', 'キャンセル'],
   reply: ['답글', 'Reply', '回复', '返信'], send: ['보내기', 'Send', '发送', '送信'],
@@ -111,7 +112,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   if (lang) LANG = lang;
   const box = document.getElementById('tk-body'); if (!box) return;
   const root = box.closest('.ar-talk');
-  const S = { sb: null, uid: null, isArtist: false, posts: [], more: false, hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null };
+  const S = { sb: null, uid: null, isArtist: false, asAdmin: false, posts: [], more: false, hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null };
   const aName = name || artist.name;
   const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); u.searchParams.set('id', artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
   const loginBtn = () => `<div class="tk-login"><p>${w('loginP')}</p><button data-tk-login>${w('login')}</button></div>`;
@@ -120,9 +121,11 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   function composer() {
     if (!S.isArtist) return '';
     const n = S.files.length;
+    const who = S.asAdmin ? 'ARTMOS' : aName;
     return `<div class="tk-compose x">
-      ${avatar(aName, true)}
+      ${avatar(who, true)}
       <div class="tk-cbox">
+        ${S.asAdmin ? `<p class="tk-asadm">${esc(w('asAdmin', { a: aName }))}</p>` : ''}
         <textarea id="tk-post" maxlength="2000" rows="3" placeholder="${esc(w('postPh'))}"></textarea>
         ${n ? `<div class="tk-prev n${n}">${S.files.map((f, i) => `<span><img src="${f.url}" alt=""><button data-tk-unimg="${i}" aria-label="${w('del')}">✕</button></span>`).join('')}</div>` : ''}
         <div class="tk-cbar">
@@ -140,10 +143,10 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
 
   function cmItem(c, pid, child) {
     const mine = c.user_id === S.uid;
-    return `<div class="tk-c${child ? ' child' : ''}${c.is_artist ? ' art' : ''}" id="cm-${c.id}">
-      ${avatar(c.nick, c.is_artist)}
+    return `<div class="tk-c${child ? ' child' : ''}${c.is_artist || c.by_admin ? ' art' : ''}" id="cm-${c.id}">
+      ${avatar(c.nick, c.is_artist || c.by_admin)}
       <div class="tk-cm">
-        <p class="tk-who"><b>${esc(c.nick || '')}</b>${c.is_artist ? `<em>${w('artistBadge')}</em>` : ''}<small>${ago(c.created_at)}</small></p>
+        <p class="tk-who"><b>${esc(c.nick || '')}</b>${c.by_admin ? '<em>ARTMOS</em>' : c.is_artist ? `<em>${w('artistBadge')}</em>` : ''}<small>${ago(c.created_at)}</small></p>
         <p class="tk-txt">${rich(c.body)}</p>
         <p class="tk-cact">${S.uid && !child ? `<button data-tk-reply="${pid}:${c.id}:${esc(c.nick || '')}">${w('reply')}</button>` : ''}
           ${mine || S.isArtist ? `<button data-tk-del="comment:${c.id}:${pid}">${w('del')}</button>` : S.uid ? `<button data-tk-report="comment:${c.id}">${w('report')}</button>` : ''}</p>
@@ -170,7 +173,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     return `<article class="tk-x${S.target === p.id ? ' hl' : ''}" id="post-${p.id}">
       ${avatar(p.nick || aName, true)}
       <div class="tk-xb">
-        <p class="tk-who"><b>${esc(p.nick || aName)}</b><em>${w('artistBadge')}</em><small>· ${ago(p.created_at)}</small></p>
+        <p class="tk-who"><b>${esc(p.nick || aName)}</b><em>${p.by_admin ? 'ARTMOS' : w('artistBadge')}</em><small>· ${ago(p.created_at)}</small></p>
         ${p.body && p.body !== '·' ? `<p class="tk-txt">${rich(p.body)}</p>` : ''}
         ${imgs(p)}
         <div class="tk-bar">
@@ -199,7 +202,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     restore(keep);
   }
 
-  const COLS = 'id,user_id,nick,body,images,hearts,comments,created_at';
+  const COLS = 'id,user_id,nick,by_admin,body,images,hearts,comments,created_at';
   async function load(extra = false) {
     const sb = S.sb; if (!sb) { S.off = true; return draw(); }
     const n = extra ? S.posts.length + PAGE : Math.max(PAGE, S.posts.length);
@@ -221,7 +224,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     draw();
   }
   async function loadCm(id, redraw = true) {
-    const R = await S.sb.from('talk_comments').select('id,post_id,parent_id,user_id,nick,is_artist,body,created_at').eq('post_id', id).order('created_at').limit(400);
+    const R = await S.sb.from('talk_comments').select('id,post_id,parent_id,user_id,nick,is_artist,by_admin,body,created_at').eq('post_id', id).order('created_at').limit(400);
     S.cm[id] = R.data || [];
     if (redraw) draw();
   }
@@ -230,7 +233,11 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     const m = /^#post-(\d+)$/.exec(location.hash || ''); if (m) { S.target = Number(m[1]); S.open.add(S.target); }
     try {
       const c = client || await makeClient(); S.sb = c.sb; S.uid = c.uid;
-      if (S.sb && S.uid) { const ia = await S.sb.rpc('is_artist', { p_artist: artist.id }); S.isArtist = ia.data === true; }
+      if (S.sb && S.uid) {
+        const ia = await S.sb.rpc('is_artist', { p_artist: artist.id }); S.isArtist = ia.data === true;
+        // 운영자가 이 작가로 연결돼 있지 않으면 ARTMOS 이름으로 올라감
+        if (S.isArtist) { const m = await S.sb.from('artist_members').select('artist_id').eq('artist_id', artist.id).eq('user_id', S.uid).limit(1); S.asAdmin = !((m.data || []).length); }
+      }
       await load();
       if (S.target) setTimeout(() => { const el = document.getElementById('post-' + S.target); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
     } catch (e) { S.off = true; draw(); }

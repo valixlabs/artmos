@@ -19,10 +19,18 @@ alter table public.artist_members enable row level security;
 drop policy if exists "see own artist link" on public.artist_members;
 create policy "see own artist link" on public.artist_members for select using (auth.uid() = user_id);
 
+-- 운영자(public.admins, docs/admin/schema.sql)도 모든 작가 피드에 글을 쓸 수 있음(이름은 ARTMOS로 보임)
+create or replace function public.talk_is_admin() returns boolean
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if to_regclass('public.admins') is null then return false; end if;
+  return exists (select 1 from public.admins where user_id = auth.uid());
+end $$;
 create or replace function public.is_artist(p_artist text) returns boolean
-language sql stable security definer set search_path = public as $$
-  select exists (select 1 from public.artist_members where artist_id = p_artist and user_id = auth.uid());
-$$;
+language plpgsql stable security definer set search_path = public as $$
+begin
+  return exists (select 1 from public.artist_members where artist_id = p_artist and user_id = auth.uid()) or public.talk_is_admin();
+end $$;
 
 -- 글
 create table if not exists public.talk_posts (
@@ -42,6 +50,7 @@ alter table public.talk_posts drop constraint if exists talk_posts_body_check;
 alter table public.talk_posts add constraint talk_posts_body_check check (char_length(btrim(body)) between 1 and 2000);
 alter table public.talk_posts drop constraint if exists talk_posts_images_max;
 alter table public.talk_posts add constraint talk_posts_images_max check (coalesce(array_length(images, 1), 0) <= 4);
+alter table public.talk_posts add column if not exists by_admin boolean not null default false;
 create index if not exists talk_posts_artist on public.talk_posts (artist_id, created_at desc);
 alter table public.talk_posts enable row level security;
 drop policy if exists "read posts" on public.talk_posts;
@@ -64,6 +73,7 @@ create table if not exists public.talk_comments (
   hidden     boolean not null default false,
   created_at timestamptz not null default now()
 );
+alter table public.talk_comments add column if not exists by_admin boolean not null default false;
 create index if not exists talk_comments_post on public.talk_comments (post_id, created_at);
 alter table public.talk_comments enable row level security;
 drop policy if exists "read comments" on public.talk_comments;
@@ -110,9 +120,13 @@ language plpgsql security definer set search_path = public as $$
 declare dn text;
 begin
   select coalesce(display_name, artist_id) into dn from public.artist_members where artist_id = new.artist_id and user_id = auth.uid();
-  if dn is null then raise exception 'ARTMOS_ARTIST_ONLY'; end if;
+  new.by_admin := false;
+  if dn is null then
+    if not public.talk_is_admin() then raise exception 'ARTMOS_ARTIST_ONLY'; end if;
+    dn := 'ARTMOS'; new.by_admin := true;
+  end if;
   if exists (select 1 from public.talk_posts where user_id = auth.uid() and created_at > now() - interval '5 seconds') then raise exception 'ARTMOS_TOO_FAST'; end if;
-  new.nick := dn; new.is_artist := true; new.hearts := 0; new.comments := 0; new.hidden := false;
+  new.nick := dn; new.is_artist := not new.by_admin; new.hearts := 0; new.comments := 0; new.hidden := false;
   return new;
 end $$;
 drop trigger if exists talk_posts_before on public.talk_posts;
@@ -131,7 +145,9 @@ begin
     if pp is distinct from new.post_id then raise exception 'ARTMOS_BAD_PARENT'; end if;
   end if;
   select coalesce(display_name, artist_id) into dn from public.artist_members where artist_id = a and user_id = auth.uid();
+  new.by_admin := false;
   if dn is not null then new.nick := dn; new.is_artist := true;
+  elsif public.talk_is_admin() then new.nick := 'ARTMOS'; new.is_artist := false; new.by_admin := true;
   else
     select nickname, agreed_at into n, ok from public.profiles where id = auth.uid();
     if n is null or ok is null then raise exception 'ARTMOS_NEED_PROFILE'; end if;
