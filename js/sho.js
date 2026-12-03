@@ -61,14 +61,9 @@ const floor=new THREE.Mesh(new THREE.CircleGeometry(400,64),new THREE.MeshStanda
 floor.rotation.x=-Math.PI/2;floor.position.x=200;scene.add(floor);
 
 // 별가루(배경)
-const STAR_N=IS_MOBILE?900:1600;const stG=new THREE.BufferGeometry();const stP=new Float32Array(STAR_N*3),stC=new Float32Array(STAR_N*3);
-for(let i=0;i<STAR_N;i++){stP[i*3]=rnd(-40,460);stP[i*3+1]=rnd(-5,40);stP[i*3+2]=rnd(-60,30);const c=new THREE.Color().setHSL(rnd(0,1),.7,rnd(.6,.9));stC[i*3]=c.r;stC[i*3+1]=c.g;stC[i*3+2]=c.b;}
-stG.setAttribute('position',new THREE.BufferAttribute(stP,3));stG.setAttribute('color',new THREE.BufferAttribute(stC,3));
 function dotTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');const gr=g.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);}
 const DOT=dotTex();
-const starMat=new THREE.PointsMaterial({size:.18,map:DOT,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7});
-scene.add(new THREE.Points(stG,starMat));
 
 /* ---------- 영상·사진 ---------- */
 const TL=new THREE.TextureLoader();const media={};const woke=new Set();
@@ -93,6 +88,50 @@ function coverUV(geo,planeAsp,texAsp){const uv=geo.attributes.uv;const base=geo.
 const NOISE=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const d=g.createImageData(128,128);
   for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255;}g.putImageData(d,0,0);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+
+
+/* ---------- 작품 조각(2026-12-03 소유자: 별 터지는 건 유치 → 작품 안의 소스로) ----------
+   작품 사진에서 동그랗게 떼어 낸 조각 16개를 한 장(atlas)에 모아, 점마다 그 조각 하나를 그림.
+   쓰임: 배경에 떠다니는 조각(예전 색 별가루) · 해냈을 때 그 작품 조각이 천천히 퍼짐(예전 별 꽃잎) · 명화를 문지르면 그 그림 조각이 떨어짐 */
+const ATL=4,ATS=192;
+function atlasFrom(ids){const c=document.createElement('canvas');c.width=c.height=ATL*ATS;const g=c.getContext('2d');let ok=0;
+  for(let k=0;k<ATL*ATL;k++){const id=ids[k%ids.length];const im=M(id).still.image;if(!im||!im.naturalWidth)continue;ok++;
+    const W=im.naturalWidth,H=im.naturalHeight,sz=Math.min(W,H)*rnd(.2,.38);
+    const sx=clamp(W/2-sz/2+rnd(-.32,.32)*W,0,W-sz),sy=clamp(H/2-sz/2+rnd(-.32,.32)*H,0,H-sz);
+    const x=(k%ATL)*ATS,y=Math.floor(k/ATL)*ATS;g.save();g.beginPath();g.arc(x+ATS/2,y+ATS/2,ATS/2-3,0,7);g.clip();g.drawImage(im,sx,sy,sz,sz,x,y,ATS,ATS);g.restore();}
+  const t=new THREE.CanvasTexture(c);t.colorSpace=SRGB;t.ok=ok;return t;}
+const ptScale=()=>innerHeight*renderer.getPixelRatio()/(2*Math.tan(camera.fov*Math.PI/360));
+function makeFrags(N,parent,o={}){const g=new THREE.BufferGeometry();const P=new Float32Array(N*3),T=new Float32Array(N),S=new Float32Array(N),A=new Float32Array(N),R=new Float32Array(N);
+  for(let i=0;i<N;i++)P[i*3+1]=-999;
+  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('tile',new THREE.BufferAttribute(T,1));g.setAttribute('size',new THREE.BufferAttribute(S,1));
+  g.setAttribute('alpha',new THREE.BufferAttribute(A,1));g.setAttribute('rot',new THREE.BufferAttribute(R,1));
+  const mat=new THREE.ShaderMaterial({uniforms:{atlas:{value:null},uScale:{value:ptScale()},uOp:{value:1}},transparent:true,depthWrite:false,depthTest:o.depthTest!==false,
+    vertexShader:`uniform float uScale;attribute float tile;attribute float size;attribute float alpha;attribute float rot;varying float vT;varying float vA;varying float vR;
+      void main(){vT=tile;vA=alpha;vR=rot;vec4 mv=modelViewMatrix*vec4(position,1.);gl_PointSize=size*uScale/max(.05,-mv.z);gl_Position=projectionMatrix*mv;}`,
+    fragmentShader:`uniform sampler2D atlas;uniform float uOp;varying float vT;varying float vA;varying float vR;
+      void main(){vec2 p=gl_PointCoord-.5;float r=length(p);if(r>.5||vA<=.003)discard;float c=cos(vR),s=sin(vR);vec2 q=mat2(c,-s,s,c)*p*.96+.5;
+        vec2 uv=vec2((mod(vT,4.)+q.x)/4.,1.-(floor(vT/4.)+q.y)/4.);vec3 col=texture2D(atlas,uv).rgb;
+        float ring=smoothstep(.43,.465,r)*smoothstep(.5,.47,r);gl_FragColor=vec4(mix(col,vec3(1.),ring*.55),smoothstep(.5,.47,r)*vA*uOp);
+        #include <colorspace_fragment>
+      }`});
+  const pts=new THREE.Points(g,mat);pts.frustumCulled=false;pts.visible=false;if(o.order)pts.renderOrder=o.order;parent.add(pts);
+  return {N,g,P,T,S,A,R,mat,pts,v:Array.from({length:N},()=>({x:0,y:0,z:0,l:0,L:1,w:0,a:1,grav:0})),i:0};}
+function spawn(F,x,y,z,vx,vy,vz,life,size,tile,a=1,grav=0){const i=F.i++%F.N;F.P[i*3]=x;F.P[i*3+1]=y;F.P[i*3+2]=z;F.S[i]=size;F.T[i]=tile;F.R[i]=rnd(0,6.28);
+  Object.assign(F.v[i],{x:vx,y:vy,z:vz,l:life,L:life,w:rnd(-.5,.5),a,grav});}
+function stepFrags(F,dt){if(!F.pts.visible)return;let any=false;for(let i=0;i<F.N;i++){const v=F.v[i];if(v.l<=0){if(F.A[i]){F.A[i]=0;any=true;}continue;}any=true;v.l-=dt;
+    const k=Math.pow(.55,dt);v.x*=k;v.z*=k;v.y=v.y*k-v.grav*dt;F.P[i*3]+=v.x*dt;F.P[i*3+1]+=v.y*dt;F.P[i*3+2]+=v.z*dt;F.R[i]+=v.w*dt;
+    const age=v.L-v.l;F.A[i]=v.a*Math.min(1,age/.35)*Math.min(1,v.l/1.1);}
+  if(any){F.g.attributes.position.needsUpdate=F.g.attributes.alpha.needsUpdate=F.g.attributes.rot.needsUpdate=true;F.g.attributes.size.needsUpdate=F.g.attributes.tile.needsUpdate=true;}}
+// 배경에 떠다니는 조각(예전 색 별가루 자리)
+const DUST_N=IS_MOBILE?160:280;const dust=makeFrags(DUST_N,scene,{order:-5});let dustOp=.42;
+const DUST_IDS=['nouveau1','nouveau2','nouveau3','nouveau4','bloom','gold','time','eye','butterfly','blossom','kiss','mona','robot','gaudi','metal','yinyang'];
+function initDust(){const at=atlasFrom(DUST_IDS);if(at.ok<12){at.dispose();setTimeout(initDust,600);return;}dust.mat.uniforms.atlas.value=at;
+  for(let i=0;i<DUST_N;i++){const k=i;dust.P[k*3]=rnd(-30,450);dust.P[k*3+1]=rnd(-2,30);dust.P[k*3+2]=rnd(-50,-6);dust.S[k]=rnd(.5,1.4);dust.T[k]=i%16;dust.R[k]=rnd(0,6.28);
+    dust.A[k]=rnd(.25,.6);dust.v[k].w=rnd(-.08,.08);dust.v[k].y=rnd(.02,.08);}
+  ['position','size','tile','alpha','rot'].forEach(n=>dust.g.attributes[n].needsUpdate=true);dust.pts.visible=true;}
+setTimeout(initDust,400);
+function stepDust(dt){if(!dust.pts.visible)return;for(let i=0;i<DUST_N;i++){dust.R[i]+=dust.v[i].w*dt;dust.P[i*3+1]+=dust.v[i].y*dt;if(dust.P[i*3+1]>32)dust.P[i*3+1]=-2;}
+  dust.g.attributes.position.needsUpdate=dust.g.attributes.rot.needsUpdate=true;dust.mat.uniforms.uOp.value+=(dustOp-dust.mat.uniforms.uOp.value)*Math.min(1,dt*2);}
 
 /* ---------- 소리(합성) ---------- */
 let muted=false;  // 소리는 js/sho-sound.js(snd)
@@ -187,14 +226,10 @@ const paints=ART_IDS.map((id,i)=>{const g=new THREE.Group();const s=PORTRAIT?2.1
   const t=.13,dd=.16;[[0,s/2+t/2,s+2*t,t],[0,-s/2-t/2,s+2*t,t],[-s/2-t/2,0,t,s],[s/2+t/2,0,t,s]].forEach(([fx,fy,w,h])=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,dd),goldMat);b.position.set(fx,fy,dd/2-.04);g.add(b);});
   const back=new THREE.Mesh(new THREE.BoxGeometry(s+.1,s+.1,.06),caseMat);back.position.z=-.04;g.add(back);
   cv.userData.paint=g;g.userData={id,mat,alive:0,cv};scene.add(g);return g;});
-const FL_N=600;const flG=new THREE.BufferGeometry();const flP=new Float32Array(FL_N*3),flC=new Float32Array(FL_N*3);const flV=[];
-for(let i=0;i<FL_N;i++){flP[i*3+1]=-99;flV.push({v:V(0,0,0),life:0});}
-flG.setAttribute('position',new THREE.BufferAttribute(flP,3));flG.setAttribute('color',new THREE.BufferAttribute(flC,3));
-function petalTex(){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.translate(32,32);g.fillStyle='#fff';
-  for(let k=0;k<5;k++){g.rotate(Math.PI*2/5);g.beginPath();g.ellipse(0,-14,8,14,0,0,7);g.fill();}g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.arc(0,0,6,0,7);g.fill();return new THREE.CanvasTexture(c);}
-const flowers=new THREE.Points(flG,new THREE.PointsMaterial({size:.2,map:petalTex(),vertexColors:true,transparent:true,depthWrite:false,alphaTest:.05}));flowers.frustumCulled=false;scene.add(flowers);
-let flI=0;function petals(p,n){for(let k=0;k<n;k++){const i=flI++%FL_N;flP[i*3]=p.x;flP[i*3+1]=p.y;flP[i*3+2]=p.z+.05;
-  flV[i].v.set(rnd(-.8,.8),rnd(-.2,1),rnd(.3,1.2));flV[i].life=rnd(1.5,3);const c=new THREE.Color().setHSL(rnd(0,1),.85,.62);flC[i*3]=c.r;flC[i*3+1]=c.g;flC[i*3+2]=c.b;}}
+// 명화를 문지르면 그 그림에서 떼어 낸 조각이 떨어짐(타일 = 그림 번호 + 4×무작위)
+const rubFx=makeFrags(320,scene);let rubAtlasOk=false;
+function petals(p,n,pi=0){if(!rubAtlasOk){const at=atlasFrom(ART_IDS);if(at.ok<16){at.dispose();return;}rubFx.mat.uniforms.atlas.value=at;rubAtlasOk=true;rubFx.pts.visible=true;}
+  for(let k=0;k<n;k++)spawn(rubFx,p.x+rnd(-.12,.12),p.y+rnd(-.12,.12),p.z+.06,rnd(-.6,.6),rnd(-.1,.5),rnd(.2,.8),rnd(1.8,3),rnd(.14,.26),pi+4*((Math.random()*4)|0),1,.25);}
 let paintsDone=false;
 
 /* ===== 5 오행 ===== */
@@ -238,33 +273,27 @@ let orgRot=0,orgVel=.08,orgDone=false;
 /* ===== 화면 가득: 만화경 배경 · 축하 꽃가루 · 길게 눌러 화면 가득 보기 ===== */
 // 2026-12-02 소유자: 전체화면으로 화려하게. 모든 장의 뒤를 그 장 작품으로 만든 만화경이 화면 가득 채우고(박자에 맞춰 숨 쉼),
 // 무언가를 해내면(burst) 만화경이 환하게 터지며 화면 전체에 꽃잎이 쏟아짐. 작품을 길게 누르면 카메라가 그 작품 속으로 들어가 화면을 가득 채움.
-const kalMat=new THREE.ShaderMaterial({uniforms:{map:{value:M('bloom').still},uT:{value:0},uAmt:{value:.3},uAsp:{value:innerWidth/innerHeight},uSeg:{value:8},uZoom:{value:1.1}},
+const kalMat=new THREE.ShaderMaterial({uniforms:{map:{value:M('bloom').still},map2:{value:M('bloom').still},uMix:{value:1},uT:{value:0},uAmt:{value:.3},uAsp:{value:innerWidth/innerHeight},uSeg:{value:8},uZoom:{value:1.1}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.9999,1.);}',
-  fragmentShader:`uniform sampler2D map;uniform float uT,uAmt,uAsp,uSeg,uZoom;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D map,map2;uniform float uT,uAmt,uAsp,uSeg,uZoom,uMix;varying vec2 vUv;
   void main(){vec2 p=(vUv-.5)*vec2(uAsp,1.);float r=length(p);float a=atan(p.y,p.x)+uT*.012;float s=6.2831853/uSeg;a=mod(a,s);a=abs(a-s*.5);
     vec2 q=vec2(cos(a),sin(a))*r*uZoom+vec2(.5,.47);q=abs(mod(q,2.)-1.);
-    vec3 c=texture2D(map,q).rgb;float v=smoothstep(1.25,.05,r);gl_FragColor=vec4(c*uAmt*(.35+.65*v),1.);
+    vec3 c=mix(texture2D(map2,q).rgb,texture2D(map,q).rgb,uMix);float v=smoothstep(1.25,.05,r);gl_FragColor=vec4(c*uAmt*(.35+.65*v),1.);
     #include <colorspace_fragment>
   }`,depthTest:false,depthWrite:false});
 const kal=new THREE.Mesh(new THREE.PlaneGeometry(2,2),kalMat);kal.frustumCulled=false;kal.renderOrder=-10;scene.add(kal);
 const KAL_BASE=[.34,.22,.12,.26,.24,.2,.22,.34],KAL_SEG=[6,8,10,12,6,8,6,12];
-let kalBoost=0,kalSpin=0,kalT=0,kalOver=null,kalOverT=0,lastNet='nouveau2',lastRub='kiss',rubSpeed=0;
+let kalBoost=0,kalShow=0,kalAmt=.3,kalCur=M('bloom').still,kalSpin=0,kalT=0,kalOver=null,kalOverT=0,lastNet='nouveau2',lastRub='kiss',rubSpeed=0;
 function kalId(){if(dive)return dive.id;if(kalOver&&kalOverT>0)return kalOver;
   return ['bloom',CH1[tvs[0].ch],'arch',lastNet,lastRub,OH_IDS[ohFront],night>.5?'moon':'sun','gold'][ch]||'bloom';}
 // 화면 가득 꽃잎(카메라에 붙어 있음)
 scene.add(camera);
-const CF_N=700;const cfG=new THREE.BufferGeometry();const cfP=new Float32Array(CF_N*3),cfC=new Float32Array(CF_N*3);const cfV=[];
-for(let i=0;i<CF_N;i++){cfP[i*3+2]=-50;cfV.push({x:0,y:0,l:0});}
-cfG.setAttribute('position',new THREE.BufferAttribute(cfP,3));cfG.setAttribute('color',new THREE.BufferAttribute(cfC,3));
-const confetti=new THREE.Points(cfG,new THREE.PointsMaterial({size:.13,map:flowers.material.map,vertexColors:true,transparent:true,depthTest:false,depthWrite:false,alphaTest:.05,fog:false}));
-confetti.frustumCulled=false;confetti.renderOrder=20;camera.add(confetti);let cfI=0;
-function burst(id,k=1){kalBoost=Math.max(kalBoost,1.1*k);kalSpin=1.2*k;kalOver=id;kalOverT=4;
-  const n=Math.round(420*k);for(let j=0;j<n;j++){const i=cfI++%CF_N;const a=rnd(0,Math.PI*2),sp=rnd(.6,3.2)*k;
-    cfV[i]={x:Math.cos(a)*sp,y:Math.sin(a)*sp+rnd(.2,1.2),l:rnd(1.6,3.2)};cfP[i*3]=rnd(-.15,.15);cfP[i*3+1]=rnd(-.15,.15);cfP[i*3+2]=-3;
-    const c=new THREE.Color().setHSL(rnd(0,1),.9,rnd(.55,.7));cfC[i*3]=c.r;cfC[i*3+1]=c.g;cfC[i*3+2]=c.b;}
-  cfG.attributes.color.needsUpdate=true;}
-function stepConfetti(dt){let any=false;for(let i=0;i<CF_N;i++){const v=cfV[i];if(v.l<=0)continue;any=true;v.l-=dt;v.y-=dt*1.4;v.x*=Math.pow(.6,dt);
-    cfP[i*3]+=v.x*dt;cfP[i*3+1]+=v.y*dt;if(v.l<=0)cfP[i*3+2]=-50;}if(any)cfG.attributes.position.needsUpdate=true;}
+const bFx=makeFrags(110,camera,{depthTest:false,order:20});let bAtlas=null;
+function burst(id,k=1){kalBoost=Math.max(kalBoost,.55*k);kalSpin=.6*k;kalOver=id;kalOverT=5;
+  const at=atlasFrom([id]);if(at.ok<8){at.dispose();return;}if(bAtlas)bAtlas.dispose();bAtlas=at;bFx.mat.uniforms.atlas.value=at;bFx.pts.visible=true;
+  const n=Math.round(42*k),ar=camera.aspect;for(let j=0;j<n;j++){const a=rnd(0,Math.PI*2),r0=rnd(.15,.7),sp=rnd(.9,2.2);
+    spawn(bFx,Math.cos(a)*r0*ar,Math.sin(a)*r0,-3-rnd(0,1.2),Math.cos(a)*sp*ar,Math.sin(a)*sp,rnd(-.2,.2),rnd(2.8,4.2),rnd(.16,.42),(Math.random()*16)|0,.92,0);}}
+function stepConfetti(dt){stepFrags(bFx,dt);}
 // 길게 누르면 화면 가득
 const DIVE=[];function divable(mesh,id,w,h,chk,face){DIVE.push({mesh,id,w,h,ch:chk,face});}
 tvs.forEach(o=>DIVE.push({mesh:o.scr,get id(){return CH1[o.ch];},w:o.geo.parameters.width,h:o.geo.parameters.height,ch:1}));
@@ -290,7 +319,7 @@ let ch=0,chP=0;
 const secs=[...document.querySelectorAll('.ch')];let secTop=[];
 function measure(){secTop=secs.map(s=>{const r=s.getBoundingClientRect();return [r.top+scrollY,r.height];});}
 measure();addEventListener('load',measure);
-addEventListener('resize',()=>{measure();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+addEventListener('resize',()=>{measure();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);[dust,rubFx,bFx].forEach(F=>F.mat.uniforms.uScale.value=ptScale());});
 function readScroll(){const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
   const [top,h]=secTop[k]||[0,1];chP=clamp((mid-top)/h,0,1);
   if(k!==ch){ch=k;document.body.dataset.ch=ch;holdCell=holdFly=false;selNode=null;tempLine.visible=false;if(dive)endDive();updateWant();snd.chapter(ch);kalBoost=Math.max(kalBoost,.35);kalSpin=.8;}}
@@ -362,7 +391,7 @@ function up(e){clearTimeout(pressT);if(down&&down.dived){mode=null;down=null;ret
   if(mode==='org'&&moved<10&&h&&h.what==='orgnode'){const id=h.n.userData.id;if(!woke.has(id)){woke.add(id);}snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}
   mode=null;down=null;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=Math.min(1,u.alive+.022);petals(h.p,4);rubSpeed=1;lastRub=u.id;
+function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=Math.min(1,u.alive+.022);petals(h.p,2,ART_IDS.indexOf(u.id));rubSpeed=1;lastRub=u.id;
   if(before<.15&&u.alive>=.15)updateWant();if(before<1&&u.alive>=1){snd.wake(ART_IDS.indexOf(u.id));burst(u.id,.7);sayNow(TITLE[u.id]+t(' — 깨어났어요'));}
 }
 
@@ -416,13 +445,13 @@ function frame(){
   if(mode!=='robot'){robotRot+=robotVel*dt;robotVel*=Math.pow(.25,dt);}
   robot.rotation.y=robotRot+Math.sin(t*.4)*.12+(IS_MOBILE?tX*.5:0);
   tvs.forEach((o,i)=>{if(o.noiseT>0){o.noiseT-=dt;NOISE.offset.set(Math.random(),Math.random());if(o.noiseT<=0){o.mat.userData.noise=false;o.mat.map=texOf(CH1[o.ch]);o.mat.needsUpdate=true;}}
-    o.glow.intensity=(synced?2.5+Math.sin(t*4+i)*1:0.6);o.g.position.y+=Math.sin(t*2+i)*.0008;});
+    o.glow.intensity=(synced?2.2+Math.sin(t*1.2+i)*.35:0.6);o.g.position.y+=Math.sin(t*2+i)*.0008;});
   if(!synced&&tvs.every(o=>o.ch===tvs[0].ch)){synced=true;snd.win();burst(CH1[tvs[0].ch],1);showCaption('하나의 몸','일곱 대의 TV가 같은 꿈을 꿔요.<br>머리도 가슴도 팔다리도 하나의 채널로 이어졌어요.');}
   else if(synced&&!tvs.every(o=>o.ch===tvs[0].ch))synced=false;
   // 2 터널
   if(ch===2){const push=(holdFly?1:0)+(IS_MOBILE?clamp((tY-.06)*3,0,1):0);flyV+=(push*7-flyV)*dt*1.5;
     flyZ=Math.max(flyZ+flyV*dt,chP*32);if(flyZ>TUN_L-16){flyZ=TUN_L-16;if(!arrived){arrived=true;snd.win();burst('gaudi',1);showCaption('빛의 신전','조각 하나하나가 모여 다시 지어진 사그라다 파밀리아.<br>가우디와 SHO가 하나가 되는 곳이에요.');}}}
-  tunnel.rotation.y=t*.05;arches.forEach((a,i)=>{a.material.emissiveIntensity=1+Math.sin(t*3-i*.7+flyZ*.3)*.6;});
+  tunnel.rotation.y=t*.05;arches.forEach((a,i)=>{a.material.emissiveIntensity=1.1+Math.sin(t*1.1-i*.5+flyZ*.15)*.25;});
   // 3 신경망
   if(ch===3||links.length){const lp=linkGeo.attributes.position;
     nodes.forEach((n,i)=>{const u=n.userData;n.position.copy(u.base).add(V(Math.sin(t*.6+u.ph)*.18,Math.cos(t*.5+u.ph)*.22,0));n.quaternion.copy(camera.quaternion);
@@ -437,8 +466,7 @@ function frame(){
   paints.forEach((p,i)=>{const u=p.userData;if(ch===4&&u.alive<1)u.alive=Math.max(0,u.alive-dt*.008);const a=u.alive;
     u.mat.color.setRGB(.25+.75*a,.25+.75*a,.25+.75*a);p.position.y+=Math.sin(t*1.2+i)*.0006;p.scale.setScalar(1+(a>=1?Math.sin(t*1.6+i)*.015:0));});
   if(!paintsDone&&paints.every(p=>p.userData.alive>=1)){paintsDone=true;snd.win();burst('kiss',1);showCaption('명화의 숨','네 점의 옛 그림이 SHO의 꽃 속에서 다시 숨을 쉬어요.');}
-  {const fp=flG.attributes.position;let any=false;for(let i=0;i<FL_N;i++){const f=flV[i];if(f.life<=0)continue;any=true;f.life-=dt;
-    flP[i*3]+=f.v.x*dt;flP[i*3+1]+=f.v.y*dt-dt*.15;flP[i*3+2]+=f.v.z*dt;if(f.life<=0)flP[i*3+1]=-99;}if(any){fp.needsUpdate=true;flG.attributes.color.needsUpdate=true;}}
+  stepFrags(rubFx,dt);
   // 5 오행
   if(ch===5){if(IS_MOBILE&&sensor.heading!=null&&mode!=='oh'){if(headRef===null)headRef=sensor.heading-ohRot*180/Math.PI;
       let target=(sensor.heading-headRef)*Math.PI/180;ohRot+=(((target-ohRot+Math.PI*3)%(Math.PI*2))-Math.PI)*dt*3;}
@@ -450,7 +478,7 @@ function frame(){
   // 6 해와 달
   night+=(nightT-night)*dt*.9;moonM.material.opacity=night;sunM.material.opacity=1-night;
   sunM.position.y=4.4-night*2.2;moonM.position.y=4.2-(1-night)*2;
-  if(ch===6)scene.background.setRGB((1-night)*.1,(1-night)*.045,(1-night)*.02);else scene.background.setRGB(0,0,0);starMat.opacity=ch===6?.25+.6*night:.7;
+  if(ch===6)scene.background.setRGB((1-night)*.1,(1-night)*.045,(1-night)*.02);else scene.background.setRGB(0,0,0);dustOp=ch===6?.15+.45*night:.42;
   if(ch===6)scene.fog.color.setRGB((1-night)*.1,(1-night)*.05,(1-night)*.02);else scene.fog.color.setRGB(0,0,0);
   // 7 유기체
   {if(mode!=='org'){orgRot+=orgVel*dt;orgVel+=(.08-orgVel)*dt*.5;}org.rotation.y=orgRot;org.rotation.x=Math.sin(t*.2)*.15+(IS_MOBILE?tY*.3:0);
@@ -465,10 +493,12 @@ function frame(){
   // 아치를 지날 때 종
   if(ch===2){const ai=Math.floor((flyZ+2)/5.6);if(ai!==lastArch){lastArch=ai;if(ai>0)snd.arch(ai);}}
   // 만화경 배경(박자에 맞춰 숨 쉼)
-  {const pu=snd.pulse();kalBoost=Math.max(0,kalBoost-dt*.35);kalSpin=Math.max(0,kalSpin-dt*1.2);kalOverT-=dt;kalT+=dt*(1+kalSpin);
-    const base=dive?.55:KAL_BASE[ch]||.3;kalMat.uniforms.uAmt.value=Math.min(1,base+kalBoost+pu*.02);kalMat.uniforms.uT.value=kalT;
-    kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1;kalMat.uniforms.map.value=M(kalId()).still;
-    kalMat.uniforms.uAsp.value=camera.aspect;}
+  {kalBoost=Math.max(0,kalBoost-dt*.3);kalSpin=Math.max(0,kalSpin-dt*.8);kalOverT-=dt;kalT+=dt*(1+kalSpin);
+    kalShow+=(kalBoost-kalShow)*Math.min(1,dt*1.5);const base=dive?.5:KAL_BASE[ch]||.3;kalAmt+=(base-kalAmt)*Math.min(1,dt*1.2);
+    kalMat.uniforms.uAmt.value=Math.min(.9,kalAmt+kalShow);kalMat.uniforms.uT.value=kalT;kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1;
+    const want=M(kalId()).still;if(want!==kalCur&&want.image&&want.image.naturalWidth&&kalMat.uniforms.uMix.value>=1){kalMat.uniforms.map2.value=kalCur;kalCur=want;kalMat.uniforms.map.value=want;kalMat.uniforms.uMix.value=0;}
+    kalMat.uniforms.uMix.value=Math.min(1,kalMat.uniforms.uMix.value+dt/1.6);kalMat.uniforms.uAsp.value=camera.aspect;}
+  stepDust(dt);
   stepConfetti(dt);rubSpeed=Math.max(0,rubSpeed-dt*3);
   if(dive){dive.mesh.material.color&&dive.mesh.material.color.setScalar(1);if(Math.abs(scrollY-diveY)>80)endDive();}
   snd.update({hold:holdCell,born:bornDone,same:tvs.filter(o=>o.ch===tvs[0].ch).length/tvs.length,synced,fly:flyV,arrived,netDone,
