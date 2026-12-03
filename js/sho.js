@@ -13,6 +13,9 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=7';
 import { snd } from './sho-sound.js?v=1';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=1';
+applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
+if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME = window !== window.top;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -32,6 +35,7 @@ const TITLE={robot:'남준쇼 · TV 로봇',robot2:'남준쇼 · 빨간 TV 로�
   mona:'모나리자와 조충도 (2017)',pearl:'진주귀걸이를 한 소녀 (2017)',danae:'클림트 다나에 (2017)',kiss:'클림트 연인 (2017)',
   metal:'오행 금 (2018)',earth:'오행 토 (2018)',yinyang:'음과 양 (2018)',moon:'The Moon Rise (2019)',sun:'The Sun Rise (2019)'};
 
+for(const k in TITLE)TITLE[k]=t(TITLE[k]);
 /* ---------- renderer / scene ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,canvas:$('sho-gl')});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.6:2));
@@ -194,7 +198,7 @@ let flI=0;function petals(p,n){for(let k=0;k<n;k++){const i=flI++%FL_N;flP[i*3]=
 let paintsDone=false;
 
 /* ===== 5 오행 ===== */
-const C5=C(5);const OH_IDS=['metal','earth','yinyang'];const OH_NAME=['金 · 쇠','土 · 흙','陰陽 · 음과 양'];const OH_N=OH_IDS.length;
+const C5=C(5);const OH_IDS=['metal','earth','yinyang'];const OH_NAME=['金 · 쇠','土 · 흙','陰陽 · 음과 양'].map(x=>t(x));const OH_N=OH_IDS.length;
 const ohRing=new THREE.Group();ohRing.position.copy(C5).add(V(0,2.4,0));scene.add(ohRing);
 const OH_R=PORTRAIT?2.2:2.9;
 const ohPanels=OH_IDS.map((id,i)=>{const w=PORTRAIT?3.0:3.6,h=w*9/16;const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),screenMat(id,{side:THREE.DoubleSide,color:0x888888}));
@@ -359,24 +363,24 @@ function up(e){clearTimeout(pressT);if(down&&down.dived){mode=null;down=null;ret
   mode=null;down=null;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=Math.min(1,u.alive+.022);petals(h.p,4);rubSpeed=1;lastRub=u.id;
-  if(before<.15&&u.alive>=.15)updateWant();if(before<1&&u.alive>=1){snd.wake(ART_IDS.indexOf(u.id));burst(u.id,.7);sayNow(TITLE[u.id]+' — 깨어났어요');}
+  if(before<.15&&u.alive>=.15)updateWant();if(before<1&&u.alive>=1){snd.wake(ART_IDS.indexOf(u.id));burst(u.id,.7);sayNow(TITLE[u.id]+t(' — 깨어났어요'));}
 }
 
 /* ---------- 글 ---------- */
 let lastMsg='',sayHold=0;function say(m){if(performance.now()<sayHold||m===lastMsg)return;lastMsg=m;const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},300);}
 function sayNow(m){lastMsg='';sayHold=0;say(m);sayHold=performance.now()+2600;}
-function showCaption(h,p){const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,5500);}
+function showCaption(h,p){h=t(h);p=t(p);const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,5500);}
 function statusText(){
-  if(dive)return (TITLE[dive.id]||'')+' · 아무 데나 누르면 돌아가요';
-  if(ch===0)return bornDone?'세포가 갈라져 여섯 개의 조각이 태어났어요. 아래로 내려가 보세요.':holdCell?`두근… ${beats} / 4`:'빛나는 세포를 꾹 누르고 있어 보세요.';
-  if(ch===1){if(synced)return '모든 화면이 하나의 채널로 — 하나의 몸이 됐어요.';const first=tvs[0].ch;const same=tvs.filter(o=>o.ch===first).length;
-    return same>1?`같은 채널 ${same} / ${tvs.length} · TV를 눌러 채널을 맞춰 보세요`:'TV를 누르면 채널이 바뀌어요 · 끌면 로봇이 돌아요';}
-  if(ch===2)return arrived?'신전에 닿았어요 · 쇼니가우디 《Becoming one》':flyV>.5?'빛의 터널을 날아가는 중…':'꾹 누르거나 폰을 앞으로 기울이면 날아가요';
-  if(ch===3)return netDone?'모든 꽃이 하나의 신경망으로 이어졌어요.':links.length?`이어진 꽃 ${netBiggest} / ${NET_IDS.length} · 더 이어 보세요`:selNode?'이어 줄 다른 꽃을 눌러요':'꽃 하나를 누르고, 이어 줄 다른 꽃을 눌러요';
-  if(ch===4){const n=paints.filter(p=>p.userData.alive>=1).length;return paintsDone?'네 점의 명화가 모두 숨을 쉬어요.':n?`깨어난 그림 ${n} / 4 · 다른 그림도 문질러 보세요`:'잠든 그림을 문지르면 깨어나요';}
-  if(ch===5)return `${OH_NAME[ohFront]} — ${TITLE[OH_IDS[ohFront]]}${ohDone?' · 모든 기운을 만났어요':''}`;
-  if(ch===6)return night>.5?'달이 떠 있어요 · 폰을 엎었다 들거나 눌러서 해를 띄워 보세요':'해가 떴어요 · 다시 누르면 달이 떠요';
-  if(ch===7){const n=orgNodes.filter(m=>woke.has(m.userData.id)).length;return `깨어난 세포 ${n} / ${IDS.length}`;}
+  if(dive)return (TITLE[dive.id]||'')+t(' · 아무 데나 누르면 돌아가요');
+  if(ch===0)return bornDone?t('세포가 갈라져 여섯 개의 조각이 태어났어요. 아래로 내려가 보세요.'):holdCell?t('두근… {n} / 4',{n:beats}):t('빛나는 세포를 꾹 누르고 있어 보세요.');
+  if(ch===1){if(synced)return t('모든 화면이 하나의 채널로 — 하나의 몸이 됐어요.');const first=tvs[0].ch;const same=tvs.filter(o=>o.ch===first).length;
+    return same>1?t('같은 채널 {n} / {m} · TV를 눌러 채널을 맞춰 보세요',{n:same,m:tvs.length}):t('TV를 누르면 채널이 바뀌어요 · 끌면 로봇이 돌아요');}
+  if(ch===2)return arrived?t('신전에 닿았어요 · 쇼니가우디 《Becoming one》'):flyV>.5?t('빛의 터널을 날아가는 중…'):t('꾹 누르거나 폰을 앞으로 기울이면 날아가요');
+  if(ch===3)return netDone?t('모든 꽃이 하나의 신경망으로 이어졌어요.'):links.length?t('이어진 꽃 {n} / {m} · 더 이어 보세요',{n:netBiggest,m:NET_IDS.length}):selNode?t('이어 줄 다른 꽃을 눌러요'):t('꽃 하나를 누르고, 이어 줄 다른 꽃을 눌러요');
+  if(ch===4){const n=paints.filter(p=>p.userData.alive>=1).length;return paintsDone?t('네 점의 명화가 모두 숨을 쉬어요.'):n?t('깨어난 그림 {n} / 4 · 다른 그림도 문질러 보세요',{n}):t('잠든 그림을 문지르면 깨어나요');}
+  if(ch===5)return `${OH_NAME[ohFront]} — ${TITLE[OH_IDS[ohFront]]}${ohDone?t(' · 모든 기운을 만났어요'):''}`;
+  if(ch===6)return night>.5?t('달이 떠 있어요 · 폰을 엎었다 들거나 눌러서 해를 띄워 보세요'):t('해가 떴어요 · 다시 누르면 달이 떠요');
+  if(ch===7){const n=orgNodes.filter(m=>woke.has(m.userData.id)).length;return t('깨어난 세포 {n} / {m}',{n,m:IDS.length});}
   return '';}
 
 /* ---------- 들어가기 ---------- */
@@ -386,7 +390,7 @@ $('enter').addEventListener('click',()=>{started=true;snd.start();
   // 첫 장에서 쓸 영상은 누른 순간에 미리 깨움(아이폰 자동 재생)
   ['robot','dog','robot2','robot3','cello','cellotv'].forEach(id=>{want(id,true);setTimeout(()=>{if(ch!==1)want(id,false);},400);});
   const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();updateWant();});
-$('mute').addEventListener('click',()=>{muted=!muted;snd.setMuted(muted);$('mute').textContent=muted?'소리 켜기':'소리 끄기';});
+$('mute').addEventListener('click',()=>{muted=!muted;snd.setMuted(muted);$('mute').textContent=muted?t('소리 켜기'):t('소리 끄기');});
 sensor.onFaceDown&&sensor.onFaceDown(d=>{if(ch!==6)return;if(d){wasDown=true;nightT=1;snd.sun(false);}else if(wasDown){wasDown=false;nightT=0;sunrises++;snd.sun(true);burst('sun',.8);}});
 
 /* ---------- 매 프레임 ---------- */

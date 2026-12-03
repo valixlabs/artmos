@@ -20,7 +20,7 @@ body{overscroll-behavior-y:none}
 .ui{position:fixed;left:0;right:0;pointer-events:none;z-index:2}
 #top{top:var(--sat,env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
 #brand{font-size:11px;letter-spacing:.25em;opacity:.7;color:#fff;text-decoration:none;pointer-events:auto}
-#ttl{font-size:12px;letter-spacing:.2em;opacity:.8}
+#ttl{font-size:12px;letter-spacing:.2em;opacity:.8;position:absolute;left:50%;transform:translateX(-50%)}
 #mute{pointer-events:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;font-size:11px;padding:6px 10px;border-radius:14px}
 #bottom{bottom:0;padding:0 24px calc(26px + env(safe-area-inset-bottom));text-align:center}
 #status{font-size:14px;line-height:1.6;opacity:.92;transition:opacity .5s;text-shadow:0 1px 6px #000}
@@ -55,3 +55,14 @@ body.diving #dive-x{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 #sho{transition:opacity .5s}
 body.diving #sho{opacity:0}
 body.diving #sho .card{pointer-events:none}
+/* 언어 선택 (2026-12-03) */
+#top .lang-sw{position:relative;pointer-events:auto;margin-left:auto;margin-right:8px}
+#top .lang-btn{appearance:none;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 10px;font:inherit;font-size:11px}
+#top .lang-list{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0c0c0c;border:1px solid #333;border-radius:10px;min-width:120px;z-index:6}
+#top .lang-list button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#ccc;background:none;border:0;padding:8px 10px;border-radius:6px}
+#top .lang-list button.on{color:#fff;font-weight:700}
+#intro .sho-lang{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;z-index:3}
+#intro .sho-lang .lang-btn{appearance:none;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 10px;font:inherit;font-size:11px}
+#intro .sho-lang .lang-list{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0c0c0c;border:1px solid #333;border-radius:10px;min-width:120px;text-align:left}
+#intro .sho-lang .lang-list button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#ccc;background:none;border:0;padding:8px 10px}
+#intro .sho-lang .lang-list button.on{color:#fff;font-weight:700}
