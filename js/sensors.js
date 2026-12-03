@@ -1,3 +1,4 @@
+import { openRelayMic } from './mic-relay.js?v=1';
 // ARTMOS 모바일 센서: 기울기 · 나침반 · 흔들기 · 진동 · 카메라
 // PC에서는 아무것도 하지 않습니다. iPhone은 사용자의 탭(입장 버튼 등) 안에서 enable()을 불러야 권한을 물을 수 있습니다.
 
@@ -104,6 +105,14 @@ export async function startCamera(videoEl) {
 export async function startMic() {
   if (mic) { try { mic.ac.resume(); } catch (e) {} return true; }
   // 2026-12-02 고침: 마이크를 먼저 받고 그 뒤 소리 장치를 만듦(먼저 만든 장치는 아이폰·앱 안에서 멈추거나 0만 받는 일이 있었음)
+  // 2026-12-03: 앱 안이면 앱 화면이 받은 마이크를 중계로 받음(js/mic-relay.js). 예전 앱 빌드면 'no-relay' → 직접
+  if (inAppFrame()) {
+    try {
+      const r = await openRelayMic({ fftSize: 1024, smoothing: 0.3, echo: false });
+      mic = { stream: r.stream, ac: r.ac, an: r.an, relay: true, tb: new Float32Array(1024), fb: new Float32Array(512), floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: performance.now(), rebuilds: 0 };
+      sensor.micOn = true; return true;
+    } catch (e) { if (!e || e.name !== 'no-relay') throw e; }
+  }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
   catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
@@ -113,6 +122,7 @@ export async function startMic() {
   return true;
 }
 function buildMic() {
+  if (mic.relay) return; // 중계는 앱 쪽이 스스로 다시 만듦
   try { mic.ac && mic.ac.close(); } catch (e) {}
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   const src = ac.createMediaStreamSource(mic.stream), an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = 0.3;

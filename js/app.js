@@ -229,12 +229,13 @@ const T2 = {
 };
 Object.keys(T2).forEach((l) => Object.assign(T[l], T2[l]));
 const T_SENSOR = {
-  en: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS exhibitions\nmove with you as you\ntilt and shake your phone', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': 'Please turn on the motion sensors. They are used only during the experience and never stored or sent.', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'We’ll ask about the mic and camera only in the scenes that use them.', '센서 켜기': 'Turn on sensors', '나중에': 'Later', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'Sensors are off. You can turn them on inside an exhibition.', '센서가 켜졌어요. 폰을 기울여 보세요.': 'Sensors on. Try tilting your phone.', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'Couldn’t turn on sensors. Fully close and reopen the app, then tap Allow.', '눌러서 센서 켜기': 'Tap to turn on sensors' },
-  zh: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS 的展览\n会随着你倾斜、摇晃手机\n一起动起来', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '请开启倾斜与动作传感器。仅在体验中使用，不会保存或发送。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': '麦克风和相机只会在需要的场景中另行询问。', '센서 켜기': '开启传感器', '나중에': '以后再说', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': '传感器未开启，可在展览中再次开启。', '센서가 켜졌어요. 폰을 기울여 보세요.': '传感器已开启，试着倾斜手机吧。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': '无法开启传感器。请完全关闭应用后重新打开，并点击“允许”。', '눌러서 센서 켜기': '点按开启传感器' },
-  ja: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOSの展示は\nスマホを傾けたり振ったりすると\n一緒に動きます', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '傾き・動きセンサーをオンにしてください。体験中だけ使い、保存・送信しません。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'マイク・カメラは使う場面でその都度おたずねします。', '센서 켜기': 'センサーをオン', '나중에': 'あとで', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'センサーはオフです。展示の中で再びオンにできます。', '센서가 켜졌어요. 폰을 기울여 보세요.': 'センサーがオンになりました。スマホを傾けてみてください。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'センサーをオンにできませんでした。アプリを完全に閉じて再度開き、「許可」をタップしてください。', '눌러서 센서 켜기': 'タップしてセンサーをオン' },
+  en: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS exhibitions\nmove with you as you\ntilt and shake your phone', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': 'Please turn on the motion sensors. They are used only during the experience and never stored or sent.', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'We’ll ask about the mic and camera only in the scenes that use them.', '센서 켜기': 'Turn on sensors', '나중에': 'Later', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'Sensors are off. You can turn them on inside an exhibition.', '센서가 켜졌어요. 폰을 기울여 보세요.': 'Sensors on. Try tilting your phone.', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'Couldn’t turn on sensors. Fully close and reopen the app, then tap Allow.', '눌러서 센서 켜기': 'Tap to turn on sensors', '눌러서 마이크 켜기': 'Tap to turn on the mic', '마이크가 꺼져 있어요 · 설정 열기': 'Mic is off · Open Settings' },
+  zh: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS 的展览\n会随着你倾斜、摇晃手机\n一起动起来', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '请开启倾斜与动作传感器。仅在体验中使用，不会保存或发送。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': '麦克风和相机只会在需要的场景中另行询问。', '센서 켜기': '开启传感器', '나중에': '以后再说', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': '传感器未开启，可在展览中再次开启。', '센서가 켜졌어요. 폰을 기울여 보세요.': '传感器已开启，试着倾斜手机吧。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': '无法开启传感器。请完全关闭应用后重新打开，并点击“允许”。', '눌러서 센서 켜기': '点按开启传感器', '눌러서 마이크 켜기': '点按开启麦克风', '마이크가 꺼져 있어요 · 설정 열기': '麦克风已关闭 · 打开设置' },
+  ja: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOSの展示は\nスマホを傾けたり振ったりすると\n一緒に動きます', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '傾き・動きセンサーをオンにしてください。体験中だけ使い、保存・送信しません。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'マイク・カメラは使う場面でその都度おたずねします。', '센서 켜기': 'センサーをオン', '나중에': 'あとで', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'センサーはオフです。展示の中で再びオンにできます。', '센서가 켜졌어요. 폰을 기울여 보세요.': 'センサーがオンになりました。スマホを傾けてみてください。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'センサーをオンにできませんでした。アプリを完全に閉じて再度開き、「許可」をタップしてください。', '눌러서 센서 켜기': 'タップしてセンサーをオン', '눌러서 마이크 켜기': 'タップしてマイクをオン', '마이크가 꺼져 있어요 · 설정 열기': 'マイクがオフです · 設定を開く' },
 };
 Object.keys(T_SENSOR).forEach((l) => Object.assign(T[l], T_SENSOR[l]));
 { const sa = document.querySelector('#sensor-ask span'); if (sa) sa.textContent = t('눌러서 센서 켜기'); }
+{ const ma = document.querySelector('#mic-ask span'); if (ma) ma.textContent = t('눌러서 마이크 켜기'); }
 
 /* ---------- 앱 상태에 따라 쉬는 배경 · 시트 ---------- */
 const sky = createAppSky({ sensor, motionQuery, getTilt: () => tilt });
@@ -833,6 +834,67 @@ function startSensorRelay(fromTap = true) {
   addEventListener('deviceorientationabsolute', (e) => relay({ type: 'artmos:sensor', a: { alpha: e.alpha } }), true);
   addEventListener('devicemotion', (e) => relay({ type: 'artmos:sensor', m: { acceleration: xyz(e.acceleration), accelerationIncludingGravity: xyz(e.accelerationIncludingGravity), rotationRate: e.rotationRate ? { alpha: e.rotationRate.alpha, beta: e.rotationRate.beta, gamma: e.rotationRate.gamma } : null } }), true);
 }
+/* ---------- 마이크 중계(2026-12-03 소유자: 음성 센서가 계속 막힘) ----------
+   전시는 다른 출처(웹) iframe 안이라 아이폰 웹뷰가 그 안의 마이크를 막거나 매번 따로 묻는 일이 있음.
+   → 마이크는 앱 화면(capacitor://localhost)이 직접 받고, 소리 조각(시간 파형 2048개, 초당 30번)만 전시에 넘김.
+   전시 쪽(js/mic-relay.js)은 이 조각으로 지금까지와 똑같이 분석함. 소리는 기기 밖으로 나가지 않음. */
+let micR = null;
+const micAsk = $('#mic-ask');
+const micState = (state, name = '') => relay({ type: 'artmos:mic-state', state, name });
+function stopMicRelay() {
+  if (!micR) return;
+  clearInterval(micR.timer); try { micR.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { micR.ac.close(); } catch (e) {}
+  micR = null; if (micAsk) micAsk.hidden = true;
+}
+function micBuild() { // 소리 장치는 마이크를 받은 뒤에 만듦(먼저 만들면 아이폰에서 멈추거나 0만 받는 일이 있음)
+  try { micR.ac && micR.ac.close(); } catch (e) {}
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ac.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0;
+  ac.createMediaStreamSource(micR.stream).connect(an);
+  const mute = ac.createGain(); mute.gain.value = 0; an.connect(mute); mute.connect(ac.destination);
+  Object.assign(micR, { ac, an, buf: new Float32Array(2048), built: performance.now(), zero: 0 });
+  try { ac.resume(); } catch (e) {}
+}
+async function startMicRelay(opt = {}) {
+  if (micR) { try { micR.ac.resume(); } catch (e) {} micState(micR.ac.state === 'running' ? 'on' : 'need-tap'); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micState('error', 'unsupported'); return; }
+  micState('asking'); // 권한 창이 떠 있는 동안 전시가 기다리게
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !!opt.echo, noiseSuppression: false, autoGainControl: false } }); }
+  catch (e) {
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { micDenied(); micState('denied', e.name); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch (e2) { if (e2 && /NotAllowed|Security/.test(e2.name)) micDenied(); micState(e2 && /NotAllowed|Security/.test(e2.name) ? 'denied' : 'error', (e2 && e2.name) || 'error'); return; }
+  }
+  if (viewer.hidden) { stream.getTracks().forEach((t) => t.stop()); return; } // 그 사이 전시를 닫았음
+  micR = { stream, rebuilds: 0 }; micBuild();
+  micR.timer = setInterval(() => {
+    const m = micR; if (!m) return;
+    if (m.ac.state !== 'running') { // 멈춤: 깨우고, 오래 멈추면 다시 만들고, 그래도 안 되면 누를 버튼
+      try { m.ac.resume(); } catch (e) {}
+      if (performance.now() - m.built > 2000 && m.rebuilds < 3) { m.rebuilds++; micBuild(); }
+      if (micAsk) micAsk.hidden = false; micState('need-tap'); return;
+    }
+    if (micAsk && !micAsk.hidden) micAsk.hidden = true;
+    m.an.getFloatTimeDomainData(m.buf);
+    let z = true; for (let i = 0; i < m.buf.length; i += 16) if (m.buf[i] !== 0) { z = false; break; }
+    if (z) { if (!m.zero) m.zero = performance.now(); else if (performance.now() - m.zero > 1500 && m.rebuilds < 3) { m.rebuilds++; micBuild(); } return; }
+    m.zero = 0;
+    relay({ type: 'artmos:mic', sr: m.ac.sampleRate, d: m.buf.slice() });
+  }, 33);
+  stream.getAudioTracks().forEach((t) => t.addEventListener('ended', () => { stopMicRelay(); micState('error', 'ended'); }));
+  micState('on');
+}
+// 거절됨: 아이폰은 다시 묻지 않으니 앱 화면 아래 버튼으로 설정을 바로 열게 함(모든 전시 공통)
+function micDenied() {
+  if (!micAsk) return; micAsk.dataset.mode = 'settings';
+  micAsk.querySelector('span').textContent = t('마이크가 꺼져 있어요 · 설정 열기'); micAsk.hidden = false;
+  clearTimeout(micAsk._t); micAsk._t = setTimeout(() => { micAsk.hidden = true; }, 9000);
+}
+if (micAsk) micAsk.addEventListener('click', () => { if (micAsk.dataset.mode === 'settings') { micAsk.hidden = true; micAsk.dataset.mode = ''; micAsk.querySelector('span').textContent = t('눌러서 마이크 켜기'); openAppSettings(); return; } if (micR) { try { micR.ac.resume(); } catch (e) {} micAsk.hidden = true; } else startMicRelay(); });
+// 마이크를 한 번 '허용 안 함'으로 누르면 아이폰은 다시 묻지 않음 → 이 앱의 설정 화면을 바로 엶
+function openAppSettings() { try { location.href = 'app-settings:'; } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && micR) { try { micR.ac.resume(); } catch (e) {} } });
+
 /* ---------- 결제(전시 하루 입장권·멤버십) ---------- */
 let payCell = '';
 let verTaps = 0, verAt = 0;
@@ -904,7 +966,7 @@ function openExhibit(c) {
 function closeExhibit(fromPop = false) {
   if (viewer.hidden) return;
   flushWatchTime(); cancelAnimationFrame(frameRaf); frameRaf = 0;
-  landing.stop(); showSensorAsk(false); viewer.hidden = true; replaceFrame('about:blank'); current = null;
+  landing.stop(); showSensorAsk(false); stopMicRelay(); viewer.hidden = true; replaceFrame('about:blank'); current = null;
   if (!fromPop && history.state?.viewer) { waitingForBack = true; history.back(); }
   go(tab, true);
 }
@@ -913,7 +975,7 @@ if (sensorAsk) sensorAsk.addEventListener('click', () => {
   sensorAsk.disabled = true;
   sensor.enable().then((on) => { sensorAsk.disabled = false; showSensorAsk(!on); toast(on ? t('센서가 켜졌어요. 폰을 기울여 보세요.') : t('센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.')); });
 });
-addEventListener('message', (e) => { if (e.source !== frame.contentWindow || !e.data) return; if (e.data.type === 'artmos:close-exhibit') closeExhibit(); else if (e.data.type === 'artmos:need-token') { AU.accessToken().then((token) => { try { frame.contentWindow.postMessage({ type: 'artmos:token', token }, new URL(web('artist.html'), location.href).origin); } catch (er) {} }); } else if (e.data.type === 'artmos:sensor-want') startSensorRelay(false); else if (e.data.type === 'artmos:open-exhibit') { const c = cellById(e.data.id); if (c && isOpen(c)) { closeExhibit(); openExhibit(c); } } else if (e.data.type === 'artmos:go-tab' && TAB_I[e.data.tab] != null) { closeExhibit(); go(e.data.tab); } else if (e.data.type === 'artmos:pay') { const c = cellById(e.data.cell) || current; closeExhibit(); openPay(c); } }); // 전시 안 '전시 행성 나가기'
+addEventListener('message', (e) => { if (e.source !== frame.contentWindow || !e.data) return; if (e.data.type === 'artmos:close-exhibit') closeExhibit(); else if (e.data.type === 'artmos:need-token') { AU.accessToken().then((token) => { try { frame.contentWindow.postMessage({ type: 'artmos:token', token }, new URL(web('artist.html'), location.href).origin); } catch (er) {} }); } else if (e.data.type === 'artmos:sensor-want') startSensorRelay(false); else if (e.data.type === 'artmos:mic-want') startMicRelay(e.data); else if (e.data.type === 'artmos:mic-stop') stopMicRelay(); else if (e.data.type === 'artmos:open-settings') openAppSettings(); else if (e.data.type === 'artmos:open-exhibit') { const c = cellById(e.data.id); if (c && isOpen(c)) { closeExhibit(); openExhibit(c); } } else if (e.data.type === 'artmos:go-tab' && TAB_I[e.data.tab] != null) { closeExhibit(); go(e.data.tab); } else if (e.data.type === 'artmos:pay') { const c = cellById(e.data.cell) || current; closeExhibit(); openPay(c); } }); // 전시 안 '전시 행성 나가기'
 $('#land-cancel').addEventListener('click', () => closeExhibit());
 addEventListener('popstate', () => {
   if (waitingForBack) {
