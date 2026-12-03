@@ -5,7 +5,7 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { talkHTML, mountTalk } from './talk.js?v=3';
+import { talkHTML, mountTalk } from './talk.js?v=4';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -68,8 +68,12 @@ const T = {
   talkSoon: { ko: '작가 톡은 곧 열려요', en: 'Artist Talk opens soon', zh: '艺术家对话即将开放', ja: 'アーティストトークはまもなく' },
   loungeSoon: { ko: '라운지도 함께 열려요', en: 'The lounge opens with it', zh: '休息室也将一起开放', ja: 'ラウンジも一緒にオープン' },
   firstLetter: { ko: '첫 레터를 기다리고 있어요', en: 'Waiting for the first letter', zh: '正在等待第一封来信', ja: '最初のレターを待っています' },
-  firstPost: { ko: '첫 이야기를 남겨 주세요', en: 'Be the first to post', zh: '留下第一条故事吧', ja: '最初の投稿をどうぞ' },
+  firstPost: { ko: '첫 글을 기다리고 있어요', en: 'Waiting for the first post', zh: '正在等待第一条帖子', ja: '最初の投稿を待っています' },
   you: { ko: '당신', en: 'you', zh: '你', ja: 'あなた' },
+  feedNow: { ko: '작가 피드', en: 'Artist feed', zh: '艺术家动态', ja: 'アーティストフィード' },
+  feedSoon: { ko: '작가가 직접 글을 올리는 곳이에요', en: 'Where the artist posts directly', zh: '艺术家亲自发帖的地方', ja: 'アーティスト本人が投稿する場所です' },
+  photoPost: { ko: '사진을 올렸어요', en: 'Shared photos', zh: '分享了图片', ja: '写真を投稿しました' },
+  studio: { ko: '작가이신가요? 작가 로그인 →', en: 'Are you the artist? Artist login →', zh: '您是艺术家吗？艺术家登录 →', ja: 'アーティストの方へ — アーティストログイン →' },
 };
 const tx = (k, n) => (T[k][lang] || T[k].ko).replace('{n}', n);
 const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
@@ -171,8 +175,7 @@ function renderOne(a) {
       ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(loc(a.quote, 'src') || '')}</cite></blockquote>` : ''}
       <section class="ar-sec"><div class="ar-sh"><h2>NOW</h2></div>
         <div class="ar-now" id="ar-now">
-          <button class="ar-now-c" data-go-tab="feed" data-sub="letter"><small>${tx('letter')}</small><b id="ar-now-letter">${tx('loading')}</b><span>${tx('seeFeed')}</span></button>
-          <button class="ar-now-c" data-go-tab="feed" data-sub="lounge"><small>${tx('lounge')}</small><b id="ar-now-lounge">${tx('fansTalk')}</b><span>${tx('talkWith')}</span></button>
+          <button class="ar-now-c" id="ar-now-post" data-go-tab="feed"><small>${tx('feedNow')}</small><b id="ar-now-letter">${tx('loading')}</b><span id="ar-now-lounge">${tx('seeFeed')}</span></button>
           ${nV ? `<button class="ar-now-c" data-go-tab="media"><small>${tx('tMedia')}</small><b>${esc(loc(vids[0], 'title'))}</b><span>${tx('nVid', nV)}</span></button>` : ''}
           ${nW ? `<button class="ar-now-c img" data-go-tab="works"><img src="${esc(works[0].img)}" alt="" loading="lazy"><small>${tx('tWorks')}</small><b>${esc(loc(works[0], 'title'))}</b><span>${tx('nPc', nW)}</span></button>` : ''}
         </div></section>
@@ -206,6 +209,7 @@ function renderOne(a) {
       <button class="ar-btn line" data-all>${tx('all')}</button>
       ${IN_FRAME && !FROM_TAB ? `<button class="ar-btn line" data-leave>${tx('leave')}</button>` : ''}
     </div>
+    ${IN_FRAME ? '' : `<p class="ar-studio"><a href="studio.html?id=${encodeURIComponent(a.id)}${lang !== 'ko' ? '&lang=' + lang : ''}">${tx('studio')}</a></p>`}
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p></div>`;
   mountVideos($('#ar-main'));
   mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name') });
@@ -215,16 +219,24 @@ function renderOne(a) {
   loadShop(a);
 }
 
-// 홈 NOW 카드에 최신 레터·라운지 글 한 줄
+// 홈 NOW 카드에 작가의 최신 글 한 줄(+ 사진 한 장)
 function nowFill(d) {
-  const L = $('#ar-now-letter'), G = $('#ar-now-lounge'); if (!L) return;
-  if (d.off) { L.textContent = tx('talkSoon'); G.textContent = tx('loungeSoon'); return; }
-  const l = d.letters && d.letters[0], p = d.posts && d.posts[0];
-  L.textContent = l ? String(l.body).replace(/\{(이름|nick|name)\}/g, d.nick || tx('you')).slice(0, 60) : tx('firstLetter');
-  G.textContent = p ? `${p.nick || ''} · ${String(p.body).slice(0, 50)}` : tx('firstPost');
+  const L = $('#ar-now-letter'), G = $('#ar-now-lounge'), C = $('#ar-now-post'); if (!L) return;
+  if (d.off) { L.textContent = tx('talkSoon'); G.textContent = tx('feedSoon'); return; }
+  const p = d.posts && d.posts[0];
+  if (!p) { L.textContent = tx('firstPost'); G.textContent = tx('seeFeed'); return; }
+  const body = p.body && p.body !== '·' ? String(p.body) : '';
+  L.textContent = body.length > 70 ? body.slice(0, 70) + '…' : (body || tx('photoPost'));
+  G.textContent = `💬 ${p.comments || 0} · ♥ ${p.hearts || 0} · ${tx('seeFeed')}`;
+  C.dataset.post = p.id;
+  const img = p.images && p.images[0];
+  let im = C.querySelector('img');
+  if (img) { if (!im) { im = document.createElement('img'); im.alt = ''; C.prepend(im); C.classList.add('img'); } im.src = img; }
+  else if (im) { im.remove(); C.classList.remove('img'); }
 }
 
 function showTab(k, push = true) {
+  if (/^post-\d+$/.test(k)) { k = 'feed'; push = false; } // 공유된 글 주소(#post-번호)는 피드로
   if (!TABS.some(([x]) => x === k)) k = 'home';
   document.querySelectorAll('.ar-tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('.ar-panel').forEach((p) => { p.hidden = p.dataset.panel !== k; });
@@ -294,7 +306,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-all]')) { e.preventDefault(); stopVideos(); if (FROM_TAB && IN_FRAME) leave(); else location.href = L('artist.html'); return; }
   if ((b = e.target.closest('[data-sort]'))) { SORT = b.dataset.sort; try { localStorage.setItem('valix-artist-sort', SORT); } catch (er) {} renderList(); return; }
   if ((b = e.target.closest('[data-tab]'))) { showTab(b.dataset.tab); return; }
-  if ((b = e.target.closest('[data-go-tab]'))) { showTab(b.dataset.goTab); if (b.dataset.sub) { const t = document.querySelector(`[data-tk-tab="${b.dataset.sub}"]`); if (t) t.click(); } return; }
+  if ((b = e.target.closest('[data-go-tab]'))) { showTab(b.dataset.goTab); if (b.dataset.post) { const el = document.getElementById('post-' + b.dataset.post); if (el) el.scrollIntoView({ block: 'start' }); } return; }
   if ((b = e.target.closest('[data-collect]'))) { goCollect(b.dataset.collect); return; }
   if (e.target.closest('[data-join]') && ART) {
     const f = follows(), on = f.includes(ART.id), nf = on ? f.filter((x) => x !== ART.id) : f.concat(ART.id);

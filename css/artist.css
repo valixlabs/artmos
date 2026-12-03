@@ -108,49 +108,6 @@ button { font: inherit; color: inherit; }
 .ar-empty { color: rgba(255,255,255,.6); margin-top: 40px; }
 
 /* 아티스트 톡 — 버블(작가 레터)·위버스(라운지) 참고 */
-.ar-talk h2 .tk-live { margin-left: 8px; font-size: 12px; letter-spacing: 0; color: rgba(255,255,255,.5); font-weight: 500; }
-.tk-tabs { display: flex; gap: 0; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; padding: 3px; margin-bottom: 16px; }
-.tk-tabs button { flex: 1; padding: 10px; border: 0; border-radius: 999px; background: transparent; font-size: 14px; font-weight: 600; cursor: pointer; }
-.tk-tabs button.on { background: #fff; color: #000; }
-.tk-wait, .tk-empty, .tk-note { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.6; }
-.tk-note { margin: 8px 0 14px; }
-.tk-soon { border: 1px dashed rgba(255,255,255,.3); border-radius: 16px; padding: 22px; text-align: center; }
-.tk-soon b { display: block; font-size: 16px; }
-.tk-soon p { margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,.6); }
-.tk-chat { display: grid; gap: 22px; padding: 6px 0 10px; }
-.tk-from { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
-.tk-from i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #000; font-style: normal; font-weight: 800; font-size: 14px; }
-.tk-from b { font-size: 14px; }
-.tk-from small, .tk-me span { font-size: 11px; color: rgba(255,255,255,.45); }
-.tk-bubble { display: inline-block; max-width: 86%; padding: 12px 15px; border-radius: 4px 18px 18px 18px; background: #1b1b1b; border: 1px solid rgba(255,255,255,.12); font-size: 15px; line-height: 1.6; white-space: normal; }
-.tk-me { display: flex; flex-direction: column; align-items: flex-end; margin-top: 8px; }
-.tk-me.fan { align-items: flex-start; padding-left: 38px; }
-.tk-me small { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 3px; }
-.tk-bubble.me { border-radius: 18px 4px 18px 18px; background: #fff; color: #000; border-color: #fff; }
-.tk-me.fan .tk-bubble.me { border-radius: 4px 18px 18px 18px; background: #2a2a2a; color: #fff; border-color: rgba(255,255,255,.15); }
-.tk-me span button, .tk-act button, .tk-p footer button { background: none; border: 0; padding: 0; font-size: 12px; color: rgba(255,255,255,.55); text-decoration: underline; cursor: pointer; }
-.tk-act { display: flex; gap: 14px; margin-top: 8px; padding-left: 2px; }
-.tk-act button { text-decoration: none; padding: 6px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; }
-.tk-compose { display: flex; gap: 8px; align-items: flex-end; margin: 8px 0 14px; }
-.tk-compose textarea { flex: 1; min-height: 46px; resize: vertical; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: #0d0d0d; color: #fff; font: 15px/1.5 inherit; font-family: inherit; }
-.tk-compose.art textarea { border-color: #fff; }
-.tk-compose button, .tk-login button { flex: none; padding: 12px 16px; border-radius: 999px; border: 0; background: #fff; color: #000; font-weight: 700; font-size: 14px; cursor: pointer; }
-.tk-login { border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
-.tk-login p { margin: 0; font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.5; }
-.tk-sort { display: flex; gap: 8px; margin: 6px 0 12px; }
-.tk-sort button { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: transparent; font-size: 13px; cursor: pointer; }
-.tk-sort button.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
-.tk-posts { display: grid; gap: 10px; }
-.tk-p { border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 14px 16px; }
-.tk-p.art { border-color: #fff; border-width: 2px; }
-.tk-p header { display: flex; align-items: center; gap: 8px; }
-.tk-p header b { font-size: 14px; }
-.tk-p header em { font-style: normal; font-size: 10px; letter-spacing: .12em; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: #fff; color: #000; }
-.tk-p header small { margin-left: auto; font-size: 11px; color: rgba(255,255,255,.45); }
-.tk-p p { margin: 8px 0 10px; font-size: 15px; line-height: 1.65; color: rgba(255,255,255,.92); }
-.tk-p footer { display: flex; gap: 14px; align-items: center; }
-.tk-p .tk-heart { text-decoration: none; font-size: 13px; padding: 5px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; color: #fff; }
-.tk-p .tk-heart.on { background: #fff; color: #000; border-color: #fff; font-weight: 700; }
 .ar-toast { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 60; padding: 11px 18px; border-radius: 999px; background: #fff; color: #000; font-size: 14px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: 90vw; text-align: center; }
 .ar-toast.on { opacity: 1; transform: translate(-50%, 0); }
 
@@ -186,3 +143,88 @@ button { font: inherit; color: inherit; }
 .ar-pc.shop small { color: #fff; font-weight: 600; }
 #ar-shop .ar-btn { margin-top: 16px; }
 .ar-panel .ar-empty { margin: 34px 0 18px; }
+
+/* 아티스트 피드 — X 형태 (2026-12-03) */
+.tk-wait, .tk-empty, .tk-note { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.6; }
+.tk-empty.big { padding: 34px 6px; text-align: center; font-size: 15px; }
+.tk-note { margin: 18px 0 4px; }
+.tk-soon { border: 1px dashed rgba(255,255,255,.3); border-radius: 16px; padding: 22px; text-align: center; }
+.tk-soon b { display: block; font-size: 16px; }
+.tk-soon p { margin: 6px 0 0; font-size: 14px; color: rgba(255,255,255,.6); line-height: 1.6; }
+.tk-av { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #222; border: 1px solid rgba(255,255,255,.25); color: #fff; font-style: normal; font-weight: 800; font-size: 16px; }
+.tk-av.art { background: #fff; color: #000; border-color: #fff; }
+.tk-login { border: 1px solid rgba(255,255,255,.22); border-radius: 16px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; justify-content: space-between; margin: 6px 0 12px; }
+.tk-login p { margin: 0; font-size: 14px; color: rgba(255,255,255,.75); line-height: 1.5; }
+.tk-login button, .tk-go, .tk-crow button { flex: none; padding: 10px 16px; border-radius: 999px; border: 0; background: #fff; color: #000; font-weight: 700; font-size: 14px; cursor: pointer; }
+/* 작가 글쓰기 */
+.tk-compose.x { display: flex; gap: 12px; padding: 4px 0 16px; border-bottom: 1px solid rgba(255,255,255,.14); }
+.tk-cbox { flex: 1; min-width: 0; }
+.tk-cbox textarea { width: 100%; box-sizing: border-box; min-height: 84px; resize: vertical; padding: 8px 0; border: 0; background: transparent; color: #fff; font: 17px/1.55 inherit; font-family: inherit; outline: none; }
+.tk-cbar { display: flex; align-items: center; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,.1); }
+.tk-photo { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 999px; font-size: 13px; cursor: pointer; }
+.tk-photo small { color: rgba(255,255,255,.5); }
+.tk-photo.off { opacity: .4; pointer-events: none; }
+.tk-cnt { margin-left: auto; font-size: 12px; color: rgba(255,255,255,.5); }
+.tk-go { margin-left: 0; }
+.tk-cbar .tk-cnt:empty + .tk-go { margin-left: auto; }
+.tk-prev { display: grid; gap: 4px; grid-template-columns: repeat(2, 1fr); margin: 8px 0; }
+.tk-prev.n1 { grid-template-columns: 1fr; }
+.tk-prev span { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #111; }
+.tk-prev.n1 span { aspect-ratio: 16 / 10; }
+.tk-prev img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tk-prev button { position: absolute; top: 6px; right: 6px; width: 28px; height: 28px; border-radius: 50%; border: 0; background: rgba(0,0,0,.75); color: #fff; font-size: 13px; cursor: pointer; }
+/* 글 */
+.tk-x { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid rgba(255,255,255,.14); scroll-margin-top: 110px; }
+.tk-x.hl { background: linear-gradient(rgba(255,255,255,.06), transparent 70%); margin: 0 -12px; padding: 16px 12px; border-radius: 14px; }
+.tk-xb { flex: 1; min-width: 0; }
+.tk-who { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; flex-wrap: wrap; }
+.tk-who b { font-size: 15px; }
+.tk-who em { font-style: normal; font-size: 9px; letter-spacing: .12em; font-weight: 800; padding: 2px 6px; border-radius: 999px; background: #fff; color: #000; }
+.tk-who small { font-size: 13px; color: rgba(255,255,255,.45); }
+.tk-txt { margin: 4px 0 0; font-size: 15.5px; line-height: 1.6; color: rgba(255,255,255,.93); overflow-wrap: anywhere; }
+.tk-txt a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.tk-imgs { display: grid; gap: 3px; grid-template-columns: 1fr 1fr; margin-top: 10px; border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,.14); }
+.tk-imgs button { padding: 0; border: 0; background: #111; cursor: zoom-in; aspect-ratio: 1; overflow: hidden; }
+.tk-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tk-imgs.n1 { grid-template-columns: 1fr; }
+.tk-imgs.n1 button { aspect-ratio: auto; max-height: 520px; }
+.tk-imgs.n1 img { height: auto; max-height: 520px; object-fit: contain; }
+.tk-imgs.n2 button { aspect-ratio: 4 / 5; }
+.tk-imgs.n3 button:first-child { grid-row: span 2; aspect-ratio: auto; }
+.tk-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; max-width: 420px; }
+.tk-bar button { background: none; border: 0; padding: 6px 8px 6px 0; color: rgba(255,255,255,.6); font-size: 14px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tk-bar button.on, .tk-bar .tk-heart.on { color: #fff; font-weight: 700; }
+.tk-bar .tk-sm { font-size: 12px; text-decoration: underline; }
+.tk-more { display: block; width: 100%; margin: 14px 0 0; padding: 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); background: transparent; color: #fff; font-size: 14px; cursor: pointer; }
+/* 댓글 */
+.tk-thread { margin-top: 12px; padding-top: 4px; border-top: 1px solid rgba(255,255,255,.1); }
+.tk-c { display: flex; gap: 10px; padding: 10px 0 2px; }
+.tk-c .tk-av { width: 30px; height: 30px; font-size: 13px; }
+.tk-c.child { padding-left: 40px; }
+.tk-c.child .tk-av { width: 24px; height: 24px; font-size: 11px; }
+.tk-c.new { animation: tk-new 1.6s ease-out; }
+@keyframes tk-new { from { background: rgba(255,255,255,.12); } to { background: transparent; } }
+.tk-cm { flex: 1; min-width: 0; }
+.tk-cm .tk-who b { font-size: 14px; }
+.tk-cm .tk-who small { font-size: 12px; }
+.tk-cm .tk-txt { font-size: 14.5px; }
+.tk-cact { margin: 4px 0 0; display: flex; gap: 12px; }
+.tk-cact button { background: none; border: 0; padding: 2px 0; font-size: 12px; color: rgba(255,255,255,.55); cursor: pointer; }
+.tk-compose.cm { margin-top: 10px; }
+.tk-rt { margin: 0 0 6px; font-size: 12px; color: rgba(255,255,255,.65); }
+.tk-rt button { background: none; border: 0; color: #fff; text-decoration: underline; font-size: 12px; cursor: pointer; }
+.tk-crow { display: flex; gap: 8px; align-items: flex-end; }
+.tk-crow textarea { flex: 1; min-height: 42px; max-height: 160px; resize: none; padding: 10px 14px; border-radius: 20px; border: 1px solid rgba(255,255,255,.3); background: #0d0d0d; color: #fff; font: 15px/1.45 inherit; font-family: inherit; box-sizing: border-box; }
+.tk-crow button { padding: 10px 14px; }
+/* 사진 크게 */
+.tk-lb { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.94); display: grid; place-items: center; }
+.tk-lb[hidden] { display: none; }
+.tk-lb img { max-width: 94vw; max-height: 84vh; object-fit: contain; }
+.tk-lb .x { position: absolute; top: calc(14px + var(--sat, env(safe-area-inset-top, 0px))); right: 14px; }
+.tk-lb .pv, .tk-lb .nx { position: absolute; top: 50%; transform: translateY(-50%); font-size: 30px; }
+.tk-lb .pv { left: 8px; } .tk-lb .nx { right: 8px; }
+.tk-lb.one .pv, .tk-lb.one .nx { display: none; }
+.tk-lb button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.tk-lb p { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.7); margin: 0; }
+.ar-studio { text-align: center; margin: 8px 0 30px; font-size: 13px; }
+.ar-studio a { color: rgba(255,255,255,.6); }
