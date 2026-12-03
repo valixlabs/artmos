@@ -211,3 +211,15 @@
 .vx .ap-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .vx .ap-meta em { font-style: normal; font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.25); color: #e6e6e6; }
 .vx .ap-note { padding: 18px var(--g) 0; font-size: 12px; line-height: 1.6; color: #6f6f6f; word-break: keep-all; }
+
+/* 마이크가 막혔을 때 안내(2026-12-03) */
+.vx .vx-mic-blocked { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(0,0,0,.82); }
+.vx .vx-mic-blocked[hidden] { display: none; }
+.vx .vx-mic-blocked .mb-card { width: min(340px, 100%); background: #111; border: 1px solid #333; border-radius: 20px; padding: 26px 22px 18px; color: #fff; text-align: center; }
+.vx .vx-mic-blocked svg { width: 40px; height: 40px; fill: none; stroke: #fff; stroke-width: 1.6; margin-bottom: 10px; }
+.vx .vx-mic-blocked h3 { font-size: 19px; margin: 0 0 8px; }
+.vx .vx-mic-blocked p { font-size: 14px; line-height: 1.55; color: #bbb; margin: 0 0 14px; }
+.vx .vx-mic-blocked ol { text-align: left; font-size: 14px; line-height: 1.7; color: #ddd; margin: 0 0 18px; padding-left: 22px; }
+.vx .vx-mic-blocked button { display: block; width: 100%; border: 0; border-radius: 12px; font-size: 15px; font-weight: 700; padding: 13px; margin-top: 8px; }
+.vx .vx-mic-blocked .mb-go { background: #fff; color: #000; }
+.vx .vx-mic-blocked .mb-sub { background: transparent; color: #aaa; font-weight: 500; padding: 9px; }

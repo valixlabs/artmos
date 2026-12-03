@@ -94,3 +94,27 @@ export function openRelayMic({ fftSize = 2048, smoothing = 0, echo = false } = {
     setTimeout(() => { if (!done && R.state !== 'asking') { R.waiters = R.waiters.filter((f) => f !== wait); fail('no-relay'); } }, 1500);
   });
 }
+
+// 웹(Safari·Chrome)에서 마이크가 막혔을 때 화면 가득 안내(앱 안은 앱 화면이 대신 보여 줌)
+const HELP = {
+  ko: ['마이크가 막혀 있어요', '브라우저에서 이 사이트의 마이크를 허용해 주세요.', '아이폰 Safari: 주소창의 aA(또는 ⓘ) → 웹사이트 설정 → 마이크 → 허용', '안드로이드 Chrome: 주소창 왼쪽 자물쇠 → 권한 → 마이크 → 허용', 'PC: 주소창 왼쪽 아이콘 → 마이크 → 허용', '허용한 뒤 다시 시도', '마이크 없이 보기'],
+  en: ['Mic is blocked', 'Please allow the microphone for this site in your browser.', 'iPhone Safari: aA (or ⓘ) in the address bar → Website Settings → Microphone → Allow', 'Android Chrome: lock icon left of the address → Permissions → Microphone → Allow', 'PC: icon left of the address bar → Microphone → Allow', 'Try again after allowing', 'Continue without mic'],
+  zh: ['麦克风被阻止了', '请在浏览器中允许本网站使用麦克风。', 'iPhone Safari：地址栏 aA（或 ⓘ）→ 网站设置 → 麦克风 → 允许', '安卓 Chrome：地址栏左侧锁形图标 → 权限 → 麦克风 → 允许', '电脑：地址栏左侧图标 → 麦克风 → 允许', '允许后再试一次', '不用麦克风继续'],
+  ja: ['マイクがブロックされています', 'ブラウザでこのサイトのマイクを許可してください。', 'iPhone Safari：アドレスバーの aA（またはⓘ）→ Webサイトの設定 → マイク → 許可', 'Android Chrome：アドレス左の鍵アイコン → 権限 → マイク → 許可', 'PC：アドレスバー左のアイコン → マイク → 許可', '許可してからもう一度', 'マイクなしで見る'],
+};
+export function showMicHelp() {
+  if (inAppFrame() || document.getElementById('artmos-mic-help')) return;
+  const lang = (document.documentElement.lang || 'ko').slice(0, 2), T = HELP[lang] || HELP.ko;
+  const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
+  const step = ios ? T[2] : and ? T[3] : T[4];
+  const o = document.createElement('div'); o.id = 'artmos-mic-help';
+  o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.82);font-family:inherit';
+  o.innerHTML = `<div style="width:min(340px,100%);background:#111;border:1px solid #333;border-radius:20px;padding:26px 22px 18px;color:#fff;text-align:center">
+    <div style="font-size:19px;font-weight:700;margin-bottom:8px">${T[0]}</div>
+    <div style="font-size:14px;line-height:1.55;color:#bbb;margin-bottom:12px">${T[1]}</div>
+    <div style="font-size:14px;line-height:1.6;color:#eee;text-align:left;background:#1c1c1c;border-radius:12px;padding:12px 14px;margin-bottom:16px">${step}</div>
+    <button data-h="retry" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px">${T[5]}</button>
+    <button data-h="skip" style="display:block;width:100%;border:0;background:none;color:#aaa;font-size:14px;padding:11px;margin-top:4px">${T[6]}</button></div>`;
+  o.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'retry') location.reload(); else o.remove(); });
+  document.body.appendChild(o);
+}

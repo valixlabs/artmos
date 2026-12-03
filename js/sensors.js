@@ -1,4 +1,4 @@
-import { openRelayMic } from './mic-relay.js?v=1';
+import { openRelayMic, showMicHelp } from './mic-relay.js?v=2';
 // ARTMOS 모바일 센서: 기울기 · 나침반 · 흔들기 · 진동 · 카메라
 // PC에서는 아무것도 하지 않습니다. iPhone은 사용자의 탭(입장 버튼 등) 안에서 enable()을 불러야 권한을 물을 수 있습니다.
 
@@ -115,7 +115,7 @@ export async function startMic() {
   }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-  catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) throw e; stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+  catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { showMicHelp(); throw e; } stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
   mic = { stream, floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: 0, rebuilds: 0 };
   buildMic();
   sensor.micOn = true;

@@ -1,4 +1,4 @@
-import { openRelayMic, inAppFrame } from './mic-relay.js?v=1';
+import { openRelayMic, inAppFrame, showMicHelp } from './mic-relay.js?v=2';
 // Humming Letter — 허밍 듣기: 소리 크기와 높낮이만 이 기기 안에서 계산합니다. 녹음·저장·전송하지 않습니다.
 export const voice = {
   on: false,
@@ -38,7 +38,7 @@ export function startVoice() {
       (stream.getAudioTracks ? stream.getAudioTracks() : []).forEach((t) => t.addEventListener('ended', () => { stopVoice(); voice.error = 'ended'; }));
       return true;
     })
-    .catch((e) => { voice.error = (e && e.name) || 'error'; throw e; })
+    .catch((e) => { voice.error = (e && e.name) || 'error'; if (e && /NotAllowed|Security/.test(e.name)) showMicHelp(); throw e; })
     .finally(() => { pending = null; });
   return pending;
 }

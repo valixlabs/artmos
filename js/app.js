@@ -229,9 +229,9 @@ const T2 = {
 };
 Object.keys(T2).forEach((l) => Object.assign(T[l], T2[l]));
 const T_SENSOR = {
-  en: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS exhibitions\nmove with you as you\ntilt and shake your phone', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': 'Please turn on the motion sensors. They are used only during the experience and never stored or sent.', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'We’ll ask about the mic and camera only in the scenes that use them.', '센서 켜기': 'Turn on sensors', '나중에': 'Later', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'Sensors are off. You can turn them on inside an exhibition.', '센서가 켜졌어요. 폰을 기울여 보세요.': 'Sensors on. Try tilting your phone.', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'Couldn’t turn on sensors. Fully close and reopen the app, then tap Allow.', '눌러서 센서 켜기': 'Tap to turn on sensors', '눌러서 마이크 켜기': 'Tap to turn on the mic', '마이크가 꺼져 있어요 · 설정 열기': 'Mic is off · Open Settings' },
-  zh: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS 的展览\n会随着你倾斜、摇晃手机\n一起动起来', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '请开启倾斜与动作传感器。仅在体验中使用，不会保存或发送。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': '麦克风和相机只会在需要的场景中另行询问。', '센서 켜기': '开启传感器', '나중에': '以后再说', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': '传感器未开启，可在展览中再次开启。', '센서가 켜졌어요. 폰을 기울여 보세요.': '传感器已开启，试着倾斜手机吧。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': '无法开启传感器。请完全关闭应用后重新打开，并点击“允许”。', '눌러서 센서 켜기': '点按开启传感器', '눌러서 마이크 켜기': '点按开启麦克风', '마이크가 꺼져 있어요 · 설정 열기': '麦克风已关闭 · 打开设置' },
-  ja: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOSの展示は\nスマホを傾けたり振ったりすると\n一緒に動きます', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '傾き・動きセンサーをオンにしてください。体験中だけ使い、保存・送信しません。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'マイク・カメラは使う場面でその都度おたずねします。', '센서 켜기': 'センサーをオン', '나중에': 'あとで', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'センサーはオフです。展示の中で再びオンにできます。', '센서가 켜졌어요. 폰을 기울여 보세요.': 'センサーがオンになりました。スマホを傾けてみてください。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'センサーをオンにできませんでした。アプリを完全に閉じて再度開き、「許可」をタップしてください。', '눌러서 센서 켜기': 'タップしてセンサーをオン', '눌러서 마이크 켜기': 'タップしてマイクをオン', '마이크가 꺼져 있어요 · 설정 열기': 'マイクがオフです · 設定を開く' },
+  en: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS exhibitions\nmove with you as you\ntilt and shake your phone', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': 'Please turn on the motion sensors. They are used only during the experience and never stored or sent.', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'We’ll ask about the mic and camera only in the scenes that use them.', '센서 켜기': 'Turn on sensors', '나중에': 'Later', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'Sensors are off. You can turn them on inside an exhibition.', '센서가 켜졌어요. 폰을 기울여 보세요.': 'Sensors on. Try tilting your phone.', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'Couldn’t turn on sensors. Fully close and reopen the app, then tap Allow.', '눌러서 센서 켜기': 'Tap to turn on sensors', '눌러서 마이크 켜기': 'Tap to turn on the mic', '마이크가 막혀 있어요': 'Mic is blocked', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'Once you tap Don\'t Allow, iPhone won\'t ask again. Please turn it on in Settings.', '아래 [설정 열기]를 누르세요': 'Tap [Open Settings] below', '마이크를 켜세요(초록색)': 'Turn on Microphone (green)', 'ARTMOS로 돌아오면 저절로 다시 켜져요': 'Come back to ARTMOS and it turns on by itself', '설정 열기': 'Open Settings', '다시 시도': 'Try again', '마이크 없이 보기': 'Continue without mic', '마이크가 꺼져 있어요 · 설정 열기': 'Mic is off · Open Settings' },
+  zh: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS 的展览\n会随着你倾斜、摇晃手机\n一起动起来', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '请开启倾斜与动作传感器。仅在体验中使用，不会保存或发送。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': '麦克风和相机只会在需要的场景中另行询问。', '센서 켜기': '开启传感器', '나중에': '以后再说', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': '传感器未开启，可在展览中再次开启。', '센서가 켜졌어요. 폰을 기울여 보세요.': '传感器已开启，试着倾斜手机吧。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': '无法开启传感器。请完全关闭应用后重新打开，并点击“允许”。', '눌러서 센서 켜기': '点按开启传感器', '눌러서 마이크 켜기': '点按开启麦克风', '마이크가 막혀 있어요': '麦克风被阻止了', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'iPhone 拒绝一次后不会再询问，请在设置中手动开启。', '아래 [설정 열기]를 누르세요': '点下方的［打开设置］', '마이크를 켜세요(초록색)': '打开麦克风（绿色）', 'ARTMOS로 돌아오면 저절로 다시 켜져요': '回到 ARTMOS 会自动重新开启', '설정 열기': '打开设置', '다시 시도': '再试一次', '마이크 없이 보기': '不用麦克风继续', '마이크가 꺼져 있어요 · 설정 열기': '麦克风已关闭 · 打开设置' },
+  ja: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOSの展示は\nスマホを傾けたり振ったりすると\n一緒に動きます', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '傾き・動きセンサーをオンにしてください。体験中だけ使い、保存・送信しません。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'マイク・カメラは使う場面でその都度おたずねします。', '센서 켜기': 'センサーをオン', '나중에': 'あとで', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'センサーはオフです。展示の中で再びオンにできます。', '센서가 켜졌어요. 폰을 기울여 보세요.': 'センサーがオンになりました。スマホを傾けてみてください。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'センサーをオンにできませんでした。アプリを完全に閉じて再度開き、「許可」をタップしてください。', '눌러서 센서 켜기': 'タップしてセンサーをオン', '눌러서 마이크 켜기': 'タップしてマイクをオン', '마이크가 막혀 있어요': 'マイクがブロックされています', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'iPhoneは一度拒否すると再び尋ねません。設定でオンにしてください。', '아래 [설정 열기]를 누르세요': '下の［設定を開く］をタップ', '마이크를 켜세요(초록색)': 'マイクをオン（緑）にする', 'ARTMOS로 돌아오면 저절로 다시 켜져요': 'ARTMOSに戻ると自動でオンになります', '설정 열기': '設定を開く', '다시 시도': 'もう一度', '마이크 없이 보기': 'マイクなしで見る', '마이크가 꺼져 있어요 · 설정 열기': 'マイクがオフです · 設定を開く' },
 };
 Object.keys(T_SENSOR).forEach((l) => Object.assign(T[l], T_SENSOR[l]));
 { const sa = document.querySelector('#sensor-ask span'); if (sa) sa.textContent = t('눌러서 센서 켜기'); }
@@ -885,15 +885,40 @@ async function startMicRelay(opt = {}) {
   micState('on');
 }
 // 거절됨: 아이폰은 다시 묻지 않으니 앱 화면 아래 버튼으로 설정을 바로 열게 함(모든 전시 공통)
-function micDenied() {
-  if (!micAsk) return; micAsk.dataset.mode = 'settings';
-  micAsk.querySelector('span').textContent = t('마이크가 꺼져 있어요 · 설정 열기'); micAsk.hidden = false;
-  clearTimeout(micAsk._t); micAsk._t = setTimeout(() => { micAsk.hidden = true; }, 9000);
+function micDenied() { // 막혀 있으면 화면 가득 안내 → 설정 열기 → 돌아오면 저절로 다시 시도
+  if (micAsk) micAsk.hidden = true;
+  let o = $('#mic-blocked');
+  if (!o) {
+    o = document.createElement('div'); o.id = 'mic-blocked'; o.className = 'vx-mic-blocked';
+    o.innerHTML = `<div class="mb-card"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 4l16 16"/></svg>
+      <h3>${t('마이크가 막혀 있어요')}</h3>
+      <p>${t('아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.')}</p>
+      <ol><li>${t('아래 [설정 열기]를 누르세요')}</li><li>${t('마이크를 켜세요(초록색)')}</li><li>${t('ARTMOS로 돌아오면 저절로 다시 켜져요')}</li></ol>
+      <button class="mb-go" data-mb="go">${t('설정 열기')}</button>
+      <button class="mb-sub" data-mb="retry">${t('다시 시도')}</button>
+      <button class="mb-sub" data-mb="skip">${t('마이크 없이 보기')}</button></div>`;
+    (viewer || document.body).appendChild(o);
+    o.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-mb]'); if (!b) return;
+      if (b.dataset.mb === 'go') { o.dataset.wait = '1'; openAppSettings(); }
+      else if (b.dataset.mb === 'retry') { o.hidden = true; startMicRelay(); }
+      else o.hidden = true;
+    });
+  }
+  o.hidden = false;
 }
-if (micAsk) micAsk.addEventListener('click', () => { if (micAsk.dataset.mode === 'settings') { micAsk.hidden = true; micAsk.dataset.mode = ''; micAsk.querySelector('span').textContent = t('눌러서 마이크 켜기'); openAppSettings(); return; } if (micR) { try { micR.ac.resume(); } catch (e) {} micAsk.hidden = true; } else startMicRelay(); });
+if (micAsk) micAsk.addEventListener('click', () => { if (micR) { try { micR.ac.resume(); } catch (e) {} micAsk.hidden = true; } else startMicRelay(); });
 // 마이크를 한 번 '허용 안 함'으로 누르면 아이폰은 다시 묻지 않음 → 이 앱의 설정 화면을 바로 엶
-function openAppSettings() { try { location.href = 'app-settings:'; } catch (e) {} }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && micR) { try { micR.ac.resume(); } catch (e) {} } });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  if (micR) { try { micR.ac.resume(); } catch (e) {} }
+  const o = $('#mic-blocked'); // 설정에서 돌아옴 → 바로 다시 받아 봄
+  if (o && !o.hidden && o.dataset.wait && !viewer.hidden) { o.dataset.wait = ''; o.hidden = true; setTimeout(() => startMicRelay(), 300); }
+});
+function openAppSettings() { // 아이폰: 이 앱의 설정 화면 / 안드로이드: 앱 정보
+  try { const C = window.Capacitor; if (C && C.getPlatform && C.getPlatform() === 'android') { location.href = 'intent:#Intent;action=android.settings.APPLICATION_DETAILS_SETTINGS;data=package:lab.valix.artmos;end'; return; } } catch (e) {}
+  try { location.href = 'app-settings:'; } catch (e) {}
+}
 
 /* ---------- 결제(전시 하루 입장권·멤버십) ---------- */
 let payCell = '';
@@ -966,7 +991,7 @@ function openExhibit(c) {
 function closeExhibit(fromPop = false) {
   if (viewer.hidden) return;
   flushWatchTime(); cancelAnimationFrame(frameRaf); frameRaf = 0;
-  landing.stop(); showSensorAsk(false); stopMicRelay(); viewer.hidden = true; replaceFrame('about:blank'); current = null;
+  landing.stop(); showSensorAsk(false); stopMicRelay(); { const o = $('#mic-blocked'); if (o) o.hidden = true; } viewer.hidden = true; replaceFrame('about:blank'); current = null;
   if (!fromPop && history.state?.viewer) { waitingForBack = true; history.back(); }
   go(tab, true);
 }

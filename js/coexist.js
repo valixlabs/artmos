@@ -9,7 +9,7 @@
 // 모양은 모두 코드로 새로 만든 재해석(작품 사진 없음). 질감은 CC0 스캔(assets/coexist/tex, README 참고).
 // 소리는 earshot으로 만든 파일(assets/coexist/snd). 휴대폰은 기울이면 시점이 조금 움직임. #debug면 window.__co.
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=8';
+import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=9';
 const IN_FRAME = window !== window.top;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
