@@ -73,7 +73,6 @@ const T = {
   feedNow: { ko: '작가 피드', en: 'Artist feed', zh: '艺术家动态', ja: 'アーティストフィード' },
   feedSoon: { ko: '작가가 직접 글을 올리는 곳이에요', en: 'Where the artist posts directly', zh: '艺术家亲自发帖的地方', ja: 'アーティスト本人が投稿する場所です' },
   photoPost: { ko: '사진을 올렸어요', en: 'Shared photos', zh: '分享了图片', ja: '写真を投稿しました' },
-  studio: { ko: '작가이신가요? 작가 로그인 →', en: 'Are you the artist? Artist login →', zh: '您是艺术家吗？艺术家登录 →', ja: 'アーティストの方へ — アーティストログイン →' },
 };
 const tx = (k, n) => (T[k][lang] || T[k].ko).replace('{n}', n);
 const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
@@ -209,7 +208,6 @@ function renderOne(a) {
       <button class="ar-btn line" data-all>${tx('all')}</button>
       ${IN_FRAME && !FROM_TAB ? `<button class="ar-btn line" data-leave>${tx('leave')}</button>` : ''}
     </div>
-    ${IN_FRAME ? '' : `<p class="ar-studio"><a href="studio.html?id=${encodeURIComponent(a.id)}${lang !== 'ko' ? '&lang=' + lang : ''}">${tx('studio')}</a></p>`}
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p></div>`;
   mountVideos($('#ar-main'));
   mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name') });

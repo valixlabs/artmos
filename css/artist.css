@@ -226,5 +226,3 @@ button { font: inherit; color: inherit; }
 .tk-lb.one .pv, .tk-lb.one .nx { display: none; }
 .tk-lb button { width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
 .tk-lb p { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 13px; color: rgba(255,255,255,.7); margin: 0; }
-.ar-studio { text-align: center; margin: 8px 0 30px; font-size: 13px; }
-.ar-studio a { color: rgba(255,255,255,.6); }

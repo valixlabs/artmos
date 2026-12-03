@@ -1,6 +1,6 @@
 // ARTMOS 아티스트 피드 — X(트위터)처럼: 작가 글(글 + 사진 최대 4장) + 누구나 자유로운 댓글·답글
 // 서버 표: docs/talk/schema.sql, 설명: docs/talk/README.md
-// · 글: 작가 계정(artist_members)만. 작가는 studio.html(작가 로그인)이나 자기 작가 페이지에서 씀.
+// · 글: 작가 역할을 받은 회원(artist_members)만. 작가도 일반 ARTMOS 로그인 그대로 — 자기 작가 페이지 피드에 글쓰기 칸이 보임.
 // · 댓글: 로그인한 회원(항해명·약관 동의). 댓글에 답글 한 단계. 작가 댓글은 ARTIST 표시.
 // · 하트·공유(글 주소 artist.html?id=…#post-번호)·신고(3명이면 자동 숨김)·내 글/댓글 지우기, 작가는 자기 페이지 댓글도 지울 수 있음.
 // 로그인: 웹은 같은 출처의 Supabase 로그인을 그대로 씀. 앱 안(전시 틀)은 앱이 로그인 토큰만 건네줌
@@ -82,7 +82,7 @@ async function makeClient() {
     const sb = lib.createClient(A.supabaseUrl, A.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'artmos-talk' }, global: { headers: { Authorization: `Bearer ${tok}` } } });
     return { sb, uid: subOf(tok) };
   }
-  // 웹: 같은 출처에 저장된 로그인(작가 스튜디오 studio.html도 같은 로그인). 틀 안이면 새로 고침은 바깥(앱 화면)에 맡김
+  // 웹: 같은 출처에 저장된 로그인. 틀 안이면 새로 고침은 바깥(앱 화면)에 맡김
   const sb = lib.createClient(A.supabaseUrl, A.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: !IN_FRAME, detectSessionInUrl: false } });
   let uid = null; try { const { data } = await sb.auth.getSession(); uid = (data && data.session && data.session.user.id) || null; } catch (e) {}
   return { sb, uid };
@@ -106,7 +106,7 @@ export function talkHTML(lang) {
   return `<section class="ar-sec ar-talk tx" id="s-talk"><div class="tk-body" id="tk-body"><p class="tk-wait">${w('loading')}</p></div></section>`;
 }
 
-// artist: { id, name } · opts.onData({ off, posts, isArtist }) · opts.pageUrl(postId) = 공유 주소 · opts.client = { sb, uid }(작가 스튜디오가 자기 로그인을 넘김)
+// artist: { id, name } · opts.onData({ off, posts, isArtist }) · opts.pageUrl(postId) = 공유 주소 · opts.client = { sb, uid }(이미 만든 로그인을 넘길 때)
 export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, name, pageUrl, client } = {}) {
   if (lang) LANG = lang;
   const box = document.getElementById('tk-body'); if (!box) return;
