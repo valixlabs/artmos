@@ -142,6 +142,8 @@ export const snd = {
   element(f) { if (!ctx) return; const t = ctx.currentTime; nburst(t, 0.5, 600, 0.6, 0.1, 0.4); [() => bell(note(12), t + 0.05, 0.12), () => drum(t + 0.05, 0.8, 90), () => { voice('sine', 196, t, 0.3, 0.1, 2, 0.8); voice('sine', 293.7, t + 0.2, 0.3, 0.08, 2, 0.8); }][f]?.(); },
   sun(day) { if (!ctx) return; const t = ctx.currentTime; if (day) { chirp(t, 200, 900, 1.6, 0.05); [0, 4, 7, 12].forEach((s, k) => voice('triangle', semi(s), t + 0.3 + k * 0.12, 0.05, 0.08, 2.4, 0.8)); }
     else { chirp(t, 700, 180, 1.6, 0.05); [12, 7, 3, 0].forEach((s, k) => voice('sine', semi(s - 12), t + 0.3 + k * 0.14, 0.05, 0.1, 2.4, 0.8)); } },
+  // 브라운관 켜짐(퍽 + 높은 지잉) / 꺼짐(빛이 점으로 줄며 내려가는 소리)
+  power(on, k = 0) { if (!ctx) return; const t = ctx.currentTime + k * 0.07; if (on) { drum(t, 0.18, 70); nburst(t, 0.35, 5200, 0.8, 0.05, 0.1); chirp(t + 0.02, 9000, 12500, 0.5, 0.006); } else { chirp(t, 900, 60, 0.35, 0.03); nburst(t, 0.18, 2000, 0.6, 0.04, 0.1); } },
   tap(i) { if (ctx) marimba(note(i % 10, 1), ctx.currentTime, 0.15); },
   win() { if (!ctx) return; const t = ctx.currentTime; nburst(t, 3.5, 6000, 0.3, 0.12, 0.8, 'highpass'); [0, 4, 7, 12, 16, 19, 24].forEach((s, k) => voice('triangle', semi(s), t + k * 0.07, 0.02, 0.07, 3, 0.9)); drum(t, 0.7, 130); },
   dive(on) { if (!ctx) return; const t = ctx.currentTime; chirp(t, on ? 220 : 900, on ? 1100 : 200, 0.5, 0.05); nburst(t, 0.6, on ? 1500 : 500, 0.5, 0.08, 0.5); },
