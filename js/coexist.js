@@ -20,7 +20,7 @@ const PORTRAIT=innerWidth<innerHeight;
 /* ---------- renderer / scene ---------- */
 const renderer=new THREE.WebGLRenderer({antialias:true,canvas:$('co-gl')});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,IS_MOBILE?1.75:2));
-renderer.setSize(innerWidth,innerHeight);
+renderer.setSize(innerWidth,innerHeight,false);
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.useLegacyLights=true;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -458,11 +458,13 @@ const chCenter=k=>CH_POS[VIEW[k].at!==undefined?VIEW[k].at:k];
 /* ---------- 스크롤 장 ---------- */
 const secs=[...document.querySelectorAll('.ch')];let secTop=[];
 function measure(){secTop=secs.map(s=>{const r=s.getBoundingClientRect();return [r.top+scrollY,r.height];});}
-measure();addEventListener('resize',()=>{measure();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+measure();
+const cv0=renderer.domElement;function fitCanvas(){const w=cv0.clientWidth||innerWidth,h=cv0.clientHeight||innerHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);}
+let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{measure();fitCanvas();},120);});fitCanvas();
 addEventListener('load',measure);
 function readScroll(){if(playing)return;const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
   const [top,h]=secTop[k]||[0,1];chP=clamp((mid-top)/h,0,1);
-  if(k!==ch){ch=k;document.body.dataset.ch=ch;holding=false;}}
+  if(k!==ch){ch=k;document.body.dataset.ch=ch;holding=false;if(mode&&mode!=='orbit')endPointer();}}
 
 /* ---------- 손 ---------- */
 const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();
@@ -474,20 +476,27 @@ function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCam
   if(ch===2){const h=ray.intersectObjects(tables,true)[0];if(!h)return null;let o=h.object;while(o&&!tables.includes(o))o=o.parent;return o?{what:'table',p:h.point,tt:o}:null;}
   if(ch===3){const h=ray.intersectObject(creature,true)[0];return h?{what:'creature',p:h.point}:null;}
   return null;}
-cv.addEventListener('touchstart',e=>{if(playing)e.preventDefault();},{passive:false});   // 체험 중에만 화면을 붙잡음, 아니면 늘 스크롤
+cv.addEventListener('touchstart',e=>{if(playing)e.preventDefault();},{passive:false});
+document.addEventListener('touchmove',e=>{if(playing&&e.cancelable)e.preventDefault();},{passive:false});   // 체험 중엔 어디를 끌어도 페이지가 밀리지 않게
+addEventListener('wheel',e=>{if(playing)e.preventDefault();},{passive:false});
+['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));   // 체험 중에만 화면을 붙잡음, 아니면 늘 스크롤
 const HINT=['엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.','나무를 문지르면 그 자리부터 이끼가 번져요.','조각을 옆으로 밀어 돌려 보세요.','존재를 꾹 누르고 있으면 깨어나요.'];
 const isDone=k=>[bloomed,mossPct>.85,spinAmt>.6,woke][k];
 function sectionMid(k){const [top,h]=secTop[k]||[0,innerHeight];return Math.max(0,top+h*.5-innerHeight*.5);}
-function enterPlay(k){if(k>3)return;measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
+function enterPlay(k){if(k>3||playing)return;endPointer();measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
   playing=true;dragTheta=0;document.body.classList.add('playing');document.documentElement.classList.add('lock');
   $('pb-hint').textContent=HINT[k];$('pb-next').textContent=k<3?'다음 장으로 ↓':'맺음으로 ↓';}
-function exitPlay(){if(!playing)return;playing=false;holding=false;mode=null;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');}
+function exitPlay(back){if(!playing)return;const k=ch;endPointer();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
+  if(back){measure();scrollTo(0,sectionMid(k));}}   // 잠긴 동안 화면이 밀렸어도 보던 장 그대로
 document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>enterPlay(+b.dataset.k)));
-$('pb-close').addEventListener('click',exitPlay);
+$('pb-close').addEventListener('click',()=>exitPlay(true));
 $('pb-next').addEventListener('click',()=>{const k=ch+1;exitPlay();measure();const [top,h]=secTop[k]||[0,0];scrollTo({top:Math.max(0,top+h*.3-innerHeight*.5),behavior:'smooth'});});
-addEventListener('keydown',e=>{if(e.key==='Escape')exitPlay();});
-let mode=null,downAt=null,rubAcc=0,lastKnock=0,lastCreak=0,prevX=0,prevY=0;
-cv.addEventListener('pointerdown',e=>{lastTouch=performance.now();const h=pick(e.clientX,e.clientY);downAt={x:e.clientX,y:e.clientY,h};prevX=e.clientX;prevY=e.clientY;
+addEventListener('keydown',e=>{if(e.key==='Escape')exitPlay(true);});
+let mode=null,downAt=null,rubAcc=0,lastKnock=0,lastCreak=0,prevX=0,prevY=0,pid=null;
+function endPointer(){if(pid!==null){try{cv.releasePointerCapture(pid);}catch(e){}}if(mode==='hold')holding=false;mode=null;downAt=null;pid=null;}
+cv.addEventListener('pointerdown',e=>{if(pid!==null){if(mode==='pretap')mode=null;return;}   // 두 번째 손가락은 무시
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  pid=e.pointerId;lastTouch=performance.now();const h=pick(e.clientX,e.clientY);downAt={x:e.clientX,y:e.clientY,h,t:performance.now(),sy:scrollY};prevX=e.clientX;prevY=e.clientY;
   if(!playing&&e.pointerType!=='mouse'){mode=h&&ch<4?'pretap':null;return;}   // 스크롤 중 휴대폰: 물체를 톡 누르면 체험 모드로
   if(!h){if(playing){mode='orbit';cv.setPointerCapture(e.pointerId);return;}mode=e.pointerType==='mouse'?'orbit':null;if(mode)cv.setPointerCapture(e.pointerId);return;}
   cv.setPointerCapture(e.pointerId);
@@ -496,7 +505,8 @@ cv.addEventListener('pointerdown',e=>{lastTouch=performance.now();const h=pick(e
   else if(h.what==='wood2'){mode='rub2';seedMoss(h.p);shot('touch_wood',h.p,.6,rnd(.9,1.15));}
   else if(h.what==='table'){mode='spin';downAt.tt=h.tt;h.tt.userData.vel=0;shot('touch_metal',h.p,.35,rnd(.9,1.2));}
   else if(h.what==='creature'){mode='hold';holding=true;}});
-cv.addEventListener('pointermove',e=>{if(!mode||mode==='pretap')return;const dx=e.clientX-prevX,dy=e.clientY-prevY;prevX=e.clientX;prevY=e.clientY;lastTouch=performance.now();
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(mode==='pretap'&&downAt&&(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>10||Math.abs(scrollY-downAt.sy)>4))mode=null;
+  if(!mode||mode==='pretap')return;const dx=e.clientX-prevX,dy=e.clientY-prevY;prevX=e.clientX;prevY=e.clientY;lastTouch=performance.now();
   if(mode==='orbit'){dragTheta-=dx*0.006;return;}
   if(mode==='rub'){const h=pick(e.clientX,e.clientY);if(!h||h.what!=='tree')return;rubAcc+=Math.hypot(dx,dy);const now=performance.now();
     while(rubAcc>30){rubAcc-=30;life=Math.min(1,life+0.035);}
@@ -505,11 +515,14 @@ cv.addEventListener('pointermove',e=>{if(!mode||mode==='pretap')return;const dx=
   if(mode==='rub2'){const h=pick(e.clientX,e.clientY);if(!h)return;rubAcc+=Math.hypot(dx,dy);if(rubAcc>22){rubAcc=0;seedMoss(h.p);}
     const now=performance.now();if(now-lastKnock>200){lastKnock=now;shot('touch_wood',h.p,.25,rnd(1,1.3));}return;}
   if(mode==='spin'){const u=downAt.tt.userData;const d=dx*0.012;u.rot+=d;u.vel=d/0.016;spinAmt=Math.min(1,spinAmt+Math.abs(d)*.04);}});
-function up(e){if(mode==='pretap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<10){mode=null;enterPlay(ch);return;}
+function up(e){if(e.pointerId!==pid)return;
+  if(e.type!=='pointerup'){endPointer();return;}   // 스크롤로 넘어가거나 손이 빠지면 아무 일도 하지 않음
+  if(mode==='pretap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<10&&performance.now()-downAt.t<450&&Math.abs(scrollY-downAt.sy)<4){endPointer();enterPlay(ch);return;}
   if(mode==='tap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<12){
     machineOn=!machineOn;shot('touch_metal',downAt.h.p,.5);shot(machineOn?'machine_start':'machine_stop',EBASE,machineOn?.6:.5);}
-  if(mode==='hold')holding=false;mode=null;downAt=null;}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  endPointer();}
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',e=>{if(e.pointerId===pid&&mode!=='pretap')endPointer();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endPointer();});addEventListener('blur',endPointer);
 
 /* ---------- 화면 글 ---------- */
 $('enter').addEventListener('click',()=>{exitPlay();$('loading').textContent='소리를 불러오는 중…';
@@ -532,7 +545,8 @@ function showCaption(h,p){const c=$('caption');c.querySelector('h2').textContent
 /* ---------- 매 프레임 ---------- */
 const FOG_BLUE=new THREE.Color(0x1c2638);
 const clock=new THREE.Clock();
-function frame(){
+function frame(){requestAnimationFrame(frame);try{frame1();}catch(err){if(!frame.err){frame.err=1;console.error(err);}}}   // 한 번 오류가 나도 화면이 멈추지 않게
+function frame1(){
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
   readScroll();
   // 1장
@@ -582,7 +596,7 @@ function frame(){
   say(statusText());
   if(playing)$('pb-next').classList.toggle('go',!!isDone(ch));
   document.body.classList.toggle('done-now',ch<4&&!!isDone(ch));
-  renderer.render(scene,camera);requestAnimationFrame(frame);
+  renderer.render(scene,camera);
 }
 document.body.dataset.ch=0;placeCam();frame();
 
