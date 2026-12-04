@@ -5,7 +5,7 @@
 import * as THREE from './vendor/three.module.js';
 
 const M = 'assets/humming/m/';
-const V = '?v=3';
+const V = '?v=4';
 export const G = { ok: false };
 let renderer, scene, camera, light, amb, vw = 1, vh = 1, K = 1, ANI = 8;
 const E = {};
