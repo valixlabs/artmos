@@ -845,6 +845,7 @@ function stopMicRelay() {
   if (!micR) return;
   clearInterval(micR.timer); try { micR.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { micR.ac.close(); } catch (e) {}
   micR = null; if (micAsk) micAsk.hidden = true;
+  setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }, 120); // 통화 소리에서 원래 재생으로(2026-12-04)
 }
 function micBuild() { // 소리 장치는 마이크를 받은 뒤에 만듦(먼저 만들면 아이폰에서 멈추거나 0만 받는 일이 있음)
   try { micR.ac && micR.ac.close(); } catch (e) {}

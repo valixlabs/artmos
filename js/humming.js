@@ -1,7 +1,7 @@
 // c010 Humming Letter — 권지안 (ARTMOS 온라인 전시)
 // 세로 스크롤 한 줄, 장마다 작품 한두 점과 체험 하나. 작품 사진 자체는 고치지 않고 위에 덮인 층(빛·꽃잎·선·안개)만 움직입니다.
-import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=9';
-import { voice, startVoice } from './humming-voice.js?v=5';
+import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=11';
+import { voice, startVoice, stopVoice } from './humming-voice.js?v=7';
 import { snd } from './humming-sound.js?v=2';
 import * as G3 from './humming-3d.js?v=8';
 
@@ -764,13 +764,25 @@ $('#hl-enter2').addEventListener('click', () => enter(false));
 // ── 마이크: 위 머리의 '마이크' 버튼·9장 버튼·입장 버튼이 모두 이걸 부름(누른 순간 바로)
 function micOn(quiet) {
   first();
-  return startVoice().then(() => { updMic(); if (!quiet) toast('마이크가 켜졌어요. 흥얼거려 보세요'); }).catch(() => {
+  micWant = true;
+  return startVoice().then(() => { updMic(); micForChapter(); if (!quiet) toast('마이크가 켜졌어요. 흥얼거려 보세요'); }).catch(() => {
     const e = voice.error;
     toast(e === 'NotAllowedError' || e === 'SecurityError' ? (IN_APP ? '마이크가 막혀 있어요. 휴대폰 설정 → ARTMOS → 마이크를 켜 주세요' : '마이크가 막혀 있어요. 주소창의 ⓘ(또는 aA) → 마이크 허용을 눌러 주세요')
       : e === 'NotFoundError' ? '이 기기에서 마이크를 찾지 못했어요' : e === 'unsupported' ? '이 화면에서는 마이크를 쓸 수 없어요. 손가락으로도 다 할 수 있어요' : '마이크를 켜지 못했어요. 한 번 더 눌러 주세요');
     updMic();
   });
 }
+// 마이크는 쓰는 장(바람의 춤·허밍 편지·꽃밭 위에 허밍)에서만 켜 둠. 다른 장으로 4초 넘게 가면 끄고(아이폰이 통화 소리로 남지 않게),
+// 다시 그 장에 오면 저절로 다시 켬(한 번 켠 사람만, micWant).
+const MIC_CH = new Set(['wind', 'letter', 'finale']);
+let micWant = false, micOffT = 0;
+function micForChapter() {
+  clearTimeout(micOffT);
+  const need = cur && MIC_CH.has(cur.k);
+  if (need && micWant && !voice.on) startVoice().then(updMic).catch(updMic);
+  else if (!need && voice.on) micOffT = setTimeout(() => { if (!(cur && MIC_CH.has(cur.k))) { stopVoice(); updMic(); } }, 4000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && voice.on) { stopVoice(); updMic(); } else if (!document.hidden) micForChapter(); });
 function updMic() {
   const b = $('#hl-mic'); if (!b) return;
   const on = voice.on && voice.ready;
@@ -830,7 +842,7 @@ function tick(now) {
     const fade = smooth(0.93, 1, c.p) + (1 - smooth(0, 0.06, c.p)) * (i ? 1 : 0);
     if (fade > 0.01) { x.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; x.fillRect(0, 0, c.W, c.H); }
   });
-  if (best !== cur) { cur = best; if (cur) snd.chapter(cur.k); else snd.chapter('works'); if (!cur) snd.wind(0); }
+  if (best !== cur) { cur = best; if (cur) snd.chapter(cur.k); else snd.chapter('works'); if (!cur) snd.wind(0); micForChapter(); }
   // 진행 막대·장 점
   const tot = document.documentElement.scrollHeight - vh; $('#hl-bar').style.transform = `scaleX(${clamp(sy / Math.max(1, tot))})`;
   if (G3.G.ok) G3.end();

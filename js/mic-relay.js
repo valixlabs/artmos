@@ -102,19 +102,102 @@ const HELP = {
   zh: ['麦克风被阻止了', '请在浏览器中允许本网站使用麦克风。', 'iPhone Safari：地址栏 aA（或 ⓘ）→ 网站设置 → 麦克风 → 允许', '安卓 Chrome：地址栏左侧锁形图标 → 权限 → 麦克风 → 允许', '电脑：地址栏左侧图标 → 麦克风 → 允许', '允许后再试一次', '不用麦克风继续'],
   ja: ['マイクがブロックされています', 'ブラウザでこのサイトのマイクを許可してください。', 'iPhone Safari：アドレスバーの aA（またはⓘ）→ Webサイトの設定 → マイク → 許可', 'Android Chrome：アドレス左の鍵アイコン → 権限 → マイク → 許可', 'PC：アドレスバー左のアイコン → マイク → 許可', '許可してからもう一度', 'マイクなしで見る'],
 };
-export function showMicHelp() {
-  if (inAppFrame() || document.getElementById('artmos-mic-help')) return;
+export function showMicHelp(any) {
+  if (document.getElementById('artmos-mic-help')) return;
+  const app = inAppFrame();
   const lang = (document.documentElement.lang || 'ko').slice(0, 2), T = HELP[lang] || HELP.ko;
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
-  const step = ios ? T[2] : and ? T[3] : T[4];
+  const step = app ? ({ ko: '아이폰 설정 → ARTMOS → 마이크를 켜 주세요(초록색).', en: 'iPhone Settings → ARTMOS → turn on Microphone.', zh: 'iPhone 设置 → ARTMOS → 打开麦克风。', ja: 'iPhoneの設定 → ARTMOS → マイクをオン。' }[lang] || '') : ios ? T[2] : and ? T[3] : T[4];
   const o = document.createElement('div'); o.id = 'artmos-mic-help';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.82);font-family:inherit';
   o.innerHTML = `<div style="width:min(340px,100%);background:#111;border:1px solid #333;border-radius:20px;padding:26px 22px 18px;color:#fff;text-align:center">
     <div style="font-size:19px;font-weight:700;margin-bottom:8px">${T[0]}</div>
     <div style="font-size:14px;line-height:1.55;color:#bbb;margin-bottom:12px">${T[1]}</div>
     <div style="font-size:14px;line-height:1.6;color:#eee;text-align:left;background:#1c1c1c;border-radius:12px;padding:12px 14px;margin-bottom:16px">${step}</div>
+    ${app ? `<button data-h="set" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px;margin-bottom:8px">${{ ko: '설정 열기', en: 'Open Settings', zh: '打开设置', ja: '設定を開く' }[lang] || '설정 열기'}</button>` : ''}
     <button data-h="retry" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px">${T[5]}</button>
-    <button data-h="skip" style="display:block;width:100%;border:0;background:none;color:#aaa;font-size:14px;padding:11px;margin-top:4px">${T[6]}</button></div>`;
-  o.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'retry') location.reload(); else o.remove(); });
+    <button data-h="skip" style="display:block;width:100%;border:0;background:none;color:#aaa;font-size:14px;padding:11px;margin-top:4px">${T[6]}</button>
+    <div style="font-size:11px;color:#666;margin-top:8px;word-break:break-all">${MIC_DIAG.text || ''}</div></div>`;
+  o.addEventListener('click', (e) => { const b = e.target.closest('[data-h]'); if (!b) return; if (b.dataset.h === 'set') openSettings(); else if (b.dataset.h === 'retry') location.reload(); else o.remove(); });
   document.body.appendChild(o);
 }
+
+// ── 하나로 여는 마이크(2026-12-04 소유자: 아이폰 앱에서 마이크가 계속 안 됨) ──
+// 예전엔 앱 안이면 무조건 앱 화면 중계만 썼는데, 중계 쪽 소리 장치가 멈춰 있으면 전시는 켜진 줄 알고 0만 받았음.
+// 이제: ① 전시가 직접 받아 보고 실제 소리가 들어오는지 확인 → ② 안 되면 앱 중계로 받아 확인 → ③ 둘 다 안 되면 점검 코드와 함께 안내.
+// 장치가 멈춰 있으면(누름이 필요) 전시 안에 '눌러서 마이크 켜기'를 띄움(전시 안 누름이라 바로 풀림).
+export const MIC_DIAG = { steps: [] };
+const diag = (s) => { MIC_DIAG.steps.push(s); MIC_DIAG.text = MIC_DIAG.steps.join(' · '); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const withTimeout = (p, ms, name) => Promise.race([p, sleep(ms).then(() => { throw Object.assign(new Error(name), { name }); })]);
+function hasSignal(an, n = 1024) { const b = new Float32Array(n); an.getFloatTimeDomainData(b); for (let i = 0; i < n; i += 8) if (b[i] !== 0) return true; return false; }
+async function waitSignal(ac, an, ms) { // 실제 소리(0이 아닌 값)가 들어오면 true, 멈춰 있으면 'suspended'
+  const t0 = performance.now();
+  while (performance.now() - t0 < ms) {
+    if (ac.state === 'running' && hasSignal(an, an.fftSize)) return true;
+    if (ac.state !== 'running') { try { ac.resume(); } catch (e) {} }
+    await sleep(100);
+  }
+  return ac.state === 'running' ? false : 'suspended';
+}
+function buildDirect(stream, fftSize, smoothing) {
+  const ac = new (window.AudioContext || window.webkitAudioContext)();
+  const an = ac.createAnalyser(); an.fftSize = fftSize; an.smoothingTimeConstant = smoothing;
+  ac.createMediaStreamSource(stream).connect(an);
+  const mute = ac.createGain(); mute.gain.value = 0; an.connect(mute); mute.connect(ac.destination);
+  try { ac.resume(); } catch (e) {}
+  return { ac, an };
+}
+async function directMic({ fftSize, smoothing, echo, wait = 20000 }) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Object.assign(new Error('unsupported'), { name: 'unsupported' });
+  let stream;
+  try { stream = await withTimeout(navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: echo, noiseSuppression: false, autoGainControl: false } }), wait, 'Timeout'); }
+  catch (e) { if (e && /NotAllowed|Security|Timeout/.test(e.name)) throw e; stream = await withTimeout(navigator.mediaDevices.getUserMedia({ audio: true }), wait, 'Timeout'); }
+  return stream;
+}
+export async function openMic({ fftSize = 2048, smoothing = 0, echo = false } = {}) {
+  MIC_DIAG.steps = []; MIC_DIAG.text = '';
+  const inApp = inAppFrame(); diag(inApp ? 'app' : 'web');
+  let relay = null, err = null;
+  // ① 앱 안: 앱 화면 중계를 먼저 — 실제 소리 조각이 오는지 2초 동안 확인
+  if (inApp) {
+    try {
+      relay = await openRelayMic({ fftSize, smoothing, echo });
+      const t0 = performance.now(); while (performance.now() - t0 < 2000 && !(R.frame && performance.now() - R.at < 400)) await sleep(100);
+      const got = R.frame && performance.now() - R.at < 400;
+      diag('relay:' + (got ? 'ok' : R.state || 'quiet'));
+      if (got) return relay;
+    } catch (e) { diag('relay:' + ((e && e.name) || 'err')); err = e; relay = null; }
+  }
+  // ② 직접(웹은 처음부터, 앱 안은 중계가 소리를 못 줄 때)
+  try {
+    const stream = await directMic({ fftSize, smoothing, echo, wait: inApp ? 6000 : 20000 });
+    const { ac, an } = buildDirect(stream, fftSize, smoothing);
+    const ok = await waitSignal(ac, an, 1500);
+    diag('direct:' + (ok === true ? 'ok' : ok === 'suspended' ? 'suspended' : 'silent'));
+    if (ok !== true && relay && R.state === 'need-tap') { stream.getTracks().forEach((t) => t.stop()); try { ac.close(); } catch (e) {} return relay; } // 앱 화면 버튼으로 풀 수 있음
+    if (relay) relay.stream.getTracks()[0].stop();
+    if (ok === 'suspended') tapChip(ac);
+    return { direct: true, stream, ac, an };
+  } catch (e) {
+    diag('direct:' + ((e && e.name) || 'err'));
+    if (relay && R.state === 'need-tap') return relay;
+    if (relay) relay.stream.getTracks()[0].stop();
+    if ((e && /NotAllowed|Security/.test(e.name)) || (err && /NotAllowed/.test(err.name)) || inApp) showMicHelp(true);
+    throw (err && /NotAllowed/.test(err.name)) ? err : e;
+  }
+}
+// 멈춘 소리 장치는 '누름'이 있어야 깨어나므로 전시 안에 작은 버튼을 띄움
+function tapChip(ac) {
+  if (document.getElementById('artmos-mic-tap')) return;
+  const L = { ko: '눌러서 마이크 켜기', en: 'Tap to turn on the mic', zh: '点按开启麦克风', ja: 'タップしてマイクをオン' }[(document.documentElement.lang || 'ko').slice(0, 2)] || '눌러서 마이크 켜기';
+  const b = document.createElement('button'); b.id = 'artmos-mic-tap'; b.type = 'button'; b.textContent = '🎤 ' + L;
+  b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);z-index:2147482000;border:0;border-radius:999px;background:#fff;color:#000;font:600 15px/1 inherit;padding:14px 20px;box-shadow:0 6px 24px rgba(0,0,0,.5)';
+  const go = () => { try { ac.resume(); } catch (e) {} setTimeout(() => { if (ac.state === 'running') b.remove(); }, 250); };
+  b.addEventListener('click', go); document.body.appendChild(b);
+  const iv = setInterval(() => { if (ac.state === 'running' || ac.state === 'closed') { b.remove(); clearInterval(iv); } }, 400);
+}
+
+// 마이크를 끈 뒤 아이폰 소리 설정을 '재생'으로 되돌림(마이크가 켜지면 아이폰이 '녹음+재생(통화)'으로 바꿔
+// 소리가 수화기 쪽으로 작아지고 음질이 바뀜 — 2026-12-04 소유자). 앱 껍데기도 같은 일을 함(AppDelegate).
+export function releaseAudio() { setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }, 120); }

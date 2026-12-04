@@ -1,4 +1,4 @@
-import { openRelayMic, showMicHelp } from './mic-relay.js?v=2';
+import { openMic, releaseAudio } from './mic-relay.js?v=5';
 // ARTMOS 모바일 센서: 기울기 · 나침반 · 흔들기 · 진동 · 카메라
 // PC에서는 아무것도 하지 않습니다. iPhone은 사용자의 탭(입장 버튼 등) 안에서 enable()을 불러야 권한을 물을 수 있습니다.
 
@@ -102,23 +102,22 @@ export async function startCamera(videoEl) {
 }
 
 // 마이크: '후~' 불기 감지. 소리는 이 기기 안에서만 분석되고 녹음·전송되지 않음
-export async function startMic() {
-  if (mic) { try { mic.ac.resume(); } catch (e) {} return true; }
-  // 2026-12-02 고침: 마이크를 먼저 받고 그 뒤 소리 장치를 만듦(먼저 만든 장치는 아이폰·앱 안에서 멈추거나 0만 받는 일이 있었음)
-  // 2026-12-03: 앱 안이면 앱 화면이 받은 마이크를 중계로 받음(js/mic-relay.js). 예전 앱 빌드면 'no-relay' → 직접
-  if (inAppFrame()) {
-    try {
-      const r = await openRelayMic({ fftSize: 1024, smoothing: 0.3, echo: false });
-      mic = { stream: r.stream, ac: r.ac, an: r.an, relay: true, tb: new Float32Array(1024), fb: new Float32Array(512), floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: performance.now(), rebuilds: 0 };
-      sensor.micOn = true; return true;
-    } catch (e) { if (!e || e.name !== 'no-relay') throw e; }
-  }
-  let stream;
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } }); }
-  catch (e) { if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) { showMicHelp(); throw e; } stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
-  mic = { stream, floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: 0, rebuilds: 0 };
-  buildMic();
-  sensor.micOn = true;
+// scope: 이 요소가 화면에서 4초 넘게 벗어나면 마이크를 저절로 끔(켜 둔 채 다른 장면으로 가면 아이폰이 계속 통화 소리로 남음)
+// 다시 그 장면에 오면 부른 쪽이 startMic()을 다시 부르면 됨(onMicStop으로 알림)
+let micScope = null, micIO = null, micAway = 0;
+const micStopFns = new Set();
+export const onMicStop = (fn) => { micStopFns.add(fn); return () => micStopFns.delete(fn); };
+function watchScope(el) {
+  if (micIO) { micIO.disconnect(); micIO = null; } clearTimeout(micAway); micScope = el; if (!el) return;
+  micIO = new IntersectionObserver((es) => es.forEach((e) => { clearTimeout(micAway); if (!e.isIntersecting) micAway = setTimeout(() => stopMic(), 4000); }), { threshold: 0 });
+  micIO.observe(el);
+}
+export async function startMic(scope) {
+  if (mic) { try { mic.ac.resume(); } catch (e) {} if (scope) watchScope(scope); return true; }
+  // 2026-12-04: 직접 → (앱 안이면) 중계 순서로 열고, 실제 소리가 들어오는지 확인까지 함(js/mic-relay.js openMic)
+  const r = await openMic({ fftSize: 1024, smoothing: 0.3, echo: false });
+  mic = { stream: r.stream, ac: r.ac, an: r.an, relay: !!r.relay, tb: new Float32Array(1024), fb: new Float32Array(512), floor: 0, last: 0, t: 0, poke: 0, zero: 0, built: performance.now(), rebuilds: 0 };
+  sensor.micOn = true; watchScope(scope || null);
   return true;
 }
 function buildMic() {
@@ -172,7 +171,9 @@ function readMic(now) {
   sensor.blow += (b - sensor.blow) * (b > sensor.blow ? 0.6 : 0.15);
   if (sensor.blow > 0.45 && now - mic.last > 600) { mic.last = now; listeners.blow.forEach((f) => f(sensor.blow)); }
 }
-export function stopMic() { if (!mic) return; mic.stream.getTracks().forEach((t) => t.stop()); try { mic.ac.close(); } catch (e) {} mic = null; sensor.micOn = false; sensor.blow = 0; sensor.micLevel = 0; }
+export function stopMic() { if (!mic) return; mic.stream.getTracks().forEach((t) => t.stop()); try { mic.ac.close(); } catch (e) {} mic = null; sensor.micOn = false; sensor.blow = 0; sensor.micLevel = 0; watchScope(null); releaseAudio(); micStopFns.forEach((f) => { try { f(); } catch (e) {} }); }
+// 앱을 벗어나면(홈 화면·다른 앱) 마이크를 끔 — 돌아와서 그 장면에 다시 들어가면 다시 켜짐
+document.addEventListener('visibilitychange', () => { if (document.hidden && mic) stopMic(); });
 
 // 위치: 두 지점 사이 거리(km). 위치는 이 기기 안에서만 계산하고 어디에도 보내지 않음
 export function getPosition() {

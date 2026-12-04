@@ -7,7 +7,7 @@
 // 알루미늄은 사진: 만지면 입김처럼 뿌옇게 흐렸다가 다시 맑아짐(닳지 않는 금속).
 // 모든 센서에 버튼·끌기 대체. 마이크·카메라는 누른 사람에게만. 문서: docs/exhibitions/c008-muchloved/
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=9';
+import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=11';
 import { lang, langSwitcher } from './i18n.js?v=7';
 import { t, ARTIST } from './muchloved-i18n.js?v=5';
 import { snd } from './muchloved-sound.js?v=2';
@@ -737,7 +737,7 @@ document.querySelectorAll('.dsec .chip').forEach((b) => {
   if (act === 'reset') { b.onclick = () => { const d = dolls.get(sec.dataset.doll); if (d) { resetDoll(d); snd.fx('reset'); $('.d-meter', sec).textContent = t('작품의 원래 모습이에요'); } }; return; }
   const on = async (e) => {
     e.preventDefault(); holdAct = { act, s: sec, t: performance.now() }; b.classList.add('on');
-    if ((act === 'blow' || act === 'call') && !micTried) { micTried = true; try { await startMic(); } catch (err) {} }
+    if ((act === 'blow' || act === 'call') && !sensor.micOn && !micTried) { try { await startMic(sec); } catch (err) { micTried = true; } } // 이 인형 장면을 벗어나면 마이크는 저절로 꺼짐
     if (PC && act === 'call') { const s = performance.now(); holdAct.t = s; }
     if (act === 'shake') shakeNow(0.7, sec);
   };

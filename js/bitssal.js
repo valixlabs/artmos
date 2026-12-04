@@ -4,7 +4,7 @@
 import { sound } from './bitssal-sound.js?v=7';
 import { lang, tr, langSwitcher } from './i18n.js?v=8';
 import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=2';
-import { IS_MOBILE, sensor, startCamera, startMic, getPosition, distanceKm, keepAwake } from './sensors.js?v=9';
+import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=11';
 import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=12';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
@@ -1194,8 +1194,10 @@ if (IS_MOBILE) {
   // 후 불기: 빛 장면에서 빛이 떠오름 (빛이 없으면 아래에서 새로 생김)
   document.querySelectorAll('.mic-btn').forEach((btn) => btn.addEventListener('click', async (e) => {
     e.stopPropagation();
-    try { await startMic(); btn.textContent = btn.dataset.on || tr('후~ 불면 빛이 떠올라요'); btn.disabled = true; } catch (err) { btn.textContent = tr('마이크를 쓸 수 없어요'); }
+    if (!btn.dataset.off) btn.dataset.off = btn.textContent;
+    try { await startMic(btn.closest('.card') || btn); btn.textContent = btn.dataset.on || tr('후~ 불면 빛이 떠올라요'); btn.disabled = true; } catch (err) { btn.textContent = tr('마이크를 쓸 수 없어요'); }
   }));
+  onMicStop(() => document.querySelectorAll('.mic-btn').forEach((b) => { b.disabled = false; if (b.dataset.off) b.textContent = b.dataset.off; })); // 장면을 벗어나 꺼지면 다시 켤 수 있게
   sensor.onBlow((v) => {
     if (SCENES[cur].id !== 'light' || hold) return;
     const n = 1 + Math.round(v * 3);

@@ -1,4 +1,4 @@
-import { openRelayMic, inAppFrame, showMicHelp } from './mic-relay.js?v=2';
+import { openMic, releaseAudio } from './mic-relay.js?v=5';
 // Humming Letter — 허밍 듣기: 소리 크기와 높낮이만 이 기기 안에서 계산합니다. 녹음·저장·전송하지 않습니다.
 export const voice = {
   on: false,
@@ -23,22 +23,16 @@ export function startVoice() {
   if (voice.on) { wake(); return Promise.resolve(true); }
   if (pending) return pending;
   voice.error = '';
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { voice.error = 'unsupported'; return Promise.reject(new Error('unsupported')); }
-  const direct = () => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: false, autoGainControl: false } })
-    .catch((e) => { if (e && /NotAllowed|Security/.test(e.name)) throw e; return navigator.mediaDevices.getUserMedia({ audio: true }); }); // 옵션을 못 받는 기기는 기본값으로 한 번 더
-  // 앱 안이면 앱 화면이 받은 마이크를 중계로(js/mic-relay.js), 예전 앱 빌드면 직접
-  const got = inAppFrame()
-    ? openRelayMic({ fftSize: 2048, smoothing: 0, echo: true }).catch((e) => { if (e && e.name === 'no-relay') return direct(); throw e; })
-    : direct();
+  const got = openMic({ fftSize: 2048, smoothing: 0, echo: false }); // 에코 제거를 켜면 아이폰이 통화용 음성 처리로 바꿔 소리가 전화처럼 변함 → 끔 // 직접 → (앱 안이면) 중계, 실제 소리 확인까지(js/mic-relay.js)
   pending = got
     .then((s) => {
       if (s && s.relay) { stream = s.stream; ac = s.ac; an = s.an; buf = new Float32Array(2048); ds = new Float32Array(1024); zeroSince = 0; builtAt = performance.now(); floor = 0; }
-      else { stream = s; build(); }
+      else { stream = s.stream; ac = s.ac; an = s.an; buf = new Float32Array(2048); ds = new Float32Array(1024); zeroSince = 0; builtAt = performance.now(); floor = 0; }
       voice.on = true; clearInterval(timer); timer = setInterval(read, 33);
       (stream.getAudioTracks ? stream.getAudioTracks() : []).forEach((t) => t.addEventListener('ended', () => { stopVoice(); voice.error = 'ended'; }));
       return true;
     })
-    .catch((e) => { voice.error = (e && e.name) || 'error'; if (e && /NotAllowed|Security/.test(e.name)) showMicHelp(); throw e; })
+    .catch((e) => { voice.error = (e && e.name) || 'error'; throw e; })
     .finally(() => { pending = null; });
   return pending;
 }
@@ -64,6 +58,7 @@ export function stopVoice() {
   try { ac.close(); } catch (e) {}
   ac = null; an = null; stream = null;
   voice.on = false; voice.ready = false; voice.level = 0; voice.voiced = false; voice.blow = 0;
+  releaseAudio();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ac) { wake(); rebuilds = 0; } });
 ['touchend', 'pointerup', 'click'].forEach((t) => addEventListener(t, () => { if (ac && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } }, { capture: true, passive: true }));
