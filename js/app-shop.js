@@ -2,11 +2,11 @@
 // 지금은 '문의' 방식만(결제 없음). 실물 작품은 애플·구글 인앱결제 대상이 아니라 나중에 일반 결제(토스페이먼츠 등)를 붙일 수 있음.
 // 작품 데이터: cells 시트의 'artworks' 탭(work_id 칸이 있어야 함) → 없으면 data/artworks.json. 칸 설명은 docs/shop/README.md
 // 저장·팔로우·문의 기록은 이 기기(localStorage nebula-shop-*)에만.
-import { CONFIG } from './config.js?v=38';
-import { fetchSheet, imageUrl, esc } from './data.js?v=37';
+import { CONFIG } from './config.js?v=39';
+import { fetchSheet, imageUrl, esc } from './data.js?v=38';
 import { lang } from './i18n.js?v=7';
 import { web } from './web-base.js?v=1';
-import { PAY_ON, SHOP_TEST, SHIPPING_KRW, buyable, checkout, orders, needsLogin, currentUser, SHOP_SIM } from './shop-pay.js?v=19';
+import { PAY_ON, SHOP_TEST, SHIPPING_KRW, buyable, checkout, orders, needsLogin, currentUser, SHOP_SIM } from './shop-pay.js?v=20';
 let acctUser = null; // 로그인한 계정(소장 폼에 이메일 미리 채움)
 
 const SH = CONFIG.shop || {};
@@ -165,7 +165,7 @@ function askSheet(w, offer) {
       <label>${st('msg')}<textarea name="msg" rows="3" maxlength="600"></textarea></label>
       <p class="sp-err" role="alert"></p>
       <button class="btn black" type="submit">${st(offer ? 'sendOffer' : 'send')}</button>
-      <p class="small">${st('mailNote')}</p></form>`;
+      <p class="small">${st('mailNote')}${SH.inquiryEmail ? ` <a href="mailto:${esc(SH.inquiryEmail)}">${esc(SH.inquiryEmail)}</a>` : ''}</p></form>`;
 }
 function listSheet(kind) {
   if (kind === 'follow') { const as = get(FOLLOW, []).map((id) => artists.find((a) => a.id === id)).filter(Boolean); return `<div class="sh-h"><h3>${st('myFollow')}</h3></div>${as.length ? `<div class="noti">${as.map((a) => `<button class="nrow" data-artist="${esc(a.id)}"><span><b>${esc(L(a, 'name'))}</b><small>${esc(L(a, 'base'))}</small></span></button>`).join('')}</div>` : `<p class="empty">${st('empty0')}</p>`}`; }

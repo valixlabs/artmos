@@ -1,6 +1,6 @@
 // ARTMOS SCREEN 컨트롤러 — 휴대폰이 나비 한 마리(장승효 · 나비의 정원). 앱 설치 없이(QR → 브라우저) 또는 앱 '스크린' 탭(앱 안 전시 틀)에서.
 // 입력은 내 통로(artmos-scr-<코드>-<내 id>)로만 큰 화면에 보냄. 내 기록은 이 휴대폰에만 도착.
-import { open, room, newId, linkMode } from './screen-link.js?v=1';
+import { open, room, newId, linkMode } from './screen-link.js?v=2';
 import { IS_MOBILE, sensor } from './sensors.js?v=9';
 
 const $ = (s) => document.querySelector(s);

@@ -2,7 +2,7 @@
 // 1) 작가 권한 주기·빼기(이메일 + 작가 고르기)  2) 피드 관리(신고·숨김 글/댓글 보기, 숨기기·되살리기·지우기)
 // 서버 규칙: docs/admin/schema.sql — 모든 기능은 서버 함수 안에서 운영자인지 다시 확인함.
 // 로그인은 웹의 일반 ARTMOS 로그인(같은 출처 세션)을 그대로 쓰고, 없으면 여기서 이메일·카카오·구글로 로그인.
-import { CONFIG } from './config.js?v=38';
+import { CONFIG } from './config.js?v=39';
 
 const A = CONFIG.auth || {};
 const $ = (s) => document.querySelector(s);
