@@ -449,8 +449,9 @@ let machineOn=false,speed=0,life=0,harm=0,growth=0,bloomed=false,rot=0;
 let ch=0,chP=0,playing=false;
 
 /* ---------- 카메라 ---------- */
-const camC=CH_POS[0].clone().add(VIEW[0].t);let camR=VIEW[0].r,camPhi=VIEW[0].phi;let theta=0.55,tiltT=0,tiltP=0,lastTouch=0,dragTheta=0;
-function placeCam(){const th=theta+dragTheta+tiltT*0.5+(playing?0:(chP-.5)*0.9),ph=clamp(camPhi-tiltP*0.25,-0.05,1.1);
+const camC=CH_POS[0].clone().add(VIEW[0].t);let camR=VIEW[0].r,camPhi=VIEW[0].phi;let theta=-0.15,tiltT=0,tiltP=0,lastTouch=0,dragTheta=0,sway=0;
+const FRONT=[-0.15,0.3,0,-0.8,0.3],YAW_MAX=0.45,PHI_MAX=0.15;const dz=v=>Math.abs(v)<0.08?0:v-Math.sign(v)*0.08;
+function placeCam(){const off=clamp(dragTheta+sway+dz(tiltT)*0.28+(playing?0:(chP-.5)*0.3),-YAW_MAX,YAW_MAX);const th=theta+off,ph=clamp(camPhi+clamp(-dz(tiltP)*0.2,-PHI_MAX,PHI_MAX),-0.05,1.1);
   camera.position.set(camC.x+camR*Math.sin(th)*Math.cos(ph),camC.y+camR*Math.sin(ph),camC.z+camR*Math.cos(th)*Math.cos(ph));camera.lookAt(camC);}
 const chCenter=k=>CH_POS[VIEW[k].at!==undefined?VIEW[k].at:k];
 
@@ -568,7 +569,10 @@ function frame(){
   // 카메라: 장이 바뀌면 안개 속을 날아감
   const vw=VIEW[ch]||VIEW[0];const goal=chCenter(ch).clone().add(vw.t);const k=1-Math.exp(-dt*2.2);
   camC.lerp(goal,k);camR+=(vw.r-camR)*k;camPhi+=(vw.phi-camPhi)*k;
-  if(performance.now()-lastTouch>3500&&!mode)theta+=dt*0.05;
+  // 정면 지키기: 늘 그 장의 정면 쪽으로 돌아오고, 움직임은 ±25° 안에서만
+  theta+=((FRONT[ch]??0)-theta)*k;
+  const idle=performance.now()-lastTouch>3500&&!mode;sway+=((idle?Math.sin(t*0.25)*0.15:0)-sway)*(1-Math.exp(-dt*0.8));
+  if(mode!=='orbit')dragTheta*=Math.exp(-dt*0.8);dragTheta=clamp(dragTheta,-YAW_MAX,YAW_MAX);
   tiltT+=((IS_MOBILE?sensor.tiltX:0)-tiltT)*0.08;tiltP+=((IS_MOBILE?sensor.tiltY:0)-tiltP)*0.08;
   placeCam();sky.position.copy(camera.position);
   decor.position.lerp(chCenter(ch),k);
