@@ -13,7 +13,7 @@ concurrency: humming-plate
 jobs:
   split:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,7 +27,7 @@ jobs:
           pip install huggingface_hub simple-lama-inpainting opencv-python-headless "numpy<2" pillow
           python -c "from sam2.automatic_mask_generator import SAM2AutomaticMaskGenerator; print('sam2 ok')"
       - name: 소스 오려 내기(SAM 2)
-        run: SEG_PREVIEW=docs/exhibitions/c010-humming/seg python tools/humming-model/segment_sam2.py assets/humming/m
+        run: SEG_ONLY=hl-01,hl-red,hl-sun,hl-pink,hl-tide SEG_PREVIEW=docs/exhibitions/c010-humming/seg python tools/humming-model/segment_sam2.py assets/humming/m
       - name: 뒤 바탕 채우기(LaMa)
         run: python tools/humming-model/plate_lama.py assets/humming/m
       - name: main에 올리기

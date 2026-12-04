@@ -14,8 +14,10 @@ DIR = sys.argv[1]
 torch.set_num_threads(os.cpu_count() or 4)
 gen = SAM2AutomaticMaskGenerator.from_pretrained(
   'facebook/sam2.1-hiera-small', device='cpu',
-  points_per_side=40, points_per_batch=64, pred_iou_thresh=0.72, stability_score_thresh=0.86,
-  box_nms_thresh=0.6, min_mask_region_area=40, output_mode='binary_mask')
+  points_per_side=int(os.environ.get('SEG_PPS', '48')), points_per_batch=64, pred_iou_thresh=0.62, stability_score_thresh=0.8,
+  box_nms_thresh=0.6, crop_n_layers=int(os.environ.get('SEG_CROP', '1')), crop_n_points_downscale_factor=2,
+  min_mask_region_area=30, output_mode='binary_mask')
+ONLY = [x for x in os.environ.get('SEG_ONLY', '').split(',') if x]  # 이 작품들만 다시(비우면 모두)
 
 def cls_of(h, s, v):
   hd = h * 360
@@ -23,9 +25,11 @@ def cls_of(h, s, v):
   if (s > 0.38 and not (175 < hd < 250)) or (v > 0.86 and s > 0.18): return 'flower'
   return 'other'
 
-out = {}
+PJ = os.path.join(DIR, 'pieces.json')
+out = json.load(open(PJ)) if os.path.exists(PJ) else {}
 for f in sorted(glob.glob(os.path.join(DIR, 'hl-*-c.webp'))):
   k = os.path.basename(f)[:-7]
+  if ONLY and k not in ONLY: continue
   bgr = cv2.imread(f, cv2.IMREAD_COLOR); H, W = bgr.shape[:2]; area = H * W
   rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB)
   with torch.inference_mode():
@@ -39,7 +43,7 @@ for f in sorted(glob.glob(os.path.join(DIR, 'hl-*-c.webp'))):
   for m in cand:
     seg = m['segmentation'].astype(bool)
     free = seg & (lab == 0)
-    if free.sum() < max(area * 0.0004, 0.55 * seg.sum()): continue
+    if free.sum() < max(area * 0.0004, 0.4 * seg.sum()): continue
     # 구멍 메우고 가장 큰 덩어리만
     fm = cv2.morphologyEx(free.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     n, ll, st, _ = cv2.connectedComponentsWithStats(fm, 8)
@@ -76,4 +80,4 @@ for f in sorted(glob.glob(os.path.join(DIR, 'hl-*-c.webp'))):
   cov = (idm > 0).mean()
   print(k, (W, H), len(masks), 'masks →', len(lst), 'sources', f'{cov:.0%} covered',
         {c: sum(1 for q in lst if q['cls'] == c) for c in ('flower', 'leaf', 'other')}, flush=True)
-json.dump(out, open(os.path.join(DIR, 'pieces.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+json.dump(out, open(PJ, 'w'), ensure_ascii=False, separators=(',', ':'))
