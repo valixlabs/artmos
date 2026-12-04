@@ -14,7 +14,7 @@ import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
 import { snd } from './sho-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=3';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=4';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME = window !== window.top;
@@ -69,8 +69,13 @@ const DOT=dotTex();
 /* ---------- 영상·사진 ---------- */
 const TL=new THREE.TextureLoader();const media={};const woke=new Set();
 // 2026-12-04 소유자(앱에서 늦게 뜨고 끊김): 사진 30장을 처음에 한꺼번에 받던 것 → 지금 장에 필요한 것부터 3장씩 차례로(LQ), 나머지는 첫 화면 뒤에
+// AI 향상(2026-12-04): assets/sho/ai.json이 있으면 PC는 Real-ESRGAN 2배 사진(hd/), 모두 Depth Anything 깊이(d/)로 입체
+const AI={hd:new Set(),depth:new Set(),v:0};let aiDone=false;
+const AIP=Promise.race([fetch('assets/sho/ai.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{if(j){(j.hd||[]).forEach(x=>AI.hd.add(x));(j.depth||[]).forEach(x=>AI.depth.add(x));AI.v=j.v||1;}}).catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
+AIP.then(()=>{aiDone=true;pump();});
+const HD_OK=!IS_MOBILE;
 const LQ=[];let LQn=0;
-function pump(){while(LQn<3&&LQ.length){const m=LQ.shift();if(m.req)continue;m.req=true;LQn++;const im=new Image();im.decoding='async';const done=()=>{LQn--;pump();};im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{m.still.image=im;m.still.needsUpdate=true;done();});};im.onerror=done;im.src=`assets/sho/${m.id}.webp`;}}
+function pump(){while(aiDone&&LQn<3&&LQ.length){const m=LQ.shift();if(m.req)continue;m.req=true;LQn++;const im=new Image();im.decoding='async';const done=()=>{LQn--;pump();};im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{m.still.image=im;m.still.needsUpdate=true;done();});};im.onerror=done;im.src=HD_OK&&AI.hd.has(m.id)?`assets/sho/hd/${m.id}.webp?v=${AI.v}`:`assets/sho/${m.id}.webp`;}}
 function need(id,front){const m=M(id);if(m.req)return;const i=LQ.indexOf(m);if(i>=0)LQ.splice(i,1);if(front)LQ.unshift(m);else LQ.push(m);pump();}
 function M(id){if(!media[id]){const m={id,ready:false};m.still=new THREE.Texture();m.still.colorSpace=SRGB;media[id]=m;}return media[id];}
 function texOf(id){const m=M(id);return m.ready&&m.vtex?m.vtex:m.still;}
@@ -570,8 +575,8 @@ function up(e){clearTimeout(pressT);if(down&&down.dived){mode=null;down=null;ret
   if(mode==='node'&&h){tempLine.visible=false;
     if(moved>=12){const h2=pick(e.clientX,e.clientY);if(h2&&h2.what==='node'&&h2.node!==h.node){link(h.node,h2.node);selNode=null;}}
     else{if(selNode&&selNode!==h.node){link(selNode,h.node);selNode=null;}else{selNode=h.node;selNode.userData.lit=Math.max(selNode.userData.lit,.6);snd.select(h.node.userData.i);sayNow(TITLE[h.node.userData.id]);}}}
-  if(mode==='sky'&&moved<10){nightT=night>.5?0:1;if(nightT===0){sunrises++;burst('sun',.7);}snd.sun(nightT===0);}
-  if(mode==='org'&&moved<10&&h&&h.what==='orgnode'){const id=h.n.userData.id;if(!woke.has(id)){woke.add(id);}snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}
+  if(mode==='sky'&&moved<10){nightT=night>.5?0:1;if(nightT===1&&sunrises>0)sunDone=true;if(nightT===0){sunrises++;burst('sun',.7);}snd.sun(nightT===0);}
+  if(mode==='org'&&moved<10&&h&&h.what==='orgnode'){const id=h.n.userData.id;wakeChain(orgNodes.indexOf(h.n));snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}
   mode=null;down=null;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=Math.min(1,u.alive+.022);petals(h.p,2,ART_IDS.indexOf(u.id));rubSpeed=1;lastRub=u.id;
@@ -604,14 +609,14 @@ $('enter').addEventListener('click',()=>{started=true;snd.start();
   ['robot','dog','robot2','robot3','cello','cellotv'].forEach(id=>{want(id,true);setTimeout(()=>{if(ch!==1)want(id,false);},400);});
   const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();updateWant();});
 $('mute').addEventListener('click',()=>{muted=!muted;snd.setMuted(muted);$('mute').textContent=muted?t('소리 켜기'):t('소리 끄기');});
-sensor.onFaceDown&&sensor.onFaceDown(d=>{if(ch!==6)return;if(d){wasDown=true;nightT=1;snd.sun(false);}else if(wasDown){wasDown=false;nightT=0;sunrises++;snd.sun(true);burst('sun',.8);}});
+sensor.onFaceDown&&sensor.onFaceDown(d=>{if(ch!==6)return;if(d){wasDown=true;if(sunrises>0&&nightT===0)sunDone=true;nightT=1;snd.sun(false);}else if(wasDown){wasDown=false;nightT=0;sunrises++;snd.sun(true);burst('sun',.8);}});
 // 2026-12-04 소유자(센서 체험을 더 다채롭게): 휴대폰에서 장마다 몸으로 하는 동작을 하나씩 더함
 if(IS_MOBILE){
   sensor.onShake&&sensor.onShake(()=>{if(!started||dive)return;
     if(ch===1&&!synced){tvs.forEach((o,i)=>setTimeout(()=>setChannel(o,Math.floor(Math.random()*CH1.length)),i*70));sayNow(t('흔들었더니 채널이 한꺼번에 뒤섞였어요'));}
     else if(ch===2&&!arrived){holdFly=true;setTimeout(()=>{holdFly=false;},900);sayNow(t('훅 — 터널 속으로 날아가요'));}
     else if(ch===3&&!netDone){const deg=nodes.map((n,i)=>[links.filter(l=>l.a===i||l.b===i).length,i]).sort((a,b)=>a[0]-b[0]);const a=deg[0][1];const b=deg.find(d=>d[1]!==a&&!links.some(l=>(l.a===a&&l.b===d[1])||(l.a===d[1]&&l.b===a)));if(b){link(nodes[a],nodes[b[1]]);sayNow(t('흔들었더니 두 꽃이 이어졌어요'));}}
-    else if(ch===7){const sleep=orgNodes.filter(n=>!woke.has(n.userData.id));if(sleep.length){const n=sleep[Math.floor(Math.random()*sleep.length)];const id=n.userData.id;woke.add(id);snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}}
+    else if(ch===7){const sleep=orgNodes.filter(n=>!woke.has(n.userData.id));if(sleep.length){const n=sleep[Math.floor(Math.random()*sleep.length)];const id=n.userData.id;wakeChain(orgNodes.indexOf(n));snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}}
   });
   // 4 명화: 폰을 천천히 좌우로 기울이면 손전등처럼 비춘 그림이 조금씩 깨어남
   let lastTX=null;setInterval(()=>{if(!started||ch!==4||!sensor.on||dive||paintsDone){lastTX=null;return;}
@@ -620,6 +625,163 @@ if(IS_MOBILE){
     const k=clamp(Math.round((clamp(tx,-.7,.7)+.7)/1.4*(sorted.length-1)),0,sorted.length-1);const g=sorted[k];if(g.userData.alive>=1)return;
     rub({paint:g,p:g.getWorldPosition(V(0,0,0)).add(V(rnd(-.5,.5),rnd(-.5,.5),.2))});},180);
 }
+
+/* ===== 초연결 (2026-12-04 소유자: 체험이 불명확 · 더 화려하고 꽉 차게 · 모든 것이 초연결 테마) =====
+   장마다 '할 일' 하나(GOAL)와 진행(prog 0~1)이 있고, 다 하면 그 장이 '연결'됨(linked) → 위 연결 지도(#net) 점이 켜지고,
+   하늘을 가로지르는 빛의 등뼈(backbone)에서 그 장 구간이 밝아지며, 장에서 등뼈로 오른 빛이 유기체(7장)까지 흘러감.
+   화면 아래 미션 칸(#mission) = 손짓 아이콘 + 할 일 + 지금 상황 + 진행 막대. 3초 넘게 손대지 않으면 해야 할 곳에 손짓(#hand)이 뜸.
+   배경엔 그 장을 둘러싼 연결망(plexus, 점과 선 위로 불꽃이 오감) — 진행할수록 밝아짐. */
+const CHN=['세포 하나','TV의 몸','빛의 신전','꽃의 신경망','명화의 숨','오행','해와 달','하나의 유기체'].map(x=>t(x));
+const GOAL=['세포를 꾹 눌러 깨우기','TV 일곱 대를 한 채널로 잇기','빛의 터널을 날아 신전에 닿기','꽃 열 송이를 하나로 잇기','잠든 명화 네 점 깨우기','고리를 돌려 세 기운 만나기','해와 달을 한 바퀴 잇기','잠든 세포를 깨워 모두 잇기'].map(x=>t(x));
+const GEST=['hold','tap','hold','link','rub','drag',IS_MOBILE?'flip':'tap','tap'];
+const linked=new Array(CH_N).fill(false);let linkN=0,sunDone=false,lastAct=performance.now(),actCh=-1;
+function prog(k){switch(k){
+  case 0:return bornDone?1:clamp((beats+(holdCell?beatT/.85:0))/4,0,1);
+  case 1:{if(synced)return 1;const c={};tvs.forEach(o=>c[o.ch]=(c[o.ch]||0)+1);return (Math.max(...Object.values(c))-1)/(tvs.length-1);}
+  case 2:return arrived?1:clamp(flyZ/(TUN_L-16),0,1);
+  case 3:return netDone?1:(netBiggest-1)/(NET_IDS.length-1);
+  case 4:return paintsDone?1:paints.reduce((a,p)=>a+Math.min(1,p.userData.alive),0)/paints.length;
+  case 5:return ohDone?1:(ohSeen.size-1)/(OH_N-1);
+  case 6:return sunDone?1:sunrises>0?.5:0;
+  case 7:return orgDone?1:orgNodes.filter(m=>woke.has(m.userData.id)).length/IDS.length;}return 0;}
+// 손짓 아이콘
+const GSVG={
+  tap:'<circle class="r" cx="24" cy="24" r="14"/><circle class="f" cx="24" cy="24" r="7"/>',
+  hold:'<circle class="r" cx="24" cy="24" r="17"/><circle class="f" cx="24" cy="24" r="8"/>',
+  drag:'<path class="s" d="M8 24H40"/><path class="r" d="M12 19l-5 5 5 5M36 19l5 5-5 5"/><circle class="f" cx="24" cy="24" r="7"/>',
+  rub:'<path class="s" d="M10 16L38 20 10 26 38 32"/><circle class="f" cx="24" cy="24" r="7"/>',
+  link:'<circle class="r" cx="11" cy="32" r="5"/><circle class="r" cx="37" cy="16" r="5"/><path class="s" d="M14 30L34 18"/><circle class="f" cx="24" cy="24" r="6"/>',
+  flip:'<g class="ph"><rect class="r" x="15" y="7" width="18" height="34" rx="4"/><circle class="f" cx="24" cy="35" r="2.5"/></g><path class="s" d="M6 24a18 7 0 0 0 36 0"/>',
+  tilt:'<g class="ph"><rect class="r" x="15" y="7" width="18" height="34" rx="4"/><circle class="f" cx="24" cy="35" r="2.5"/></g>',
+  spin:'<g class="ph"><circle class="s" cx="24" cy="24" r="16"/><circle class="f" cx="24" cy="8" r="5"/></g>'};
+const gIcon=g=>`<svg class="g g-${g}" viewBox="0 0 48 48">${GSVG[g]}</svg>`;
+// 연결 지도
+const netSvg=$('net-svg');{let h='';for(let i=0;i<CH_N-1;i++)h+=`<line class="ln" data-i="${i}" x1="${12+i*29.7}" y1="11" x2="${12+(i+1)*29.7}" y2="11"/>`;
+  for(let i=0;i<CH_N;i++)h+=`<circle class="dt" data-k="${i}" cx="${12+i*29.7}" cy="11" r="5"/>`;h+='<circle class="cur" cx="12" cy="11" r="7"/>';netSvg.innerHTML=h;}
+netSvg.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k==null)return;const s=secs[+k];if(s)scrollTo({top:s.offsetTop+(+k===7?0:innerHeight*.25),behavior:'smooth'});});
+function drawNet(){netSvg.querySelectorAll('.dt').forEach((c,i)=>c.classList.toggle('on',linked[i]));
+  netSvg.querySelectorAll('.ln').forEach((l,i)=>l.classList.toggle('on',linked[i]&&linked[i+1]));
+  const cu=netSvg.querySelector('.cur');cu.setAttribute('cx',12+ch*29.7);$('net-n').textContent=t('초연결')+` ${linkN} / ${CH_N}`;}
+let misCh=-1,misG='';
+function drawMission(){const k=ch;if(k!==misCh){misCh=k;$('m-goal').textContent=GOAL[k];}
+  const g=GEST[k];if(g!==misG){misG=g;$('m-ico').innerHTML=gIcon(g);$('hand').innerHTML=gIcon(g);}
+  $('m-bar').firstChild.style.transform=`scaleX(${prog(k).toFixed(3)})`;$('mission').classList.toggle('done',linked[k]);}
+// 빛의 등뼈: 장 가운데들을 하늘 높이 꿰는 굵은 빛 줄기 + 장마다 내려오는 줄
+const BB_V=`#include <fog_pars_vertex>
+varying vec2 vUv;varying vec3 vN;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`;
+const BB_F=`#include <fog_pars_fragment>
+uniform float uT,uLit[8],uSeg,uBoltS,uBoltT,uBase,uRep;uniform vec3 uCol;varying vec2 vUv;varying vec3 vN;
+void main(){float x=vUv.x*uSeg;int i=int(clamp(floor(x),0.,7.));float lit=uLit[i];
+  float rim=pow(1.-abs(vN.z),1.5);float s=fract(vUv.x*uRep-uT*(.25+lit*.35));float p=smoothstep(0.,.05,s)*smoothstep(.16,.05,s);
+  float b=uBoltT>0.?exp(-pow((vUv.x-(uBoltS+uBoltT*.22))*60.,2.))*2.6:0.;
+  vec3 c=uCol*((uBase+lit*.55)*(.35+.65*rim)+p*(.25+lit*1.4))+vec3(1.,.95,.85)*b;
+  gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`;
+function bbMat(seg,rep,col){return new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uT:{value:0},uLit:{value:new Array(8).fill(0)},uSeg:{value:seg},uBoltS:{value:0},uBoltT:{value:-1},uBase:{value:.18},uRep:{value:rep},uCol:{value:new THREE.Color(col)}}),
+  vertexShader:BB_V,fragmentShader:BB_F,fog:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});}
+const BB_Y=8.6,BB_Z=-7.5;const bbPts=[V(-30,BB_Y,BB_Z)];for(let k=0;k<CH_N;k++)bbPts.push(V(k*GAP,BB_Y+Math.sin(k*1.7)*.9,BB_Z+Math.cos(k*1.3)*1.2),V(k*GAP+GAP/2,BB_Y+1.6+Math.sin(k)*.8,BB_Z-2));
+bbPts.push(V(CH_N*GAP+10,BB_Y,BB_Z));
+const bbCurve=new THREE.CatmullRomCurve3(bbPts);
+// uv.x → 장 번호: 장 k 가운데 = 점 1+2k. 길이 비율로 대략 맞도록 uSeg는 장 구간 수로(앞뒤 여분 포함 보정)
+const bbMatM=bbMat(1,1,0xffc98a);
+const bbMesh=new THREE.Mesh(new THREE.TubeGeometry(bbCurve,IS_MOBILE?420:700,.13,8,false),bbMatM);bbMesh.frustumCulled=false;scene.add(bbMesh);
+// 장 구간을 uv.x로 바꾸는 표(TubeGeometry uv.x는 곡선 매개변수 u = 길이 비율)
+const bbU=[];{const L=bbCurve.getLengths(2000),tot=L[L.length-1];for(let k=0;k<=CH_N;k++){const x=k*GAP-GAP/2;let lo=0;for(let i=0;i<L.length;i++){const p=bbCurve.getPointAt(i/(L.length-1));if(p.x>=x){lo=i/(L.length-1);break;}lo=1;}bbU.push(lo);}}
+// 셰이더는 같은 간격으로 나누므로, uv를 구간에 맞게 다시 매김
+{const uv=bbMesh.geometry.attributes.uv;for(let i=0;i<uv.count;i++){const u=uv.getX(i);let k=0;while(k<CH_N-1&&u>bbU[k+1])k++;const a=bbU[k],b=bbU[k+1];uv.setX(i,(k+clamp((u-a)/(b-a),0,1))/CH_N);}uv.needsUpdate=true;}
+bbMatM.uniforms.uSeg.value=CH_N;bbMatM.uniforms.uRep.value=CH_N*7;
+const ANCH=[V(0,3.7,0),V(GAP,5.6,-.3),V(2*GAP,6.7,8),V(3*GAP,3.1,-1.8),V(4*GAP,4.6,-.6),V(5*GAP,2.4,0),V(6*GAP,4.2,-2.3),V(7*GAP,3,0)];
+const drops=ANCH.map((A,k)=>{const top=bbCurve.getPointAt(clamp((bbU[k]+bbU[k+1])/2,0,1));const mid=A.clone().lerp(top,.5).add(V(0,0,-2.5));
+  const m=bbMat(1,6,0xffc98a);m.uniforms.uBase.value=.1;const mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([A,mid,top]),64,.05,6,false),m);mesh.frustumCulled=false;scene.add(mesh);return m;});
+let bolt=null;
+// 연결망(plexus): 지금 장을 둘러싼 점과 선, 선 위로 불꽃
+const PX_N=IS_MOBILE?150:240;const pxPos=[];
+while(pxPos.length<PX_N){const v=V(rnd(-1,1),rnd(-.55,1),rnd(-1,1));if(v.length()>1)continue;v.normalize().multiplyScalar(rnd(7.5,15));v.y+=3.2;if(v.z>2.5&&Math.abs(v.x)<7)continue;pxPos.push(v);}
+const pxPairs=[];pxPos.forEach((a,i)=>{const d=pxPos.map((b,j)=>[a.distanceToSquared(b),j]).filter(x=>x[1]>i).sort((x,y)=>x[0]-y[0]);d.slice(0,2).forEach(([dd,j])=>{if(dd<30)pxPairs.push([i,j]);});});
+const pxGroup=new THREE.Group();scene.add(pxGroup);
+{const g=new THREE.BufferGeometry().setFromPoints(pxPos);const pm=new THREE.PointsMaterial({size:.16,map:DOT,color:0xfff0dd,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.7});
+  const pts=new THREE.Points(g,pm);pts.frustumCulled=false;pxGroup.add(pts);pxGroup.userData.pm=pm;}
+const pxLM=new THREE.ShaderMaterial({uniforms:Object.assign(THREE.UniformsUtils.clone(THREE.UniformsLib.fog),{uT:{value:0},uAmt:{value:.3},uCol:{value:new THREE.Color(0xffd7a8)}}),
+  vertexShader:`#include <fog_pars_vertex>
+attribute float f;attribute float ph;varying float vF;varying float vPh;void main(){vF=f;vPh=ph;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+  fragmentShader:`#include <fog_pars_fragment>
+uniform float uT,uAmt;uniform vec3 uCol;varying float vF;varying float vPh;
+void main(){float s=fract(vPh+uT*(.18+fract(vPh*7.)*.25));float sp=exp(-pow((vF-s)*14.,2.));gl_FragColor=vec4(uCol*(uAmt*.16+sp*uAmt*1.3),1.);
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`,fog:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false});
+{const P=[],F=[],PH=[];pxPairs.forEach(([a,b])=>{const A=pxPos[a],B=pxPos[b];P.push(A.x,A.y,A.z,B.x,B.y,B.z);F.push(0,1);const r=Math.random();PH.push(r,r);});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('f',new THREE.Float32BufferAttribute(F,1));g.setAttribute('ph',new THREE.Float32BufferAttribute(PH,1));
+  const ls=new THREE.LineSegments(g,pxLM);ls.frustumCulled=false;pxGroup.add(ls);}
+const PX_COL=[0xff9ad5,0xffc98a,0xffd98a,0xffa8e0,0xffd7a8,0xd9e4ff,0xffe2a8,0xfff0dd];
+// 연결되면
+function connect(k){linked[k]=true;linkN=linked.filter(Boolean).length;drawNet();bolt={k,t:0};
+  const toast=$('link-toast');toast.querySelector('b').textContent=`${linkN} / ${CH_N}`;toast.querySelector('span').textContent=CHN[k]+' · '+t('연결됐어요');
+  toast.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>toast.classList.remove('on'),3600);
+  try{snd.wake(k);}catch(e){}
+  if(linkN===CH_N)setTimeout(()=>{snd.win();burst('gold',1.3);showCaption('Super Hyper Connected','여덟 번의 연결이 하나의 유기체가 됐어요.<br>당신이 이은 모든 것이 함께 숨 쉬어요.');},1800);}
+// 해야 할 곳
+const _hv=V(0,0,0);
+function hintTarget(k){
+  if(k===0)return cell.position;
+  if(k===1){const c={};tvs.forEach(o=>c[o.ch]=(c[o.ch]||0)+1);const maj=+Object.keys(c).sort((a,b)=>c[b]-c[a])[0];const o=tvs.find(o=>o.ch!==maj);return o?o.scr.getWorldPosition(_hv):null;}
+  if(k===2)return camLook;
+  if(k===3){const big=find(0);const comp=i=>find(i);if(selNode){const si=selNode.userData.i;const o=nodes.filter(n=>comp(n.userData.i)!==comp(si)).sort((a,b)=>a.position.distanceTo(selNode.position)-b.position.distanceTo(selNode.position))[0];return o?o.position:null;}
+    const cnt={};NET_IDS.forEach((_,i)=>{const r=comp(i);cnt[r]=(cnt[r]||0)+1;});const n=nodes.slice().sort((a,b)=>cnt[comp(a.userData.i)]-cnt[comp(b.userData.i)])[0];return n.position;}
+  if(k===4){const p=paints.filter(p=>p.userData.alive<1).sort((a,b)=>a.userData.alive-b.userData.alive)[0];return p?p.getWorldPosition(_hv):null;}
+  if(k===5)return _hv.copy(ohRing.position).add(V(OH_R*.55,0,OH_R*.6));
+  if(k===6)return (night>.5?moonM:sunM).position;
+  if(k===7){let best=null,bz=-1e9;orgNodes.forEach(m=>{if(woke.has(m.userData.id))return;const p=m.getWorldPosition(V(0,0,0));const z=p.clone().sub(org.position).dot(camera.position.clone().sub(org.position).normalize());if(z>bz){bz=z;best=p;}});return best;}
+  return null;}
+function stepLinks(dt,t){
+  for(let k=0;k<CH_N;k++)if(!linked[k]&&prog(k)>=.999)connect(k);
+  if(ch!==actCh){actCh=ch;lastAct=performance.now();drawNet();}
+  drawMission();
+  // 손짓
+  const hd=$('hand');let show=false;
+  if(started&&!dive&&!linked[ch]&&performance.now()-lastAct>3200&&!mode){const p=hintTarget(ch);if(p){_hv.copy(p).project(camera);
+    if(_hv.z<1&&Math.abs(_hv.x)<.95&&Math.abs(_hv.y)<.9){show=true;hd.style.transform=`translate(${(_hv.x*.5+.5)*innerWidth}px,${(-_hv.y*.5+.5)*innerHeight}px)`;}}}
+  hd.classList.toggle('on',show);
+  // 등뼈·내려오는 줄
+  const L=bbMatM.uniforms.uLit.value;for(let k=0;k<CH_N;k++){L[k]+=((linked[k]?1:0)+(k===ch?.18:0)-L[k])*Math.min(1,dt*2);}
+  bbMatM.uniforms.uT.value=t;
+  drops.forEach((m,k)=>{m.uniforms.uT.value=t;m.uniforms.uLit.value[0]=L[k];});
+  if(bolt){bolt.t+=dt;const dm=drops[bolt.k];
+    if(bolt.t<1.2){dm.uniforms.uBoltS.value=0;dm.uniforms.uBoltT.value=bolt.t*3.8;bbMatM.uniforms.uBoltT.value=-1;}
+    else{dm.uniforms.uBoltT.value=-1;const s=(bolt.k+.5)/CH_N;bbMatM.uniforms.uBoltS.value=s;bbMatM.uniforms.uBoltT.value=(bolt.t-1.2)*1.1;if(s+(bolt.t-1.2)*1.1*.22>1.02){bbMatM.uniforms.uBoltT.value=-1;bolt=null;}}}
+  // 연결망
+  const c=C(ch);pxGroup.position.lerp(V(c.x,0,c.z),Math.min(1,dt*1.6));pxGroup.rotation.y+=dt*.02;
+  const amt=.35+.55*prog(ch)+(linked[ch]?.35:0)+kalShow*.6;pxLM.uniforms.uAmt.value+=(amt-pxLM.uniforms.uAmt.value)*Math.min(1,dt*2);pxLM.uniforms.uT.value=t;
+  pxLM.uniforms.uCol.value.lerp(new THREE.Color(PX_COL[ch]),Math.min(1,dt));pxGroup.userData.pm.opacity=.45+.4*Math.min(1,pxLM.uniforms.uAmt.value);
+}
+cv.addEventListener('pointerdown',()=>{lastAct=performance.now();},true);
+addEventListener('scroll',()=>{if(Math.abs(scrollY-(window._ly||0))>40){window._ly=scrollY;lastAct=Math.max(lastAct,performance.now()-1500);}},{passive:true});
+// 유기체: 세포 하나를 깨우면 이웃 세포가 연쇄로 깨어남(초연결)
+function wakeChain(i){const id=orgNodes[i].userData.id;woke.add(id);
+  orgPairs.forEach(([a,b])=>{const j=a===i?b:b===i?a:-1;if(j<0)return;const jd=orgNodes[j].userData.id;if(woke.has(jd))return;setTimeout(()=>{if(!woke.has(jd)){woke.add(jd);snd.tap(IDS.indexOf(jd));}},180+Math.random()*260);});}
+
+// AI 깊이로 입체(작품 사진 깊이 지도 → 앞으로 튀어나옴 + 결 그늘). ai.json이 있을 때만
+function addRelief(mesh,id,k,vert=true){const mat=mesh.material;const R={dMap:{value:null},dK:{value:0},dS:{value:0},dTex:{value:new THREE.Vector2(1/384,1/384)}};mat.userData.relief=R;mesh.userData.reliefK=k;mesh.userData.reliefV=vert;
+  if(vert&&mesh.geometry.type==='PlaneGeometry'){const p=mesh.geometry.parameters;mesh.geometry.dispose();mesh.geometry=new THREE.PlaneGeometry(p.width,p.height,IS_MOBILE?64:110,IS_MOBILE?64:110);}
+  mat.onBeforeCompile=s=>{Object.assign(s.uniforms,R);
+    s.vertexShader='uniform sampler2D dMap;uniform float dK;varying vec2 vDUv;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvDUv=uv;transformed.z+=texture2D(dMap,uv).r*dK;');
+    s.fragmentShader='uniform sampler2D dMap;uniform float dS;uniform vec2 dTex;varying vec2 vDUv;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+if(dS>0.){float hl=texture2D(dMap,vDUv-vec2(dTex.x,0.)).r,hr=texture2D(dMap,vDUv+vec2(dTex.x,0.)).r,hb=texture2D(dMap,vDUv-vec2(0.,dTex.y)).r,ht=texture2D(dMap,vDUv+vec2(0.,dTex.y)).r;
+vec3 nn=normalize(vec3((hl-hr)*7.,(hb-ht)*7.,1.));float sh=.8+.3*dot(nn,normalize(vec3(-.45,.55,.7)));diffuseColor.rgb*=mix(1.,sh,dS);}`);};
+  mat.customProgramCacheKey=()=>'relief';mat.needsUpdate=true;RELIEF.push({mesh,id,R});}
+const RELIEF=[];
+paints.forEach(p=>addRelief(p.userData.cv,p.userData.id,.2));
+ohPanels.forEach((m,i)=>addRelief(m,OH_IDS[i],.16));
+addRelief(gate,"gaudi",.18);spires.forEach(m=>addRelief(m,'spire',.22));
+nodes.forEach(n=>addRelief(n.userData.disc,n.userData.id,0,false));
+AIP.then(()=>{RELIEF.forEach(r=>{if(!AI.depth.has(r.id))return;TL.load(`assets/sho/d/${r.id}.webp?v=${AI.v}`,tx=>{tx.colorSpace=THREE.NoColorSpace;r.R.dMap.value=tx;r.R.dTex.value.set(1/tx.image.width,1/tx.image.height);r.on=1;});});});
+function stepRelief(dt){RELIEF.forEach(r=>{if(!r.on)return;const w=r.mesh.geometry.parameters.width||1;const tk=(r.mesh.userData.reliefV?r.mesh.userData.reliefK*w:0);r.R.dK.value+=(tk-r.R.dK.value)*Math.min(1,dt*1.5);r.R.dS.value+=(1-r.R.dS.value)*Math.min(1,dt*1.5);});}
 
 /* ---------- 매 프레임 ---------- */
 const clock=new THREE.Clock();const tmp=V(0,0,0);
@@ -692,11 +854,12 @@ function frame(){
   if(ch===2){const ai=Math.floor((flyZ+2)/5.6);if(ai!==lastArch){lastArch=ai;if(ai>0)snd.arch(ai);}}
   // 만화경 배경(박자에 맞춰 숨 쉼)
   {kalBoost=Math.max(0,kalBoost-dt*.3);kalSpin=Math.max(0,kalSpin-dt*.8);kalOverT-=dt;kalT+=dt*(1+kalSpin);
-    kalShow+=(kalBoost-kalShow)*Math.min(1,dt*1.5);const base=dive?.5:KAL_BASE[ch]||.3;kalAmt+=(base-kalAmt)*Math.min(1,dt*1.2);
+    kalShow+=(kalBoost-kalShow)*Math.min(1,dt*1.5);const base=dive?.5:(KAL_BASE[ch]||.3)+.06*linkN+(linked[ch]?.06:0);kalAmt+=(base-kalAmt)*Math.min(1,dt*1.2);
     kalMat.uniforms.uAmt.value=Math.min(.9,kalAmt+kalShow);kalMat.uniforms.uT.value=kalT;kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1;
     need(kalId(),true);const want=M(kalId()).still;if(want!==kalCur&&want.image&&want.image.naturalWidth&&kalMat.uniforms.uMix.value>=1){kalMat.uniforms.map2.value=kalCur;kalCur=want;kalMat.uniforms.map.value=want;kalMat.uniforms.uMix.value=0;}
     kalMat.uniforms.uMix.value=Math.min(1,kalMat.uniforms.uMix.value+dt/1.6);kalMat.uniforms.uAsp.value=camera.aspect;}
   stepDust(dt);
+  stepLinks(dt,t);stepRelief(dt);
   stepConfetti(dt);rubSpeed=Math.max(0,rubSpeed-dt*3);
   if(dive){dive.mesh.material.color&&dive.mesh.material.color.setScalar(1);if(Math.abs(scrollY-diveY)>80)endDive();}
   snd.update({hold:holdCell,born:bornDone,same:tvs.filter(o=>o.ch===tvs[0].ch).length/tvs.length,synced,fly:flyV,arrived,netDone,
@@ -717,7 +880,7 @@ $('collect').addEventListener('click',e=>{if(IN_FRAME){e.preventDefault();try{pa
 addEventListener('message',e=>{const d=e.data||{};if(d.type==='artmos:safe'&&typeof d.top==='number')document.documentElement.style.setProperty('--sat',d.top+'px');});
 if(IN_FRAME&&/iPhone/.test(navigator.userAgent)){const Hh=screen.height;document.documentElement.style.setProperty('--sat',(Hh>=852?59:Hh>=812?47:20)+'px');}
 if(location.hash==='#debug')window.__sho={get ch(){return ch;},get woke(){return [...woke];},tvs,nodes,links,paints,link,setChannel,
-  wakeAll:()=>IDS.forEach(id=>woke.add(id)),burst,startDive,endDive,DIVE,snd,setNight:v=>{nightT=v;},setFly:v=>{flyZ=v;},setRot:v=>{robotRot=v;},get synced(){return synced;}};
+  wakeAll:()=>IDS.forEach(id=>woke.add(id)),burst,startDive,endDive,DIVE,snd,setNight:v=>{nightT=v;},setFly:v=>{flyZ=v;},setRot:v=>{robotRot=v;},get synced(){return synced;},get linked(){return linked.slice();},prog,connect,get RELIEF(){return RELIEF;},AI};
 // 첫 화면에 보이는 것부터, 나머지는 페이지가 다 뜬 뒤 차례로
 need('bloom',true);KID_IDS.forEach(id=>need(id));
 const _restLoad=()=>setTimeout(()=>IDS.forEach(id=>need(id)),1200);if(document.readyState==='complete')_restLoad();else addEventListener('load',_restLoad,{once:true});

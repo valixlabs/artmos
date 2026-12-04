@@ -17,7 +17,7 @@
   <meta name="description" content="장승효(SHO JANG) 작가의 미디어아트를 3D로 잇는 온라인 전시. TV의 몸, 빛의 신전, 꽃의 신경망을 지나 하나의 유기체로." />
   <link rel="icon" href="assets/artmos-mark.svg" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="css/sho.css?v=3" />
+  <link rel="stylesheet" href="css/sho.css?v=4" />
 </head>
 <body>
 <canvas id="sho-gl" aria-hidden="true"></canvas>
@@ -25,14 +25,18 @@
   <div class="sho-bgk" aria-hidden="true"></div>
   <div class="k" data-t>ARTMOS · 장승효 SHO JANG</div>
   <h1 class="sho-logo"><span class="big">SHO</span><span class="sub">Super Hyper Connected Organism</span></h1>
-  <p data-t>작은 조각 하나하나가 이어져 하나의 몸이 돼요.<br>누르고, 잇고, 문지르고, 돌려 보세요.<br>작품을 길게 누르면 화면 가득 펼쳐져요.<br>소리를 켜고 들어와 주세요.</p>
+  <p data-t>모든 것은 이어져 있어요.<br>여덟 개의 장에서 여덟 번의 연결을 완성해 하나의 유기체를 깨워 주세요.<br>화면 아래에 지금 할 일이, 위에 연결 지도가 보여요.<br>작품을 길게 누르면 화면 가득 펼쳐져요 · 소리를 켜고 들어와 주세요.</p>
   <button id="enter" data-t>들어가기</button>
   <div id="loading"></div>
   <small data-t>장승효 작가의 미디어아트 영상을 작가의 허락을 받아 웹에서 보기 좋게 짧게 줄여 3D 공간에 옮긴 전시예요. 원작 영상과 길이·화질이 달라요.</small>
 </div>
 
 <div id="top" class="ui"><a id="brand" class="sho-exit" href="./">ARTMOS</a><span id="ttl">SHO</span><button id="mute" data-t>소리 끄기</button></div>
-<div id="bottom" class="ui"><div id="status"></div></div>
+<div id="topshade" aria-hidden="true"></div>
+<nav id="net" class="ui" aria-label="초연결 지도"><svg id="net-svg" viewBox="0 0 232 22" aria-hidden="true"></svg><div id="net-n"></div></nav>
+<div id="link-toast"><small>CONNECTED</small><b></b><span></span></div>
+<div id="hand" aria-hidden="true"></div>
+<div id="bottom" class="ui"><div id="mission"><div id="m-ico" aria-hidden="true"></div><div class="m-tx"><b id="m-goal"></b><div id="status"></div></div><div id="m-bar"><i></i></div></div></div>
 <div id="caption"><h2></h2><p></p></div>
 <button id="dive-x" type="button" data-t>✕ 돌아가기</button>
 
@@ -69,7 +73,7 @@
   </div></section>
 </main>
 
-<script type="module" src="js/sho.js?v=12"></script>
+<script type="module" src="js/sho.js?v=13"></script>
   <script type="module" src="js/artist-card.js?v=4" data-cell="c011"></script>
 </body>
 </html>
