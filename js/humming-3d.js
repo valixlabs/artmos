@@ -65,9 +65,12 @@ export function prefetch(id, small) {
   } else {
     e.map = loader.load(M + id + '-c.webp', (t) => { e.ready = true; e.aspect = t.image.width / t.image.height; e.avg = avgColor(t.image); });
     e.map.colorSpace = THREE.SRGBColorSpace; e.map.anisotropy = ANI;
-    e.nrm = tex(MH + id + '-n.webp'); e.hgt = tex(MH + id + '-h.webp'); e.lay = tex(M + id + '-k.webp'); e.lin = tex(M + id + '-l.webp');
+    e.nrm = tex(MH + id + '-n.webp' + (MH === M ? '?v=2' : '')); e.hgt = tex(MH + id + '-h.webp'); e.lay = tex(M + id + '-k.webp'); e.lin = tex(M + id + '-l.webp');
     // 꽃 한 송이마다 번호(빨강 채널) — 화면에선 그대로 읽어야 하니 섞지 않음
     e.pid = loader.load(M + id + '-p.png?v=1', (t) => { try { const im = t.image, c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data; const a = new Uint8Array(c.width * c.height); for (let i = 0; i < a.length; i++) a[i] = d[i * 4]; e.ids = { a, w: c.width, h: c.height }; } catch (x) {} });
+    // 꽃 뒤 바탕판(LaMa로 꽃 자리를 그림처럼 채운 것) — 있으면 꽃이 떠난 자리에 검은 구멍 대신 이게 보임
+    e.plate = loader.load(M + id + '-b.webp?v=1', (t) => { e.hasPlate = 1; e.parts && e.parts.forEach((p) => p.UB.uHasPlate && (p.UB.uHasPlate.value = 1)); }, undefined, () => { e.plate = null; });
+    e.plate.colorSpace = THREE.SRGBColorSpace; e.plate.anisotropy = ANI;
     e.pid.magFilter = e.pid.minFilter = THREE.NearestFilter; e.pid.generateMipmaps = false;
     e.state = new THREE.DataTexture(new Uint8Array(256 * 4), 256, 1); e.state.magFilter = e.state.minFilter = THREE.NearestFilter; e.state.needsUpdate = true;
     loadPieces().then((P) => { e.pieces = P[id] || []; e.byI = {}; e.pieces.forEach((q) => (e.byI[q.i] = q)); });
@@ -124,13 +127,14 @@ function patch(mat, kind, U) {
     }
     if (kind === 'base') { // 겹이 떠나간 자리는 밑칠처럼 어둡게(떠오를수록)
       // + 꽃·잎이 바탕에 드리우는 그림자(왼쪽 위 빛) — 떠오를수록 멀고 짙게 → 꽃과 바탕이 또렷이 나뉨
-      sh.fragmentShader = 'uniform sampler2D uLay; uniform vec3 uHole; uniform vec3 uShade; uniform sampler2D uPid; uniform sampler2D uState;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      sh.fragmentShader = 'uniform sampler2D uLay; uniform vec3 uHole; uniform vec3 uShade; uniform sampler2D uPid; uniform sampler2D uState; uniform sampler2D uPlate; uniform float uHasPlate;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+        vec3 plate = uHasPlate > 0.5 ? texture2D(uPlate, vMapUv).rgb : diffuseColor.rgb * 0.28;
         { float pid = floor(texture2D(uPid, vMapUv).r * 255.0 + 0.5); // 꽃이 떠난 자리는 밑칠처럼 비어 보임
-          if (pid > 0.5) { float hl = texture2D(uState, vec2((pid + 0.5) / 256.0, 0.5)).g; diffuseColor.rgb *= 1.0 - hl * 0.72; } }
+          if (pid > 0.5) { float hl = texture2D(uState, vec2((pid + 0.5) / 256.0, 0.5)).g; diffuseColor.rgb = mix(diffuseColor.rgb, plate * (uHasPlate > 0.5 ? 0.82 : 1.0), clamp(hl * 1.4, 0.0, 1.0)); } }
         { vec3 kk = texture2D(uLay, vMapUv).rgb; vec3 ks = texture2D(uLay, vMapUv + uShade.xy).rgb;
           float hole = clamp(kk.b * uHole.x + kk.g * uHole.y, 0.0, 0.85);
           float sd = clamp(ks.b + ks.g * 0.7 - (kk.b + kk.g) * 0.6, 0.0, 1.0) * uShade.z;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.25, hole) * (1.0 - sd * 0.55); }`);
+          diffuseColor.rgb = mix(diffuseColor.rgb, uHasPlate > 0.5 ? plate * 0.85 : diffuseColor.rgb * 0.25, uHasPlate > 0.5 ? clamp(kk.b * uHole.x * 1.6, 0.0, 1.0) + kk.g * uHole.y * 0.6 : hole) * (1.0 - sd * 0.55); }`);
     }
   };
   mat.customProgramCacheKey = () => kind;
@@ -150,7 +154,7 @@ function build(e, u0 = 0, u1 = 1) { // 작품(또는 3폭 중 한 폭) 하나 �
   const U = mkU();
   const base = new THREE.MeshStandardMaterial({ map: sub(e.map), roughness: 0.62, metalness: 0 });
   if (!e.small) Object.assign(base, { normalMap: sub(e.nrm), normalScale: new THREE.Vector2(1.15, 1.15), displacementMap: sub(e.hgt), displacementScale: 0.045 });
-  const UB = Object.assign({}, U, { uLay: { value: e.small ? null : sub(e.lay) }, uHole: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uWave: { value: 0 }, uPid: { value: e.pid || null }, uState: { value: e.state || null } });
+  const UB = Object.assign({}, U, { uLay: { value: e.small ? null : sub(e.lay) }, uHole: { value: new THREE.Vector3() }, uShade: { value: new THREE.Vector3() }, uWave: { value: 0 }, uPid: { value: e.pid || null }, uState: { value: e.state || null }, uPlate: { value: e.small ? null : sub(e.plate) }, uHasPlate: { value: e.hasPlate ? 1 : 0 } });
   patch(base, e.small ? 'plain' : 'base', UB);
   const front = new THREE.Mesh(geo, base); g.add(front);
   // 캔버스 상자(옆면): 작품 평균색을 어둡게

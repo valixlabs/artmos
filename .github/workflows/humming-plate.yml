@@ -1,0 +1,35 @@
+# Humming Letter: 꽃 뒤 바탕판(LaMa, Apache 2.0)을 만들어 assets/humming/m/<id>-b.webp 로 main에 올림.
+# 이 파일이나 plate_lama.py를 main에 올리면 자동 실행, Actions에서 손으로도 실행 가능.
+name: Humming 바탕판 AI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/humming-plate.yml', 'tools/humming-model/plate_lama.py']
+permissions:
+  contents: write
+concurrency: humming-plate
+jobs:
+  plate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: LaMa 설치
+        run: |
+          python -m pip install -U pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install simple-lama-inpainting opencv-python-headless "numpy<2" pillow
+      - name: 바탕판 만들기
+        run: python tools/humming-model/plate_lama.py assets/humming/m
+      - name: main에 올리기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/humming/m/*-b.webp
+          git commit -m "Humming Letter: 꽃 뒤 바탕판(LaMa)" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
