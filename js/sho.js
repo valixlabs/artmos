@@ -778,7 +778,7 @@ vec3 nn=normalize(vec3((hl-hr)*7.,(hb-ht)*7.,1.));float sh=.8+.3*dot(nn,normaliz
 const RELIEF=[];
 paints.forEach(p=>addRelief(p.userData.cv,p.userData.id,.2));
 ohPanels.forEach((m,i)=>addRelief(m,OH_IDS[i],.16));
-addRelief(gate,"gaudi",.18);spires.forEach(m=>addRelief(m,'spire',.22));
+addRelief(gate,"gaudi",.1);spires.forEach(m=>addRelief(m,'spire',.22));
 nodes.forEach(n=>addRelief(n.userData.disc,n.userData.id,0,false));
 AIP.then(()=>{RELIEF.forEach(r=>{if(!AI.depth.has(r.id))return;TL.load(`assets/sho/d/${r.id}.webp?v=${AI.v}`,tx=>{tx.colorSpace=THREE.NoColorSpace;r.R.dMap.value=tx;r.R.dTex.value.set(1/tx.image.width,1/tx.image.height);r.on=1;});});});
 function stepRelief(dt){RELIEF.forEach(r=>{if(!r.on)return;const w=r.mesh.geometry.parameters.width||1;const tk=(r.mesh.userData.reliefV?r.mesh.userData.reliefK*w:0);r.R.dK.value+=(tk-r.R.dK.value)*Math.min(1,dt*1.5);r.R.dS.value+=(1-r.R.dS.value)*Math.min(1,dt*1.5);});}
