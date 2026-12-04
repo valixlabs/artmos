@@ -17,7 +17,7 @@ for f in sorted(glob.glob(os.path.join(D, 'hl-*-c.webp'))):
   img = cv2.imread(f, cv2.IMREAD_COLOR); H, W = img.shape[:2]
   m = (p[..., 2] > 0).astype(np.uint8)
   if m.shape != (H, W): m = cv2.resize(m, (W, H), interpolation=cv2.INTER_NEAREST)
-  m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) * 255
+  m = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) * 255
   out = lama(Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)), Image.fromarray(m))
   out = cv2.cvtColor(np.array(out), cv2.COLOR_RGB2BGR)[:H, :W]
   if out.shape[:2] != (H, W): out = cv2.resize(out, (W, H), interpolation=cv2.INTER_CUBIC)

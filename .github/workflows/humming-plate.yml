@@ -1,35 +1,40 @@
-# Humming Letter: 꽃 뒤 바탕판(LaMa, Apache 2.0)을 만들어 assets/humming/m/<id>-b.webp 로 main에 올림.
-# 이 파일이나 plate_lama.py를 main에 올리면 자동 실행, Actions에서 손으로도 실행 가능.
-name: Humming 바탕판 AI
+# Humming Letter 분리 AI: SAM 2(Apache 2.0)로 작품 속 소스를 하나씩 오려 내고(-p.png·pieces.json),
+# LaMa(Apache 2.0)로 그 뒤 바탕을 그림처럼 채움(-b.webp). main에 올림. 확인용 미리보기는 docs/exhibitions/c010-humming/seg/.
+# 이 파일이나 segment_sam2.py·plate_lama.py를 main에 올리면 자동 실행, Actions에서 손으로도 실행 가능.
+name: Humming 분리 AI
 on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/humming-plate.yml', 'tools/humming-model/plate_lama.py']
+    paths: ['.github/workflows/humming-plate.yml', 'tools/humming-model/plate_lama.py', 'tools/humming-model/segment_sam2.py']
 permissions:
   contents: write
 concurrency: humming-plate
 jobs:
-  plate:
+  split:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: LaMa 설치
+      - name: SAM 2 · LaMa 설치
         run: |
           python -m pip install -U pip
           pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install simple-lama-inpainting opencv-python-headless "numpy<2" pillow
-      - name: 바탕판 만들기
+          SAM2_BUILD_CUDA=0 pip install --no-build-isolation "git+https://github.com/facebookresearch/sam2.git"
+          pip install huggingface_hub simple-lama-inpainting opencv-python-headless "numpy<2" pillow
+          python -c "from sam2.automatic_mask_generator import SAM2AutomaticMaskGenerator; print('sam2 ok')"
+      - name: 소스 오려 내기(SAM 2)
+        run: SEG_PREVIEW=docs/exhibitions/c010-humming/seg python tools/humming-model/segment_sam2.py assets/humming/m
+      - name: 뒤 바탕 채우기(LaMa)
         run: python tools/humming-model/plate_lama.py assets/humming/m
       - name: main에 올리기
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/humming/m/*-b.webp
-          git commit -m "Humming Letter: 꽃 뒤 바탕판(LaMa)" || exit 0
+          git add assets/humming/m/*-p.png assets/humming/m/pieces.json assets/humming/m/*-b.webp docs/exhibitions/c010-humming/seg
+          git commit -m "Humming Letter: SAM 2로 소스 분리 + LaMa 뒤 바탕" || exit 0
           git pull --rebase origin main
           git push origin HEAD:main
