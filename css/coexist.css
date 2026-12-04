@@ -135,3 +135,4 @@ body.playing #meters{bottom:150px}
 /* 다시 보기 ? */
 #pb-help{position:absolute;right:14px;top:-46px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:15px;font-weight:700;padding:0}
 @media (prefers-reduced-motion: reduce){#coach *,.cicons *{animation:none!important}}
+#top #ttl{margin-left:12px}

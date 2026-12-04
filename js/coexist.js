@@ -208,7 +208,8 @@ function pillarGeo(tall){const pts=[];let y=0;const kinds=['bal','disc','knob','
   while(y<tall){const k=kinds[(Math.random()*kinds.length)|0];const u=k==='disc'?rnd(.18,.28):rnd(.3,.55);
     PROF[k].forEach(([r,f])=>pts.push(new THREE.Vector2(r*w,y+f*u)));y+=u;}
   pts.push(new THREE.Vector2(0.001,y));return new THREE.LatheGeometry(pts,32);}
-for(let i=0;i<12;i++){const a=Math.PI*(1.02+i/11*0.96)+rnd(-.05,.05),R=rnd(2.6,5.6);   // 나무 뒤쪽 반원에만(앞을 가리지 않게)const m=new THREE.Mesh(pillarGeo(rnd(3.5,8)),porcelain);
+// 백자 탑은 나무 뒤쪽 반원에만(앞을 가리지 않게)
+for(let i=0;i<12;i++){const a=Math.PI*(1.02+i/11*0.96)+rnd(-.05,.05),R=rnd(2.6,5.6);const m=new THREE.Mesh(pillarGeo(rnd(3.5,8)),porcelain);
   m.position.set(Math.cos(a)*R+0.3,0,Math.sin(a)*R);m.rotation.y=rnd(0,6);m.castShadow=m.receiveShadow=true;scene.add(m);}
 // 이끼·새싹 (공존하면 자라고 남음)
 const MOSS=360;const moss=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),MOSS);
