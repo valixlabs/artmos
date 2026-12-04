@@ -18,7 +18,7 @@
   <link rel="icon" href="assets/artmos-mark.svg" />
   <link rel="preload" as="image" href="assets/posters/c009-logo.webp" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="css/coexist.css?v=4" />
+  <link rel="stylesheet" href="css/coexist.css?v=5" />
 </head>
 <body>
 <canvas id="co-gl" aria-hidden="true"></canvas>
@@ -42,19 +42,20 @@
 <div id="bottom" class="ui"><div id="status">엔진을 눌러 깨우고, 나무를 문질러 보세요.</div></div>
 <div id="caption"><h2>새로운 공존의 시작</h2><p></p></div>
 
+<div id="playbar"><div id="pb-hint"></div><div class="pb-row"><button id="pb-close">스크롤로 돌아가기</button><button id="pb-next">다음 장으로 ↓</button></div></div>
 <main id="co">
   <section class="ch"><div class="card"><div class="n">1 / 4</div><h2>신성한 숲</h2>
     <p>먹 무늬 도자기 탑들이 숲을 이루고, 그 가운데 엔진을 품은 나무가 서 있어요. 기계가 나무를 살리고, 나무가 기계를 품는 곳이에요.</p>
-    <div class="hint">엔진을 눌러 깨우고 · 나무를 문질러 보세요</div></div></section>
+    <div class="hint">엔진을 눌러 깨우고 · 나무를 문질러 보세요</div><button class="play-btn" data-k="0">체험하기</button></div></section>
   <section class="ch"><div class="card"><div class="n">2 / 4</div><h2>이끼가 덮은 나무</h2>
     <p>말라 버린 나무 위로 노란 이끼가 번져요. 밀려났던 자연이 다시 제 자리를 넓혀 가요.</p>
-    <div class="hint">나무를 문지르면 그 자리부터 이끼가 번져요</div></div></section>
+    <div class="hint">나무를 문지르면 그 자리부터 이끼가 번져요</div><button class="play-btn" data-k="1">체험하기</button></div></section>
   <section class="ch"><div class="card"><div class="n">3 / 4</div><h2>기계를 품은 조각</h2>
     <p>나뭇가지 사이에 톱니와 베어링, 용수철이 박혀 있어요. 자연이 기계 부품을 제 몸처럼 쓰기 시작했어요.</p>
-    <div class="hint">조각을 옆으로 밀어 돌려 보세요</div></div></section>
+    <div class="hint">조각을 옆으로 밀어 돌려 보세요</div><button class="play-btn" data-k="2">체험하기</button></div></section>
   <section class="ch"><div class="card"><div class="n">4 / 4</div><h2>빛을 내는 존재</h2>
     <p>가지를 다리 삼아 선 커다란 존재가 기계의 빛을 눈으로 삼았어요. 낯설지만, 무섭기만 하지는 않아요.</p>
-    <div class="hint">존재를 꾹 누르고 있으면 깨어나요</div></div></section>
+    <div class="hint">존재를 꾹 누르고 있으면 깨어나요</div><button class="play-btn" data-k="3">체험하기</button></div></section>
   <section class="ch end"><div class="card">
     <h2>새로운 공존의 시작</h2>
     <p>자연이 기계를 받아들여 스스로 강해진다면, 그건 사람에게 디스토피아일까요, 새로운 공존의 시작일까요. 자연을 장식이나 자원이 아니라 스스로 숨 쉬는 주체로 바라보는 상상을 남겨요.</p>
@@ -63,7 +64,7 @@
   </div></section>
 </main>
 
-<script type="module" src="js/coexist.js?v=7"></script>
+<script type="module" src="js/coexist.js?v=8"></script>
   <script type="module" src="js/artist-card.js?v=4" data-cell="c009"></script>
 </body>
 </html>

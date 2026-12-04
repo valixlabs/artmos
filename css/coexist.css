@@ -55,3 +55,20 @@ html,body{margin:0;background:#000;color:#fff;overflow-x:clip;
 @media (prefers-reduced-motion:reduce){#intro>.co-bgk{animation:none}}
 #intro h1.co-logo{margin:0 0 14px}
 #intro h1.co-logo img{display:block;width:min(78vw,380px);height:auto;margin:0 auto}
+
+/* 체험 모드(2026-12-04): 스크롤하며 체험이 안 되던 문제 → 장마다 '체험하기'로 화면을 멈추고 손으로 만짐 */
+html.lock,html.lock body{overflow:hidden;overscroll-behavior:none}
+.play-btn{margin-top:14px;background:#fff;color:#000;border:0;border-radius:22px;padding:11px 26px;font-size:14px;font-weight:700;font-family:inherit;pointer-events:auto}
+body.done-now .play-btn{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6)}
+body.playing #co{opacity:0;pointer-events:none;transition:opacity .35s}
+body.playing #co .card{pointer-events:none}
+body.playing #co-gl{touch-action:none}
+#playbar{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:12px 16px calc(14px + env(safe-area-inset-bottom));text-align:center;
+  background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.75) 40%);transform:translateY(110%);transition:transform .35s}
+body.playing #playbar{transform:none}
+#pb-hint{font-size:13px;opacity:.75;margin-bottom:10px}
+.pb-row{display:flex;gap:10px;justify-content:center}
+.pb-row button{font-family:inherit;font-size:14px;border-radius:22px;padding:11px 18px;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.4);color:#fff}
+#pb-next.go{background:#fff;color:#000;border-color:#fff;font-weight:700}
+body.playing #bottom{bottom:96px}
+body.playing #meters{bottom:150px}

@@ -50,7 +50,8 @@ const rim=new THREE.DirectionalLight(0x8899aa,0.55);rim.position.set(-5,4,-6);sc
 /* ---------- textures ---------- */
 const TL=new THREE.TextureLoader();
 function tex(n,srgb,rep){const t=TL.load('assets/coexist/tex/'+n);t.wrapS=t.wrapT=THREE.RepeatWrapping;if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;if(rep)t.repeat.set(rep,rep);return t;}
-const BARK={map:tex('bark_diff.jpg',1),normalMap:tex('bark_nor.jpg')};
+const BARK={map:tex('oak_diff.jpg',1),normalMap:tex('oak_nor.jpg'),roughnessMap:tex('oak_rough.jpg'),aoMap:tex('oak_ao.jpg')};      // 갈색 나무껍질(깊은 골·옹이·이끼 얼룩)
+const WILLOW={map:tex('bark_diff.jpg',1),normalMap:tex('bark_nor.jpg'),roughnessMap:tex('bark_rough.jpg'),aoMap:tex('bark_ao.jpg')}; // 버드나무 껍질(바랜 유목용)
 const METAL={map:tex('metal_diff.jpg',1),normalMap:tex('metal_nor.jpg'),roughnessMap:tex('metal_rough.jpg')};
 function softTex(){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
   const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');
@@ -85,9 +86,13 @@ let geos=[],branchPts=[],tips=[];
 const UP=V(0,1,0);
 function addSeg(a,b,r0,r1){
   const d=b.clone().sub(a),h=d.length();if(h<1e-4)return;
-  const g=new THREE.CylinderGeometry(r1,r0,h,9,1,true);
+  const radial=r0>.15?18:r0>.06?12:8,hs=Math.max(1,Math.min(10,Math.round(h*(r0>.06?7:3))));
+  const g=new THREE.CylinderGeometry(r1,r0,h,radial,hs,true);
   const pos=g.attributes.position,uv=g.attributes.uv;const ru=Math.max(1,Math.round(r0*8));
-  for(let i=0;i<pos.count;i++){const j=0.08*r0;pos.setX(i,pos.getX(i)+rnd(-j,j));pos.setZ(i,pos.getZ(i)+rnd(-j,j));
+  const nf=r0>.15?9:r0>.06?6:0,ph=a.x*3.1+a.z*2.3,tw=rnd(-.6,.6);   // 골 개수·자리·비틀림
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getZ(i),y=pos.getY(i);const ang=Math.atan2(z,x);
+    let k=1;if(nf){const v=Math.sin(ang*nf+ph+y*tw*4);k=1-0.11*Math.pow(Math.max(0,v),3)+0.035*Math.sin(ang*nf*2.7+ph*1.7+y*9);}
+    const j=0.05*r0;pos.setX(i,x*k+rnd(-j,j));pos.setZ(i,z*k+rnd(-j,j));
     uv.setX(i,uv.getX(i)*ru);uv.setY(i,uv.getY(i)*h*1.3+a.y*1.3);}
   g.translate(0,h/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,d.normalize()));g.translate(a.x,a.y,a.z);geos.push(g);
   const s=new THREE.SphereGeometry(r0*1.02,9,6);s.translate(a.x,a.y,a.z);geos.push(s);
@@ -121,7 +126,7 @@ function merge(list){
   m.setIndex(new THREE.BufferAttribute(I,1));m.computeVertexNormals();return m;}
 function buildWood(fn){const saved=[geos,branchPts,tips];geos=[];branchPts=[];tips=[];fn();
   const out={geo:merge(geos),pts:branchPts,tips};[geos,branchPts,tips]=saved;return out;}
-const woodMat=(color)=>new THREE.MeshStandardMaterial({...BARK,color,roughness:.95,metalness:0,normalScale:new THREE.Vector2(1.3,1.3),envMapIntensity:.35});
+const woodMat=(color,set=BARK)=>new THREE.MeshStandardMaterial({...set,color,roughness:1,metalness:0,normalScale:new THREE.Vector2(1.8,1.8),aoMapIntensity:1,envMapIntensity:.35});
 const shadowy=(o)=>{o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;}});return o;};
 
 /* 공용 쇠 재질 */
@@ -221,7 +226,7 @@ const t2=buildWood(()=>{
   grow(b.clone().add(V(-0.1,0.05,0.1)),V(0.8,0.35,-0.5),1.0,0.1,2,[],0.4);
   roots(b,4,0.25,0.12,0.6,1.1);
 });
-const wood2=new THREE.Mesh(t2.geo,woodMat(0xe9dfd0));wood2.castShadow=wood2.receiveShadow=true;scene.add(wood2);
+const wood2=new THREE.Mesh(t2.geo,woodMat(0xfff7ec,WILLOW));wood2.castShadow=wood2.receiveShadow=true;scene.add(wood2);
 const M2=900;const moss2=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshStandardMaterial({roughness:1,flatShading:true,envMapIntensity:.4}),M2);
 const m2d=[];{const Y=[new THREE.Color(0xe0c63a),new THREE.Color(0xc9c23c),new THREE.Color(0xa3b33a),new THREE.Color(0xd99a6a),new THREE.Color(0x7f9a35)];
   const cand=t2.pts;for(let i=0;i<M2;i++){const b=cand[(Math.random()*cand.length)|0];const n=V(rnd(-1,1),rnd(-.2,1),rnd(-1,1)).normalize();
@@ -254,7 +259,7 @@ for(let i=0;i<3;i++){const x=C3.x+(i-1)*2.7;
   const tt=new THREE.Group();tt.position.set(x,1.0,C3.z);tt.userData={idx:i,vel:0,rot:0,parts:[]};scene.add(tt);
   const plate=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.03,48),new THREE.MeshStandardMaterial({color:0x0a0a0a,roughness:.3,metalness:.3}));plate.position.y=.015;tt.add(plate);
   const w=buildWood(()=>{grow(V(0,0.03,0),V(rnd(-.3,.3),1,rnd(-.3,.3)),1.0+i*.2,0.13,2,[]);grow(V(.1,0.03,.05),V(.8,.45,.2),.7,.07,1,[],.5);roots(V(0,0,0),3,0.1,.06,.3,.55);});
-  const wm=new THREE.Mesh(w.geo,woodMat(0xd9cbb8));wm.castShadow=wm.receiveShadow=true;tt.add(wm);
+  const wm=new THREE.Mesh(w.geo,woodMat(0xf1e6d6,WILLOW));wm.castShadow=wm.receiveShadow=true;tt.add(wm);
   const sp=w.pts.filter(b=>b.p.y>.3&&b.p.y<1.1);
   const put=(o,b)=>{o.position.copy(b.p);o.lookAt(b.p.clone().add(V(rnd(-1,1),rnd(-.2,.4),1)));tt.add(o);};
   const g1=new THREE.Mesh(gearGeo(.17,16,.05),bright);put(g1,sp[(sp.length*.3)|0]||{p:V(0,.6,0)});tt.userData.parts.push({o:g1,k:3});
@@ -411,11 +416,11 @@ function mix(){if(!ctx||!beds.wind)return;const t=ctx.currentTime;const on=k=>ch
 
 /* ---------- 상태 ---------- */
 let machineOn=false,speed=0,life=0,harm=0,growth=0,bloomed=false,rot=0;
-let ch=0,chP=0;
+let ch=0,chP=0,playing=false;
 
 /* ---------- 카메라 ---------- */
 const camC=CH_POS[0].clone().add(VIEW[0].t);let camR=VIEW[0].r,camPhi=VIEW[0].phi;let theta=0.55,tiltT=0,tiltP=0,lastTouch=0,dragTheta=0;
-function placeCam(){const th=theta+dragTheta+tiltT*0.5+(chP-.5)*0.9,ph=clamp(camPhi-tiltP*0.25,-0.05,1.1);
+function placeCam(){const th=theta+dragTheta+tiltT*0.5+(playing?0:(chP-.5)*0.9),ph=clamp(camPhi-tiltP*0.25,-0.05,1.1);
   camera.position.set(camC.x+camR*Math.sin(th)*Math.cos(ph),camC.y+camR*Math.sin(ph),camC.z+camR*Math.cos(th)*Math.cos(ph));camera.lookAt(camC);}
 const chCenter=k=>CH_POS[VIEW[k].at!==undefined?VIEW[k].at:k];
 
@@ -424,7 +429,7 @@ const secs=[...document.querySelectorAll('.ch')];let secTop=[];
 function measure(){secTop=secs.map(s=>{const r=s.getBoundingClientRect();return [r.top+scrollY,r.height];});}
 measure();addEventListener('resize',()=>{measure();camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
 addEventListener('load',measure);
-function readScroll(){const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
+function readScroll(){if(playing)return;const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
   const [top,h]=secTop[k]||[0,1];chP=clamp((mid-top)/h,0,1);
   if(k!==ch){ch=k;document.body.dataset.ch=ch;holding=false;}}
 
@@ -438,17 +443,29 @@ function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCam
   if(ch===2){const h=ray.intersectObjects(tables,true)[0];if(!h)return null;let o=h.object;while(o&&!tables.includes(o))o=o.parent;return o?{what:'table',p:h.point,tt:o}:null;}
   if(ch===3){const h=ray.intersectObject(creature,true)[0];return h?{what:'creature',p:h.point}:null;}
   return null;}
-cv.addEventListener('touchstart',e=>{const t=e.touches[0];if(t&&pick(t.clientX,t.clientY))e.preventDefault();},{passive:false});
+cv.addEventListener('touchstart',e=>{if(playing)e.preventDefault();},{passive:false});   // 체험 중에만 화면을 붙잡음, 아니면 늘 스크롤
+const HINT=['엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.','나무를 문지르면 그 자리부터 이끼가 번져요.','조각을 옆으로 밀어 돌려 보세요.','존재를 꾹 누르고 있으면 깨어나요.'];
+const isDone=k=>[bloomed,mossPct>.85,spinAmt>.6,woke][k];
+function sectionMid(k){const [top,h]=secTop[k]||[0,innerHeight];return Math.max(0,top+h*.5-innerHeight*.5);}
+function enterPlay(k){if(k>3)return;measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
+  playing=true;dragTheta=0;document.body.classList.add('playing');document.documentElement.classList.add('lock');
+  $('pb-hint').textContent=HINT[k];$('pb-next').textContent=k<3?'다음 장으로 ↓':'맺음으로 ↓';}
+function exitPlay(){if(!playing)return;playing=false;holding=false;mode=null;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');}
+document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>enterPlay(+b.dataset.k)));
+$('pb-close').addEventListener('click',exitPlay);
+$('pb-next').addEventListener('click',()=>{const k=ch+1;exitPlay();measure();const [top,h]=secTop[k]||[0,0];scrollTo({top:Math.max(0,top+h*.3-innerHeight*.5),behavior:'smooth'});});
+addEventListener('keydown',e=>{if(e.key==='Escape')exitPlay();});
 let mode=null,downAt=null,rubAcc=0,lastKnock=0,lastCreak=0,prevX=0,prevY=0;
 cv.addEventListener('pointerdown',e=>{lastTouch=performance.now();const h=pick(e.clientX,e.clientY);downAt={x:e.clientX,y:e.clientY,h};prevX=e.clientX;prevY=e.clientY;
-  if(!h){mode=e.pointerType==='mouse'?'orbit':null;if(mode)cv.setPointerCapture(e.pointerId);return;}
+  if(!playing&&e.pointerType!=='mouse'){mode=h&&ch<4?'pretap':null;return;}   // 스크롤 중 휴대폰: 물체를 톡 누르면 체험 모드로
+  if(!h){if(playing){mode='orbit';cv.setPointerCapture(e.pointerId);return;}mode=e.pointerType==='mouse'?'orbit':null;if(mode)cv.setPointerCapture(e.pointerId);return;}
   cv.setPointerCapture(e.pointerId);
   if(h.what==='tree'){mode='rub';shot('touch_wood',h.p,.7,rnd(.85,1.1));}
   else if(h.what==='engine')mode='tap';
   else if(h.what==='wood2'){mode='rub2';seedMoss(h.p);shot('touch_wood',h.p,.6,rnd(.9,1.15));}
   else if(h.what==='table'){mode='spin';downAt.tt=h.tt;h.tt.userData.vel=0;shot('touch_metal',h.p,.35,rnd(.9,1.2));}
   else if(h.what==='creature'){mode='hold';holding=true;}});
-cv.addEventListener('pointermove',e=>{if(!mode)return;const dx=e.clientX-prevX,dy=e.clientY-prevY;prevX=e.clientX;prevY=e.clientY;lastTouch=performance.now();
+cv.addEventListener('pointermove',e=>{if(!mode||mode==='pretap')return;const dx=e.clientX-prevX,dy=e.clientY-prevY;prevX=e.clientX;prevY=e.clientY;lastTouch=performance.now();
   if(mode==='orbit'){dragTheta-=dx*0.006;return;}
   if(mode==='rub'){const h=pick(e.clientX,e.clientY);if(!h||h.what!=='tree')return;rubAcc+=Math.hypot(dx,dy);const now=performance.now();
     while(rubAcc>30){rubAcc-=30;life=Math.min(1,life+0.035);}
@@ -457,13 +474,14 @@ cv.addEventListener('pointermove',e=>{if(!mode)return;const dx=e.clientX-prevX,d
   if(mode==='rub2'){const h=pick(e.clientX,e.clientY);if(!h)return;rubAcc+=Math.hypot(dx,dy);if(rubAcc>22){rubAcc=0;seedMoss(h.p);}
     const now=performance.now();if(now-lastKnock>200){lastKnock=now;shot('touch_wood',h.p,.25,rnd(1,1.3));}return;}
   if(mode==='spin'){const u=downAt.tt.userData;const d=dx*0.012;u.rot+=d;u.vel=d/0.016;spinAmt=Math.min(1,spinAmt+Math.abs(d)*.04);}});
-function up(e){if(mode==='tap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<12){
+function up(e){if(mode==='pretap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<10){mode=null;enterPlay(ch);return;}
+  if(mode==='tap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<12){
     machineOn=!machineOn;shot('touch_metal',downAt.h.p,.5);shot(machineOn?'machine_start':'machine_stop',EBASE,machineOn?.6:.5);}
   if(mode==='hold')holding=false;mode=null;downAt=null;}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ---------- 화면 글 ---------- */
-$('enter').addEventListener('click',()=>{$('loading').textContent='소리를 불러오는 중…';
+$('enter').addEventListener('click',()=>{exitPlay();$('loading').textContent='소리를 불러오는 중…';
   if(IS_MOBILE){try{sensor.enable();}catch(e){}try{keepAwake();}catch(e){}}
   startAudio().catch(()=>{}).finally(()=>{const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();});});
 $('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.1);$('mute').textContent=muted?'소리 켜기':'소리 끄기';});
@@ -527,6 +545,8 @@ function frame(){
   updateListener();mix();
   $('mTree').style.width=(life*100)+'%';$('mMach').style.width=(speed*100)+'%';$('mHarm').style.width=(harm*100)+'%';
   say(statusText());
+  if(playing)$('pb-next').classList.toggle('go',!!isDone(ch));
+  document.body.classList.toggle('done-now',ch<4&&!!isDone(ch));
   renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 document.body.dataset.ch=0;placeCam();frame();
