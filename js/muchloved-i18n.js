@@ -4,6 +4,12 @@ import { lang } from './i18n.js?v=7';
 
 const D = {
   en: {
+    '이불을 덮어 주세요': 'Tuck it in with a blanket',
+    '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': 'Grab the doll and drag upward · or scroll the wheel',
+    '아래에서 위로 끌어 올려요': 'Drag it up from the bottom',
+    '이불을 덮어 주던 손이, 오늘 밤에도 거기 있었어요': 'The hand that tucked the blanket in was there again tonight',
+    '포근히 덮어 줬어요 · 잘 자': 'Tucked in snugly · good night',
+    '이불 {p}%': 'Blanket {p}%',
     '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': 'Hold it tight (press and hold), or gently rock your phone like lulling a baby',
     '아버지의 코트': "Father's coat",
     '작은 곰 인형 SNOW': 'SNOW, a small teddy bear',
@@ -138,6 +144,12 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': 'An online exhibition to meet worn, frayed comfort dolls again with your fingertips. Kim Gyuzin, “MUCH LOVED”.',
   },
   zh: {
+    '이불을 덮어 주세요': '给它盖上被子',
+    '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': '按住玩偶向上拖 · 也可以滚动滚轮',
+    '아래에서 위로 끌어 올려요': '从下往上拉',
+    '이불을 덮어 주던 손이, 오늘 밤에도 거기 있었어요': '为它盖被子的那双手，今晚也在那里',
+    '포근히 덮어 줬어요 · 잘 자': '暖暖地盖好了 · 晚安',
+    '이불 {p}%': '被子 {p}%',
     '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': '紧紧握住（长按），或像哄婴儿入睡一样轻轻摇晃手机',
     '아버지의 코트': '父亲的大衣',
     '작은 곰 인형 SNOW': '小熊玩偶 SNOW',
@@ -272,6 +284,12 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': '用指尖重新遇见磨损破旧的安抚玩偶的线上展览。Kim Gyuzin《MUCH LOVED》。',
   },
   ja: {
+    '이불을 덮어 주세요': '毛布をかけてあげて',
+    '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': '人形をつかんで上へ引き上げて · ホイールでもOK',
+    '아래에서 위로 끌어 올려요': '下から上へ引き上げて',
+    '이불을 덮어 주던 손이, 오늘 밤에도 거기 있었어요': '毛布をかけてくれた手は、今夜もそこにありました',
+    '포근히 덮어 줬어요 · 잘 자': 'ふんわりかけてあげました · おやすみ',
+    '이불 {p}%': '毛布 {p}%',
     '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': 'ぎゅっと握るか（長押し）、赤ちゃんを寝かしつけるようにスマホをそっと揺らしてみて',
     '아버지의 코트': '父のコート',
     '작은 곰 인형 SNOW': '小さなくまのぬいぐるみ SNOW',

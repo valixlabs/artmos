@@ -6,6 +6,7 @@
 # 높이는 픽셀 단위 그대로라 폭과 두께의 비율이 실제 둥근 물체와 같음(scale = hmax / 이미지 높이).
 # 쓰는 법: python3 relief2.py assets/muchloved/r  (각 *_color.webp의 알파를 모양으로 씀, depth·normal·depth.json을 새로 씀)
 import cv2, numpy as np, sys, json, glob, os
+DETAIL = 14.0  # 잔결 세기(픽셀 높이)
 
 def maxplus_1d(f):
     # 행마다 g[x] = max_q f[q] - (x-q)^2  (벡터 계산, 행 길이 ≤ 600)
@@ -55,6 +56,12 @@ def run(folder):
         cv2.imwrite(os.path.join(folder, f'{id_}_depth.png'), (cv2.resize(zn, (dw, dh), interpolation=cv2.INTER_LINEAR) * 255).astype(np.uint8))
         # 노멀: 실제 굴곡 그대로(앞면 두께 0.85배에 맞춤)
         zs = cv2.resize(z * 0.85 * (W / w), (W, H), interpolation=cv2.INTER_CUBIC)
+        # 레진 표면의 잔결(2026-12-04 소유자: 더 사실적인 레진 질감): 원본 해상도 사진 밝기의 고주파를 실제 굴곡으로 더함
+        # — 천 주름이 굳은 결·갈라짐·붓 자국이 빛을 받으면 살아남(작은 결 1.2px + 중간 결 5px)
+        gf = cv2.cvtColor(col[:, :, :3], cv2.COLOR_BGR2GRAY).astype(np.float32) / 255
+        hd = (gf - cv2.GaussianBlur(gf, (0, 0), 1.2)) * 0.6 + (gf - cv2.GaussianBlur(gf, (0, 0), 5)) * 1.0
+        am = (col[:, :, 3] > 127).astype(np.float32); am = cv2.GaussianBlur(cv2.erode(am, np.ones((5, 5), np.uint8)), (0, 0), 2)
+        zs = zs + hd * DETAIL * am
         gx = cv2.Sobel(zs, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(zs, cv2.CV_32F, 0, 1, ksize=3)
         n = np.dstack([-gx, gy, np.full_like(gx, 8)]); n /= np.linalg.norm(n, axis=2, keepdims=True)
         nm = ((n * 0.5 + 0.5) * 255).astype(np.uint8)
