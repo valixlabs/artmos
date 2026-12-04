@@ -1,0 +1,38 @@
+# SHO(c011) AI 향상: Real-ESRGAN(BSD-3)로 작품 사진 2배 → assets/sho/hd, Depth Anything 3(DA3MONO-LARGE, Apache 2.0)로 깊이 → assets/sho/d, 목록 assets/sho/ai.json.
+# 이 파일이나 tools/sho-ai/enhance.py를 main에 올리면 자동 실행, Actions에서 손으로도 실행 가능.
+name: SHO AI 향상
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sho-ai.yml', 'tools/sho-ai/enhance.py']
+permissions:
+  contents: write
+concurrency: sho-ai
+jobs:
+  enhance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: 설치
+        run: |
+          python -m pip install -U pip
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          git clone --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3 /tmp/da3
+          pip install -e /tmp/da3 --no-deps
+          pip install spandrel einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict "moviepy==1.0.3" pillow_heif open3d evo e3nn pycolmap fastapi uvicorn
+          python -c "from depth_anything_3.api import DepthAnything3; import spandrel; print('import ok')"
+      - name: AI 향상
+        run: python tools/sho-ai/enhance.py
+      - name: main에 올리기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/sho/hd assets/sho/d assets/sho/ai.json
+          git commit -m "SHO: AI 향상(Real-ESRGAN 2배 · Depth Anything 3 깊이)" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
