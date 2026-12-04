@@ -4,7 +4,7 @@
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=11';
 import { voice, startVoice, stopVoice } from './humming-voice.js?v=7';
 import { snd } from './humming-sound.js?v=2';
-import * as G3 from './humming-3d.js?v=9';
+import * as G3 from './humming-3d.js?v=10';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -255,14 +255,14 @@ def({
   up(c) {
     const q = pickUp(c); if (!q) return;
     if (Math.hypot(q.dx, q.dy) < 0.01) { q.mode = 'home'; return; }
-    q.mode = 'free'; q.tz = 0.03; q.ts = 1; q.tg = 0; q.trot = q.rot * 0.5; c.moved.add(q.i); snd.drop(0.8); sensor.vibrate(8);
+    q.mode = 'free'; q.tz = 0.03; q.ts = 1.08; q.tg = 0; q.trot = q.rot * 0.5; c.moved.add(q.i); snd.drop(0.8); sensor.vibrate(8);
   },
   act(c, a) {
     const id = 'hl-sun', L = G3.pieceList(id); if (!L.length) return;
     if (a === 'home') { if (PK[id]) for (const k in PK[id]) PK[id][k].mode = 'home'; c.moved.clear(); snd.chime(72, 0.7); return; }
     sortBy(L, (p) => -p.a).slice(0, 60).forEach((p) => { // 흩어 놓기: 큰 소스 60개가 그림 안 여기저기로
       const q = piece(id, p.i); q.mode = 'free'; q.dx = q.dx || 0; q.dy = q.dy || 0;
-      const nx = rnd(0.08, 0.92), ny = rnd(0.08, 0.92); q._to = [nx - p.cx, ny - p.cy]; q.tz = rnd(0.03, 0.1); q.ts = 1; q.tg = 0; q.trot = rnd(-0.5, 0.5); c.moved.add(p.i);
+      const nx = rnd(0.08, 0.92), ny = rnd(0.08, 0.92); q._to = [nx - p.cx, ny - p.cy]; q.tz = rnd(0.03, 0.1); q.ts = 1.1; q.tg = 0; q.trot = rnd(-0.5, 0.5); c.moved.add(p.i);
     });
     c.scat = c.t; snd.bloom(true);
   },

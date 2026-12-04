@@ -103,7 +103,7 @@ function pieceMat(e, U, kind) {
       ? `#include <map_fragment>
       diffuseColor.a *= cov(vMapUv, 2.5) * 0.5 + cov(vMapUv, 6.0) * 0.5;`
       : `#include <map_fragment>
-      diffuseColor.a *= cov(vMapUv, 0.5);
+      { float c1 = cov(vMapUv, 0.5); float c2 = cov(vMapUv, 2.5); diffuseColor.a *= c1; diffuseColor.rgb += clamp(c1 - c2, 0.0, 1.0) * 0.22; } // 오린 가장자리를 살짝 밝게(종이를 오린 듯)
       { float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(l), diffuseColor.rgb, uSat); }
       diffuseColor.rgb = diffuseColor.rgb * uShade + uGlow * (diffuseColor.rgb * 0.6 + 0.25);`);
   };
@@ -203,7 +203,7 @@ function placePieces(e, o, a, dim, n) {
     [pm.front, ...pm.sides].forEach((s) => (s.mesh.material.opacity = a));
     pm.g.visible = true;
     const sh = pm.shadow.mesh; sh.visible = z > 0.001;
-    if (sh.visible) { const off = z * 0.6; sh.position.set(pm.g.position.x + off * 0.5, pm.g.position.y - off * 0.7, 0.003); sh.scale.set(sx * (1 + z * 0.8), sy * (1 + z * 0.8), 1); sh.rotation.z = d.rot || 0; sh.material.opacity = a * Math.max(0.12, 0.5 - z * 1.2); }
+    if (sh.visible) { const off = z * 0.8 + 0.002; sh.position.set(pm.g.position.x + off * 0.5, pm.g.position.y - off * 0.7, 0.003); sh.scale.set(sx * (1 + z * 0.8), sy * (1 + z * 0.8), 1); sh.rotation.z = d.rot || 0; sh.material.opacity = a * Math.max(0.2, 0.62 - z * 1.0); }
     st[d.i * 4] = 255; st[d.i * 4 + 1] = Math.round(Math.min(1, d.hole ?? 1) * 255); st[d.i * 4 + 2] = 255;
     on.add(d.i);
   });
