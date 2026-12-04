@@ -14,7 +14,7 @@ import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
 import { snd } from './sho-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=1';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=3';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME = window !== window.top;
@@ -582,15 +582,16 @@ function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=
 let lastMsg='',sayHold=0;function say(m){if(performance.now()<sayHold||m===lastMsg)return;lastMsg=m;const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},300);}
 function sayNow(m){lastMsg='';sayHold=0;say(m);sayHold=performance.now()+2600;}
 function showCaption(h,p){h=t(h);p=t(p);const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,5500);}
-function statusText(){
-  if(dive)return (TITLE[dive.id]||'')+t(' · 아무 데나 누르면 돌아가요');
+function statusText(){const s0=statusText0();if(!IS_MOBILE||dive)return s0;const H={1:synced?'':' · '+t('흔들면 채널이 뒤섞여요'),2:arrived?'':' · '+t('흔들면 훅 날아가요'),3:netDone?'':' · '+t('흔들면 꽃이 이어져요'),4:paintsDone?'':' · '+t('폰을 천천히 좌우로 기울여 그림을 비춰 보세요'),7:' · '+t('흔들면 세포가 깨어나요')};return s0+(H[ch]||'');}
+function statusText0(){
+  if(dive)return (TITLE[dive.id]||'')+' · '+t('아무 데나 누르면 돌아가요');
   if(ch===0)return bornDone?t('세포가 갈라져 여섯 개의 조각이 태어났어요. 아래로 내려가 보세요.'):holdCell?t('두근… {n} / 4',{n:beats}):t('빛나는 세포를 꾹 누르고 있어 보세요.');
   if(ch===1){if(synced)return t('모든 화면이 하나의 채널로 — 하나의 몸이 됐어요.');const first=tvs[0].ch;const same=tvs.filter(o=>o.ch===first).length;
     return same>1?t('같은 채널 {n} / {m} · TV를 눌러 채널을 맞춰 보세요',{n:same,m:tvs.length}):t('TV를 누르면 채널이 바뀌어요 · 끌면 로봇이 돌아요');}
   if(ch===2)return arrived?t('신전에 닿았어요 · 쇼니가우디 《Becoming one》'):flyV>.5?t('빛의 터널을 날아가는 중…'):t('꾹 누르거나 폰을 앞으로 기울이면 날아가요');
   if(ch===3)return netDone?t('모든 꽃이 하나의 신경망으로 이어졌어요.'):links.length?t('이어진 꽃 {n} / {m} · 더 이어 보세요',{n:netBiggest,m:NET_IDS.length}):selNode?t('이어 줄 다른 꽃을 눌러요'):t('꽃 하나를 누르고, 이어 줄 다른 꽃을 눌러요');
   if(ch===4){const n=paints.filter(p=>p.userData.alive>=1).length;return paintsDone?t('네 점의 명화가 모두 숨을 쉬어요.'):n?t('깨어난 그림 {n} / 4 · 다른 그림도 문질러 보세요',{n}):t('잠든 그림을 문지르면 깨어나요');}
-  if(ch===5)return `${OH_NAME[ohFront]} — ${TITLE[OH_IDS[ohFront]]}${ohDone?t(' · 모든 기운을 만났어요'):''}`;
+  if(ch===5)return `${OH_NAME[ohFront]} — ${TITLE[OH_IDS[ohFront]]}${ohDone?' · '+t('모든 기운을 만났어요'):''}`;
   if(ch===6)return night>.5?t('달이 떠 있어요 · 폰을 엎었다 들거나 눌러서 해를 띄워 보세요'):t('해가 떴어요 · 다시 누르면 달이 떠요');
   if(ch===7){const n=orgNodes.filter(m=>woke.has(m.userData.id)).length;return t('깨어난 세포 {n} / {m}',{n,m:IDS.length});}
   return '';}
@@ -604,6 +605,21 @@ $('enter').addEventListener('click',()=>{started=true;snd.start();
   const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();updateWant();});
 $('mute').addEventListener('click',()=>{muted=!muted;snd.setMuted(muted);$('mute').textContent=muted?t('소리 켜기'):t('소리 끄기');});
 sensor.onFaceDown&&sensor.onFaceDown(d=>{if(ch!==6)return;if(d){wasDown=true;nightT=1;snd.sun(false);}else if(wasDown){wasDown=false;nightT=0;sunrises++;snd.sun(true);burst('sun',.8);}});
+// 2026-12-04 소유자(센서 체험을 더 다채롭게): 휴대폰에서 장마다 몸으로 하는 동작을 하나씩 더함
+if(IS_MOBILE){
+  sensor.onShake&&sensor.onShake(()=>{if(!started||dive)return;
+    if(ch===1&&!synced){tvs.forEach((o,i)=>setTimeout(()=>setChannel(o,Math.floor(Math.random()*CH1.length)),i*70));sayNow(t('흔들었더니 채널이 한꺼번에 뒤섞였어요'));}
+    else if(ch===2&&!arrived){holdFly=true;setTimeout(()=>{holdFly=false;},900);sayNow(t('훅 — 터널 속으로 날아가요'));}
+    else if(ch===3&&!netDone){const deg=nodes.map((n,i)=>[links.filter(l=>l.a===i||l.b===i).length,i]).sort((a,b)=>a[0]-b[0]);const a=deg[0][1];const b=deg.find(d=>d[1]!==a&&!links.some(l=>(l.a===a&&l.b===d[1])||(l.a===d[1]&&l.b===a)));if(b){link(nodes[a],nodes[b[1]]);sayNow(t('흔들었더니 두 꽃이 이어졌어요'));}}
+    else if(ch===7){const sleep=orgNodes.filter(n=>!woke.has(n.userData.id));if(sleep.length){const n=sleep[Math.floor(Math.random()*sleep.length)];const id=n.userData.id;woke.add(id);snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}}
+  });
+  // 4 명화: 폰을 천천히 좌우로 기울이면 손전등처럼 비춘 그림이 조금씩 깨어남
+  let lastTX=null;setInterval(()=>{if(!started||ch!==4||!sensor.on||dive||paintsDone){lastTX=null;return;}
+    const tx=sensor.tiltX;if(lastTX==null){lastTX=tx;return;}const mv=Math.abs(tx-lastTX);lastTX=tx;if(mv<.004)return;
+    const sorted=paints.slice().sort((a,b)=>a.getWorldPosition(V(0,0,0)).x-b.getWorldPosition(V(0,0,0)).x);
+    const k=clamp(Math.round((clamp(tx,-.7,.7)+.7)/1.4*(sorted.length-1)),0,sorted.length-1);const g=sorted[k];if(g.userData.alive>=1)return;
+    rub({paint:g,p:g.getWorldPosition(V(0,0,0)).add(V(rnd(-.5,.5),rnd(-.5,.5),.2))});},180);
+}
 
 /* ---------- 매 프레임 ---------- */
 const clock=new THREE.Clock();const tmp=V(0,0,0);

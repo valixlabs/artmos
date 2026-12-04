@@ -529,6 +529,20 @@ $('enter').addEventListener('click',()=>{exitPlay();$('loading').textContent='�
   if(IS_MOBILE){try{sensor.enable();}catch(e){}try{keepAwake();}catch(e){}}
   startAudio().catch(()=>{}).finally(()=>{const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();});});
 $('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.1);$('mute').textContent=muted?'소리 켜기':'소리 끄기';});
+// 2026-12-04 소유자(센서 체험을 더 다채롭게): 휴대폰에서 장마다 몸으로 하는 동작을 더함(체험 중일 때만)
+if(IS_MOBILE){
+  sensor.onShake&&sensor.onShake(()=>{if(!playing)return;
+    if(ch===0){if(!machineOn){machineOn=true;shot('machine_start',EBASE,.6);}life=Math.min(1,life+.12);}
+    else if(ch===1){for(let k=0;k<4;k++){const b=seeds[Math.floor(Math.random()*seeds.length)].p;seedMoss(b.clone().add(V((Math.random()-.5)*.9,(Math.random()-.5)*.9,(Math.random()-.5)*.3)));}}
+    else if(ch===2){tables.forEach(tt=>{tt.userData.vel+=(Math.random()<.5?-1:1)*2.2;});spinAmt=Math.min(1,spinAmt+.08);}
+    else if(ch===3){wake=Math.min(1,wake+.18);}
+  });
+  let lastTX=null;setInterval(()=>{if(!playing||!sensor.on){lastTX=null;return;}const tx=sensor.tiltX;if(lastTX==null){lastTX=tx;return;}const mv=Math.abs(tx-lastTX);lastTX=tx;
+    if(ch===0&&mv>.006)life=Math.min(1,life+mv*.9); // 폰을 좌우로 기울이면 바람에 가지가 흔들리며 나무가 깨어남
+    if(ch===2&&Math.abs(tx)>.15){tables.forEach(tt=>{tt.userData.vel+=tx*.2;});spinAmt=Math.min(1,spinAmt+Math.abs(tx)*.01);} // 기울인 쪽으로 조각이 돎
+  },100);
+}
+const MOB_HINT={0:' · 폰을 좌우로 기울이면 나무가, 흔들면 엔진이 깨어나요',1:' · 흔들면 포자가 퍼져요',2:' · 폰을 기울이거나 흔들면 돌아요',3:' · 흔들어도 깨어나요'};
 let lastMsg='';function say(m){if(m===lastMsg)return;lastMsg=m;const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},350);}
 function statusText(){
   if(ch===0){if(bloomed&&harm>.6)return '기계의 힘이 나무로 흐르고, 나무가 기계를 품고 있어요.';
@@ -593,7 +607,7 @@ function frame1(){
   key.target.position.copy(camC);key.position.copy(camC).add(V(3,7,6));key.intensity=2.2+1.2*H;
   updateListener();mix();
   $('mTree').style.width=(life*100)+'%';$('mMach').style.width=(speed*100)+'%';$('mHarm').style.width=(harm*100)+'%';
-  say(statusText());
+  say(statusText()+(IS_MOBILE&&playing&&!isDone(ch)&&MOB_HINT[ch]?MOB_HINT[ch]:''));
   if(playing)$('pb-next').classList.toggle('go',!!isDone(ch));
   document.body.classList.toggle('done-now',ch<4&&!!isDone(ch));
   renderer.render(scene,camera);

@@ -4,6 +4,14 @@ import { lang, langSwitcher } from './i18n.js?v=7';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const D = {
  "en": {
+  "흔들었더니 채널이 한꺼번에 뒤섞였어요": "You shook it — all the channels got scrambled",
+  "훅 — 터널 속으로 날아가요": "Whoosh — flying into the tunnel",
+  "흔들었더니 두 꽃이 이어졌어요": "You shook it — two flowers connected",
+  "흔들면 채널이 뒤섞여요": "Shake to scramble the channels",
+  "흔들면 훅 날아가요": "Shake to dash ahead",
+  "흔들면 꽃이 이어져요": "Shake to connect flowers",
+  "폰을 천천히 좌우로 기울여 그림을 비춰 보세요": "Slowly tilt your phone left and right to shine light on a painting",
+  "흔들면 세포가 깨어나요": "Shake to wake a cell",
   "ARTMOS · 장승효 SHO JANG": "ARTMOS · SHO Jang",
   "작은 조각 하나하나가 이어져 하나의 몸이 돼요.<br>누르고, 잇고, 문지르고, 돌려 보세요.<br>작품을 길게 누르면 화면 가득 펼쳐져요.<br>소리를 켜고 들어와 주세요.": "Small pieces join, one by one, into a single body.<br>Press, connect, rub and turn.<br>Press and hold a work to open it full screen.<br>Please come in with your sound on.",
   "들어가기": "Enter",
@@ -92,6 +100,14 @@ const D = {
   "서른 개의 조각이 모두 깨어나 하나로 숨 쉬어요.": "All thirty pieces are awake and breathing as one."
  },
  "zh": {
+  "흔들었더니 채널이 한꺼번에 뒤섞였어요": "一摇，所有频道一下子乱了",
+  "훅 — 터널 속으로 날아가요": "嗖——飞进隧道",
+  "흔들었더니 두 꽃이 이어졌어요": "一摇，两朵花连在了一起",
+  "흔들면 채널이 뒤섞여요": "摇一摇，频道会打乱",
+  "흔들면 훅 날아가요": "摇一摇，嗖地飞出去",
+  "흔들면 꽃이 이어져요": "摇一摇，花会连起来",
+  "폰을 천천히 좌우로 기울여 그림을 비춰 보세요": "慢慢左右倾斜手机，照亮画作",
+  "흔들면 세포가 깨어나요": "摇一摇，细胞会醒来",
   "ARTMOS · 장승효 SHO JANG": "ARTMOS · SHO Jang",
   "작은 조각 하나하나가 이어져 하나의 몸이 돼요.<br>누르고, 잇고, 문지르고, 돌려 보세요.<br>작품을 길게 누르면 화면 가득 펼쳐져요.<br>소리를 켜고 들어와 주세요.": "一个个细小的碎片相连，成为一个身体。<br>按一按、连一连、擦一擦、转一转。<br>长按作品，即可全屏展开。<br>请打开声音进入。",
   "들어가기": "进入",
@@ -180,6 +196,14 @@ const D = {
   "서른 개의 조각이 모두 깨어나 하나로 숨 쉬어요.": "三十个碎片全部醒来，合而为一地呼吸。"
  },
  "ja": {
+  "흔들었더니 채널이 한꺼번에 뒤섞였어요": "振ったら、チャンネルが一斉に入れ替わりました",
+  "훅 — 터널 속으로 날아가요": "ふわっと — トンネルの中へ飛んでいきます",
+  "흔들었더니 두 꽃이 이어졌어요": "振ったら、二つの花がつながりました",
+  "흔들면 채널이 뒤섞여요": "振るとチャンネルが入れ替わります",
+  "흔들면 훅 날아가요": "振るとふわっと飛びます",
+  "흔들면 꽃이 이어져요": "振ると花がつながります",
+  "폰을 천천히 좌우로 기울여 그림을 비춰 보세요": "スマホをゆっくり左右に傾けて絵を照らしてみて",
+  "흔들면 세포가 깨어나요": "振ると細胞が目覚めます",
   "ARTMOS · 장승효 SHO JANG": "ARTMOS · SHO Jang",
   "작은 조각 하나하나가 이어져 하나의 몸이 돼요.<br>누르고, 잇고, 문지르고, 돌려 보세요.<br>작품을 길게 누르면 화면 가득 펼쳐져요.<br>소리를 켜고 들어와 주세요.": "小さなかけらが一つずつつながり、ひとつの体になります。<br>押して、つないで、こすって、回してみてください。<br>作品を長押しすると画面いっぱいに広がります。<br>音をオンにしてお入りください。",
   "들어가기": "入る",

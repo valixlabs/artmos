@@ -4,6 +4,7 @@ import { lang } from './i18n.js?v=7';
 
 const D = {
   en: {
+    '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': 'Hold it tight (press and hold), or gently rock your phone like lulling a baby',
     '아버지의 코트': "Father's coat",
     '작은 곰 인형 SNOW': 'SNOW, a small teddy bear',
     '어린 시절, 아버지의 퇴근을 기다리던 저녁.': 'Childhood evenings, waiting for Father to come home from work.',
@@ -137,6 +138,7 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': 'An online exhibition to meet worn, frayed comfort dolls again with your fingertips. Kim Gyuzin, “MUCH LOVED”.',
   },
   zh: {
+    '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': '紧紧握住（长按），或像哄婴儿入睡一样轻轻摇晃手机',
     '아버지의 코트': '父亲的大衣',
     '작은 곰 인형 SNOW': '小熊玩偶 SNOW',
     '어린 시절, 아버지의 퇴근을 기다리던 저녁.': '童年时，等父亲下班回家的傍晚。',
@@ -270,6 +272,7 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': '用指尖重新遇见磨损破旧的安抚玩偶的线上展览。Kim Gyuzin《MUCH LOVED》。',
   },
   ja: {
+    '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요': 'ぎゅっと握るか（長押し）、赤ちゃんを寝かしつけるようにスマホをそっと揺らしてみて',
     '아버지의 코트': '父のコート',
     '작은 곰 인형 SNOW': '小さなくまのぬいぐるみ SNOW',
     '어린 시절, 아버지의 퇴근을 기다리던 저녁.': '子どものころ、父の帰りを待っていた夕暮れ。',

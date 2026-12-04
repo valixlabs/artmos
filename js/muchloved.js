@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.js?v=11';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=5';
+import { t, ARTIST } from './muchloved-i18n.js?v=6';
 import { snd } from './muchloved-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
 
@@ -852,6 +852,9 @@ const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 �
   addEventListener('keyup', (e) => { if (e.code === 'Space' && cur === 0) up(); });
   // 처음 보이면 아버지가 어둠 속에서 다가옴
   new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) coat.classList.add('near'); }), { threshold: 0.3 }).observe(coat);
+  // 휴대폰: 장난감을 받은 뒤 폰을 아기 재우듯 살살 좌우로 흔들어도 시간이 흐름(2026-12-04 센서 더하기)
+  let rockX = null, rockE = 0;
+  const rocking = (dt) => { if (!IS_MOBILE || !sensor.on) return false; const x = sensor.tiltX; if (rockX == null) { rockX = x; return false; } rockE = rockE * Math.pow(0.2, dt) + Math.abs(x - rockX); rockX = x; return rockE > 0.05; };
   (function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
@@ -861,8 +864,8 @@ const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 �
       if (now - lastRustle > 380 && open > 0.04) { lastRustle = now; snd.fx('rustle', 0.5 + open * 0.5); }
       hint(open < 0.5 ? '아버지의 심장 소리가 들려요. 그대로 누르고 있어요' : '품이 열리고 있어요');
       if (open > 0.12) say(CAP_OPEN[2]);
-      if (open >= 1) { phase = 'given'; held = false; s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '장난감을 받아 꼭 쥐고 있어 보세요 (꾹 누르기)'); }
-    } else if (held && phase === 'time') {
+      if (open >= 1) { phase = 'given'; held = false; s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요'); }
+    } else if ((held || rocking(dt)) && phase === 'time') {
       time = Math.min(1, time + dt / 11);
       const k = Math.min(CAP_TIME.length - 1, 1 + Math.floor(time * (CAP_TIME.length - 1)));
       if (CAP_TIME[k] !== capKey) { say(CAP_TIME[k]); beat([18, 90, 18]); }
