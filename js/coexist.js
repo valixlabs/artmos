@@ -68,17 +68,17 @@ function inkTex(){ // 백자 탑에 그린 먹 무늬(직접 그린 무늬)
 
 /* ---------- 바닥 ---------- */
 const floorMat=new THREE.MeshStandardMaterial({map:tex('floor_diff.jpg',1,70),normalMap:tex('floor_nor.jpg',0,70),roughnessMap:tex('floor_rough.jpg',0,70),
-  color:0x55524e,roughness:.55,metalness:0,envMapIntensity:.6});
+  color:0x55524e,roughness:.38,metalness:0,envMapIntensity:1});
 const floor=new THREE.Mesh(new THREE.CircleGeometry(260,64),floorMat);
 floor.rotation.x=-Math.PI/2;floor.position.x=90;floor.receiveShadow=true;scene.add(floor);
 
 /* ---------- 장 위치 ---------- */
 const CH_POS=[V(0,0,0),V(60,0,0),V(120,0,0),V(180,0,0)];
 const VIEW=[
-  {t:V(0.45,2.5,0),r:PORTRAIT?9.6:7.2,phi:.12},
+  {t:V(0.25,3.1,0),r:PORTRAIT?11.6:8.8,phi:.1},
   {t:V(0,1.9,0),r:PORTRAIT?7.4:5.8,phi:.16},
   {t:V(0,1.35,0),r:PORTRAIT?9.4:7,phi:.2},
-  {t:V(-0.2,2.1,0),r:PORTRAIT?11.5:8.6,phi:.13},
+  {t:V(-0.6,2.3,0),r:PORTRAIT?14.5:10.8,phi:.12},
   {t:V(0.45,2.6,0),r:PORTRAIT?21:17,phi:.55,at:0}];
 
 /* ---------- 나무 만들기(합친 한 덩어리) ---------- */
@@ -150,18 +150,26 @@ function chains(points,top){const per=Math.ceil((top-points[0].y)/0.06);const im
   return im;}
 
 /* ===================== 1장 · 신성한 숲 ===================== */
-const DRY=new THREE.Color(0x8f8a84),ALIVE=new THREE.Color(0xffffff);
+const DRY=new THREE.Color(0x9b9288),ALIVE=new THREE.Color(0xf4ece0);
+const EBASE=V(0.32,3.75,0.08);   // 엔진은 줄기 꼭대기, 가지 사이에 (참고 사진: 줄기 위에 박힌 엔진)
 const t1=buildWood(()=>{
-  grow(V(0,0,0),V(0.05,1,0),3.3,0.34,4,[]);
+  chain([V(0,0,0),V(0.06,0.9,0.03),V(0.02,1.8,-0.04),V(0.1,2.7,0),V(0.16,3.3,0.03)],0.36,0.24);   // 곧게 선 굵은 줄기
   roots(V(0,0,0),6,0.35,0.2,1.2,2.4);
-  chain([V(0.02,1.85,0.18),V(0.55,1.98,0.58),V(1.15,2.45,0.56),V(1.45,3.05,0.25),V(1.75,3.6,-0.05),V(1.9,4.1,-0.1)],0.13,0.03);
-  chain([V(0,2.95,-0.18),V(0.7,2.98,-0.55),V(1.3,2.7,-0.5),V(1.62,2.2,-0.2),V(1.7,1.7,0.05)],0.1,0.025);
-  chain([V(0.05,2.2,0),V(0.6,1.75,-0.35),V(1.0,1.6,-0.1),V(1.3,1.75,0.3)],0.08,0.02);
+  grow(V(0.22,4.25,0),V(0.12,1,0),1.7,0.15,3,[]);           // 엔진 위로 마른 가지
+  grow(V(0.05,3.4,0),V(-1,0.55,0.2),1.4,0.1,2,[],.5);
+  grow(V(0.42,3.6,-.1),V(1,0.45,-0.3),1.5,0.1,2,[],.5);
+  const e=(x,y,z)=>EBASE.clone().add(V(x,y,z));
+  chain([V(0.12,3.2,0.1),e(-0.35,-0.45,0.45),e(0.2,-0.25,0.58),e(0.72,0.3,0.32),e(0.85,0.95,-0.1)],0.14,0.03);   // 엔진을 감싸는 가지
+  chain([V(0.15,3.3,-0.1),e(0.6,-0.5,-0.42),e(0.95,0,-0.36),e(0.75,0.65,0.1)],0.1,0.025);
+  for(let i=0;i<54;i++){let q=e(rnd(-.45,.55),rnd(.05,.75),rnd(-.35,.35));const pts=[q.clone()];   // 엔진 틈에서 터져 나온 잔뿌리
+    let d=V(rnd(-1,1),rnd(.1,1.3),rnd(-1,1)).normalize();const L=rnd(.5,1.6);
+    for(let k=0;k<5;k++){d.add(V(rnd(-.55,.55),rnd(-.25,.4),rnd(-.55,.55))).normalize();q=q.clone().addScaledVector(d,L/5);pts.push(q);}
+    chain(pts,rnd(.013,.024),.004);}
 });
-const treeMat=woodMat(DRY.clone());treeMat.emissive=new THREE.Color(0x1a0d00);treeMat.emissiveIntensity=0;
+const treeMat=woodMat(DRY.clone(),WILLOW);treeMat.emissive=new THREE.Color(0x1a0d00);treeMat.emissiveIntensity=0;
 const tree=new THREE.Mesh(t1.geo,treeMat);tree.castShadow=tree.receiveShadow=true;scene.add(tree);
 // 엔진
-const E=new THREE.Group();const EBASE=V(0.78,2.32,0.12);E.position.copy(EBASE);E.rotation.set(0.05,-0.35,0.08);scene.add(E);
+const E=new THREE.Group();E.position.copy(EBASE);E.rotation.set(0.18,-0.22,0.28);E.scale.setScalar(1.12);scene.add(E);
 const glowMat=new THREE.MeshStandardMaterial({color:0x222222,emissive:0xffd9a0,emissiveIntensity:0});
 const add=(g,m,x,y,z,par=E)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);par.add(o);return o;};
 add(new THREE.BoxGeometry(1.15,0.82,0.78),dark,0,0,0);
@@ -179,18 +187,26 @@ function pulley(r,x,y){const g=new THREE.Group();
 const crank=pulley(0.22,0.2,-0.22),cam=pulley(0.19,0.3,0.42),alt=pulley(0.11,-0.32,0.3);
 const camGear=add(new THREE.Mesh(gearGeo(0.16,18,0.05)).geometry,bright,0.3,0.42,0.5);
 const sideGear=add(gearGeo(0.12,12,0.05),bright,0.62,0.05,0.42);
+const timing=add(gearGeo(0.25,38,0.04),steel,-0.15,0.12,0.47);   // 타이밍 벨트 톱니 바퀴
+{const sh=add(new THREE.CylinderGeometry(0.035,0.035,1.3,10),dark,0.45,-1.05,0.25);sh.rotation.z=0.32;   // 아래로 매달린 쇼크 업소버 + 용수철
+ const hel=[];for(let k=0;k<=120;k++){const a=k/120*Math.PI*14;hel.push(V(Math.cos(a)*.075,k/120*.6,Math.sin(a)*.075));}
+ const sp=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(hel),300,.012,6),steel);sp.position.set(0,-.55,0);sh.add(sp);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.04,16),bright);cap.position.y=.08;sh.add(cap);}
 add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0.2,-0.45,0.45),V(0.44,-0.2,0.45),V(0.5,0.42,0.45),V(0.3,0.62,0.45),V(-0.32,0.42,0.45),V(-0.44,0.3,0.45),V(-0.05,-0.3,0.45)],true),60,0.018,6,true),cableMat,0,0,0);
 shadowy(E);
 scene.add(cables(EBASE,7,.45,EBASE.y-0.35));
-E.updateMatrixWorld();scene.add(chains([E.localToWorld(V(-0.4,0.6,0)),E.localToWorld(V(0.45,0.6,0))],5));
+E.updateMatrixWorld();scene.add(chains([E.localToWorld(V(-0.4,0.6,0)),E.localToWorld(V(0.45,0.6,0))],8));
 const engineLight=new THREE.PointLight(0xffe2b0,0,6,2);scene.add(engineLight);
 // 백자 탑 숲(먹 무늬 도자기를 쌓은 탑 10개)
 const porcelain=new THREE.MeshPhysicalMaterial({map:inkTex(),color:0xffffff,roughness:.2,clearcoat:1,clearcoatRoughness:.08,envMapIntensity:1});
-function pillarGeo(){const pts=[V(0,0,0)];let y=0;const n=3+((Math.random()*3)|0);
-  for(let k=0;k<n;k++){const u=rnd(.32,.55),w=rnd(.85,1.2);
-    [[.13,0],[.2,.05],[.27,.35],[.22,.7],[.1,.85],[.12,.93],[.2,1]].forEach(([r,f])=>pts.push(new THREE.Vector2(r*w,y+f*u)));y+=u;}
-  pts.push(new THREE.Vector2(0,y));const g=new THREE.LatheGeometry(pts.slice(1).map(p=>new THREE.Vector2(p.x,p.y)),30);return g;}
-for(let i=0;i<10;i++){const a=i/10*Math.PI*2+rnd(-.15,.15),R=rnd(2.7,4.3);const m=new THREE.Mesh(pillarGeo(),porcelain);
+porcelain.map.repeat.set(2,5);
+const PROF={bal:[[.13,0],[.2,.05],[.27,.35],[.22,.7],[.1,.85],[.12,.93],[.2,1]],disc:[[.11,0],[.44,.1],[.47,.22],[.4,.3],[.11,.42],[.11,1]],
+  knob:[[.08,0],[.17,.45],[.15,.7],[.07,1]],vase:[[.1,0],[.24,.25],[.3,.55],[.18,.85],[.12,1]]};
+function pillarGeo(tall){const pts=[];let y=0;const kinds=['bal','disc','knob','vase','bal','knob'];const w=rnd(.8,1.15);
+  while(y<tall){const k=kinds[(Math.random()*kinds.length)|0];const u=k==='disc'?rnd(.18,.28):rnd(.3,.55);
+    PROF[k].forEach(([r,f])=>pts.push(new THREE.Vector2(r*w,y+f*u)));y+=u;}
+  pts.push(new THREE.Vector2(0.001,y));return new THREE.LatheGeometry(pts,32);}
+for(let i=0;i<12;i++){const a=i/12*Math.PI*2+rnd(-.15,.15),R=rnd(2.3,4.8);const m=new THREE.Mesh(pillarGeo(rnd(3.5,8)),porcelain);
   m.position.set(Math.cos(a)*R+0.3,0,Math.sin(a)*R);m.rotation.y=rnd(0,6);m.castShadow=m.receiveShadow=true;scene.add(m);}
 // 이끼·새싹 (공존하면 자라고 남음)
 const MOSS=360;const moss=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),MOSS);
@@ -208,7 +224,7 @@ function updateMoss(g){if(Math.abs(g-mossShown)<0.003)return;mossShown=g;
 updateMoss(0);
 // 엔진 빛이 가지로 흐름
 const NS=160;const sapPaths=[];
-t1.tips.forEach(t=>{const i=t.findIndex(p=>p.y>2.1);if(i>=0)sapPaths.push([EBASE.clone()].concat(t.slice(i)));});
+t1.tips.forEach(t=>{const i=t.findIndex(p=>p.y>3.9);if(i>=0)sapPaths.push([EBASE.clone()].concat(t.slice(i)));});
 if(!sapPaths.length)sapPaths.push([EBASE.clone(),V(0,4,0),V(0.5,6,0)]);
 const sapPos=new Float32Array(NS*3);const sap=[];for(let i=0;i<NS;i++)sap.push({path:sapPaths[(Math.random()*sapPaths.length)|0],s:Math.random()*8,v:rnd(.6,1.4)});
 const sapGeo=new THREE.BufferGeometry();sapGeo.setAttribute('position',new THREE.BufferAttribute(sapPos,3));
@@ -278,25 +294,39 @@ for(let i=0;i<3;i++){const x=C3.x+(i-1)*2.7;
 let spinAmt=0,tickAcc=0;
 
 /* ===================== 4장 · 빛을 내는 존재 ===================== */
-const C4=CH_POS[3];const BODY=V(C4.x,2.55,C4.z);
+const C4=CH_POS[3];const BODY=V(C4.x,3.0,C4.z);
 const creature=new THREE.Group();scene.add(creature);
 const t4=buildWood(()=>{
-  for(let k=0;k<7;k++){const a=k/7*6.28;grow(BODY.clone().add(V(rnd(-.2,.2),rnd(-.1,.2),rnd(-.2,.2))),V(Math.cos(a),rnd(-.2,.5),Math.sin(a)*.6),rnd(.6,1.1),.11,2,[],.3);}
-  const legEnds=[[-2.6,1.6],[-2.9,-1.2],[0.2,2.6],[0.4,-2.7],[2.7,1.4],[2.9,-1.3]];
-  legEnds.forEach(([dx,dz])=>{const s=BODY.clone().add(V(dx*.15,-.1,dz*.15)),e=V(C4.x+dx,0.02,C4.z+dz);
-    const m=s.clone().lerp(e,.42);m.y=BODY.y+rnd(.4,.9);chain([s,s.clone().lerp(m,.5).add(V(0,.15,0)),m,m.clone().lerp(e,.5).add(V(rnd(-.2,.2),.2,rnd(-.2,.2))),e],.09,.025);});
+  for(let k=0;k<9;k++){const a=k/9*6.28;grow(BODY.clone().add(V(rnd(-.25,.25),rnd(-.15,.25),rnd(-.2,.2))),V(Math.cos(a)*.7,rnd(-.4,.6),Math.sin(a)*.5),rnd(.4,.8),.13,2,[],.3);}   // 비틀린 뿌리 덩어리 몸통
+  [[-4.2,2.2],[-4.6,-1.6],[-0.6,3.6],[0.8,-3.8],[4.0,2.4],[4.4,-1.8]].forEach(([dx,dz])=>{   // 곤충처럼 무릎이 높이 꺾인 긴 다리
+    const st=BODY.clone().add(V(dx*.08,-.05,dz*.08)),en=V(C4.x+dx,0.02,C4.z+dz);const knee=st.clone().lerp(en,.38);knee.y=BODY.y+rnd(.8,1.6);
+    chain([st,st.clone().lerp(knee,.5).add(V(0,.25,0)),knee,knee.clone().lerp(en,.45).add(V(rnd(-.2,.2),.3,rnd(-.2,.2))),knee.clone().lerp(en,.8),en],.075,.022);
+    for(let f=0;f<3;f++)chain([en.clone().add(V(0,.25,0)),en.clone().add(V(rnd(-.35,.35),.02,rnd(-.35,.35)))],.02,.008);});
+  grow(BODY.clone().add(V(.3,.3,0)),V(.4,1,.1),1.4,.07,2,[]);grow(BODY.clone().add(V(-.4,.3,0)),V(-.5,1,-.2),1.2,.06,2,[]);
 });
-const body4=new THREE.Mesh(t4.geo,woodMat(0xc9b6a0));body4.castShadow=body4.receiveShadow=true;creature.add(body4);
+const body4=new THREE.Mesh(t4.geo,woodMat(0xa8957d));body4.castShadow=body4.receiveShadow=true;creature.add(body4);
 {const blk=new THREE.Mesh(new THREE.BoxGeometry(.9,.55,.6),steel);blk.position.copy(BODY).add(V(.35,0,0));blk.rotation.set(.1,.3,-.05);creature.add(blk);
  const fin=new THREE.Mesh(gearGeo(.25,20,.06),bright);fin.position.copy(BODY).add(V(.5,.05,.32));creature.add(fin);}
-const head=new THREE.Group();head.position.copy(BODY).add(V(-1.05,.35,.1));head.rotation.set(0,-.25,.12);creature.add(head);
+const head=new THREE.Group();head.position.copy(BODY).add(V(-.95,.25,.15));head.rotation.set(0,-.3,.1);head.scale.setScalar(1.35);creature.add(head);
 {const hs=new THREE.Mesh(new THREE.CylinderGeometry(.34,.4,.32,40,1,true),bright);hs.rotation.z=Math.PI/2;head.add(hs);
  const back=new THREE.Mesh(new THREE.SphereGeometry(.4,32,16,0,Math.PI*2,0,Math.PI/2),dark);back.rotation.z=Math.PI/2;back.position.x=.16;head.add(back);}
 const lensMat=new THREE.MeshStandardMaterial({color:0xddeeff,emissive:0xfff6e6,emissiveIntensity:.05,roughness:.1,metalness:0,envMapIntensity:1.5});
 const lens=new THREE.Mesh(new THREE.SphereGeometry(.33,32,16),lensMat);lens.scale.set(.35,1,1.2);lens.position.x=-.17;head.add(lens);
-const headLight=new THREE.SpotLight(0xfff3dc,0,14,.5,.6,1.2);headLight.position.copy(BODY).add(V(-1.3,.35,.1));headLight.target.position.set(C4.x-4,0,C4.z+1);scene.add(headLight,headLight.target);
+const headLight=new THREE.SpotLight(0xfff3dc,0,14,.5,.6,1.2);headLight.position.copy(BODY).add(V(-1.4,.25,.15));headLight.target.position.set(C4.x-4,0,C4.z+1);scene.add(headLight,headLight.target);
 const tubeMat=new THREE.MeshStandardMaterial({color:0x333333,emissive:0xfff1d6,emissiveIntensity:.03,roughness:.3});
-const tubes=[];for(let k=0;k<5;k++){const r=rnd(.45,.95);const m=new THREE.Mesh(new THREE.TorusGeometry(r,.022,8,64,rnd(3.2,5.2)),tubeMat);m.position.copy(BODY).add(V(rnd(-.4,.6),rnd(-.15,.25),rnd(-.2,.2)));m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));creature.add(m);tubes.push(m);}
+const NB=48;const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,14,10),tubeMat,NB);   // 앞으로 뻗은 팔에 맺힌 전구 무리
+const bulbAt=[];for(let k=0;k<NB;k++){const f=Math.random();const q=BODY.clone().add(V(-0.5-f*2.4,-0.5+Math.sin(f*3)*.3+rnd(-.3,.3),.4+rnd(-.45,.45)));bulbAt.push(q);
+  tmp.position.copy(q);tmp.scale.setScalar(rnd(.7,1.4));tmp.updateMatrix();bulbs.setMatrixAt(k,tmp.matrix);}
+creature.add(bulbs);const tubes=[bulbs];
+{const arm=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([BODY.clone().add(V(-.3,-.3,.3)),BODY.clone().add(V(-1.4,-.5,.45)),BODY.clone().add(V(-2.9,-.3,.35))]),40,.05,8),woodMat(0xa8957d));creature.add(arm);}
+const bulbLight=new THREE.PointLight(0xffe2b8,0,9,2);bulbLight.position.copy(BODY).add(V(-1.6,-.5,.5));scene.add(bulbLight);
+const pole=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,9,10),new THREE.MeshStandardMaterial({color:0x111111,roughness:.4,metalness:.5}));   // 몸을 받친 검은 기둥
+pole.position.copy(BODY).add(V(.3,1.5,.25));pole.position.y=4.5;scene.add(pole);
+const floorGlow=[];for(let k=0;k<5;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(2.6,1.1),new THREE.MeshBasicMaterial({map:SOFT,color:0xffe7c4,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));
+  m.rotation.x=-Math.PI/2;m.position.copy(bulbAt[k*9]);m.position.y=0.012;scene.add(m);floorGlow.push(m);}   // 반짝이는 바닥에 비친 전구 빛
+const backGlow=new THREE.Sprite(new THREE.SpriteMaterial({map:SOFT,color:0xbcd2ff,transparent:true,opacity:.08,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+backGlow.scale.set(9,9,1);backGlow.position.set(C4.x+4,2.2,C4.z-5);scene.add(backGlow);   // 뒤에서 비치는 푸른 빛
+const blueSpot=new THREE.SpotLight(0xa9c1ff,0,22,.6,.7,1.2);blueSpot.position.set(C4.x+4,2.6,C4.z-5);blueSpot.target.position.copy(BODY);scene.add(blueSpot,blueSpot.target);
 const bodyLight=new THREE.PointLight(0xffe7c4,0,7,2);bodyLight.position.copy(BODY);scene.add(bodyLight);
 creature.add(cables(BODY,6,.5,BODY.y-.25));
 scene.add(chains([BODY.clone().add(V(-.3,.3,0)),BODY.clone().add(V(.5,.3,0))],8));
@@ -499,6 +529,7 @@ function statusText(){
 function showCaption(h,p){const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,6000);}
 
 /* ---------- 매 프레임 ---------- */
+const FOG_BLUE=new THREE.Color(0x1c2638);
 const clock=new THREE.Clock();
 function frame(){
   const dt=Math.min(clock.getDelta(),0.05),t=clock.elapsedTime;
@@ -528,12 +559,12 @@ function frame(){
   wake=clamp(wake+(holding?dt*0.42:-dt*0.1),0,1);
   if(!woke&&wake>.96){woke=true;shot('bloom',BODY,.8,.8);showCaption('빛을 내는 존재','가지를 다리 삼아 선 존재가 기계의 빛으로 눈을 떴어요.');}
   const wk=wake*wake;tubeMat.emissiveIntensity=.03+wk*3.2+Math.sin(t*3)*.15*wk;lensMat.emissiveIntensity=.05+wk*4;
-  headLight.intensity=wk*5;bodyLight.intensity=wk*2.2;creature.position.y=Math.sin(t*1.1)*0.03*wake;
+  headLight.intensity=wk*5;bodyLight.intensity=wk*1.4;bulbLight.intensity=wk*3.5;floorGlow.forEach((m,i)=>m.material.opacity=wk*(.35+.1*Math.sin(t*3+i)));backGlow.material.opacity=.08+.55*wake;blueSpot.intensity=.4+2.6*wake;creature.position.y=Math.sin(t*1.1)*0.03*wake;
   // 지금 장의 분위기 → 배경
   let S=0,L=0,H=0;if(ch===0){S=speed;L=life;H=harm;}else if(ch===1){L=mossPct;H=mossPct*.5;}else if(ch===2){S=Math.min(1,spinAmt+Math.abs(tables[1].userData.vel)*.1);}else if(ch===3){S=wake*.6;H=wk*.8;}else{S=.4;L=.6;H=1;}
   updateBackdrop(dt,t,S,L,H);
   const alone=ch===0?Math.max(0,speed-life):0;
-  scene.fog.density=(ch===4?0.025:0.055)+0.05*alone-0.03*H;scene.fog.color.setRGB(0.045+0.05*alone,0.045+0.05*alone,0.05+0.05*alone);
+  scene.fog.density=(ch===4?0.025:0.055)+0.05*alone-0.03*H;scene.fog.color.setRGB(0.045+0.05*alone,0.045+0.05*alone,0.05+0.05*alone);if(ch===3){scene.fog.color.lerp(FOG_BLUE,.55*wake);scene.fog.density+=0.02*wake;}
   // 카메라: 장이 바뀌면 안개 속을 날아감
   const vw=VIEW[ch]||VIEW[0];const goal=chCenter(ch).clone().add(vw.t);const k=1-Math.exp(-dt*2.2);
   camC.lerp(goal,k);camR+=(vw.r-camR)*k;camPhi+=(vw.phi-camPhi)*k;
