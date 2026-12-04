@@ -1,0 +1,84 @@
+import json
+T = {
+"새로운 공존의 시작 · 신예진 작가의 나무와 기계에서 출발한 3D 전시":
+ ["A New Coexistence Begins · A 3D exhibition inspired by Shin Yejin's trees and machines","新共存的开始 · 从申艺真的树与机械出发的3D展览","新たな共存のはじまり · シン・イェジンの木と機械から生まれた3D展示"],
+"아래로 내려가며 네 개의 장면을 만나요.<br>누르고, 문지르고, 돌리고, 꾹 눌러 보세요.<br>소리가 함께 나니 소리를 켜 주세요.":
+ ["Scroll down to meet four scenes.<br>Tap, rub, spin and press and hold.<br>There is sound, so please turn it on.","向下滚动，你会遇见四个场景。<br>点一点、擦一擦、转一转、长按试试。<br>展览有声音，请打开声音。","下へスクロールすると4つの場面に出会えます。<br>押す、こする、回す、長押ししてみてください。<br>音も流れるので、音をオンにしてください。"],
+"들어가기":["Enter","进入","入る"],
+"신예진 작가의 작업 세계에서 영감을 받아 ARTMOS가 만든 기획 전시예요(작가와 협의 중). 화면 속 나무와 기계는 작품 사진이 아니라 코드로 새로 만든 모습이며, 실제 작품과 다를 수 있어요.":
+ ["An exhibition curated by ARTMOS, inspired by Shin Yejin's body of work (in discussion with the artist). The trees and machines on screen are newly built in code, not photographs of the works, and may differ from the actual pieces.","这是ARTMOS受申艺真作品世界启发而策划的展览（正在与艺术家协商）。画面中的树与机械并非作品照片，而是用代码重新制作的形态，可能与实际作品不同。","シン・イェジンの作品世界に着想を得てARTMOSが企画した展示です（作家と協議中）。画面の木と機械は作品写真ではなくコードで新たに作った姿で、実際の作品とは異なる場合があります。"],
+"자연선택":["Natural Selection","自然选择","自然選択"],
+"소리 끄기":["Sound off","关闭声音","音をオフ"],
+"소리 켜기":["Sound on","打开声音","音をオン"],
+"나무":["Tree","树","木"],"기계":["Machine","机械","機械"],"공존":["Coexist","共存","共存"],
+"엔진을 눌러 깨우고, 나무를 문질러 보세요.":["Tap the engine to wake it, then rub the tree.","点击引擎唤醒它，再擦一擦树。","エンジンを押して目覚めさせ、木をこすってみてください。"],
+"새로운 공존의 시작":["A New Coexistence Begins","新共存的开始","新たな共存のはじまり"],
+"스크롤로 돌아가기":["Back to scrolling","返回滚动","スクロールに戻る"],
+"정면으로":["Face front","回到正面","正面へ"],
+"다음 장으로 ↓":["Next scene ↓","下一章 ↓","次の場面へ ↓"],
+"맺음으로 ↓":["To the ending ↓","前往结尾 ↓","結びへ ↓"],
+"신성한 숲":["Sacred Forest","神圣之林","神聖な森"],
+"먹 무늬 도자기 탑들이 숲을 이루고, 그 가운데 엔진을 품은 나무가 서 있어요. 기계가 나무를 살리고, 나무가 기계를 품는 곳이에요.":
+ ["Towers of ink-patterned porcelain form a forest, and in its midst stands a tree holding an engine. Here the machine keeps the tree alive, and the tree embraces the machine.","墨纹瓷塔连成一片森林，林中站着一棵怀抱引擎的树。在这里，机械让树活下去，树也拥抱着机械。","墨模様の磁器の塔が森をつくり、その中央にエンジンを抱いた木が立っています。機械が木を生かし、木が機械を抱く場所です。"],
+"엔진을 눌러 깨우고 · 나무를 문질러 보세요":["Tap the engine to wake it · Rub the tree","点击唤醒引擎 · 擦一擦树","エンジンを押して目覚めさせ · 木をこすってみて"],
+"체험하기":["Try it","开始体验","体験する"],
+"이끼가 덮은 나무":["Moss-Covered Tree","被苔藓覆盖的树","苔に覆われた木"],
+"말라 버린 나무 위로 노란 이끼가 번져요. 밀려났던 자연이 다시 제 자리를 넓혀 가요.":
+ ["Yellow moss spreads over the dried-out wood. Nature, once pushed aside, is reclaiming its place.","黄色的苔藓在枯木上蔓延。曾被挤走的自然，正重新扩展自己的位置。","枯れた木の上に黄色い苔が広がります。押しのけられた自然が、再び自分の場所を広げていきます。"],
+"나무를 문지르면 그 자리부터 이끼가 번져요":["Rub the wood and moss spreads from that spot","擦一擦树，苔藓就会从那里蔓延","木をこすると、その場所から苔が広がります"],
+"기계를 품은 조각":["Sculpture Holding Machines","怀抱机械的雕塑","機械を抱く彫刻"],
+"나뭇가지 사이에 톱니와 베어링, 용수철이 박혀 있어요. 자연이 기계 부품을 제 몸처럼 쓰기 시작했어요.":
+ ["Gears, bearings and springs are lodged between the branches. Nature has begun to use machine parts as its own body.","齿轮、轴承和弹簧嵌在树枝之间。自然开始把机械零件当作自己的身体来使用。","枝のあいだに歯車やベアリング、ばねが埋まっています。自然が機械の部品を自分の体のように使い始めました。"],
+"조각을 옆으로 밀어 돌려 보세요":["Push a sculpture sideways to spin it","把雕塑往旁边推，让它转起来","彫刻を横に押して回してみてください"],
+"빛을 내는 존재":["The Glowing Being","发光的存在","光を放つ存在"],
+"가지를 다리 삼아 선 커다란 존재가 기계의 빛을 눈으로 삼았어요. 낯설지만, 무섭기만 하지는 않아요.":
+ ["A great being standing on branches for legs has taken the machine's light for its eyes. Strange, but not only frightening.","一个以树枝为腿站立的巨大存在，把机械的光当作了眼睛。陌生，却并不只是可怕。","枝を脚にして立つ大きな存在が、機械の光を目にしました。見慣れないけれど、怖いだけではありません。"],
+"존재를 꾹 누르고 있으면 깨어나요":["Press and hold the being to wake it","长按这个存在，它就会醒来","存在を長押しすると目を覚まします"],
+"자연이 기계를 받아들여 스스로 강해진다면, 그건 사람에게 디스토피아일까요, 새로운 공존의 시작일까요. 자연을 장식이나 자원이 아니라 스스로 숨 쉬는 주체로 바라보는 상상을 남겨요.":
+ ["If nature took in machines and grew stronger on its own, would that be a dystopia for people, or the start of a new coexistence? We leave you with the thought of seeing nature not as decoration or resource, but as a living being that breathes for itself.","如果自然接纳机械、自己变得更强大，那对人类来说是反乌托邦，还是新共存的开始？我们留下这样的想象：不把自然看作装饰或资源，而是自己呼吸的主体。","自然が機械を受け入れて自ら強くなるなら、それは人にとってディストピアでしょうか、新たな共存のはじまりでしょうか。自然を飾りや資源ではなく、自ら息づく主体として見る想像を残します。"],
+"전시 행성 나가기":["Leave this exhibition planet","离开展览星球","展示惑星を出る"],
+"영감: 신예진 작가의 나무와 기계 작업 · 화면 속 형태는 ARTMOS가 코드로 새로 만든 재해석이며 실제 작품과 달라요 · 작가와 협의 중<br>질감: Poly Haven · ambientCG (CC0) · 소리: earshot으로 제작":
+ ["Inspiration: Shin Yejin's works with trees and machines · The forms on screen are ARTMOS's reinterpretation built in code and differ from the actual works · In discussion with the artist<br>Textures: Poly Haven · ambientCG (CC0) · Sound: made with earshot","灵感：申艺真的树与机械作品 · 画面中的形态是ARTMOS用代码重新制作的诠释，与实际作品不同 · 正在与艺术家协商<br>材质：Poly Haven · ambientCG（CC0）· 声音：使用 earshot 制作","着想：シン・イェジンの木と機械の作品 · 画面の形はARTMOSがコードで新たに作った再解釈で、実際の作品とは異なります · 作家と協議中<br>質感：Poly Haven · ambientCG（CC0）· 音：earshotで制作"],
+# JS
+"소리를 불러오는 중…":["Loading sound…","正在加载声音…","音を読み込み中…"],
+"엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.":["Tap the engine to wake it, and rub the tree with your fingertip.","点击唤醒引擎，再用指尖擦一擦树。","エンジンを押して目覚めさせ、指先で木をこすってみてください。"],
+"나무를 문지르면 그 자리부터 이끼가 번져요.":["Rub the wood and moss spreads from that spot.","擦一擦树，苔藓就会从那里蔓延。","木をこすると、その場所から苔が広がります。"],
+"조각을 옆으로 밀어 돌려 보세요.":["Push a sculpture sideways to spin it.","把雕塑往旁边推，让它转起来。","彫刻を横に押して回してみてください。"],
+"존재를 꾹 누르고 있으면 깨어나요.":["Press and hold the being to wake it.","长按这个存在，它就会醒来。","存在を長押しすると目を覚まします。"],
+"빈 곳을 끌면 둘러보기 · 두 손가락으로 확대·이동":["Drag empty space to look around · Two fingers to zoom and move","拖动空白处环顾四周 · 双指缩放和移动","何もない所をドラッグで見回す · 2本指で拡大・移動"],
+"빈 곳 끌기 둘러보기 · 휠 확대 · 오른쪽 끌기 이동":["Drag empty space to look around · Wheel to zoom · Right-drag to move","拖动空白处环顾 · 滚轮缩放 · 右键拖动移动","何もない所をドラッグで見回す · ホイールで拡大 · 右ドラッグで移動"],
+" · 폰을 좌우로 기울이면 나무가, 흔들면 엔진이 깨어나요":[" · Tilt your phone side to side to wake the tree, shake it to wake the engine"," · 左右倾斜手机唤醒树，摇一摇唤醒引擎"," · スマホを左右に傾けると木が、振るとエンジンが目覚めます"],
+" · 흔들면 포자가 퍼져요":[" · Shake to scatter spores"," · 摇一摇，孢子就会散开"," · 振ると胞子が広がります"],
+" · 폰을 기울이거나 흔들면 돌아요":[" · Tilt or shake your phone to spin it"," · 倾斜或摇动手机，它就会转"," · スマホを傾けたり振ったりすると回ります"],
+" · 흔들어도 깨어나요":[" · Shaking wakes it too"," · 摇一摇也会醒来"," · 振っても目を覚まします"],
+"기계의 힘이 나무로 흐르고, 나무가 기계를 품고 있어요.":["The machine's power flows into the tree, and the tree embraces the machine.","机械的力量流向树，树怀抱着机械。","機械の力が木へ流れ、木が機械を抱いています。"],
+"기계만 돌면 숲이 탁해져요. 나무도 문질러 깨워 주세요.":["When only the machine runs, the forest grows murky. Rub the tree to wake it too.","只有机械在转，森林就会变得浑浊。也擦一擦树，唤醒它吧。","機械だけが動くと森が濁ります。木もこすって目覚めさせてください。"],
+"나무가 깨어났어요. 이제 엔진을 눌러 움직여 보세요.":["The tree is awake. Now tap the engine to start it.","树醒了。现在点击引擎让它运转吧。","木が目覚めました。今度はエンジンを押して動かしてみてください。"],
+"기계와 나무가 서로에게 닿고 있어요. 조금 더요.":["The machine and the tree are reaching each other. A little more.","机械与树正在彼此靠近。再多一点。","機械と木が互いに触れ合っています。もう少し。"],
+"나무 전체에 이끼가 번졌어요.":["Moss has spread over the whole tree.","苔藓已经长满整棵树。","木全体に苔が広がりました。"],
+"이끼가 번지고 있어요 · {n}%":["Moss is spreading · {n}%","苔藓正在蔓延 · {n}%","苔が広がっています · {n}%"],
+"톱니와 베어링이 나무와 함께 돌아요.":["The gears and bearings turn together with the wood.","齿轮和轴承与树一同转动。","歯車とベアリングが木と一緒に回ります。"],
+"깨어났어요. 기계의 빛을 눈으로 삼은 존재예요.":["It's awake — a being that took the machine's light for its eyes.","它醒了。这是把机械之光当作眼睛的存在。","目を覚ましました。機械の光を目にした存在です。"],
+"깨어나는 중…":["Waking…","正在醒来…","目覚めている途中…"],
+"기계는 나무에 힘을 보내고, 나무는 기계를 품어요.<br>누구도 한쪽만 빼앗지 않는 세계예요.":["The machine sends strength to the tree, and the tree embraces the machine.<br>A world where neither side only takes.","机械把力量送给树，树拥抱着机械。<br>这是一个谁也不只从一方索取的世界。","機械は木に力を送り、木は機械を抱きます。<br>どちらか一方だけが奪うことのない世界です。"],
+"가지를 다리 삼아 선 존재가 기계의 빛으로 눈을 떴어요.":["The being standing on branch legs has opened its eyes with the machine's light.","以树枝为腿的存在，借着机械的光睁开了眼睛。","枝を脚にして立つ存在が、機械の光で目を開きました。"],
+}
+D={'en':{},'zh':{},'ja':{}}
+for k,(en,zh,ja) in T.items():
+    D['en'][k]=en;D['zh'][k]=zh;D['ja'][k]=ja
+body=json.dumps(D,ensure_ascii=False,indent=1)
+js=f"""// c009 자연선택 화면 문구 번역(한·영·중·일, 2026-12-04 소유자: 언어가 빠져 있었음). 키는 한국어 문장(띄어쓰기는 한 칸으로 줄여 비교), 없으면 한국어.
+// HTML은 data-t가 붙은 요소의 안쪽 글을 키로 씀. {{n}} 자리에 숫자. 원문은 tools/coexist_i18n.py — 고치면 다시 돌릴 것.
+import {{ lang, langSwitcher }} from './i18n.js?v=7';
+const norm = (s) => String(s).replace(/\\s+/g, ' ').trim();
+const D = {body};
+export {{ lang, langSwitcher }};
+export function t(ko, vars) {{
+  let s = (lang !== 'ko' && D[lang] && (D[lang][ko] || D[lang][norm(ko)])) || ko;
+  if (vars) for (const k in vars) s = s.split(`{{${{k}}}}`).join(vars[k]);
+  return s;
+}}
+export function applyHTML(root = document) {{ if (lang === 'ko') return; root.querySelectorAll('[data-t]').forEach((el) => {{ el.innerHTML = t(el.innerHTML); }}); }}
+"""
+import os;open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','js','coexist-i18n.js'),'w').write(js)
+print(len(T))

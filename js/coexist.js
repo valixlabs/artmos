@@ -10,6 +10,8 @@
 // 소리는 earshot으로 만든 파일(assets/coexist/snd). 휴대폰은 기울이면 시점이 조금 움직임. #debug면 window.__co.
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
+import { t as tr, applyHTML, langSwitcher } from './coexist-i18n.js?v=1';
+applyHTML();try{langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'co-lang'});}catch(e){}
 const IN_FRAME = window !== window.top;
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -206,7 +208,7 @@ function pillarGeo(tall){const pts=[];let y=0;const kinds=['bal','disc','knob','
   while(y<tall){const k=kinds[(Math.random()*kinds.length)|0];const u=k==='disc'?rnd(.18,.28):rnd(.3,.55);
     PROF[k].forEach(([r,f])=>pts.push(new THREE.Vector2(r*w,y+f*u)));y+=u;}
   pts.push(new THREE.Vector2(0.001,y));return new THREE.LatheGeometry(pts,32);}
-for(let i=0;i<12;i++){const a=i/12*Math.PI*2+rnd(-.15,.15),R=rnd(2.3,4.8);const m=new THREE.Mesh(pillarGeo(rnd(3.5,8)),porcelain);
+for(let i=0;i<12;i++){const a=Math.PI*(1.02+i/11*0.96)+rnd(-.05,.05),R=rnd(2.6,5.6);   // 나무 뒤쪽 반원에만(앞을 가리지 않게)const m=new THREE.Mesh(pillarGeo(rnd(3.5,8)),porcelain);
   m.position.set(Math.cos(a)*R+0.3,0,Math.sin(a)*R);m.rotation.y=rnd(0,6);m.castShadow=m.receiveShadow=true;scene.add(m);}
 // 이끼·새싹 (공존하면 자라고 남음)
 const MOSS=360;const moss=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({roughness:1,flatShading:true}),MOSS);
@@ -449,10 +451,16 @@ let machineOn=false,speed=0,life=0,harm=0,growth=0,bloomed=false,rot=0;
 let ch=0,chP=0,playing=false;
 
 /* ---------- 카메라 ---------- */
-const camC=CH_POS[0].clone().add(VIEW[0].t);let camR=VIEW[0].r,camPhi=VIEW[0].phi;let theta=-0.15,tiltT=0,tiltP=0,lastTouch=0,dragTheta=0,sway=0;
+const camC=CH_POS[0].clone().add(VIEW[0].t);let camR=VIEW[0].r,camPhi=VIEW[0].phi;let theta=-0.15,tiltT=0,tiltP=0,lastTouch=0,sway=0;
+let uYaw=0,uPhi=0,uZoom=1,resetting=false;const uPan=V(0,0,0),_tg=V(0,0,0),_ax=V(0,0,0),_ay=V(0,0,0);   // 손으로 둘러보기·확대·이동 (돌아오지 않음, '정면' 버튼으로 되돌림)
 const FRONT=[-0.15,0.3,0,-0.8,0.3],YAW_MAX=0.45,PHI_MAX=0.15;const dz=v=>Math.abs(v)<0.08?0:v-Math.sign(v)*0.08;
-function placeCam(){const off=clamp(dragTheta+sway+dz(tiltT)*0.28+(playing?0:(chP-.5)*0.3),-YAW_MAX,YAW_MAX);const th=theta+off,ph=clamp(camPhi+clamp(-dz(tiltP)*0.2,-PHI_MAX,PHI_MAX),-0.05,1.1);
-  camera.position.set(camC.x+camR*Math.sin(th)*Math.cos(ph),camC.y+camR*Math.sin(ph),camC.z+camR*Math.cos(th)*Math.cos(ph));camera.lookAt(camC);}
+function placeCam(){const auto=clamp(sway+dz(tiltT)*0.22+(playing?0:(chP-.5)*0.3),-0.25,0.25);   // 센서는 살짝만
+  const th=theta+uYaw+auto,ph=clamp(camPhi+uPhi+clamp(-dz(tiltP)*0.15,-.12,.12),-0.05,1.25),r=camR*uZoom;_tg.copy(camC).add(uPan);
+  camera.position.set(_tg.x+r*Math.sin(th)*Math.cos(ph),_tg.y+r*Math.sin(ph),_tg.z+r*Math.cos(th)*Math.cos(ph));camera.lookAt(_tg);}
+function panBy(dx,dy){camera.updateMatrixWorld();const s=camR*uZoom*2*Math.tan(camera.fov*Math.PI/360)/innerHeight;
+  _ax.setFromMatrixColumn(camera.matrixWorld,0);_ay.setFromMatrixColumn(camera.matrixWorld,1);uPan.addScaledVector(_ax,-dx*s).addScaledVector(_ay,dy*s);
+  if(uPan.length()>3.5)uPan.setLength(3.5);resetting=false;}
+function resetView(){resetting=true;}
 const chCenter=k=>CH_POS[VIEW[k].at!==undefined?VIEW[k].at:k];
 
 /* ---------- 스크롤 장 ---------- */
@@ -464,7 +472,7 @@ let rsT=0;addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{m
 addEventListener('load',measure);
 function readScroll(){if(playing)return;const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<secTop.length;i++)if(mid>=secTop[i][0])k=i;
   const [top,h]=secTop[k]||[0,1];chP=clamp((mid-top)/h,0,1);
-  if(k!==ch){ch=k;document.body.dataset.ch=ch;holding=false;if(mode&&mode!=='orbit')endPointer();}}
+  if(k!==ch){ch=k;document.body.dataset.ch=ch;holding=false;if(mode&&mode!=='orbit')endPointer();resetView();}}
 
 /* ---------- 손 ---------- */
 const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();
@@ -478,25 +486,36 @@ function pick(x,y){ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1);ray.setFromCam
   return null;}
 cv.addEventListener('touchstart',e=>{if(playing)e.preventDefault();},{passive:false});
 document.addEventListener('touchmove',e=>{if(playing&&e.cancelable)e.preventDefault();},{passive:false});   // 체험 중엔 어디를 끌어도 페이지가 밀리지 않게
-addEventListener('wheel',e=>{if(playing)e.preventDefault();},{passive:false});
+addEventListener('wheel',e=>{if(!playing)return;e.preventDefault();uZoom=clamp(uZoom*Math.exp(e.deltaY*0.0012),.45,1.7);resetting=false;lastTouch=performance.now();},{passive:false});   // 체험 중 휠 = 확대
+cv.addEventListener('contextmenu',e=>{if(playing)e.preventDefault();});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));   // 체험 중에만 화면을 붙잡음, 아니면 늘 스크롤
 const HINT=['엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.','나무를 문지르면 그 자리부터 이끼가 번져요.','조각을 옆으로 밀어 돌려 보세요.','존재를 꾹 누르고 있으면 깨어나요.'];
 const isDone=k=>[bloomed,mossPct>.85,spinAmt>.6,woke][k];
 function sectionMid(k){const [top,h]=secTop[k]||[0,innerHeight];return Math.max(0,top+h*.5-innerHeight*.5);}
 function enterPlay(k){if(k>3||playing)return;endPointer();measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
-  playing=true;dragTheta=0;document.body.classList.add('playing');document.documentElement.classList.add('lock');
-  $('pb-hint').textContent=HINT[k];$('pb-next').textContent=k<3?'다음 장으로 ↓':'맺음으로 ↓';}
-function exitPlay(back){if(!playing)return;const k=ch;endPointer();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
+  playing=true;resetView();document.body.classList.add('playing');document.documentElement.classList.add('lock');
+  $('pb-hint').textContent=tr(HINT[k]);$('pb-next').textContent=tr(k<3?'다음 장으로 ↓':'맺음으로 ↓');
+  $('pb-gest').textContent=tr(IS_MOBILE?'빈 곳을 끌면 둘러보기 · 두 손가락으로 확대·이동':'빈 곳 끌기 둘러보기 · 휠 확대 · 오른쪽 끌기 이동');}
+function exitPlay(back){if(!playing)return;const k=ch;endAll();resetView();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
   if(back){measure();scrollTo(0,sectionMid(k));}}   // 잠긴 동안 화면이 밀렸어도 보던 장 그대로
 document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>enterPlay(+b.dataset.k)));
 $('pb-close').addEventListener('click',()=>exitPlay(true));
+$('pb-front').addEventListener('click',resetView);
 $('pb-next').addEventListener('click',()=>{const k=ch+1;exitPlay();measure();const [top,h]=secTop[k]||[0,0];scrollTo({top:Math.max(0,top+h*.3-innerHeight*.5),behavior:'smooth'});});
 addEventListener('keydown',e=>{if(e.key==='Escape')exitPlay(true);});
 let mode=null,downAt=null,rubAcc=0,lastKnock=0,lastCreak=0,prevX=0,prevY=0,pid=null;
 function endPointer(){if(pid!==null){try{cv.releasePointerCapture(pid);}catch(e){}}if(mode==='hold')holding=false;mode=null;downAt=null;pid=null;}
-cv.addEventListener('pointerdown',e=>{if(pid!==null){if(mode==='pretap')mode=null;return;}   // 두 번째 손가락은 무시
-  if(e.pointerType==='mouse'&&e.button!==0)return;
-  pid=e.pointerId;lastTouch=performance.now();const h=pick(e.clientX,e.clientY);downAt={x:e.clientX,y:e.clientY,h,t:performance.now(),sy:scrollY};prevX=e.clientX;prevY=e.clientY;
+const pts=new Map();let pinch=null;   // 체험 중 손가락들 (두 손가락 = 확대·이동)
+function endAll(){endPointer();pts.clear();pinch=null;}
+function pinchState(){const [a,b]=[...pts.values()];return {d:Math.hypot(a.x-b.x,a.y-b.y)||1,x:(a.x+b.x)/2,y:(a.y+b.y)/2};}
+cv.addEventListener('pointerdown',e=>{
+  if(playing&&e.pointerType!=='mouse'){pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){endPointer();pinch=pinchState();lastTouch=performance.now();return;}   // 두 손가락: 하던 동작을 끝내고 확대·이동
+    if(pts.size>2)return;}
+  if(pid!==null||pinch){if(mode==='pretap')mode=null;return;}   // 스크롤 중 두 번째 손가락은 무시
+  const panBtn=playing&&e.pointerType==='mouse'&&(e.button===2||e.shiftKey);   // PC: 오른쪽 끌기·Shift+끌기 = 이동
+  if(e.pointerType==='mouse'&&e.button!==0&&!panBtn)return;
+  pid=e.pointerId;if(panBtn){mode='pan';prevX=e.clientX;prevY=e.clientY;cv.setPointerCapture(e.pointerId);return;}lastTouch=performance.now();const h=pick(e.clientX,e.clientY);downAt={x:e.clientX,y:e.clientY,h,t:performance.now(),sy:scrollY};prevX=e.clientX;prevY=e.clientY;
   if(!playing&&e.pointerType!=='mouse'){mode=h&&ch<4?'pretap':null;return;}   // 스크롤 중 휴대폰: 물체를 톡 누르면 체험 모드로
   if(!h){if(playing){mode='orbit';cv.setPointerCapture(e.pointerId);return;}mode=e.pointerType==='mouse'?'orbit':null;if(mode)cv.setPointerCapture(e.pointerId);return;}
   cv.setPointerCapture(e.pointerId);
@@ -505,9 +524,12 @@ cv.addEventListener('pointerdown',e=>{if(pid!==null){if(mode==='pretap')mode=nul
   else if(h.what==='wood2'){mode='rub2';seedMoss(h.p);shot('touch_wood',h.p,.6,rnd(.9,1.15));}
   else if(h.what==='table'){mode='spin';downAt.tt=h.tt;h.tt.userData.vel=0;shot('touch_metal',h.p,.35,rnd(.9,1.2));}
   else if(h.what==='creature'){mode='hold';holding=true;}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(mode==='pretap'&&downAt&&(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>10||Math.abs(scrollY-downAt.sy)>4))mode=null;
+cv.addEventListener('pointermove',e=>{if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch){if(pts.size>=2){const p=pinchState();uZoom=clamp(uZoom*pinch.d/p.d,.45,1.7);panBy(p.x-pinch.x,p.y-pinch.y);pinch=p;lastTouch=performance.now();}return;}
+  if(e.pointerId!==pid)return;if(mode==='pretap'&&downAt&&(Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)>10||Math.abs(scrollY-downAt.sy)>4))mode=null;
   if(!mode||mode==='pretap')return;const dx=e.clientX-prevX,dy=e.clientY-prevY;prevX=e.clientX;prevY=e.clientY;lastTouch=performance.now();
-  if(mode==='orbit'){dragTheta-=dx*0.006;return;}
+  if(mode==='orbit'){uYaw=clamp(uYaw-dx*0.006,-1.4,1.4);uPhi=clamp(uPhi+dy*0.004,-0.15,0.85);resetting=false;return;}   // 한 손가락으로 빈 곳을 끌면 자유롭게 둘러보기
+  if(mode==='pan'){panBy(dx,dy);return;}
   if(mode==='rub'){const h=pick(e.clientX,e.clientY);if(!h||h.what!=='tree')return;rubAcc+=Math.hypot(dx,dy);const now=performance.now();
     while(rubAcc>30){rubAcc-=30;life=Math.min(1,life+0.035);}
     if(now-lastKnock>170){lastKnock=now;shot('touch_wood',h.p,.35,rnd(.7,1.2));}
@@ -515,20 +537,21 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(mode==='pre
   if(mode==='rub2'){const h=pick(e.clientX,e.clientY);if(!h)return;rubAcc+=Math.hypot(dx,dy);if(rubAcc>22){rubAcc=0;seedMoss(h.p);}
     const now=performance.now();if(now-lastKnock>200){lastKnock=now;shot('touch_wood',h.p,.25,rnd(1,1.3));}return;}
   if(mode==='spin'){const u=downAt.tt.userData;const d=dx*0.012;u.rot+=d;u.vel=d/0.016;spinAmt=Math.min(1,spinAmt+Math.abs(d)*.04);}});
-function up(e){if(e.pointerId!==pid)return;
+function up(e){if(pts.has(e.pointerId)){pts.delete(e.pointerId);if(pinch||pts.size){if(pts.size<2)pinch=null;if(!pts.size)endPointer();if(e.pointerId!==pid)return;}}
+  if(e.pointerId!==pid)return;
   if(e.type!=='pointerup'){endPointer();return;}   // 스크롤로 넘어가거나 손이 빠지면 아무 일도 하지 않음
   if(mode==='pretap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<10&&performance.now()-downAt.t<450&&Math.abs(scrollY-downAt.sy)<4){endPointer();enterPlay(ch);return;}
   if(mode==='tap'&&downAt&&Math.hypot(e.clientX-downAt.x,e.clientY-downAt.y)<12){
     machineOn=!machineOn;shot('touch_metal',downAt.h.p,.5);shot(machineOn?'machine_start':'machine_stop',EBASE,machineOn?.6:.5);}
   endPointer();}
-cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',e=>{if(e.pointerId===pid&&mode!=='pretap')endPointer();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)endPointer();});addEventListener('blur',endPointer);
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('lostpointercapture',e=>{if(e.pointerId===pid&&mode!=='pretap'&&!pinch)endPointer();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)endAll();});addEventListener('blur',endAll);
 
 /* ---------- 화면 글 ---------- */
-$('enter').addEventListener('click',()=>{exitPlay();$('loading').textContent='소리를 불러오는 중…';
+$('enter').addEventListener('click',()=>{exitPlay();$('loading').textContent=tr('소리를 불러오는 중…');
   if(IS_MOBILE){try{sensor.enable();}catch(e){}try{keepAwake();}catch(e){}}
   startAudio().catch(()=>{}).finally(()=>{const i=$('intro');i.style.opacity=0;setTimeout(()=>i.remove(),1000);measure();});});
-$('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.1);$('mute').textContent=muted?'소리 켜기':'소리 끄기';});
+$('mute').addEventListener('click',()=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:1,ctx.currentTime,.1);$('mute').textContent=tr(muted?'소리 켜기':'소리 끄기');});
 // 2026-12-04 소유자(센서 체험을 더 다채롭게): 휴대폰에서 장마다 몸으로 하는 동작을 더함(체험 중일 때만)
 if(IS_MOBILE){
   sensor.onShake&&sensor.onShake(()=>{if(!playing)return;
@@ -550,11 +573,11 @@ function statusText(){
     if(life>.5&&speed<.3)return '나무가 깨어났어요. 이제 엔진을 눌러 움직여 보세요.';
     if(speed>.5&&life>.35)return '기계와 나무가 서로에게 닿고 있어요. 조금 더요.';
     return '엔진을 눌러 깨우고, 나무를 문질러 보세요.';}
-  if(ch===1)return mossPct>.85?'나무 전체에 이끼가 번졌어요.':mossPct>.15?`이끼가 번지고 있어요 · ${Math.round(mossPct*100)}%`:'나무를 문지르면 그 자리부터 이끼가 번져요.';
+  if(ch===1)return mossPct>.85?'나무 전체에 이끼가 번졌어요.':mossPct>.15?'이끼가 번지고 있어요 · {n}%':'나무를 문지르면 그 자리부터 이끼가 번져요.';
   if(ch===2)return spinAmt>.6?'톱니와 베어링이 나무와 함께 돌아요.':'조각을 옆으로 밀어 돌려 보세요.';
   if(ch===3)return woke?'깨어났어요. 기계의 빛을 눈으로 삼은 존재예요.':wake>.05?'깨어나는 중…':'존재를 꾹 누르고 있으면 깨어나요.';
   return '';}
-function showCaption(h,p){const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,6000);}
+function showCaption(h,p){h=tr(h);p=tr(p);const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,6000);}
 
 /* ---------- 매 프레임 ---------- */
 const FOG_BLUE=new THREE.Color(0x1c2638);
@@ -599,15 +622,16 @@ function frame1(){
   camC.lerp(goal,k);camR+=(vw.r-camR)*k;camPhi+=(vw.phi-camPhi)*k;
   // 정면 지키기: 늘 그 장의 정면 쪽으로 돌아오고, 움직임은 ±25° 안에서만
   theta+=((FRONT[ch]??0)-theta)*k;
-  const idle=performance.now()-lastTouch>3500&&!mode;sway+=((idle?Math.sin(t*0.25)*0.15:0)-sway)*(1-Math.exp(-dt*0.8));
-  if(mode!=='orbit')dragTheta*=Math.exp(-dt*0.8);dragTheta=clamp(dragTheta,-YAW_MAX,YAW_MAX);
+  const neutral=Math.abs(uYaw)<.03&&Math.abs(uPhi)<.03&&Math.abs(uZoom-1)<.03&&uPan.lengthSq()<.01;
+  const idle=performance.now()-lastTouch>3500&&!mode&&!pinch&&neutral;sway+=((idle?Math.sin(t*0.25)*0.15:0)-sway)*(1-Math.exp(-dt*0.8));
+  if(resetting){const f=1-Math.exp(-dt*3);uYaw-=uYaw*f;uPhi-=uPhi*f;uZoom+=(1-uZoom)*f;uPan.multiplyScalar(1-f);if(neutral){uYaw=uPhi=0;uZoom=1;uPan.set(0,0,0);resetting=false;}}
   tiltT+=((IS_MOBILE?sensor.tiltX:0)-tiltT)*0.08;tiltP+=((IS_MOBILE?sensor.tiltY:0)-tiltP)*0.08;
   placeCam();sky.position.copy(camera.position);
   decor.position.lerp(chCenter(ch),k);
   key.target.position.copy(camC);key.position.copy(camC).add(V(3,7,6));key.intensity=2.2+1.2*H;
   updateListener();mix();
   $('mTree').style.width=(life*100)+'%';$('mMach').style.width=(speed*100)+'%';$('mHarm').style.width=(harm*100)+'%';
-  say(statusText()+(IS_MOBILE&&playing&&!isDone(ch)&&MOB_HINT[ch]?MOB_HINT[ch]:''));
+  say(tr(statusText(),{n:Math.round(mossPct*100)})+(IS_MOBILE&&playing&&!isDone(ch)&&MOB_HINT[ch]?tr(MOB_HINT[ch]):''));
   if(playing)$('pb-next').classList.toggle('go',!!isDone(ch));
   document.body.classList.toggle('done-now',ch<4&&!!isDone(ch));
   renderer.render(scene,camera);
