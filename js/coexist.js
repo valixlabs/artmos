@@ -10,7 +10,7 @@
 // 소리는 earshot으로 만든 파일(assets/coexist/snd). 휴대폰은 기울이면 시점이 조금 움직임. #debug면 window.__co.
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
-import { t as tr, applyHTML, langSwitcher } from './coexist-i18n.js?v=1';
+import { t as tr, applyHTML, langSwitcher } from './coexist-i18n.js?v=2';
 applyHTML();try{langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'co-lang'});}catch(e){}
 const IN_FRAME = window !== window.top;
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -489,18 +489,39 @@ document.addEventListener('touchmove',e=>{if(playing&&e.cancelable)e.preventDefa
 addEventListener('wheel',e=>{if(!playing)return;e.preventDefault();uZoom=clamp(uZoom*Math.exp(e.deltaY*0.0012),.45,1.7);resetting=false;lastTouch=performance.now();},{passive:false});   // 체험 중 휠 = 확대
 cv.addEventListener('contextmenu',e=>{if(playing)e.preventDefault();});
 ['gesturestart','gesturechange'].forEach(n=>document.addEventListener(n,e=>e.preventDefault(),{passive:false}));   // 체험 중에만 화면을 붙잡음, 아니면 늘 스크롤
+/* 체험 방법 안내(2026-12-04 소유자: 시작 전에 반투명 아이콘으로 어떻게 하는지 보여 주기) */
+const HAND='<svg viewBox="0 0 24 24" class="hd"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>';
+const ICON={tap:'<i class="rp"></i>'+HAND,rub:'<i class="tr"></i>'+HAND,swipe:'<i class="ar">‹ ›</i>'+HAND,
+  hold:'<svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>'+HAND,look:'<i class="ar rot">⟲</i>'+HAND,
+  pinch:'<i class="d d1"></i><i class="d d2"></i>',tilt:'<i class="ph"></i>',wheel:'<i class="ms"><b></b></i>',rdrag:'<i class="ar">✥</i>'+HAND};
+const COACH={0:['tap:엔진 누르기','rub:나무 문지르기'],1:['rub:문질러 이끼 번지기'],2:['swipe:옆으로 밀어 돌리기'],3:['hold:꾹 누르고 있기']};
+const NAV=IS_MOBILE?['look:끌어서 둘러보기','pinch:두 손가락 확대·이동','tilt:살짝 기울이기']:['look:끌어서 둘러보기','wheel:휠로 확대','rdrag:오른쪽 끌기로 이동'];
+const coachItem=(x,lab=true)=>{const [k,l]=x.split(':');return `<div class="ci ci-${k}"><div class="cv">${ICON[k]}</div>${lab?`<span>${tr(l)}</span>`:''}</div>`;};
+const coachEl=$('coach');let coachT=0;const coachSeen=new Set();
+function showCoach(k){if(!COACH[k])return;
+  coachEl.innerHTML=`<div class="ttl">${tr('이렇게 체험해요')}</div><div class="cr main">${COACH[k].map(x=>coachItem(x)).join('')}</div>`+
+    `<div class="ttl sm">${tr('둘러보기')}</div><div class="cr nav">${NAV.map(x=>coachItem(x)).join('')}</div><div class="go">${tr(IS_MOBILE?'화면을 누르면 시작해요':'클릭하면 시작해요')}</div>`;
+  coachEl.classList.add('on');clearTimeout(coachT);coachT=setTimeout(hideCoach,coachSeen.has(k)?3500:7000);coachSeen.add(k);}
+function hideCoach(){coachEl.classList.remove('on');clearTimeout(coachT);}
+addEventListener('pointerdown',e=>{if(coachEl.classList.contains('on')&&!e.target.closest('#pb-help'))hideCoach();},true);
+addEventListener('wheel',()=>{if(coachEl.classList.contains('on'))hideCoach();},{passive:true});
+// 장 카드에도 작은 아이콘(시작 전에 무엇을 하는지)
+document.querySelectorAll('.play-btn').forEach(b=>{const k=+b.dataset.k,h=b.parentElement.querySelector('.hint');if(!COACH[k]||!h)return;
+  const d=document.createElement('div');d.className='cicons';d.setAttribute('aria-hidden','true');d.innerHTML=COACH[k].map(x=>coachItem(x,false)).join('');h.before(d);});
 const HINT=['엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.','나무를 문지르면 그 자리부터 이끼가 번져요.','조각을 옆으로 밀어 돌려 보세요.','존재를 꾹 누르고 있으면 깨어나요.'];
 const isDone=k=>[bloomed,mossPct>.85,spinAmt>.6,woke][k];
 function sectionMid(k){const [top,h]=secTop[k]||[0,innerHeight];return Math.max(0,top+h*.5-innerHeight*.5);}
 function enterPlay(k){if(k>3||playing)return;endPointer();measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
   playing=true;resetView();document.body.classList.add('playing');document.documentElement.classList.add('lock');
   $('pb-hint').textContent=tr(HINT[k]);$('pb-next').textContent=tr(k<3?'다음 장으로 ↓':'맺음으로 ↓');
+  showCoach(k);
   $('pb-gest').textContent=tr(IS_MOBILE?'빈 곳을 끌면 둘러보기 · 두 손가락으로 확대·이동':'빈 곳 끌기 둘러보기 · 휠 확대 · 오른쪽 끌기 이동');}
-function exitPlay(back){if(!playing)return;const k=ch;endAll();resetView();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
+function exitPlay(back){if(!playing)return;hideCoach();const k=ch;endAll();resetView();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
   if(back){measure();scrollTo(0,sectionMid(k));}}   // 잠긴 동안 화면이 밀렸어도 보던 장 그대로
 document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>enterPlay(+b.dataset.k)));
 $('pb-close').addEventListener('click',()=>exitPlay(true));
 $('pb-front').addEventListener('click',resetView);
+$('pb-help').setAttribute('aria-label',tr('체험 방법'));$('pb-help').addEventListener('click',e=>{e.stopPropagation();if(coachEl.classList.contains('on'))hideCoach();else showCoach(ch);});
 $('pb-next').addEventListener('click',()=>{const k=ch+1;exitPlay();measure();const [top,h]=secTop[k]||[0,0];scrollTo({top:Math.max(0,top+h*.3-innerHeight*.5),behavior:'smooth'});});
 addEventListener('keydown',e=>{if(e.key==='Escape')exitPlay(true);});
 let mode=null,downAt=null,rubAcc=0,lastKnock=0,lastCreak=0,prevX=0,prevY=0,pid=null;

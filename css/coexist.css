@@ -84,3 +84,54 @@ body.playing #meters{bottom:150px}
 .pb-row button{padding:11px 14px}
 #pb-front{padding:11px 12px}
 .pb-row{flex-wrap:wrap}
+/* 체험 방법 안내 — 반투명 아이콘 (2026-12-04) */
+#coach{position:fixed;inset:0;z-index:3;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:0 16px 120px;opacity:0;transition:opacity .45s;background:radial-gradient(closest-side,rgba(0,0,0,.5),rgba(0,0,0,0))}
+#coach.on{opacity:1}
+#coach .ttl{font-size:11px;letter-spacing:.3em;opacity:.65;color:#fff}
+#coach .ttl.sm{margin-top:10px;font-size:10px;opacity:.5}
+#coach .cr{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+#coach .ci{display:flex;flex-direction:column;align-items:center;gap:8px;width:92px;text-align:center;font-size:12.5px;line-height:1.35;color:#fff;text-shadow:0 1px 4px #000}
+#coach .cr.main .cv{width:84px;height:84px}
+#coach .cr.nav .ci{opacity:.72;font-size:11px;width:84px}
+#coach .cr.nav .cv{width:56px;height:56px}
+#coach .go{margin-top:12px;font-size:12px;opacity:.6;color:#fff;animation:cBlink 1.8s ease-in-out infinite}
+.cv{position:relative;width:64px;height:64px;border-radius:50%;border:1.5px solid rgba(255,255,255,.42);background:rgba(255,255,255,.07);display:grid;place-items:center;box-sizing:border-box}
+.cv>*{grid-area:1/1}
+.cv .hd{width:56%;height:56%;fill:rgba(255,255,255,.88);filter:drop-shadow(0 2px 4px rgba(0,0,0,.6))}
+.cv .rp{width:18px;height:18px;border-radius:50%;border:2px solid rgba(255,255,255,.9);margin-top:-22%;animation:cRip 1.4s ease-out infinite}
+.ci-tap .hd{animation:cTap 1.4s ease-in-out infinite}
+.ci-rub .hd{animation:cRub .9s ease-in-out infinite alternate}
+.cv .tr{width:52%;height:3px;border-radius:2px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);margin-top:-30%}
+.ci-swipe .hd{animation:cSwipe 1.7s ease-in-out infinite}
+.cv .ar{font-style:normal;color:rgba(255,255,255,.6);font-size:13px;letter-spacing:.4em;margin-top:-58%}
+.cv .ar.rot{letter-spacing:0;font-size:15px;animation:cSpin 2.4s linear infinite}
+.ci-look .hd{animation:cLook 2.4s ease-in-out infinite}
+.ci-rdrag .hd{animation:cDiag 1.6s ease-in-out infinite alternate}
+.cv .ring{width:92%;height:92%;transform:rotate(-90deg)}
+.cv .ring circle{fill:none;stroke:rgba(255,255,255,.85);stroke-width:5;stroke-dasharray:290;stroke-dashoffset:290;animation:cHold 2s linear infinite}
+.ci-hold .hd{transform:scale(.9)}
+.cv .d{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 0 0 4px rgba(255,255,255,.18)}
+.cv .d1{animation:cP1 1.6s ease-in-out infinite alternate}.cv .d2{animation:cP2 1.6s ease-in-out infinite alternate}
+.cv .ph{width:34%;height:58%;border:2px solid rgba(255,255,255,.85);border-radius:5px;animation:cTilt 2.2s ease-in-out infinite alternate}
+.cv .ms{width:30%;height:50%;border:2px solid rgba(255,255,255,.85);border-radius:9px;display:flex;justify-content:center}
+.cv .ms b{width:3px;height:7px;margin-top:4px;border-radius:2px;background:#fff;animation:cWheel 1.2s ease-in-out infinite}
+@keyframes cTap{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(3px) scale(.88)}}
+@keyframes cRip{0%,35%{transform:scale(.3);opacity:0}45%{opacity:.9}100%{transform:scale(2.3);opacity:0}}
+@keyframes cRub{from{transform:translateX(-11px)}to{transform:translateX(11px)}}
+@keyframes cSwipe{0%{transform:translateX(-16px);opacity:0}15%{opacity:1}70%{transform:translateX(16px);opacity:1}100%{transform:translateX(16px);opacity:0}}
+@keyframes cHold{0%,15%{stroke-dashoffset:290}85%,100%{stroke-dashoffset:0}}
+@keyframes cLook{0%,100%{transform:translate(-12px,4px)}50%{transform:translate(12px,-3px)}}
+@keyframes cDiag{from{transform:translate(-8px,-6px)}to{transform:translate(8px,6px)}}
+@keyframes cSpin{to{transform:rotate(-360deg)}}
+@keyframes cP1{from{transform:translate(-3px,3px)}to{transform:translate(-15px,15px)}}
+@keyframes cP2{from{transform:translate(3px,-3px)}to{transform:translate(15px,-15px)}}
+@keyframes cTilt{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+@keyframes cWheel{0%{transform:translateY(0);opacity:1}100%{transform:translateY(9px);opacity:0}}
+@keyframes cBlink{0%,100%{opacity:.35}50%{opacity:.75}}
+/* 장 카드 위 작은 아이콘 */
+.card .cicons{display:flex;gap:10px;justify-content:center;margin-top:12px}
+.card .cicons .cv{width:46px;height:46px;opacity:.8}
+.card .cicons .ci{display:block}
+/* 다시 보기 ? */
+#pb-help{position:absolute;right:14px;top:-46px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:15px;font-weight:700;padding:0}
+@media (prefers-reduced-motion: reduce){#coach *,.cicons *{animation:none!important}}

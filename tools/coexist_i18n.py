@@ -62,6 +62,22 @@ T = {
 "깨어나는 중…":["Waking…","正在醒来…","目覚めている途中…"],
 "기계는 나무에 힘을 보내고, 나무는 기계를 품어요.<br>누구도 한쪽만 빼앗지 않는 세계예요.":["The machine sends strength to the tree, and the tree embraces the machine.<br>A world where neither side only takes.","机械把力量送给树，树拥抱着机械。<br>这是一个谁也不只从一方索取的世界。","機械は木に力を送り、木は機械を抱きます。<br>どちらか一方だけが奪うことのない世界です。"],
 "가지를 다리 삼아 선 존재가 기계의 빛으로 눈을 떴어요.":["The being standing on branch legs has opened its eyes with the machine's light.","以树枝为腿的存在，借着机械的光睁开了眼睛。","枝を脚にして立つ存在が、機械の光で目を開きました。"],
+"엔진 누르기":["Tap the engine","点击引擎","エンジンを押す"],
+"나무 문지르기":["Rub the tree","擦一擦树","木をこする"],
+"문질러 이끼 번지기":["Rub to spread moss","擦一擦，让苔藓蔓延","こすって苔を広げる"],
+"옆으로 밀어 돌리기":["Push sideways to spin","往旁边推，让它转","横に押して回す"],
+"꾹 누르고 있기":["Press and hold","长按不放","長押しする"],
+"끌어서 둘러보기":["Drag to look around","拖动环顾四周","ドラッグで見回す"],
+"두 손가락 확대·이동":["Two fingers: zoom · move","双指缩放 · 移动","2本指で拡大・移動"],
+"살짝 기울이기":["Tilt gently","轻轻倾斜","少し傾ける"],
+"휠로 확대":["Wheel to zoom","滚轮缩放","ホイールで拡大"],
+"오른쪽 끌기로 이동":["Right-drag to move","右键拖动移动","右ドラッグで移動"],
+"이렇게 체험해요":["HOW TO PLAY","体验方法","体験のしかた"],
+"둘러보기":["LOOK AROUND","环顾","見回す"],
+"화면을 누르면 시작해요":["Touch the screen to begin","点击屏幕开始","画面に触れると始まります"],
+"클릭하면 시작해요":["Click to begin","点击开始","クリックで始まります"],
+"체험 방법":["How to play","体验方法","体験のしかた"],
+
 }
 D={'en':{},'zh':{},'ja':{}}
 for k,(en,zh,ja) in T.items():
