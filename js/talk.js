@@ -5,7 +5,7 @@
 // · 하트·공유(글 주소 artist.html?id=…#post-번호)·신고(3명이면 자동 숨김)·내 글/댓글 지우기, 작가는 자기 페이지 댓글도 지울 수 있음.
 // 로그인: 웹은 같은 출처의 Supabase 로그인을 그대로 씀. 앱 안(전시 틀)은 앱이 로그인 토큰만 건네줌
 //         ('artmos:need-token' → 'artmos:token') — 새로 고침 토큰은 넘기지 않아 앱 로그인이 꼬이지 않음.
-import { CONFIG } from './config.js?v=38';
+import { CONFIG } from './config.js?v=39';
 
 const A = CONFIG.auth || {};
 const IN_FRAME = window !== window.top;
@@ -47,13 +47,18 @@ const W = {
   del: ['지우기', 'Delete', '删除', '削除'], report: ['신고', 'Report', '举报', '通報'],
   empty: ['{a} 작가의 첫 글을 기다리고 있어요.', 'Waiting for {a}’s first post.', '正在等待 {a} 的第一条帖子。', '{a} さんの最初の投稿を待っています。'],
   emptyArtist: ['첫 글을 올려 보세요. 작업실 사진, 지금 하는 생각, 전시 이야기 무엇이든.', 'Share your first post — a studio photo, a thought, a note on the exhibition.', '发第一条吧——工作室照片、此刻的想法、展览的故事都可以。', '最初の投稿をどうぞ。アトリエの写真、いま考えていること、展示の話など何でも。'],
-  rules: ['서로를 존중해 주세요. 신고가 3번 들어온 글·댓글은 자동으로 가려져요. 보이는 이름은 항해명뿐이에요.', 'Please be kind. Posts and comments reported by 3 people are hidden automatically. Only traveller names are shown.', '请互相尊重。被 3 人举报的帖子或评论会自动隐藏。只显示航行名。', 'お互いを尊重してください。3人から通報された投稿・コメントは自動で非表示になります。表示されるのは航海名だけです。'],
+  rules: ['서로를 존중해 주세요. 욕설·혐오·괴롭힘·음란물·광고 등 부적절한 글은 금지되며 이용이 제한될 수 있어요. 신고는 운영자가 24시간 안에 확인하고, 3명이 신고한 글·댓글은 바로 가려져요. 불편한 사람은 차단할 수 있어요. 신고 메일 winwtr@valixlab.com', 'Please be kind. Abusive, hateful, harassing, sexual or spam content is not allowed and may lead to removal of your account. Our team reviews reports within 24 hours, and anything reported by 3 people is hidden right away. You can block anyone. Report by email: winwtr@valixlab.com', '请互相尊重。禁止辱骂、仇恨、骚扰、色情、广告等不当内容，违者可能被限制使用。举报会在 24 小时内由运营方处理，被 3 人举报的内容会立即隐藏。你也可以屏蔽他人。举报邮箱 winwtr@valixlab.com', 'お互いを尊重してください。暴言・差別・嫌がらせ・わいせつ・広告など不適切な投稿は禁止で、利用を制限することがあります。通報は運営が24時間以内に確認し、3人から通報された投稿・コメントはすぐに非表示になります。ブロックもできます。通報メール winwtr@valixlab.com'],
   soonT: ['아티스트 피드는 곧 열려요', 'The artist feed opens soon', '艺术家动态即将开放', 'アーティストフィードはまもなくオープン'],
   soonP: ['{a} 작가가 직접 글을 올리고, 누구나 댓글로 이야기하는 공간을 준비하고 있어요.', 'A place where {a} posts and everyone can talk in the comments is on its way.', '{a} 亲自发帖、所有人都能在评论中交流的空间正在准备中。', '{a} さんが投稿し、誰でもコメントで話せる場所を準備しています。'],
   posted: ['게시했어요', 'Posted', '已发布', '投稿しました'], sent: ['댓글을 남겼어요', 'Comment added', '已评论', 'コメントしました'],
   heartLogin: ['로그인하면 하트를 보낼 수 있어요', 'Log in to send hearts', '登录后即可送出爱心', 'ログインするとハートを送れます'],
   delQ: ['지울까요? 되돌릴 수 없어요.', 'Delete this? This can’t be undone.', '确定删除吗？无法恢复。', '削除しますか？元に戻せません。'], deleted: ['지웠어요', 'Deleted', '已删除', '削除しました'],
   reportQ: ['신고할까요? 운영자가 확인해요.', 'Report this? Our team will review it.', '要举报吗？运营方会进行确认。', '通報しますか？運営が確認します。'], reported: ['신고했어요. 고마워요.', 'Reported. Thank you.', '已举报，谢谢。', '通報しました。ありがとうございます。'],
+  block: ['차단', 'Block', '屏蔽', 'ブロック'],
+  blockQ: ['이 사람을 차단할까요? 이 사람의 글과 댓글이 더는 보이지 않고, 운영자에게도 알려져요.', 'Block this person? You won’t see their posts or comments anymore, and our team will be notified.', '要屏蔽此人吗？你将不再看到其帖子和评论，运营方也会收到通知。', 'この人をブロックしますか？投稿やコメントが表示されなくなり、運営にも通知されます。'],
+  blocked: ['차단했어요', 'Blocked', '已屏蔽', 'ブロックしました'],
+  blockedN: ['차단한 사람 {n}명', 'Blocked: {n}', '已屏蔽 {n} 人', 'ブロック中 {n}人'], unblockAll: ['모두 풀기', 'Unblock all', '全部解除', 'すべて解除'],
+  unblocked: ['차단을 모두 풀었어요', 'Unblocked everyone', '已全部解除屏蔽', 'ブロックをすべて解除しました'],
   close: ['닫기', 'Close', '关闭', '閉じる'],
 };
 const LI = { ko: 0, en: 1, zh: 2, ja: 3 };
@@ -61,6 +66,11 @@ const w = (k, o) => { const r = W[k]; let v = (r && (r[LI[LANG]] || r[0])) || k;
 const ERR = { ARTMOS_NEED_PROFILE: 'needProfile', ARTMOS_TOO_FAST: 'tooFast', ARTMOS_ARTIST_ONLY: 'artistOnly', ARTMOS_NO_POST: 'noPost' };
 const errText = (e) => { const m = String((e && (e.message || e.details)) || ''); const k = Object.keys(ERR).find((x) => m.includes(x)); if (!k && /row-level security/i.test(m)) return w('artistOnly'); return w(k ? ERR[k] : 'fail'); };
 const missing = (e) => e && (e.code === '42P01' || e.code === '42703' || e.code === 'PGRST205' || e.code === 'PGRST202' || e.code === 'PGRST204' || /does not exist|schema cache/i.test(e.message || ''));
+
+// 차단한 사람(user_id) — 기기에 저장 + 서버 talk_blocks(있으면, 기기를 바꿔도 이어짐)
+const BKEY = 'artmos-talk-blocked';
+function loadBlocked() { try { return new Set(JSON.parse(localStorage.getItem(BKEY)) || []); } catch (e) { return new Set(); } }
+function saveBlocked(set) { try { localStorage.setItem(BKEY, JSON.stringify([...set])); } catch (e) {} }
 
 function askToken() {
   return new Promise((res) => {
@@ -112,7 +122,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   if (lang) LANG = lang;
   const box = document.getElementById('tk-body'); if (!box) return;
   const root = box.closest('.ar-talk');
-  const S = { sb: null, uid: null, isArtist: false, asAdmin: false, posts: [], more: false, hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null };
+  const S = { sb: null, uid: null, isArtist: false, asAdmin: false, posts: [], more: false, hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null, blocked: loadBlocked() };
   const aName = name || artist.name;
   const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); u.searchParams.set('id', artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
   const loginBtn = () => `<div class="tk-login"><p>${w('loginP')}</p><button data-tk-login>${w('login')}</button></div>`;
@@ -149,12 +159,13 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
         <p class="tk-who"><b>${esc(c.nick || '')}</b>${c.by_admin ? '<em>ARTMOS</em>' : c.is_artist ? `<em>${w('artistBadge')}</em>` : ''}<small>${ago(c.created_at)}</small></p>
         <p class="tk-txt">${rich(c.body)}</p>
         <p class="tk-cact">${S.uid && !child ? `<button data-tk-reply="${pid}:${c.id}:${esc(c.nick || '')}">${w('reply')}</button>` : ''}
-          ${mine || S.isArtist ? `<button data-tk-del="comment:${c.id}:${pid}">${w('del')}</button>` : S.uid ? `<button data-tk-report="comment:${c.id}">${w('report')}</button>` : ''}</p>
+          ${mine || S.isArtist ? `<button data-tk-del="comment:${c.id}:${pid}">${w('del')}</button>` : S.uid ? `<button data-tk-report="comment:${c.id}">${w('report')}</button>` : ''}
+          ${S.uid && !mine && !c.by_admin ? `<button data-tk-block="comment:${c.id}:${c.user_id}">${w('block')}</button>` : ''}</p>
       </div></div>`;
   }
 
   function thread(p) {
-    const list = S.cm[p.id];
+    const list = S.cm[p.id] && S.cm[p.id].filter((c) => !S.blocked.has(c.user_id));
     if (!list) return `<div class="tk-thread"><p class="tk-wait">${w('loading')}</p></div>`;
     const tops = list.filter((c) => !c.parent_id);
     const kids = (id) => list.filter((c) => c.parent_id === id);
@@ -181,6 +192,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
           <button class="tk-heart${hearted ? ' on' : ''}" data-tk-heart="${p.id}" aria-pressed="${hearted}">${hearted ? '♥' : '♡'} <span>${p.hearts || 0}</span></button>
           <button data-tk-share="${p.id}" aria-label="${w('share')}">↗</button>
           ${mine ? `<button class="tk-sm" data-tk-del="post:${p.id}">${w('del')}</button>` : S.uid ? `<button class="tk-sm" data-tk-report="post:${p.id}">${w('report')}</button>` : '<span></span>'}
+          ${S.uid && !mine && !p.by_admin ? `<button class="tk-sm" data-tk-block="post:${p.id}:${p.user_id}">${w('block')}</button>` : ''}
         </div>
         ${open ? thread(p) : ''}
       </div></article>`;
@@ -191,14 +203,16 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   function restore({ m, f }) { Object.entries(m).forEach(([id, v]) => { const t = document.getElementById(id); if (t) t.value = v; }); if (f) { const t = document.getElementById(f); if (t && t.tagName === 'TEXTAREA') { t.focus(); t.selectionStart = t.selectionEnd = t.value.length; } } count(); }
   function count() { const t = document.getElementById('tk-post'), c = document.getElementById('tk-cnt'); if (t && c) c.textContent = t.value.length > 1700 ? `${t.value.length}/2000` : ''; }
 
+  const seen = (p) => !S.blocked.has(p.user_id);
   function draw() {
     try { onData({ off: S.off, posts: S.posts, isArtist: S.isArtist }); } catch (e) {}
     if (S.off) { box.innerHTML = `<div class="tk-soon"><b>${w('soonT')}</b><p>${esc(w('soonP', { a: aName }))}</p></div>`; return; }
     const keep = snapshot();
     box.innerHTML = `${composer()}${!S.uid ? loginBtn() : ''}
-      <div class="tk-feed">${S.posts.length ? S.posts.map(postItem).join('') : `<p class="tk-empty big">${S.isArtist ? w('emptyArtist') : esc(w('empty', { a: aName }))}</p>`}</div>
+      <div class="tk-feed">${S.posts.some(seen) ? S.posts.filter(seen).map(postItem).join('') : `<p class="tk-empty big">${S.isArtist ? w('emptyArtist') : esc(w('empty', { a: aName }))}</p>`}</div>
       ${S.more ? `<button class="tk-more" data-tk-more>${w('more')}</button>` : ''}
-      <p class="tk-note">${w('rules')}</p>`;
+      <p class="tk-note">${w('rules')}</p>
+      ${S.blocked.size ? `<p class="tk-note">${w('blockedN', { n: S.blocked.size })} · <button class="tk-sm" data-tk-unblock>${w('unblockAll')}</button></p>` : ''}`;
     restore(keep);
   }
 
@@ -235,6 +249,8 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
       const c = client || await makeClient(); S.sb = c.sb; S.uid = c.uid;
       if (S.sb && S.uid) {
         const ia = await S.sb.rpc('is_artist', { p_artist: artist.id }); S.isArtist = ia.data === true;
+        const bl = await S.sb.from('talk_blocks').select('blocked_id').limit(1000);
+        if (!bl.error) { (bl.data || []).forEach((r) => S.blocked.add(r.blocked_id)); saveBlocked(S.blocked); }
         // 운영자가 이 작가로 연결돼 있지 않으면 ARTMOS 이름으로 올라감
         if (S.isArtist) { const m = await S.sb.from('artist_members').select('artist_id').eq('artist_id', artist.id).eq('user_id', S.uid).limit(1); S.asAdmin = !((m.data || []).length); }
       }
@@ -348,6 +364,17 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
       } else {
         await write((sb) => sb.from('talk_comments').delete().eq('id', Number(id)), w('deleted'), async () => { await load(); if (pid) await loadCm(Number(pid)); });
       }
+      return;
+    }
+    if ((b = e.target.closest('[data-tk-block]'))) {
+      const [k, id, uid] = b.dataset.tkBlock.split(':'); if (!uid || !confirm(w('blockQ'))) return;
+      S.blocked.add(uid); saveBlocked(S.blocked); draw(); toast(w('blocked'));
+      try { const sb = await fresh(); await sb.from('talk_blocks').insert({ blocked_id: uid }); await sb.from('talk_reports').insert({ kind: k, target_id: Number(id), reason: 'blocked' }); } catch (er) {} // 서버에도 남기고 운영자에게 알림(신고 목록)
+      return;
+    }
+    if (e.target.closest('[data-tk-unblock]')) {
+      const ids = [...S.blocked]; S.blocked.clear(); saveBlocked(S.blocked); draw(); toast(w('unblocked'));
+      try { const sb = await fresh(); if (ids.length) await sb.from('talk_blocks').delete().in('blocked_id', ids); } catch (er) {}
       return;
     }
     if ((b = e.target.closest('[data-tk-report]'))) {

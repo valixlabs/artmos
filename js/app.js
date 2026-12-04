@@ -1,7 +1,7 @@
 // ARTMOS 앱 화면 — 시작 화면 → 소개 → 로그인 → 닉네임 → 탭(홈·플레이·컬렉트·마이)
 // 전시 내용은 기존 ARTMOS 페이지(cell.html, bitssal.html)를 같은 주소에서 그대로 불러옵니다.
 // 데이터는 기존 data.js(구글 시트 → 백업 JSON)를 그대로 씁니다. 개인 기록은 기기 안(localStorage)에만 저장합니다.
-import { loadData, loadLocalData, esc, isClosed } from './data.js?v=37';
+import { loadData, loadLocalData, esc, isClosed } from './data.js?v=38';
 import { lang, LANGS } from './i18n.js?v=7';
 import { hasRing } from './planets.js?v=4';
 import { planetSrc, planetKey, onPlanet, planetBitmap, warm } from './planet-store.js?v=2';
@@ -14,9 +14,9 @@ import { createMotionPreference } from './app-preferences.js?v=2';
 import { createAppDiscover } from './app-discover.js?v=4';
 import { createExhibitShare } from './app-share.js?v=2';
 import { APP_COPY } from './app-copy.js?v=2';
-import * as MB from './membership.js?v=18';
-import * as SHOP from './app-shop.js?v=22';
-import * as AU from './auth.js?v=17';
+import * as MB from './membership.js?v=19';
+import * as SHOP from './app-shop.js?v=23';
+import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=2';
 import { web, IN_SHELL } from './web-base.js?v=1';
 const motionQuery = createMotionPreference();
@@ -1284,7 +1284,7 @@ function firstValidData(promises) {
   if (qs.has('login') && !user) showOB('login'); // 다른 페이지에서 '로그인하러 가기'로 온 경우
   else if (user && qs.get('next') && !(await AU.needsConsent()) && returnAfterLogin()) return; // 이미 로그인돼 있으면 바로 돌아감
   else if (user && await AU.needsConsent()) showOB('agree'); // 동의 없이 들어온 소셜 계정(마이 탭에서 로그인한 경우 포함)
-  // 로그인 안 했으면 늘 로그인 화면부터(2026-11-17 소유자). '로그인 없이 둘러보기'는 이 화면을 연 동안만 — 나갔다 오면 다시 로그인 화면
+  // 로그인 안 했으면 늘 로그인 화면부터(2026-11-17 소유자). '로그인 없이 둘러보기'는 정식 기능 — 지우지 말 것(App Store 5.1.1: 계정이 필요 없는 전시 관람은 로그인 없이 되어야 함, 2026-12-04 소유자). 둘러보기는 이 화면을 연 동안만, 나갔다 오면 다시 로그인 화면(둘러보기 버튼은 늘 있음)
   else if (!user && AU.AUTH_ON) showOB('login');
   else if (!store.get('valix-onboarded', false)) { if (user) afterLogin(); else showOB('login'); } else go('home');
   AU.onAuth(() => { if (tab === 'my' && !view.hidden) go('my', true); });

@@ -2,7 +2,7 @@
 // config.auth.supabaseUrl · supabaseAnonKey 를 채우면 실제로 동작. 비어 있으면 '곧 열려요' 안내 후 둘러보기.
 // ?authtest=1 → 이 기기에서만 로그인·가입을 흉내 냄(실제 계정 아님). 설정·순서: docs/auth/README.md
 // 비밀번호는 이 코드에서 저장하지 않음(Supabase가 암호화해 보관). 개인정보 동의 기록은 서버 profiles 표에.
-import { CONFIG } from './config.js?v=38';
+import { CONFIG } from './config.js?v=39';
 import { lang } from './i18n.js?v=7';
 import { web, IN_SHELL } from './web-base.js?v=1';
 
@@ -12,6 +12,11 @@ if (AUTH_TEST) { try { sessionStorage.setItem('artmos-authtest', '1'); } catch (
 export const AUTH_ON = AUTH_TEST || !!(A.supabaseUrl && A.supabaseAnonKey);
 export const PROVIDERS = ['kakao', 'apple', 'google']; // 소셜 로그인(2026-11-25 소유자: 앱스토어 출시로 Apple 다시 넣음 — 애플 심사 4.8. 네이버는 뺌)
 const SOCIAL_ON = AUTH_TEST ? PROVIDERS : (A.providers || []).filter((p) => PROVIDERS.includes(p)); // Supabase에서 켠 것만 실제로 동작
+// 아이폰 앱(껍데기)에는 'Apple로 로그인' 네이티브 플러그인(ArtmosAppleSignIn, 앱 빌드 2026-12-04~)이 들어 있음 → providers에 없어도 늘 켬(App Store 4.8)
+const appleNative = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios' && ((C.isPluginAvailable && C.isPluginAvailable('ArtmosAppleSignIn')) || (C.Plugins && C.Plugins.ArtmosAppleSignIn))); };
+const applePlugin = () => { const C = window.Capacitor; return (C.Plugins && C.Plugins.ArtmosAppleSignIn) || C.registerPlugin('ArtmosAppleSignIn'); };
+if (!AUTH_TEST && appleNative() && !SOCIAL_ON.includes('apple')) SOCIAL_ON.push('apple');
+async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 
 const W = {
   ko: { agreeT: '시작하기 전에\n약관에 동의해 주세요', agreeSub: '처음 가입할 때 한 번만 받아요.', agreeGo: '동의하고 계속하기', agreeOut: '다른 방법으로 로그인', head: '세상의 예술을\n가까이 만나는 공간', sub: '로그인하고 나만의 전시 기록을 남겨 보세요', kakao: '카카오로 시작하기', apple: 'Apple로 계속하기', google: 'Google로 계속하기', or: '또는', email: '이메일로 가입하기', haveAcc: '이미 계정이 있어요', login: '로그인', browse: '로그인 없이 둘러보기', soonSocial: '이 로그인은 곧 열려요. 지금은 이메일로 가입할 수 있어요.', soon: '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.',
@@ -62,6 +67,15 @@ const back = () => A.redirectTo || (IN_SHELL ? web('app.html') : location.origin
 const supaProvider = {
   async user() { const c = await supa(); const { data } = await c.auth.getUser(); const u = data && data.user; return u ? { id: u.id, email: u.email, provider: (u.app_metadata && u.app_metadata.provider) || 'email' } : null; },
   async oauth(p) {
+    if (p === 'apple' && appleNative()) { // 아이폰: 시스템 'Apple로 로그인' 창 → 받은 토큰으로 Supabase 로그인
+      const raw = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('');
+      let r; try { r = await applePlugin().signIn({ nonce: await sha256hex(raw) }); }
+      catch (e) { if (/CANCEL|취소/i.test(String((e && (e.code || e.message)) || ''))) return null; throw e; }
+      const c = await supa();
+      const { data, error } = await c.auth.signInWithIdToken({ provider: 'apple', token: r.identityToken, nonce: raw });
+      if (error) throw error;
+      const u = data && data.user; return u ? { id: u.id, email: u.email, provider: 'apple' } : null;
+    }
     const c = await supa(); const native = window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform();
     // 앱(WebView) 안에서는 구글이 로그인을 막으므로 시스템 브라우저로 열고 앱 스킴으로 돌아옴
     const { data, error } = await c.auth.signInWithOAuth({ provider: p, options: { redirectTo: native && A.appRedirect ? A.appRedirect : back(), skipBrowserRedirect: !!native, scopes: p === 'kakao' ? 'profile_nickname account_email' : undefined } });
@@ -240,7 +254,7 @@ export async function handleClick(e, { show, done, browse, toast }) {
   }
   const b = e.target.closest('[data-au]'); if (!b) return false;
   const k = b.dataset.au;
-  if (k === 'browse') { browse(); return true; }
+  if (k === 'browse') { browse(); return true; } // 로그인 없이 둘러보기 — 정식 기능(App Store 5.1.1), 출시 빌드에서도 빼지 말 것
   if (k === 'agree-out') { try { await P.signOut(); } catch (x) {} cached = null; emit(); show('login'); return true; }
   show(k); return true;
 }

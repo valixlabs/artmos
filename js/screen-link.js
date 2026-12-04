@@ -5,7 +5,7 @@
 // 통로 이름
 //   artmos-scr-<코드>        : 휴대폰 → '들어갈게요'(join), 화면 → 모두에게 알림(드묾)
 //   artmos-scr-<코드>-<pid>  : 휴대폰 한 대 ↔ 화면 (조이스틱 입력·결과는 여기만, 다른 휴대폰에게 가지 않음)
-import { CONFIG } from './config.js?v=38';
+import { CONFIG } from './config.js?v=39';
 
 const LOCAL = /[?&]local=1/.test(location.search) || !(CONFIG.auth && CONFIG.auth.supabaseUrl);
 let sbP = null;

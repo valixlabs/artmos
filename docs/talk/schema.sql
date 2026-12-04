@@ -114,6 +114,21 @@ alter table public.talk_reports enable row level security;
 drop policy if exists "file report" on public.talk_reports;
 create policy "file report" on public.talk_reports for insert to authenticated with check (user_id = auth.uid());
 
+-- 차단 (2026-12-04, App Store 1.2): 내가 차단한 사람 목록. 화면에서 그 사람의 글·댓글을 숨김. 차단하면 신고(reason 'blocked')도 함께 들어가 운영자에게 알려짐
+create table if not exists public.talk_blocks (
+  user_id    uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  blocked_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, blocked_id)
+);
+alter table public.talk_blocks enable row level security;
+drop policy if exists "see own blocks" on public.talk_blocks;
+create policy "see own blocks" on public.talk_blocks for select to authenticated using (user_id = auth.uid());
+drop policy if exists "add block" on public.talk_blocks;
+create policy "add block" on public.talk_blocks for insert to authenticated with check (user_id = auth.uid() and blocked_id <> auth.uid());
+drop policy if exists "remove block" on public.talk_blocks;
+create policy "remove block" on public.talk_blocks for delete to authenticated using (user_id = auth.uid());
+
 -- 글 쓰기 전: 작가만, 이름은 작가 이름, 5초에 한 번
 create or replace function public.talk_post_before() returns trigger
 language plpgsql security definer set search_path = public as $$
