@@ -11,6 +11,7 @@ import { sensor, IS_MOBILE, startMic, startCamera, keepAwake } from './sensors.j
 import { lang, langSwitcher } from './i18n.js?v=7';
 import { t, ARTIST } from './muchloved-i18n.js?v=5';
 import { snd } from './muchloved-sound.js?v=2';
+import { autoQuality } from './perf.js?v=2';
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -216,6 +217,8 @@ const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: t
 renderer.setPixelRatio(Math.min(devicePixelRatio, IS_MOBILE ? 1.75 : 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+// 휴대폰: 끊기는 기기에서만 해상도를 단계적으로 낮추고, 그래도 느리면 그림자를 끔(js/perf.js)
+const QQ = IS_MOBILE ? autoQuality(renderer, { max: 1.75, min: 1, onLow: () => { renderer.shadowMap.enabled = false; scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); }); } }) : null;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 camera.position.set(0, 0, 6);
@@ -599,6 +602,7 @@ function frame() {
   if (!show) return;
   interact();
   puffTick(); sparkTick();
+  if (QQ) QQ.tick(performance.now());
   renderer.render(scene, camera);
 }
 requestAnimationFrame(frame);

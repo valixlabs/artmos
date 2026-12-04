@@ -13,6 +13,7 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
 import { snd } from './sho-sound.js?v=2';
+import { autoQuality } from './perf.js?v=2';
 import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=1';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
@@ -67,7 +68,11 @@ const DOT=dotTex();
 
 /* ---------- 영상·사진 ---------- */
 const TL=new THREE.TextureLoader();const media={};const woke=new Set();
-function M(id){if(!media[id]){const m={id,ready:false};m.still=TL.load(`assets/sho/${id}.webp`);m.still.colorSpace=SRGB;media[id]=m;}return media[id];}
+// 2026-12-04 소유자(앱에서 늦게 뜨고 끊김): 사진 30장을 처음에 한꺼번에 받던 것 → 지금 장에 필요한 것부터 3장씩 차례로(LQ), 나머지는 첫 화면 뒤에
+const LQ=[];let LQn=0;
+function pump(){while(LQn<3&&LQ.length){const m=LQ.shift();if(m.req)continue;m.req=true;LQn++;const im=new Image();im.decoding='async';const done=()=>{LQn--;pump();};im.onload=()=>{(im.decode?im.decode().catch(()=>{}):Promise.resolve()).then(()=>{m.still.image=im;m.still.needsUpdate=true;done();});};im.onerror=done;im.src=`assets/sho/${m.id}.webp`;}}
+function need(id,front){const m=M(id);if(m.req)return;const i=LQ.indexOf(m);if(i>=0)LQ.splice(i,1);if(front)LQ.unshift(m);else LQ.push(m);pump();}
+function M(id){if(!media[id]){const m={id,ready:false};m.still=new THREE.Texture();m.still.colorSpace=SRGB;media[id]=m;}return media[id];}
 function texOf(id){const m=M(id);return m.ready&&m.vtex?m.vtex:m.still;}
 function want(id,on){const m=M(id);
   if(on){if(!m.video){const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;
@@ -159,6 +164,8 @@ let holdCell=false,beats=0,beatT=0,born=0,bornDone=false;
 const C1=C(1);const robot=new THREE.Group();robot.position.copy(C1);robot.position.y=.2;scene.add(robot);
 const CH1=['robot','dog','robot2','robot3','cello','cellotv'];
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
+// 휴대폰: 끊기는 기기에서만 해상도를 단계적으로 낮추고, 그래도 느리면 그림자를 끔(js/perf.js)
+const QQ=IS_MOBILE?autoQuality(renderer,{max:1.6,min:1,onLow:() => { renderer.shadowMap.enabled = false; scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); }); }}):null;
 // 그림으로 그린 나뭇결
 function woodTex(base,dark,light){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.fillStyle=base;g.fillRect(0,0,512,512);
   for(let i=0;i<260;i++){const y=Math.random()*560-24;const a=rnd(3,12),f=rnd(.004,.011),ph=rnd(0,6);
@@ -503,7 +510,7 @@ function readScroll(){const mid=scrollY+innerHeight*.5;let k=0;for(let i=0;i<sec
 function chapterIds(k){switch(k){case 0:return born>.3?KID_IDS.slice(0,0):[];case 1:return [...new Set(tvs.map(o=>CH1[o.ch]))];case 2:return ['tunnel','gaudi','spire','arch'];
   case 3:{const on=nodes.filter(n=>n.userData.lit>0||links.some(l=>l.a===n.userData.i||l.b===n.userData.i)).map(n=>n.userData.id);return on.slice(-6);}
   case 4:return paints.filter(p=>p.userData.alive>.15).map(p=>p.userData.id);case 5:return [OH_IDS[ohFront]];case 6:return night>.5?['moon']:['sun'];default:return [];}}
-function updateWant(){const w=new Set(chapterIds(ch));if(dive)w.add(dive.id);IDS.forEach(id=>want(id,w.has(id)));}
+function updateWant(){const w=new Set(chapterIds(ch));if(dive)w.add(dive.id);w.forEach(id=>need(id,true));IDS.forEach(id=>want(id,w.has(id)));}
 setInterval(()=>{if(started)updateWant();},500);
 
 /* ---------- 카메라 ---------- */
@@ -671,7 +678,7 @@ function frame(){
   {kalBoost=Math.max(0,kalBoost-dt*.3);kalSpin=Math.max(0,kalSpin-dt*.8);kalOverT-=dt;kalT+=dt*(1+kalSpin);
     kalShow+=(kalBoost-kalShow)*Math.min(1,dt*1.5);const base=dive?.5:KAL_BASE[ch]||.3;kalAmt+=(base-kalAmt)*Math.min(1,dt*1.2);
     kalMat.uniforms.uAmt.value=Math.min(.9,kalAmt+kalShow);kalMat.uniforms.uT.value=kalT;kalMat.uniforms.uSeg.value=KAL_SEG[ch]||8;kalMat.uniforms.uZoom.value=1.1;
-    const want=M(kalId()).still;if(want!==kalCur&&want.image&&want.image.naturalWidth&&kalMat.uniforms.uMix.value>=1){kalMat.uniforms.map2.value=kalCur;kalCur=want;kalMat.uniforms.map.value=want;kalMat.uniforms.uMix.value=0;}
+    need(kalId(),true);const want=M(kalId()).still;if(want!==kalCur&&want.image&&want.image.naturalWidth&&kalMat.uniforms.uMix.value>=1){kalMat.uniforms.map2.value=kalCur;kalCur=want;kalMat.uniforms.map.value=want;kalMat.uniforms.uMix.value=0;}
     kalMat.uniforms.uMix.value=Math.min(1,kalMat.uniforms.uMix.value+dt/1.6);kalMat.uniforms.uAsp.value=camera.aspect;}
   stepDust(dt);
   stepConfetti(dt);rubSpeed=Math.max(0,rubSpeed-dt*3);
@@ -683,7 +690,7 @@ function frame(){
   const [gp,gl]=camGoal(ch);const k=1-Math.exp(-dt*(dive?3.2:2.4));camPos.lerp(gp,k);camLook.lerp(gl,k);camera.position.copy(camPos);camera.lookAt(camLook);
   key.position.copy(camLook).add(V(3,8,6));key.target.position.copy(camLook);
   say(statusText());
-  renderer.render(scene,camera);requestAnimationFrame(frame);
+  if(IS_MOBILE)QQ.tick(performance.now());renderer.render(scene,camera);requestAnimationFrame(frame);
 }
 document.body.dataset.ch=0;frame();
 
@@ -695,3 +702,6 @@ addEventListener('message',e=>{const d=e.data||{};if(d.type==='artmos:safe'&&typ
 if(IN_FRAME&&/iPhone/.test(navigator.userAgent)){const Hh=screen.height;document.documentElement.style.setProperty('--sat',(Hh>=852?59:Hh>=812?47:20)+'px');}
 if(location.hash==='#debug')window.__sho={get ch(){return ch;},get woke(){return [...woke];},tvs,nodes,links,paints,link,setChannel,
   wakeAll:()=>IDS.forEach(id=>woke.add(id)),burst,startDive,endDive,DIVE,snd,setNight:v=>{nightT=v;},setFly:v=>{flyZ=v;},setRot:v=>{robotRot=v;},get synced(){return synced;}};
+// 첫 화면에 보이는 것부터, 나머지는 페이지가 다 뜬 뒤 차례로
+need('bloom',true);KID_IDS.forEach(id=>need(id));
+const _restLoad=()=>setTimeout(()=>IDS.forEach(id=>need(id)),1200);if(document.readyState==='complete')_restLoad();else addEventListener('load',_restLoad,{once:true});

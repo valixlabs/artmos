@@ -280,7 +280,21 @@ const startOf = (c) => { const m = String(c.period || '').match(/(\d{4})\.(\d{1,
 /* ---------- 전시 상세 ---------- */
 const needPay = (c) => MB.ENABLED && isOpen(c) && MB.isPaid(c) && !MB.canView(c); // 유료 전시인데 아직 결제 전
 const landBtn = (c) => needPay(c) ? `<button class="btn black" data-pay="${esc(c.id)}">${esc(MB.mt('payBtn'))}</button>` : `<button class="btn black" data-land="${esc(c.id)}" ${isOpen(c) ? '' : 'disabled'}>${t(isOpen(c) ? '착륙하기' : '준비 중')}</button>`;
+// 전시 소개를 열면 그 전시 페이지·스크립트·3D 엔진을 미리 받아 둠 → '착륙하기' 뒤 빨리 뜸(2026-12-04 소유자: 앱에서 늦게 뜸)
+const prefetched = new Set();
+function prefetchExhibit(c) {
+  if (!IN_SHELL || !c || prefetched.has(c.id) || (navigator.connection && navigator.connection.saveData)) return;
+  prefetched.add(c.id);
+  const base = new URL(web(href(c))); base.search = '';
+  fetch(base.href, { cache: 'force-cache' }).then((r) => r.text()).then((h) => {
+    const urls = new Set();
+    for (const m of h.matchAll(/(?:src|href)="((?:js|css)\/[^"]+)"/g)) urls.add(new URL(m[1], base).href);
+    if (/vendor\/three\.module\.js/.test(h)) urls.add(new URL('js/vendor/three.module.js', base).href);
+    urls.forEach((u) => fetch(u, { cache: 'force-cache' }).catch(() => {}));
+  }).catch(() => {});
+}
 function detailSheet(c) {
+  prefetchExhibit(c);
   if (!c) return;
   const p = playOf(c), liked = isLiked(c.id);
   const el = sheet.open(`
