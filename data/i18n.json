@@ -103,25 +103,25 @@
   },
   "c007": {
    "en": {
-    "title": "A Thread of Hope",
-    "subtitle": "Five small hopes, joined by a single red thread",
+    "title": "If You Choose To",
+    "subtitle": "Five scenes of a girl who takes hold of a red thread",
     "artist": "Kim Baneul",
     "period": "",
-    "summary": "A person curled up in the corner of a room lifts their head and sees a single red thread. As you scroll, the thread runs on without breaking, stitching together the small hopes of five strangers. Kim Baneul’s embroidery series “A Thread of Hope”."
+    "summary": "A girl curled up in the corner of a room lifts her head and sees a single red thread. Five scenes about hope and choice, from taking hold of the thread to reaching a refuge. At the end, the thread flows out of the frame and asks: would you take the thread? Kim Baneul’s embroidery series If You Choose To."
    },
    "zh": {
-    "title": "一线希望",
-    "subtitle": "一根红线串起五个人的小小希望",
+    "title": "If You Choose To",
+    "subtitle": "如果你决定这样做——抓住红线的女孩的五个场景",
     "artist": "Kim Baneul",
     "period": "",
-    "summary": "蜷缩在房间角落的人抬起头，看见一根红线。向下滑动，这根线不断延续，依次串起五个互不相识的人的小小希望。Kim Baneul 的刺绣系列《一线希望》。"
+    "summary": "蜷缩在房间角落的女孩抬起头，看见一根红线。从抓住线站起来，到抵达安身之处——关于希望与选择的五个场景。最后，流出画框的线问道：你会抓住这根线吗？Kim Baneul 的刺绣连作《If You Choose To》。"
    },
    "ja": {
-    "title": "一縷の望み",
-    "subtitle": "一本の赤い糸でつながる、五人の小さな希望",
+    "title": "If You Choose To",
+    "subtitle": "あなたがそう決めたなら——赤い糸をつかんだ少女の五つの場面",
     "artist": "Kim Baneul",
     "period": "",
-    "summary": "部屋の隅にうずくまった人が顔を上げ、一本の赤い糸を見つけます。スクロールすると糸は途切れずに続き、見知らぬ五人の小さな希望を順に縫いつないでいきます。Kim Baneul の刺繍連作『一縷の望み』。"
+    "summary": "部屋の隅にうずくまる少女が顔を上げ、一本の赤い糸を見つけます。糸をつかんで立ち上がり、安らげる場所へたどり着くまで——希望と選択をめぐる五つの場面。最後に、額の外へ流れ出した糸が問いかけます。あなたはこの糸をつかみますか？Kim Baneul の刺繍連作《If You Choose To》。"
    }
   },
   "c008": {
@@ -1189,18 +1189,18 @@
   },
   "c007:1": {
    "en": {
-    "title": "A Thread of Hope",
-    "body": "Even in the darkest corner, there is a single thread to hold on to.",
+    "title": "If You Choose To",
+    "body": "Would you take the thread?",
     "caption": ""
    },
    "zh": {
-    "title": "一线希望",
-    "body": "即使在最暗的角落，也有一根可以抓住的线。",
+    "title": "If You Choose To",
+    "body": "你会抓住这根线吗？",
     "caption": ""
    },
    "ja": {
-    "title": "一縷の望み",
-    "body": "いちばん暗い片隅にも、つかめる糸が一本ある。",
+    "title": "If You Choose To",
+    "body": "あなたはこの糸をつかみますか？",
     "caption": ""
    }
   }

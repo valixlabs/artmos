@@ -1660,16 +1660,211 @@
       "id": "kim-baneul",
       "name": "김바늘",
       "en": "KIM BANEUL",
-      "role": "작가",
-      "line": "붉은 실 한 가닥으로 사람과 사람을 잇는 작가.",
-      "story": [],
-      "bio": [],
+      "role": "Texture Artist · 섬유미술",
+      "line": "실과 바늘로 질감을 쌓아, 기억과 감정의 온도를 기록하는 작가.",
+      "story": [
+        "김바늘은 실과 바늘을 바탕으로 여러 질감과 텍스처를 쌓아 올리는 작가입니다. 사진과 실, 섬유를 화면 위에 겹치고 이어 붙이며, 한 올의 실을 하나의 기억이자 지나온 시간을 잇는 선으로 씁니다.",
+        "《If You Choose To》는 희망과 선택에 관한 다섯 장면의 연작입니다. 붉은 실을 붙잡고 안식처에 닿은 소녀, 그리고 액자 밖으로 흘러나와 또 다른 누군가에게 이어지는 실.",
+        "작가는 작업을 지나간 것을 붙잡는 일이 아니라, 바라본 것에 마음을 건네고 그것이 평온하기를 바라는 방식이라고 말합니다."
+      ],
+      "bio": [
+        "2027 부산 수영구청 〈무인화랑〉 개인전 (예정)",
+        "2026 대구 〈빈집 프로젝트 Adiev 2026〉 그룹전",
+        "2026 아트경남 선정 작가 · 가나아트x아트경남 〈ARTIST SHOW ROOM〉 가나아뜰리에 단기 레지던시",
+        "2026 부산대학교병원 〈부산 해바라기센터〉 작품 5점 설치",
+        "2026 성동 힙합 페스티벌 x INK & SOUND 전시 참여",
+        "2026 INKBOMB KOREA with VANS 커스텀 워크숍 전시 참여",
+        "2026 스케마즈 브랜드 10주년 단체전, KT&G 상상마당 부산",
+        "2025 개인전 〈Happy! Happier!〉, 광안리 Under The corner"
+      ],
       "check": [
-        "전시(c007)가 닫혀 있어 지금은 화면에 나오지 않음 — 다시 열 때 이야기·약력 채울 것"
+        "약력은 2026 포트폴리오(작가 제공)에서 옮김 — 작가 확인 필요",
+        "인스타그램 @kim_baneul"
       ],
       "cells": [
         "c007"
-      ]
+      ],
+      "quote": {
+        "text": "나에게 작업은 지나간 것을 붙잡는 일이 아니라, 바라본 것에 마음을 건네는 하나의 방식이다.",
+        "src": "작가 노트",
+        "i18n": {
+          "en": {
+            "text": "For me, making work is not holding on to what has passed, but a way of offering my heart to what I have looked at.",
+            "src": "artist’s statement"
+          },
+          "zh": {
+            "text": "对我来说，创作不是抓住已经过去的东西，而是向我所凝望的事物传递心意的一种方式。",
+            "src": "艺术家手记"
+          },
+          "ja": {
+            "text": "私にとって制作とは、過ぎ去ったものをつかむことではなく、見つめたものに心を手わたす一つの方法だ。",
+            "src": "作家ノート"
+          }
+        }
+      },
+      "works": [
+        {
+          "img": "assets/silnat/take1.webp",
+          "title": "If You Choose To · Take 1",
+          "meta": "2026 · 50×50cm · 아르쉬지에 드로잉, 실",
+          "i18n": {
+            "en": {
+              "title": "If You Choose To · Take 1",
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+            },
+            "zh": {
+              "title": "If You Choose To · Take 1",
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+            },
+            "ja": {
+              "title": "If You Choose To · Take 1",
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+            }
+          }
+        },
+        {
+          "img": "assets/silnat/take2.webp",
+          "title": "If You Choose To · Take 2",
+          "meta": "2026 · 50×50cm · 아르쉬지에 드로잉, 실",
+          "i18n": {
+            "en": {
+              "title": "If You Choose To · Take 2",
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+            },
+            "zh": {
+              "title": "If You Choose To · Take 2",
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+            },
+            "ja": {
+              "title": "If You Choose To · Take 2",
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+            }
+          }
+        },
+        {
+          "img": "assets/silnat/take3.webp",
+          "title": "If You Choose To · Take 3",
+          "meta": "2026 · 50×50cm · 아르쉬지에 드로잉, 실",
+          "i18n": {
+            "en": {
+              "title": "If You Choose To · Take 3",
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+            },
+            "zh": {
+              "title": "If You Choose To · Take 3",
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+            },
+            "ja": {
+              "title": "If You Choose To · Take 3",
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+            }
+          }
+        },
+        {
+          "img": "assets/silnat/take4.webp",
+          "title": "If You Choose To · Take 4",
+          "meta": "2026 · 50×50cm · 아르쉬지에 드로잉, 실",
+          "i18n": {
+            "en": {
+              "title": "If You Choose To · Take 4",
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+            },
+            "zh": {
+              "title": "If You Choose To · Take 4",
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+            },
+            "ja": {
+              "title": "If You Choose To · Take 4",
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+            }
+          }
+        },
+        {
+          "img": "assets/silnat/take5.webp",
+          "title": "If You Choose To · Take 5",
+          "meta": "2026 · 50×50cm · 아르쉬지에 드로잉, 실",
+          "i18n": {
+            "en": {
+              "title": "If You Choose To · Take 5",
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+            },
+            "zh": {
+              "title": "If You Choose To · Take 5",
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+            },
+            "ja": {
+              "title": "If You Choose To · Take 5",
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+            }
+          }
+        }
+      ],
+      "source": "김바늘 2026 포트폴리오(작가 제공)",
+      "i18n": {
+        "en": {
+          "name": "Kim Baneul",
+          "role": "Texture artist · Textile art",
+          "line": "An artist who layers texture with needle and thread to record the temperature of memory and feeling.",
+          "story": [
+            "Kim Baneul builds up textures with needle and thread. Layering photographs, thread and fabric on the surface, she uses each strand as a memory and as a line that links the time we have passed through.",
+            "If You Choose To is a series of five scenes about hope and choice: a girl who holds on to a red thread and reaches a refuge, and a thread that flows out of the frame to reach someone else.",
+            "For the artist, making work is not holding on to what has passed, but a way of offering her heart to what she has looked at, wishing it peace."
+          ],
+          "bio": [
+            "2027 Solo exhibition, “Unmanned Gallery”, Suyeong-gu Office, Busan (upcoming)",
+            "2026 Group exhibition “Empty House Project Adiev 2026”, Daegu",
+            "2026 Selected artist, Art Gyeongnam · short residency, Gana Atelier (Gana Art x Art Gyeongnam “ARTIST SHOW ROOM”)",
+            "2026 Five works installed at Busan Sunflower Center, Pusan National University Hospital",
+            "2026 Seongdong Hip-hop Festival x INK & SOUND exhibition",
+            "2026 INKBOMB KOREA with VANS custom workshop exhibition",
+            "2026 SKEMAZ 10th anniversary group exhibition, KT&G Sangsangmadang Busan",
+            "2025 Solo exhibition “Happy! Happier!”, Under The corner, Gwangalli"
+          ],
+          "source": "Kim Baneul 2026 portfolio (provided by the artist)"
+        },
+        "zh": {
+          "name": "Kim Baneul",
+          "role": "Texture Artist · 纤维艺术",
+          "line": "以针线堆叠质感，记录记忆与情感温度的艺术家。",
+          "story": [
+            "Kim Baneul 以针和线为基础，层层堆叠各种质感与纹理。她把照片、线与织物在画面上重叠、拼接，让每一缕线成为一段记忆，也成为连接过往时间的线。",
+            "《If You Choose To》是一组关于希望与选择的五幅连作：抓住红线、终于抵达安身之处的女孩，以及流出画框、延续到另一个人身上的线。",
+            "艺术家说，创作不是抓住已经过去的东西，而是向她凝望的事物传递心意、祝愿它平静的一种方式。"
+          ],
+          "bio": [
+            "2027 个展〈无人画廊〉，釜山水营区厅（预定）",
+            "2026 群展〈空屋计划 Adiev 2026〉，大邱",
+            "2026 Art Gyeongnam 入选艺术家 · Gana Atelier 短期驻留（Gana Art x Art Gyeongnam〈ARTIST SHOW ROOM〉）",
+            "2026 釜山大学医院〈釜山向日葵中心〉安装作品5件",
+            "2026 城东嘻哈节 x INK & SOUND 展",
+            "2026 INKBOMB KOREA with VANS 定制工作坊展",
+            "2026 SKEMAZ 品牌十周年群展，KT&G 想象马当 釜山",
+            "2025 个展〈Happy! Happier!〉，广安里 Under The corner"
+          ],
+          "source": "Kim Baneul 2026 作品集（艺术家提供）"
+        },
+        "ja": {
+          "name": "Kim Baneul",
+          "role": "Texture Artist · テキスタイルアート",
+          "line": "針と糸で質感を重ね、記憶と感情の温度を記録する作家。",
+          "story": [
+            "Kim Baneul は針と糸をもとに、さまざまな質感やテクスチャーを積み重ねていく作家です。写真や糸、布を画面に重ね、つなぎ合わせながら、一本の糸をひとつの記憶として、また過ぎてきた時間をつなぐ線として用います。",
+            "《If You Choose To》は希望と選択をめぐる五つの場面の連作です。赤い糸をつかんで安らげる場所へたどり着いた少女と、額の外へ流れ出して別の誰かへつながっていく糸。",
+            "作家にとって制作とは、過ぎ去ったものをつかむことではなく、見つめたものに心を手わたし、その平穏を願うひとつの方法だといいます。"
+          ],
+          "bio": [
+            "2027 個展〈無人画廊〉、釜山 水営区庁（予定）",
+            "2026 グループ展〈空き家プロジェクト Adiev 2026〉、大邱",
+            "2026 アート慶南 選定作家 · ガナアトリエ短期レジデンシー（ガナアート x アート慶南〈ARTIST SHOW ROOM〉）",
+            "2026 釜山大学病院〈釜山ひまわりセンター〉作品5点設置",
+            "2026 城東ヒップホップフェスティバル x INK & SOUND 展",
+            "2026 INKBOMB KOREA with VANS カスタムワークショップ展",
+            "2026 SKEMAZ ブランド10周年グループ展、KT&G サンサンマダン釜山",
+            "2025 個展〈Happy! Happier!〉、広安里 Under The corner"
+          ],
+          "source": "Kim Baneul 2026 ポートフォリオ（作家提供）"
+        }
+      }
     }
   ]
 }
