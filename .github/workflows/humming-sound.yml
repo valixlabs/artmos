@@ -30,7 +30,8 @@ jobs:
           S=docs/exhibitions/c010-humming/sounds-spec.json
           if [ -f "$S" ]; then
             mkdir -p /tmp/snd assets/humming/snd
-            earshot make --spec "$S" -o /tmp/snd --format wav
+            python3 -c "import json,sys;d=json.load(open('$S'));[s.pop('peak_db',None) for s in d['sounds']];json.dump(d,open('/tmp/spec.json','w'))"
+            earshot make --spec /tmp/spec.json -o /tmp/snd --format wav
             python3 tools/humming-model/sound_loop.py /tmp/snd assets/humming/snd "$S"
           fi
       - name: main에 올리기
