@@ -1,0 +1,126 @@
+{
+ "sounds": [
+  {
+   "name": "bed_wind",
+   "want": "soft wind in the trees of a flower garden, a seamless loop",
+   "sound": "wind/trees",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -6
+  },
+  {
+   "name": "bed_birds",
+   "want": "birds singing in a garden in the morning, a seamless loop",
+   "sound": "forest/morning",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -6
+  },
+  {
+   "name": "bed_brook",
+   "want": "a small stream running over stones, a seamless loop",
+   "sound": "stream/brook",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -6
+  },
+  {
+   "name": "bed_night",
+   "want": "crickets at night in the countryside, quiet, a seamless loop",
+   "sound": "night/crickets",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -6
+  },
+  {
+   "name": "bed_sparkle",
+   "want": "a magical shimmering sparkle, a seamless loop",
+   "sound": "sparkle/magic",
+   "loop": true,
+   "dur": 12,
+   "peak_db": -6
+  },
+  {
+   "name": "bed_rain",
+   "want": "soft rain on leaves, a seamless loop",
+   "sound": "rain/leaves",
+   "loop": true,
+   "dur": 12,
+   "peak_db": -6
+  },
+  {
+   "name": "pen_loop",
+   "want": "a pencil writing on paper, soft scratching, loop",
+   "sound": "pencil/write",
+   "loop": true,
+   "dur": 2.75,
+   "peak_db": -4
+  },
+  {
+   "name": "kalimba",
+   "want": "a kalimba note",
+   "sound": "note/kalimba",
+   "peak_db": -3
+  },
+  {
+   "name": "musicbox",
+   "want": "a music box note",
+   "sound": "note/music_box",
+   "peak_db": -3
+  },
+  {
+   "name": "chime",
+   "want": "a wind chime",
+   "sound": "note/wind_chime",
+   "peak_db": -3
+  },
+  {
+   "name": "bowl",
+   "want": "a singing bowl",
+   "sound": "note/singing_bowl",
+   "peak_db": -3
+  },
+  {
+   "name": "bloom",
+   "want": "a slowly rolled open major chord ringing in a hall",
+   "sound": "logo/bloom",
+   "peak_db": -3
+  },
+  {
+   "name": "glow",
+   "want": "a soft rising magical shimmer",
+   "sound": "heal/glow",
+   "peak_db": -6
+  },
+  {
+   "name": "drum",
+   "want": "a frame drum struck by hand, deep and soft",
+   "sound": "frame_drum/deep",
+   "peak_db": -3
+  },
+  {
+   "name": "tock",
+   "want": "a tiny wooden tick",
+   "sound": "tock/wood",
+   "peak_db": -3
+  },
+  {
+   "name": "flap",
+   "want": "a flag of cloth flapping once in the wind",
+   "sound": "whoosh/cloth",
+   "peak_db": -6
+  },
+  {
+   "name": "drop",
+   "want": "a single drop of water into still water",
+   "sound": "water/drop",
+   "peak_db": -3
+  },
+  {
+   "name": "page",
+   "want": "a page turned, a papery swish",
+   "sound": "paper/page",
+   "peak_db": -6
+  }
+ ]
+}
