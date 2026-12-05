@@ -4,6 +4,11 @@ import { lang } from './i18n.js?v=7';
 
 const D = {
   en: {
+    "품을 꾹 누르고 있기": "Press and hold the coat",
+    "스페이스바 누르고 있기": "Hold the space bar",
+    "꼭 쥐고 있기": "Hold it tight",
+    "살살 흔들기": "Rock gently",
+    "마우스로 꾹 누르기": "Press and hold the mouse",
     '이불을 덮어 주세요': 'Tuck it in with a blanket',
     '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': 'Grab the doll and drag upward · or scroll the wheel',
     '아래에서 위로 끌어 올려요': 'Drag it up from the bottom',
@@ -144,6 +149,11 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': 'An online exhibition to meet worn, frayed comfort dolls again with your fingertips. Kim Gyuzin, “MUCH LOVED”.',
   },
   zh: {
+    "품을 꾹 누르고 있기": "按住大衣怀抱",
+    "스페이스바 누르고 있기": "按住空格键",
+    "꼭 쥐고 있기": "紧紧握住",
+    "살살 흔들기": "轻轻摇晃",
+    "마우스로 꾹 누르기": "用鼠标按住",
     '이불을 덮어 주세요': '给它盖上被子',
     '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': '按住玩偶向上拖 · 也可以滚动滚轮',
     '아래에서 위로 끌어 올려요': '从下往上拉',
@@ -284,6 +294,11 @@ const D = {
     '닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.': '用指尖重新遇见磨损破旧的安抚玩偶的线上展览。Kim Gyuzin《MUCH LOVED》。',
   },
   ja: {
+    "품을 꾹 누르고 있기": "コートの胸を長押し",
+    "스페이스바 누르고 있기": "スペースキーを押し続ける",
+    "꼭 쥐고 있기": "ぎゅっと握る",
+    "살살 흔들기": "そっと揺らす",
+    "마우스로 꾹 누르기": "マウスで長押し",
     '이불을 덮어 주세요': '毛布をかけてあげて',
     '인형을 잡고 위로 끌어 올려요 · 휠을 굴려도 돼요': '人形をつかんで上へ引き上げて · ホイールでもOK',
     '아래에서 위로 끌어 올려요': '下から上へ引き上げて',

@@ -14,7 +14,8 @@ import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=11';
 import { snd } from './sho-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=4';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=5';
+import { makeCoach } from './coach.js?v=4';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME = window !== window.top;
@@ -634,6 +635,15 @@ if(IS_MOBILE){
 const CHN=['세포 하나','TV의 몸','빛의 신전','꽃의 신경망','명화의 숨','오행','해와 달','하나의 유기체'].map(x=>t(x));
 const GOAL=['세포를 꾹 눌러 깨우기','TV 일곱 대를 한 채널로 잇기','빛의 터널을 날아 신전에 닿기','꽃 열 송이를 하나로 잇기','잠든 명화 네 점 깨우기','고리를 돌려 세 기운 만나기','해와 달을 한 바퀴 잇기','잠든 세포를 깨워 모두 잇기'].map(x=>t(x));
 const GEST=['hold','tap','hold','link','rub','drag',IS_MOBILE?'flip':'tap','tap'];
+// 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 — 장에 들어올 때 반투명 아이콘으로)
+const coach=makeCoach();
+const COACH=(IS_MOBILE?[
+  ['hold:세포를 꾹 누르기'],['tap:TV 눌러 채널 바꾸기','shake:흔들어 뒤섞기','drag:끌어서 돌리기'],['hold:꾹 누르면 날아가요','tilt:앞으로 기울이기','scroll:스크롤'],
+  ['tap:두 꽃을 차례로 누르기','drag:끌어서 잇기','shake:흔들어 잇기'],['rub:명화 문지르기','tilt:천천히 기울여 비추기'],['turn:몸을 돌려 고리 돌리기','drag:끌어서 돌리기'],
+  ['flip:엎었다 들기','tap:눌러도 돼요'],['tap:세포 눌러 깨우기','shake:흔들어 깨우기']]:[
+  ['hold:세포를 꾹 누르기'],['tap:TV 클릭해 채널 바꾸기','drag:끌어서 돌리기'],['hold:꾹 누르면 날아가요','scroll:스크롤'],
+  ['tap:두 꽃을 차례로 클릭','drag:끌어서 잇기'],['drag:명화 위를 끌며 문지르기'],['drag:끌어서 고리 돌리기'],['tap:해·달 클릭'],['tap:세포 클릭해 깨우기']]
+).map(a=>a.map(x=>{const i=x.indexOf(':');return x.slice(0,i+1)+t(x.slice(i+1));}));
 const linked=new Array(CH_N).fill(false);let linkN=0,sunDone=false,lastAct=performance.now(),actCh=-1;
 function prog(k){switch(k){
   case 0:return bornDone?1:clamp((beats+(holdCell?beatT/.85:0))/4,0,1);
@@ -663,7 +673,7 @@ function drawNet(){netSvg.querySelectorAll('.dt').forEach((c,i)=>c.classList.tog
   netSvg.querySelectorAll('.ln').forEach((l,i)=>l.classList.toggle('on',linked[i]&&linked[i+1]));
   const cu=netSvg.querySelector('.cur');cu.setAttribute('cx',12+ch*29.7);$('net-n').textContent=t('초연결')+` ${linkN} / ${CH_N}`;}
 let misCh=-1,misG='';
-function drawMission(){const k=ch;if(k!==misCh){misCh=k;$('m-goal').textContent=GOAL[k];}
+function drawMission(){const k=ch;if(k!==misCh){misCh=k;$('m-goal').textContent=GOAL[k];}if(started&&!dive&&!linked[k])coach.once('ch'+k,COACH[k],{title:GOAL[k],sub:k>0&&k<7?t('작품을 길게 누르면 그 속으로 들어가요'):''});
   const g=GEST[k];if(g!==misG){misG=g;$('m-ico').innerHTML=gIcon(g);$('hand').innerHTML=gIcon(g);}
   $('m-bar').firstChild.style.transform=`scaleX(${prog(k).toFixed(3)})`;$('mission').classList.toggle('done',linked[k]);}
 // 빛의 등뼈: 장 가운데들을 하늘 높이 꿰는 굵은 빛 줄기 + 장마다 내려오는 줄

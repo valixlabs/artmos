@@ -9,9 +9,10 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=11';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=7';
+import { t, ARTIST } from './muchloved-i18n.js?v=8';
 import { snd } from './muchloved-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
+import { makeCoach } from './coach.js?v=4';
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -64,6 +65,12 @@ if (PC) Object.assign(TEXT, TEXT_PC);
 const BTN = PC ? { blow: t('마이크로 불기') } : { blow: t('후~ 불기'), shake: t('흔들기 (버튼)') };
 const MARKS = new Set(['rub', 'blow', 'press', 'shake', 'tap', 'stretch', 'roll']); // 자국이 남는 체험 → '원래대로'
 const TOUCH = new Set(['rub', 'press', 'hug', 'tap', 'stretch', 'pull', 'cover', ...(IS_MOBILE ? [] : ['roll', 'shake'])]); // 인형 위 터치로 하는 체험(이때만 스크롤 대신 체험)
+// 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 — 인형을 처음 만날 때 반투명 아이콘으로)
+const coach = makeCoach();
+const CICON = PC
+  ? { rub: ['hover'], blow: ['space', 'mic'], press: ['wheel'], shake: ['swipe'], hug: ['circle'], tap: ['key'], stretch: ['drag'], roll: ['arrows', 'drag'], pull: ['up'], cover: ['up', 'wheel'] }
+  : { rub: ['rub'], blow: ['blow'], press: ['hold'], shake: ['shake'], hug: ['two'], tap: ['tap2'], stretch: ['drag'], roll: ['tilt'], pull: ['up'], cover: ['up'] };
+const coachFor = (m) => (CICON[m] || ['tap']).map((k, i) => k + ':' + (i === 0 ? TEXT[m][0] : ''));
 const tagHTML = (id) => `<b>${W[id][0]}</b><span>${W[id][2]}mm · ${W[id][1]} · 2025</span>`;
 
 // ── 진동 + 화면 박동 (아이폰 웹은 진동이 없어서 가장자리가 박동에 맞춰 밝아짐)
@@ -79,7 +86,7 @@ const dollSec = (id, ch, extra = '') => `
     <div class="d-top"><div class="tag show">${tagHTML(id)}${id === 'peanut' ? `<span style="color:#888">${t('액자 작품과 이름이 같아요 · 작가 확인 중')}</span>` : ''}</div></div>
     ${extra}
     <div class="d-bot">
-      <p class="d-verb"><b>${TEXT[MODE[id]][0]}</b><span>${TEXT[MODE[id]][1]}</span></p>
+      ${coach.icons(CICON[MODE[id]] || ['tap'])}<p class="d-verb"><b>${TEXT[MODE[id]][0]}</b><span>${TEXT[MODE[id]][1]}</span></p>
       <div class="d-prog" aria-hidden="true"><i></i></div>
       <p class="d-meter" aria-live="polite"></p>
       <div class="chip-row">${BTN[MODE[id]] ? `<button class="chip hold" data-act="${MODE[id]}">${BTN[MODE[id]]}</button>` : ''}${MARKS.has(MODE[id]) ? `<button class="chip ghost" data-act="reset">${t('원래대로')}</button>` : ''}</div>
@@ -714,7 +721,7 @@ function frame() {
     spot.distance = 0; spot.shadow.camera.far = 6 * sc; spot.shadow.camera.near = 0.3 * sc;
   }
   // 만지는 인형이 바뀌면 지난 인형의 솜은 치움
-  const aid = active && active.d.id; if (aid !== lastActive) { lastActive = aid; if (aid) { pLife.fill(0); for (let i = 0; i < PN; i++) pPos[i * 3 + 2] = -99; pGeo.attributes.position.needsUpdate = true; } }
+  const aid = active && active.d.id; if (aid !== lastActive) { lastActive = aid; if (aid) coach.once('doll:' + aid, coachFor(active.d.mode), { sub: TEXT[active.d.mode][1] }); if (aid) { pLife.fill(0); for (let i = 0; i < PN; i++) pPos[i * 3 + 2] = -99; pGeo.attributes.position.needsUpdate = true; } }
   key.intensity = 0.5 - (active && active.d.mode === 'cover' && active.d.slept ? 0.2 : 0); // 잠들면 불을 조금 낮춤
   if (show !== anyOn) { anyOn = show; cv.classList.toggle('on', show); }
   if (!show) return;
@@ -968,7 +975,7 @@ const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 �
   addEventListener('keydown', (e) => { if (e.code === 'Space' && cur === 0 && !e.repeat) { e.preventDefault(); down(e); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space' && cur === 0) up(); });
   // 처음 보이면 아버지가 어둠 속에서 다가옴
-  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) coat.classList.add('near'); }), { threshold: 0.3 }).observe(coat);
+  new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { coat.classList.add('near'); if (phase === 'wait') setTimeout(() => { if (phase === 'wait' && !held) coach.once('coat', PC ? ['hold:' + t('마우스로 꾹 누르기'), 'space:' + t('스페이스바 누르고 있기')] : ['hold:' + t('품을 꾹 누르고 있기')]); }, 1400); } }), { threshold: 0.3 }).observe(coat);
   // 휴대폰: 장난감을 받은 뒤 폰을 아기 재우듯 살살 좌우로 흔들어도 시간이 흐름(2026-12-04 센서 더하기)
   let rockX = null, rockE = 0;
   const rocking = (dt) => { if (!IS_MOBILE || !sensor.on) return false; const x = sensor.tiltX; if (rockX == null) { rockX = x; return false; } rockE = rockE * Math.pow(0.2, dt) + Math.abs(x - rockX); rockX = x; return rockE > 0.05; };
@@ -981,7 +988,7 @@ const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 �
       if (now - lastRustle > 380 && open > 0.04) { lastRustle = now; snd.fx('rustle', 0.5 + open * 0.5); }
       hint(open < 0.5 ? '아버지의 심장 소리가 들려요. 그대로 누르고 있어요' : '품이 열리고 있어요');
       if (open > 0.12) say(CAP_OPEN[2]);
-      if (open >= 1) { phase = 'given'; held = false; s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요'); }
+      if (open >= 1) { phase = 'given'; held = false; setTimeout(() => { if (phase === 'given') coach.once('toy', PC ? ['hold:' + t('꼭 쥐고 있기')] : ['hold:' + t('꼭 쥐고 있기'), 'tilt:' + t('살살 흔들기')]); }, 1200); s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요'); }
     } else if ((held || rocking(dt)) && phase === 'time') {
       time = Math.min(1, time + dt / 11);
       const k = Math.min(CAP_TIME.length - 1, 1 + Math.floor(time * (CAP_TIME.length - 1)));
