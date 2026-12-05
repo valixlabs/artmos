@@ -6,11 +6,53 @@
 // 소리는 기기 밖으로 나가지 않음.
 export const inAppFrame = () => { try { return window.parent !== window && (sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search)); } catch (e) { return false; } };
 
+// ── 마이크가 켜질 때 전시 소리가 끊기는 문제(2026-12-05 소유자: 마이크가 켜지면서 소리가 안 남)
+// 아이폰은 마이크를 여는 순간 소리 설정을 '재생' → '녹음+재생'으로 바꾸며, 그 전에 만든 소리 장치(AudioContext)를
+// 멈춤(interrupted·suspended)으로 바꾸고 저절로 다시 켜지 않음. 앱 화면(네이티브 마이크)이 마이크를 열 때도 같음.
+// → 이 페이지에서 만든 소리 장치를 모두 기억해 두고, 마이크가 열리고 닫힐 때·멈췄을 때 다시 켬.
+//   저절로 안 켜지면(아이폰은 '누름'이 필요할 때가 있음) 다음 터치에서 켬.
+//   마이크가 켜져 있는 동안 전시 소리 코드가 소리 설정을 '재생'으로 되돌려 마이크를 끊지 않게 막음.
+const CTXS = new Set(); let MIC_ACTIVE = false, wantSound = false;
+const O_RESUME = (window.AudioContext || window.webkitAudioContext || function () {}).prototype.resume || function () {};
+(function keepSound() {
+  const wrap = (name) => {
+    const O = window[name]; if (!O || O.__artmos) return;
+    const W = class extends O { constructor(...a) { super(...a); track(this); } suspend() { this.__held = true; return super.suspend(); } resume() { this.__held = false; return super.resume(); } }; // 일부러 멈춘 장치(suspend)는 건드리지 않음
+    W.__artmos = true; try { window[name] = W; } catch (e) {}
+  };
+  function track(ac) {
+    CTXS.add(ac); if (ac.state === 'running') ac.__ran = true; setTimeout(() => { if (ac.state === 'running') ac.__ran = true; }, 0);
+    ac.addEventListener('statechange', () => {
+      if (ac.state === 'running') ac.__ran = true;
+      else if (ac.state !== 'closed' && ac.__ran && !ac.__held && !document.hidden) setTimeout(() => revive(), 60); // 소리를 내던 장치가 멈추면 다시
+      if (ac.state === 'closed') CTXS.delete(ac);
+    });
+  }
+  wrap('AudioContext'); wrap('webkitAudioContext');
+  const kick = () => { if (wantSound) revive(); };
+  ['pointerdown', 'touchend', 'click', 'keydown'].forEach((t) => addEventListener(t, kick, { capture: true, passive: true }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) revive(); });
+  try { // 마이크가 켜진 동안 '재생'으로 되돌리는 것 막기
+    const as = navigator.audioSession, P = as && Object.getPrototypeOf(as), d = P && Object.getOwnPropertyDescriptor(P, 'type');
+    if (d && d.set) Object.defineProperty(as, 'type', { configurable: true, get() { return d.get.call(this); }, set(v) { if (MIC_ACTIVE && v === 'playback') return; d.set.call(this, v); } });
+  } catch (e) {}
+})();
+// 멈춘 소리 장치를 모두 다시 켬(누름 안에서 부르면 아이폰도 켜짐)
+export function revive() {
+  const stuck = [...CTXS].filter((ac) => ac.__ran && !ac.__held && ac.state !== 'running' && ac.state !== 'closed');
+  stuck.forEach((ac) => { try { const p = O_RESUME.call(ac); p && p.catch && p.catch(() => {}); } catch (e) {} });
+  wantSound = stuck.length > 0;
+}
+function micOpened() {
+  MIC_ACTIVE = true;
+  [80, 400, 1200, 2500].forEach((t) => setTimeout(revive, t)); // 설정이 바뀌는 동안 몇 번 더
+}
+
 const R = { frame: null, at: 0, sr: 48000, state: '', users: 0, waiters: [] };
 addEventListener('message', (e) => {
   const d = e.data; if (!d || typeof d !== 'object') return;
   if (d.type === 'artmos:mic' && d.d) { R.frame = d.d; R.sr = d.sr || R.sr; R.at = performance.now(); if (R.state !== 'on') setState('on'); }
-  else if (d.type === 'artmos:mic-state') setState(d.state, d.name);
+  else if (d.type === 'artmos:mic-state') { setState(d.state, d.name); [100, 700, 2000].forEach((t) => setTimeout(revive, t)); }
 });
 function setState(s, name) {
   R.state = s; R.name = name || '';
@@ -155,8 +197,10 @@ async function directMic({ fftSize, smoothing, echo, wait = 20000 }) {
   catch (e) { if (e && /NotAllowed|Security|Timeout/.test(e.name)) throw e; stream = await withTimeout(navigator.mediaDevices.getUserMedia({ audio: true }), wait, 'Timeout'); }
   return stream;
 }
-export async function openMic({ fftSize = 2048, smoothing = 0, echo = false } = {}) {
+export async function openMic(o = {}) { const r = await openMic0(o); micOpened(); return r; }
+async function openMic0({ fftSize = 2048, smoothing = 0, echo = false } = {}) {
   MIC_DIAG.steps = []; MIC_DIAG.text = '';
+  try { if (navigator.audioSession && !inAppFrame()) navigator.audioSession.type = 'play-and-record'; } catch (e) {} // 한 번에 바꿔 두면 소리 장치가 덜 멈춤
   const inApp = inAppFrame(); diag(inApp ? 'app' : 'web');
   let relay = null, err = null;
   // ① 앱 안: 앱 화면 중계를 먼저 — 실제 소리 조각이 오는지 2초 동안 확인
@@ -200,4 +244,4 @@ function tapChip(ac) {
 
 // 마이크를 끈 뒤 아이폰 소리 설정을 '재생'으로 되돌림(마이크가 켜지면 아이폰이 '녹음+재생(통화)'으로 바꿔
 // 소리가 수화기 쪽으로 작아지고 음질이 바뀜 — 2026-12-04 소유자). 앱 껍데기도 같은 일을 함(AppDelegate).
-export function releaseAudio() { setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }, 120); }
+export function releaseAudio() { MIC_ACTIVE = false; setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} [100, 600, 1500].forEach((t) => setTimeout(revive, t)); }, 120); }

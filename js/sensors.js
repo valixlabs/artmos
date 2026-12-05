@@ -1,4 +1,4 @@
-import { openMic, releaseAudio } from './mic-relay.js?v=5';
+import { openMic, releaseAudio } from './mic-relay.js?v=6';
 // ARTMOS 모바일 센서: 기울기 · 나침반 · 흔들기 · 진동 · 카메라
 // PC에서는 아무것도 하지 않습니다. iPhone은 사용자의 탭(입장 버튼 등) 안에서 enable()을 불러야 권한을 물을 수 있습니다.
 
