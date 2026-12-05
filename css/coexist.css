@@ -136,3 +136,29 @@ body.playing #meters{bottom:150px}
 #pb-help{position:absolute;right:14px;top:-46px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(0,0,0,.45);color:#fff;font:inherit;font-size:15px;font-weight:700;padding:0}
 @media (prefers-reduced-motion: reduce){#coach *,.cicons *{animation:none!important}}
 #top #ttl{margin-left:12px}
+/* 글씨 겹침 정리 (2026-12-05) */
+#top{background:linear-gradient(rgba(0,0,0,.92) 60%,rgba(0,0,0,0));padding-bottom:26px;gap:8px}
+#brand,#top .lang-sw,#mute{flex:none}
+#top #ttl{flex:1;min-width:0;margin-left:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#top .lang-sw{margin-left:0;margin-right:0}
+#bottom{padding-top:78px;background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.82) 55%)}
+#status{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:keep-all}
+#meters{bottom:calc(26px + 2*1.6*14px + 18px + env(safe-area-inset-bottom))}
+html:lang(ja) #status,html:lang(zh) #status,html:lang(ja) #pb-hint,html:lang(zh) #pb-hint{word-break:normal;line-break:strict}
+/* 체험 중: 상태 글·막대는 아래 막대 안으로(겹치지 않게) */
+body.playing #bottom{display:none}
+#playbar #meters{position:static;margin:0 0 8px;padding:0;opacity:.85}
+body:not([data-ch="0"]) #playbar #meters{display:none}
+#pb-hint{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;word-break:keep-all;line-height:1.5}
+#pb-gest{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.pb-row{flex-wrap:wrap;gap:8px}
+.pb-row button{font-size:13px;padding:10px 14px}
+#pb-help{visibility:hidden}
+body.playing #pb-help{visibility:visible}
+/* 안내 아이콘 글자 */
+#coach{padding-bottom:230px}
+#coach .ci{width:100px;word-break:keep-all;overflow-wrap:anywhere}
+#coach .cr.nav{gap:8px}
+#coach .cr.nav .ci{width:100px}
+/* 맺음 카드는 바탕을 조금 더 어둡게 */
+.ch.end .card{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.8));border-radius:6px}

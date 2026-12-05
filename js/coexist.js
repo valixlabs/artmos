@@ -507,6 +507,11 @@ function hideCoach(){coachEl.classList.remove('on');clearTimeout(coachT);}
 addEventListener('pointerdown',e=>{if(coachEl.classList.contains('on')&&!e.target.closest('#pb-help'))hideCoach();},true);
 addEventListener('wheel',()=>{if(coachEl.classList.contains('on'))hideCoach();},{passive:true});
 // 장 카드에도 작은 아이콘(시작 전에 무엇을 하는지)
+// 위로 지나가는 장 카드는 머리 바 밑으로 들어가기 전에 흐려지게(글씨 겹침 방지)
+const CARDS=[...document.querySelectorAll('#co .card')];let cardRaf=0;
+function fadeCards(){cardRaf=0;const hb=$('top').getBoundingClientRect().bottom;for(const c of CARDS){const r=c.getBoundingClientRect();
+  const hh=Math.max(80,r.height*.55),o=Math.max(0,Math.min(1,(r.top-hb+hh)/hh));c.style.opacity=o.toFixed(3);c.style.visibility=o<0.02?'hidden':'';}}
+addEventListener('scroll',()=>{if(!cardRaf)cardRaf=requestAnimationFrame(fadeCards);},{passive:true});addEventListener('resize',fadeCards);fadeCards();
 document.querySelectorAll('.play-btn').forEach(b=>{const k=+b.dataset.k,h=b.parentElement.querySelector('.hint');if(!COACH[k]||!h)return;
   const d=document.createElement('div');d.className='cicons';d.setAttribute('aria-hidden','true');d.innerHTML=COACH[k].map(x=>coachItem(x,false)).join('');h.before(d);});
 const HINT=['엔진을 눌러 깨우고, 나무를 손끝으로 문질러 보세요.','나무를 문지르면 그 자리부터 이끼가 번져요.','조각을 옆으로 밀어 돌려 보세요.','존재를 꾹 누르고 있으면 깨어나요.'];
@@ -515,9 +520,9 @@ function sectionMid(k){const [top,h]=secTop[k]||[0,innerHeight];return Math.max(
 function enterPlay(k){if(k>3||playing)return;endPointer();measure();scrollTo(0,sectionMid(k));ch=k;chP=.5;document.body.dataset.ch=k;
   playing=true;resetView();document.body.classList.add('playing');document.documentElement.classList.add('lock');
   $('pb-hint').textContent=tr(HINT[k]);$('pb-next').textContent=tr(k<3?'다음 장으로 ↓':'맺음으로 ↓');
-  showCoach(k);
+  showCoach(k);lastMsg='';$('playbar').insertBefore($('meters'),$('pb-hint'));
   $('pb-gest').textContent=tr(IS_MOBILE?'빈 곳을 끌면 둘러보기 · 두 손가락으로 확대·이동':'빈 곳 끌기 둘러보기 · 휠 확대 · 오른쪽 끌기 이동');}
-function exitPlay(back){if(!playing)return;hideCoach();const k=ch;endAll();resetView();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
+function exitPlay(back){if(!playing)return;hideCoach();lastMsg='';document.body.appendChild($('meters'));const k=ch;endAll();resetView();playing=false;holding=false;document.body.classList.remove('playing');document.documentElement.classList.remove('lock');
   if(back){measure();scrollTo(0,sectionMid(k));}}   // 잠긴 동안 화면이 밀렸어도 보던 장 그대로
 document.querySelectorAll('.play-btn').forEach(b=>b.addEventListener('click',()=>enterPlay(+b.dataset.k)));
 $('pb-close').addEventListener('click',()=>exitPlay(true));
@@ -588,7 +593,7 @@ if(IS_MOBILE){
   },100);
 }
 const MOB_HINT={0:' · 폰을 좌우로 기울이면 나무가, 흔들면 엔진이 깨어나요',1:' · 흔들면 포자가 퍼져요',2:' · 폰을 기울이거나 흔들면 돌아요',3:' · 흔들어도 깨어나요'};
-let lastMsg='';function say(m){if(m===lastMsg)return;lastMsg=m;const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},350);}
+let lastMsg='';function say(m){if(m===lastMsg)return;lastMsg=m;if(playing&&m){$('pb-hint').innerHTML=m;}const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},350);}
 function statusText(){
   if(ch===0){if(bloomed&&harm>.6)return '기계의 힘이 나무로 흐르고, 나무가 기계를 품고 있어요.';
     if(speed>.5&&life<.35)return '기계만 돌면 숲이 탁해져요. 나무도 문질러 깨워 주세요.';
