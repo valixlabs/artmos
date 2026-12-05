@@ -173,6 +173,13 @@ export function show(id, r, o = {}) {
     p.pg.position.copy(p.g.position); p.pg.rotation.copy(p.g.rotation); p.pg.userData = { pw, H };
   });
   placePieces(e, o, a, dim, n);
+  // 그림 위에 얹는 투명 그림 판(허밍 편지의 흰 물감 선). 그림과 함께 기울어지도록 앞면 바로 위에 붙임
+  if (o.ink) {
+    if (!e.inkM) { const t = new THREE.CanvasTexture(o.ink); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANI; e.inkT = t; e.inkM = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false })); e.inkM.renderOrder = 3; }
+    if (o.inkDirty) e.inkT.needsUpdate = true;
+    const P = e.parts[0]; if (e.inkM.parent !== P.g) P.g.add(e.inkM);
+    e.inkM.scale.set(P.pg.userData.pw, P.pg.userData.H, 1); e.inkM.position.z = 0.006; e.inkM.visible = true; e.inkM.material.opacity = a; e.inkM.material.color.setScalar(Math.max(0.35, dim));
+  } else if (e.inkM) e.inkM.visible = false;
   e.sh.position.set(cx + W * 0.03, cy - H * 0.04, -0.6 + (o.z || 0)); e.sh.scale.set(W * 1.3 * sd, H * 1.3 * sd, 1); e.sh.material.opacity = a * 0.75;
   return true;
 }

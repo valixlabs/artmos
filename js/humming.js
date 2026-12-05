@@ -3,8 +3,8 @@
 // 그림은 사진 그대로 평평하게, AI(SAM 2)가 하나씩 오려 낸 소스(꽃·잎·물결 덩어리)만 입체로 떠오름(humming-3d.js).
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=11';
 import { voice, startVoice, stopVoice } from './humming-voice.js?v=7';
-import { snd } from './humming-sound.js?v=2';
-import * as G3 from './humming-3d.js?v=11';
+import { snd } from './humming-sound.js?v=3';
+import * as G3 from './humming-3d.js?v=12';
 
 const PC = !IS_MOBILE;
 const A = 'assets/humming/';
@@ -166,7 +166,7 @@ def({
     stepPieces(id, dt);
     art(c, id, r, 1, { desat: c.desat, awake: [...c.awake] });
     if (!c.done && L.length && c.awake.size >= need) { // 다 깨어나면: 그림 전체에 색이 돌고 소스들이 가운데부터 물결처럼 한 번씩 솟음
-      c.done = c.t; snd.bloom(true); sensor.vibrate([20, 40, 20]);
+      c.done = c.t; snd.bloom(true); snd.mood('tired2'); sensor.vibrate([20, 40, 20]);
       L.forEach((p) => { const d = Math.hypot(p.cx - 0.5, p.cy - 0.5); setTimeout(() => { piece(id, p.i).hop = 1; }, d * 1400); });
     }
     meter(c, c.done ? '깨어났어요. 쉼이 들어올 자리' : L.length ? `깨어난 소스 ${c.awake.size} / ${need}` : '');
@@ -198,7 +198,7 @@ def({
       const p = S[Math.floor(Math.random() * S.length)], q = piece('hl-red', p.i); if (q.mode === 'held' || q.mode === 'fly') continue;
       q.mode = 'fly'; q.t = 0; q.life = rnd(1.8, 3); q.vx = dir * rnd(0.25, 0.55) * (0.6 + k); q.vy = rnd(-0.22, -0.02); q.vr = rnd(-7, 7); q.tz = rnd(0.08, 0.2); c.flown++;
     }
-    snd.wind(0.6); snd.rustle(0.5); setTimeout(() => snd.rustle(0), 400); sensor.vibrate(20);
+    snd.wind(0.6); snd.rustle(0.5); snd.flap(); setTimeout(() => snd.rustle(0), 400); sensor.vibrate(20);
   },
   frame(c, dt) {
     const id = 'hl-red', r = fit(img(id), artBox(c)); c.r = r;
@@ -228,7 +228,7 @@ def({
   },
   up(c) {
     const q = pickUp(c); if (!q) return;
-    if (Math.hypot(q.vx, q.vy) > 0.2) { q.mode = 'fly'; q.t = 0; q.life = 2.6; q.vr = rnd(-8, 8); q.tz = 0.16; c.flown++; snd.wind(0.4); }
+    if (Math.hypot(q.vx, q.vy) > 0.2) { q.mode = 'fly'; q.t = 0; q.life = 2.6; q.vr = rnd(-8, 8); q.tz = 0.16; c.flown++; snd.wind(0.4); snd.flap(0.8); }
     else q.mode = 'home';
   },
   key(c, e) { if (e.code === 'Space') { e.preventDefault(); this.gust(c, 1); } },
@@ -297,7 +297,90 @@ def({
   key(c, e) { if (e.code === 'Space') { e.preventDefault(); this.hit(c, 0.5, 0.5, true); } },
 });
 
-// ── 5. 꽃밭 위에 허밍 — 흥얼거리면 그 높이의 색을 가진 소스들이 피어오름. 다 피면 만개, 둘레로 작품들이 모여듦
+// ── 5. 허밍 편지 — #03: 그림 위를 지나는 가는 흰 선은 작가가 흥얼거리며 그은 편지. 내 허밍이 같은 결의 흰 물감 선으로 그어짐
+// 높낮이 = 선이 위아래로, 크기 = 굵기·고리(크게 흥얼거릴수록 글씨처럼 동그랗게 말림), 멈추면 펜이 떨어짐, 줄 끝에서 다음 줄로.
+// 선은 그림 비율(u·v)로 모아 두고, 투명 캔버스(잉크 판)에 그림자 → 크림색 물감 → 밝은 결 → 하이라이트 순으로 쌓아 칠함.
+const LT = { U0: 0.07, U1: 0.93, V0: 0.15, ROWH: 0.1, ROWS: 8, INK: 1600 };
+function inkSeg(g, a, b, W, H) {
+  const x0 = a[0] * W, y0 = a[1] * H, x1 = b[0] * W, y1 = b[1] * H, w = ((a[2] + b[2]) / 2) * W;
+  const ln = (dx, dy, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x0 + dx, y0 + dy); g.lineTo(x1 + dx, y1 + dy); g.stroke(); };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.globalCompositeOperation = 'destination-over'; ln(w * 0.34, w * 0.46, w * 1.3, 'rgba(22,10,34,.45)'); // 그림자는 늘 선 뒤로
+  g.globalCompositeOperation = 'source-over';
+  ln(0, 0, w, '#e9e2d3'); ln(0, -w * 0.06, w * 0.66, '#f8f4ea'); ln(-w * 0.2, -w * 0.27, w * 0.26, 'rgba(255,255,255,.95)');
+}
+def({
+  k: 'letter', works: ['hl-03'], title: '허밍 편지', len: 360,
+  story: ['그림 위를 지나는 가는 흰 선은, 작가가 흥얼거리며 물감으로 그은 편지입니다.', '이번엔 당신의 허밍으로 한 줄을 써 보세요.'],
+  hint: '흥얼거려 보세요 · 목소리 높낮이대로 흰 물감 선이 그어져요 · 손가락으로 써도 돼요',
+  hintPc: '흥얼거려 보세요 · 높낮이대로 흰 물감 선이 그어져요 · 마우스로 끌어 써도 돼요',
+  ui: () => '<button class="hl-btn line" data-act="new">새 편지</button><button class="hl-btn line" data-act="keep">편지 간직하기</button>',
+  setup(c) { this.clear(c); },
+  clear(c) { c.S = []; c.cur = null; c.fin = null; c.row = 0; c.px = LT.U0; c.ph = 0; c.sil = 1; c.lv = 0; c.nt = 0.5; c.sp = 0; c.full = false; c.inkDirty = true; if (c.ink) c.ink.getContext('2d').clearRect(0, 0, c.ink.width, c.ink.height); },
+  ensureInk(c, r) {
+    if (c.ink || !img('hl-03')._ok) return; c.ink = document.createElement('canvas'); c.ink.width = LT.INK; c.ink.height = Math.round(LT.INK * r.h / r.w);
+    c.S.forEach((s) => (s.n = 1)); c.inkDirty = true;
+  },
+  flush(c) { // 새로 생긴 마디만 잉크 판에 칠함
+    const g = c.ink.getContext('2d'), W = c.ink.width, H = c.ink.height;
+    c.S.forEach((s) => { for (let i = Math.max(1, s.n || 1); i < s.p.length; i++) { inkSeg(g, s.p[i - 1], s.p[i], W, H); c.inkDirty = true; } s.n = s.p.length; });
+  },
+  wMin(c) { return Math.max(0.0019, 1.5 / Math.max(1, c.r.w)); }, // 휴대폰에서도 보이는 최소 굵기
+  frame(c, dt) {
+    const id = 'hl-03', r = fit(img(id), artBox(c)); c.r = r; this.ensureInk(c, r);
+    const heard = voice.on && voice.ready && voice.voiced && voice.level > 0.05;
+    if (c.play && !c.full && heard) {
+      c.sil = 0; const f = Math.min(1, dt * 9);
+      if (Math.abs(voice.note - c.nt) > 0.1 || (voice.level - c.lv > 0.18)) c.sp = 1; // 높이가 훅 바뀌면 뾰족하게 솟음
+      c.lv += (voice.level - c.lv) * f; c.nt += (voice.note - c.nt) * f; c.sp = Math.max(0, c.sp - dt * 7);
+      if (!c.cur) { if (c.px > LT.U0 + 0.001) c.px += 0.016; c.cur = { p: [] }; c.S.push(c.cur); }
+      // 글씨처럼 들쭉날쭉: 빠르기·고리 크기를 천천히 바뀌는 잡음으로 흔들어, 납작하게 가다가·작은 고리·높은 고리가 섞임
+      c.nz = (c.nz || 0) + dt; const n1 = Math.sin(c.nz * 1.7) * Math.sin(c.nz * 0.63 + 1.3), n2 = Math.sin(c.nz * 2.9 + 0.4) * Math.sin(c.nz * 1.1);
+      c.px += dt * (0.065 + c.lv * 0.045) * (1 + n2 * 0.35); c.ph += dt * (8 + c.nt * 8 + c.lv * 6) * (1 + n1 * 0.5);
+      const amp = (0.003 + c.lv * 0.018) * Math.max(0.15, 0.75 + n1 * 0.65), base = LT.V0 + c.row * LT.ROWH;
+      const u = c.px + Math.cos(c.ph) * amp * 0.5, v = base - (c.nt - 0.5) * 0.06 + Math.sin(c.ph) * amp * 1.25 - c.sp * 0.04 + n2 * 0.004;
+      c.cur.p.push([u, v, this.wMin(c) * (0.8 + c.lv * 0.45) * (0.85 + Math.random() * 0.3)]);
+      if (c.px > LT.U1) { c.cur = null; c.row++; c.px = LT.U0; snd.page(); if (c.row >= LT.ROWS) { c.full = true; snd.bloom(true); sensor.vibrate([20, 40, 20]); } }
+      snd.pen(Math.min(1, 0.3 + c.lv));
+    } else if (!c.fin) { c.sil += dt; if (c.sil > 0.22) { c.cur = null; snd.pen(0); } }
+    if (c.ink) this.flush(c);
+    art(c, id, r, 1, { ink: c.ink, inkDirty: c.inkDirty }); c.inkDirty = false;
+    if (!G3.G.ok && c.ink) c.x.drawImage(c.ink, r.x, r.y, r.w, r.h);
+    if (c.play && heard && c.cur && c.cur.p.length) { // 펜 끝 빛
+      const q = c.cur.p[c.cur.p.length - 1], x = c.x, px = r.x + q[0] * r.w, py = r.y + q[1] * r.h, g = x.createRadialGradient(px, py, 0, px, py, 16);
+      g.addColorStop(0, 'rgba(255,250,235,.9)'); g.addColorStop(1, 'rgba(255,250,235,0)'); x.fillStyle = g; x.fillRect(px - 16, py - 16, 32, 32);
+    }
+    const lines = c.full ? LT.ROWS : c.row + (c.px > LT.U0 + 0.02 ? 1 : 0);
+    meter(c, c.full ? '편지가 가득 찼어요 · 간직하거나 새 편지를 써 보세요' : !(voice.on && voice.ready) ? '마이크를 켜면 허밍으로 써져요 · 손가락으로도 써 보세요' : lines ? `허밍 편지 ${lines}줄` : '흥얼거리면 펜이 움직여요');
+  },
+  down(c, px, py) { if (!c.r || !inR(c.r, px, py)) return; const [u, v] = uvOf(c.r, px, py); c.fin = { p: [[u, v, this.wMin(c) * 0.9]] }; c.S.push(c.fin); c.cur = null; snd.pen(0.5); },
+  move(c, px, py, d) {
+    if (!c.fin || !c.r) return; const [u, v] = uvOf(c.r, px, py), L = c.fin.p[c.fin.p.length - 1];
+    if (Math.hypot((u - L[0]) * c.r.w, (v - L[1]) * c.r.h) < 2) return;
+    c.fin.p.push([u, v, this.wMin(c) * (0.75 + Math.min(1, d / 30) * 0.5) * (0.85 + Math.random() * 0.3)]); snd.pen(Math.min(1, d / 20));
+  },
+  up(c) { c.fin = null; snd.pen(0); },
+  act(c, a) {
+    if (a === 'new') { this.clear(c); snd.page(); toast('새 편지를 펼쳤어요'); }
+    if (a === 'keep') this.keep(c);
+  },
+  keep(c) { // 작품 없이, 내 선과 날짜만 이미지로
+    if (!c.ink || !c.S.some((s) => s.p.length > 1)) { toast('먼저 흥얼거리거나 손가락으로 써 보세요'); return; }
+    const W = c.ink.width, H = c.ink.height, pad = 120, cv = document.createElement('canvas'); cv.width = W + pad * 2; cv.height = H + pad * 2 + 120;
+    const g = cv.getContext('2d'); g.fillStyle = '#0d0b12'; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(c.ink, pad, pad);
+    const d = new Date(), ds = `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
+    g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '500 34px Pretendard, sans-serif'; g.textAlign = 'center';
+    g.fillText(`Humming Letter · ${ds}`, cv.width / 2, cv.height - 110); g.font = '400 24px Michroma, sans-serif'; g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText('ARTMOS', cv.width / 2, cv.height - 62);
+    cv.toBlob(async (b) => {
+      if (!b) return; const name = `humming-letter-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.png`;
+      try { const f = new File([b], name, { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Humming Letter' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); toast('편지를 저장했어요');
+    }, 'image/png');
+    snd.chime(81, 0.8);
+  },
+});
+
+// ── 6. 꽃밭 위에 허밍 — 흥얼거리면 그 높이의 색을 가진 소스들이 피어오름. 다 피면 만개, 둘레로 작품들이 모여듦
 def({
   k: 'finale', works: ['hl-tide'], title: '꽃밭 위에 허밍', len: 380,
   story: ['그림 위를 지나는 가는 흰 선은 허밍으로 쓴 편지입니다.', '‘꽃밭 위에 허밍’을 경쾌하게. 움츠러들었던 모두의 마음이 힘차게 피어오르는, 충만한 춤.'],
@@ -337,7 +420,7 @@ def({
       O.list.forEach((p, k) => { const y0 = by + bh - ((k + 1) / O.list.length) * bh; x.fillStyle = `rgb(${p.rgb.map((v) => Math.round(v * 255)).join(',')})`; x.fillRect(bx, y0, bw, bh / O.list.length + 0.5); });
       if (c.note >= 0) { const yy = by + bh - c.note * bh; x.strokeStyle = '#fff'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx - 6, yy); x.lineTo(bx + bw + 6, yy); x.stroke(); }
     }
-    if (!c.full && c.E >= 1) { c.full = 0.001; snd.bloom(true); sensor.vibrate([30, 60, 30, 60, 80]); }
+    if (!c.full && c.E >= 1) { c.full = 0.001; snd.bloom(true); snd.mood('finale2'); sensor.vibrate([30, 60, 30, 60, 80]); }
     if (c.full) c.full = Math.min(1, c.full + dt / 2);
     snd.wind(c.play ? Math.min(0.4, (voice.on ? voice.level : 0) * 0.6) : 0);
     meter(c, c.full ? '만개했어요. 꽃밭 위에 허밍' : `피어난 소스 ${Math.round(c.E * 100)}%`);
@@ -351,6 +434,35 @@ def({
   key(c, e) { if (e.code === 'Space') { e.preventDefault(); this.bloomRandom(c, 6); } },
 });
 
+// ── 체험 방법 안내(다른 전시와 같은 반투명 아이콘): 체험이 열릴 때 화면 가운데에, 처음 7초·다시 올 때 3.5초. 누르면 바로 사라지고 그 누름은 그대로 체험이 됨
+const HAND = '<svg viewBox="0 0 24 24" class="hd"><path d="M9 11.24V7.5C9 6.12 10.12 5 11.5 5S14 6.12 14 7.5v3.74c1.21-.81 2-2.18 2-3.74C16 5.01 13.99 3 11.5 3S7 5.01 7 7.5c0 1.56.79 2.93 2 3.74zm9.84 4.63l-4.54-2.26c-.17-.07-.35-.11-.54-.11H13v-6c0-.83-.67-1.5-1.5-1.5S10 6.67 10 7.5v10.74l-3.43-.72c-.08-.01-.15-.03-.24-.03-.31 0-.59.13-.79.33l-.79.8 4.94 4.94c.27.27.65.44 1.06.44h6.79c.75 0 1.33-.55 1.44-1.28l.75-5.27c.01-.07.02-.14.02-.2 0-.62-.38-1.16-.91-1.38z"/></svg>';
+const ICON = {
+  tap: '<i class="rp"></i>' + HAND, dbl: '<i class="rp"></i><i class="rp r2"></i>' + HAND, rub: '<i class="tr"></i>' + HAND, drag: '<i class="ar">‹ ›</i>' + HAND,
+  tilt: '<i class="ph"></i>', shake: '<i class="ph sk"></i>', blow: '<i class="bl"><b></b><b></b><b></b></i>',
+  hum: '<i class="eq"><b></b><b></b><b></b><b></b><b></b></i>', beat: '<i class="bt"><b></b><b></b><b></b><b></b></i>', key: '<i class="ky">SPACE</i>',
+};
+const COACH = {
+  tired: ['rub:바랜 그림 쓸기', 'tap:한 송이씩 깨우기'],
+  wind: PC ? ['rub:빠르게 쓸면 바람', 'drag:꽃 집어 던지기', 'key:스페이스 돌풍', 'blow:후~ 불기(마이크)'] : ['tilt:기울이면 바람', 'blow:후~ 불기', 'shake:흔들면 돌풍', 'drag:꽃 집어 던지기'],
+  finger: ['drag:끌어서 옮기기', 'dbl:두 번 누르면 제자리'],
+  rhythm: PC ? ['tap:클릭으로 박자', 'key:스페이스로 박자', 'beat:네 번 고르게'] : ['tap:톡톡 두드리기', 'beat:네 번 고르게', 'shake:흔들어도 박자'],
+  letter: ['hum:흥얼거리기', 'drag:손가락으로 쓰기'],
+  finale: PC ? ['hum:흥얼거리기', 'tap:꽃 누르기', 'key:스페이스'] : ['hum:흥얼거리기', 'tap:꽃 누르기', 'shake:흔들기'],
+};
+if (PC) { COACH.letter[1] = 'drag:끌어서 쓰기'; }
+const coachEl = document.createElement('div'); coachEl.id = 'hl-coach'; coachEl.setAttribute('aria-live', 'polite'); document.body.appendChild(coachEl);
+const coachItem = (x, lab = true) => { const [k, l] = x.split(':'); return `<div class="ci ci-${k}"><div class="cv">${ICON[k]}</div>${lab ? `<span>${esc(l)}</span>` : ''}</div>`; };
+const coachSeen = new Set(); let coachT = 0, coachK = null;
+function showCoach(k) {
+  if (!COACH[k]) return;
+  coachEl.innerHTML = `<div class="ttl">이렇게 체험해요</div><div class="cr">${COACH[k].map((x) => coachItem(x)).join('')}</div><div class="go">${PC ? '클릭하면 시작해요' : '화면을 누르면 시작해요'}</div>`;
+  coachEl.classList.add('on'); clearTimeout(coachT); coachT = setTimeout(hideCoach, coachSeen.has(k) ? 3500 : 7000); coachSeen.add(k);
+}
+function hideCoach() { coachEl.classList.remove('on'); clearTimeout(coachT); }
+addEventListener('pointerdown', (e) => { if (coachEl.classList.contains('on') && !e.target.closest('.hl-help')) hideCoach(); }, true);
+addEventListener('wheel', () => { if (coachEl.classList.contains('on')) hideCoach(); }, { passive: true });
+addEventListener('keydown', () => { if (coachEl.classList.contains('on')) hideCoach(); });
+
 // ── 화면 만들기
 const main = $('#hl');
 function meter(c, s) { if (c._m !== s) { c._m = s; c.meterEl.textContent = s; } }
@@ -363,14 +475,14 @@ CH.forEach((d, i) => {
     <p class="hl-cap"><b>${String(i + 1).padStart(2, '0')}</b> ${esc(d.title)}</p>
     <div class="hl-story">${d.story.map((s) => `<p>${s}</p>`).join('')}</div>
     ${d.story2 ? `<div class="hl-story hl-story2">${d.story2.map((s) => `<p>${s}</p>`).join('')}</div>` : ''}
-    <div class="hl-low"><p class="hl-hint">${esc(PC ? d.hintPc : d.hint)}</p><p class="hl-meter"></p><div class="hl-ui">${d.ui ? d.ui() : ''}</div></div>
+    <div class="hl-low">${COACH[d.k] ? `<div class="cicons" aria-hidden="true">${COACH[d.k].map((x) => coachItem(x, false)).join('')}</div>` : ''}<p class="hl-hint">${esc(PC ? d.hintPc : d.hint)}</p><p class="hl-meter"></p><div class="hl-ui">${d.ui ? d.ui() : ''}<button class="hl-btn line hl-help" data-help aria-label="체험 방법">?</button></div></div>
   </div>`;
   main.appendChild(sec);
   const c = Object.assign(Object.create(d), { el: sec, stk: sec.querySelector('.hl-stk'), cv: sec.querySelector('canvas'), meterEl: sec.querySelector('.hl-meter'), ui: sec.querySelector('.hl-ui'), t: 0, p: 0, play: false, artA: 0.35 });
   c.x = c.cv.getContext('2d');
   d.setup && d.setup.call(d, c);
   d._c = c;
-  c.ui.addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b && d.act) d.act.call(d, c, b.dataset.act); });
+  c.ui.addEventListener('click', (e) => { if (e.target.closest('[data-help]')) { if (coachEl.classList.contains('on')) hideCoach(); else showCoach(d.k); return; } const b = e.target.closest('[data-act]'); if (b && d.act) d.act.call(d, c, b.dataset.act); });
   bindPointer(c, d);
 });
 main.insertAdjacentHTML('beforeend', worksHTML());
@@ -434,9 +546,9 @@ function micOn(quiet) {
     updMic();
   });
 }
-// 마이크는 쓰는 장(바람의 춤·꽃밭 위에 허밍)에서만 켜 둠. 다른 장으로 4초 넘게 가면 끄고(아이폰이 통화 소리로 남지 않게),
+// 마이크는 쓰는 장(바람의 춤·허밍 편지·꽃밭 위에 허밍)에서만 켜 둠. 다른 장으로 4초 넘게 가면 끄고(아이폰이 통화 소리로 남지 않게),
 // 다시 그 장에 오면 저절로 다시 켬(한 번 켠 사람만, micWant).
-const MIC_CH = new Set(['wind', 'finale']);
+const MIC_CH = new Set(['wind', 'letter', 'finale']);
 let micWant = false, micOffT = 0;
 function micForChapter() {
   clearTimeout(micOffT);
@@ -502,7 +614,9 @@ function tick(now) {
     const fade = smooth(0.93, 1, c.p) + (1 - smooth(0, 0.06, c.p)) * (i ? 1 : 0);
     if (fade > 0.01) { x.fillStyle = `rgba(0,0,0,${Math.min(1, fade)})`; x.fillRect(0, 0, c.W, c.H); }
   });
-  if (best !== cur) { cur = best; if (cur) snd.chapter(cur.k); else snd.chapter('works'); if (!cur) snd.wind(0); micForChapter(); }
+  snd.duck(voice.on && voice.ready);
+  if (best !== cur) { cur = best; if (cur) snd.chapter(cur.k === 'tired' && cur.done ? 'tired2' : cur.k === 'finale' && cur.full ? 'finale2' : cur.k); else snd.chapter('works'); if (!cur) snd.wind(0); micForChapter(); }
+  { const ck = cur && cur.play ? cur.k : null; if (ck !== coachK) { coachK = ck; if (ck) showCoach(ck); else hideCoach(); } }
   // 진행 막대·장 점
   const tot = document.documentElement.scrollHeight - vh; $('#hl-bar').style.transform = `scaleX(${clamp(sy / Math.max(1, tot))})`;
   if (G3.G.ok) G3.end();
