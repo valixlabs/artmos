@@ -17,41 +17,37 @@ main { position: relative; z-index: 2; }
 .sl-thread svg.ch { position: absolute; left: 0; overflow: visible; }
 .sl-thread .needle { position: absolute; left: 0; top: 0; transform-origin: 32px 8px; will-change: transform; }
 
-/* 다섯 장면: 원작 Take 1 → 5 (스티키) */
-.sl-takes { position: relative; height: 900vh; height: 900svh; }
-.sl-takes .stick { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; }
-.frame { width: min(86vw, 52svh, 520px); padding: clamp(10px, 2.4svh, 22px); background: linear-gradient(135deg, #E6D8BE, #D7C5A4 55%, #E2D3B6); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06), 0 14px 30px -14px rgba(40,30,15,.35), 0 2px 4px rgba(40,30,15,.12); margin-top: 4svh; opacity: 0; flex: none; }
-.frame .paper { position: relative; aspect-ratio: 1; background: #FBFAF6; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
-.frame .win { position: absolute; inset: 7.5%; background: #F7F5EF; overflow: hidden; box-shadow: 0 0 0 1px #E2DDD0, inset 0 1px 3px rgba(0,0,0,.08); }
-.frame .win img.tk { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform-origin: 50% 60%; will-change: opacity, transform; -webkit-user-drag: none; }
-.frame .stub { position: absolute; left: 83%; top: 79.5%; width: 0; height: 0; pointer-events: none; }
-.sl-takes .intro { position: absolute; top: 0; bottom: 0; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px; z-index: 2; pointer-events: none; }
-.sl-takes .intro .pre { margin: 0 0 10px; font-size: 14px; letter-spacing: .2em; color: var(--ink2); }
-.sl-takes .intro h1 { margin: 0; font-family: 'Nanum Myeongjo', Georgia, serif; font-weight: 800; font-size: clamp(34px, 9.5vw, 56px); letter-spacing: -.01em; line-height: 1.1; }
-.sl-takes .intro h1::after { content: ''; display: block; width: 46px; height: 2px; margin: 18px auto 0; background: var(--red); border-radius: 2px; }
-.sl-takes .intro .sub { margin: 16px 0 0; font-family: 'Nanum Myeongjo', serif; font-size: 17px; color: var(--ink2); }
-.sl-takes .intro .hint { margin: 30px 0 0; font-size: 13px; color: var(--mute); }
-.takeno { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 46px); left: 0; right: 0; margin: 0; text-align: center; font-size: 11px; letter-spacing: .24em; color: var(--mute); opacity: 0; transition: opacity .6s; }
+/* 이야기 1부: 긴 종이 한 장 위를 따라가는 카메라 (캔버스) */
+.sl-world { position: relative; height: calc(var(--beats) * 105vh); height: calc(var(--beats) * 105svh); }
+.sl-world .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.sl-world canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sl-world .intro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 24px 8svh; pointer-events: none; }
+.sl-world .intro .pre { margin: 0 0 10px; font-size: 14px; letter-spacing: .2em; color: var(--ink2); }
+.sl-world .intro h1 { margin: 0; font-family: 'Nanum Myeongjo', Georgia, serif; font-weight: 800; font-size: clamp(34px, 9.5vw, 56px); letter-spacing: -.01em; line-height: 1.1; }
+.sl-world .intro h1::after { content: ''; display: block; width: 46px; height: 2px; margin: 18px auto 0; background: var(--red); border-radius: 2px; }
+.sl-world .intro .sub { margin: 16px 0 0; font-family: 'Nanum Myeongjo', serif; font-size: 17px; color: var(--ink2); }
+.sl-world .intro .hint { margin: 30px 0 0; font-size: 13px; color: var(--mute); }
+.takeno { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 48px); left: 0; right: 0; margin: 0; text-align: center; font-size: 11px; letter-spacing: .24em; color: var(--mute); opacity: 0; transition: opacity .6s; pointer-events: none; }
 .takeno b { color: var(--red); font-weight: 700; }
-.caps { position: relative; width: 100%; height: max(21svh, 150px); margin-top: 3.5svh; flex: none; pointer-events: none; }
-.cap { position: absolute; inset: 0; text-align: center; padding: 0 24px; }
-.cap p { margin: 0 auto 8px; max-width: 26em; font-family: 'Nanum Myeongjo', serif; font-size: clamp(16px, 4.3vw, 20px); line-height: 1.65; color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .9s, transform .9s; word-break: keep-all; }
+.prog { position: absolute; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 40px); height: 2px; background: rgba(168,35,27,.08); pointer-events: none; }
+.prog i { display: block; height: 100%; background: var(--red); transform-origin: 0 50%; transform: scaleX(0); opacity: .7; }
+.caps { position: absolute; left: 0; right: 0; bottom: 0; height: 30svh; pointer-events: none; }
+@media (min-aspect-ratio: 21/20) { .caps { height: 24svh; } }
+.cap { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 18px 24px 0; }
+.cap p { text-shadow: 0 0 4px var(--paper), 0 0 10px var(--paper), 0 0 18px var(--paper); margin: 0 auto 8px; max-width: 26em; font-family: 'Nanum Myeongjo', serif; font-size: clamp(16px, 4.3vw, 20px); line-height: 1.65; color: var(--ink); opacity: 0; transform: translateY(10px); transition: opacity .9s, transform .9s; word-break: keep-all; }
 .cap p.on { opacity: 1; transform: none; }
-/* Take 2 구석의 실 */
-.sl-takes .stub::before, .sl-takes .stub::after { content: ''; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--red); opacity: 0; }
-.sl-takes .stub.on::before { animation: sl-ping 2.4s ease-out infinite; }
-.sl-takes .stub.on::after { animation: sl-ping 2.4s 1.2s ease-out infinite; }
-@keyframes sl-ping { 0% { transform: scale(.3); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
-/* 선택 */
-.choice { position: absolute; left: 0; right: 0; top: 0; text-align: center; padding: 0 20px; opacity: 0; transform: translateY(10px); transition: opacity .7s, transform .7s; pointer-events: none; }
-.choice.on { opacity: 1; transform: none; pointer-events: auto; }
+/* 선택 · 함께 잡기 */
+.choice, .thin { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 18px 20px 0; opacity: 0; transform: translateY(10px); transition: opacity .7s, transform .7s; pointer-events: none; }
+.choice.on, .thin.on { opacity: 1; transform: none; pointer-events: auto; }
 .choice .q { margin: 0 0 14px; font-family: 'Nanum Myeongjo', serif; font-weight: 700; font-size: clamp(17px, 4.6vw, 21px); }
 .choice .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .choice button, .sl-ask .look, .sl-ask .pass { font: inherit; font-size: 15px; padding: 11px 20px; border-radius: 999px; cursor: pointer; background: var(--red); color: #fff; border: 1px solid var(--red); }
 .choice button.soft, .sl-ask .look { background: transparent; color: var(--ink2); border-color: #CFC7B8; }
-.choice .resp { margin: 0; font-family: 'Nanum Myeongjo', serif; font-size: clamp(16px, 4.3vw, 19px); line-height: 1.65; color: var(--ink); display: none; word-break: keep-all; }
-.choice.done .btns, .choice.done .q { display: none; }
-.choice.done .resp { display: block; }
+.choice .resp, .thin .resp { margin: 0; font-family: 'Nanum Myeongjo', serif; font-size: clamp(16px, 4.3vw, 19px); line-height: 1.65; color: var(--ink); display: none; word-break: keep-all; }
+.choice.done .btns, .choice.done .q, .thin.done .hold { display: none; }
+.choice.done .resp, .thin.done .resp { display: block; }
+.thin .hold { align-self: center; }
+.hold.sm { font-size: 15px !important; padding: 12px 22px !important; }
 
 /* 질문: 당신은 이 실을 잡으시겠습니까? */
 .sl-ask { width: var(--col); margin: 0 auto; padding: 46vh 0 10vh; text-align: center; position: relative; }
@@ -65,10 +61,10 @@ main { position: relative; z-index: 2; }
 .sl-ask .tie svg { width: 100%; height: 100%; overflow: visible; }
 .sl-ask .acts { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 0 20px; }
 .sl-ask .acts[hidden] { display: none; }
-.sl-ask .hold { --f: 0; position: relative; overflow: hidden; font: inherit; font-size: 16px; font-weight: 600; padding: 15px 28px; border-radius: 999px; border: 1.5px solid var(--red); color: var(--red); background: #FBF9F4; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
-.sl-ask .hold i { position: absolute; inset: 0; background: var(--red); transform-origin: 0 50%; transform: scaleX(var(--f)); }
-.sl-ask .hold span { position: relative; mix-blend-mode: normal; }
-.sl-ask .hold.pressing span { color: #fff; transition: color .3s .25s; }
+.hold { --f: 0; position: relative; overflow: hidden; font: inherit; font-size: 16px; font-weight: 600; padding: 15px 28px; border-radius: 999px; border: 1.5px solid var(--red); color: var(--red); background: #FBF9F4; cursor: pointer; touch-action: none; -webkit-user-select: none; user-select: none; }
+.hold i { position: absolute; inset: 0; background: var(--red); transform-origin: 0 50%; transform: scaleX(var(--f)); }
+.hold span { position: relative; mix-blend-mode: normal; }
+.hold.pressing span { color: #fff; transition: color .3s .25s; }
 .sl-ask .look { font-size: 14px; padding: 9px 18px; }
 .sl-ask .after p { margin: 0 auto 10px; max-width: 26em; padding: 0 24px; font-family: 'Nanum Myeongjo', serif; font-size: 18px; line-height: 1.7; word-break: keep-all; animation: sl-in 1s both; }
 .sl-ask .after p:nth-child(2) { animation-delay: .5s; font-family: Pretendard, sans-serif; font-size: 15.5px; color: var(--ink2); }
@@ -112,7 +108,7 @@ html.zooming, html.zooming body { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
   .stub::before, .stub::after, .sl-ask .tie::before { animation: none !important; }
-  .cap p, .choice { transition: none; }
+  .cap p, .choice, .thin { transition: none; }
 }
 
 /* 언어 선택 · 외국어 배경 한 줄 · 로고 글꼴 */
