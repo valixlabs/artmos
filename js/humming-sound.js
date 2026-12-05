@@ -117,7 +117,7 @@ export const snd = {
   chapter(k, force) {
     if (k === chord && !force) return; chord = k; bedMix = k; applyBeds();
     if (!ac) return;
-    const ns = CHORDS[k] || CHORDS[k.replace(/2$/, '')] || CHORDS.gate, t = ac.currentTime;
+    const ns = CHORDS[k] || CHORDS[String(k).replace(/2$/, '')] || CHORDS.gate, t = ac.currentTime;
     pads.forEach((p, i) => {
       const n = ns[i % ns.length] + (i >= ns.length ? 12 : 0);
       p.o.frequency.setTargetAtTime(mtof(n), t, 1.2);

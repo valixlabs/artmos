@@ -28,7 +28,7 @@ export function startVoice() {
     .then((s) => {
       if (s && s.relay) { stream = s.stream; ac = s.ac; an = s.an; buf = new Float32Array(2048); ds = new Float32Array(1024); zeroSince = 0; builtAt = performance.now(); floor = 0; }
       else { stream = s.stream; ac = s.ac; an = s.an; buf = new Float32Array(2048); ds = new Float32Array(1024); zeroSince = 0; builtAt = performance.now(); floor = 0; }
-      voice.on = true; clearInterval(timer); timer = setInterval(read, 33);
+      voice.on = true; rebuilds = 0; clearInterval(timer); timer = setInterval(read, 33);
       (stream.getAudioTracks ? stream.getAudioTracks() : []).forEach((t) => t.addEventListener('ended', () => { stopVoice(); voice.error = 'ended'; }));
       return true;
     })

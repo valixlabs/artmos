@@ -2,8 +2,8 @@
 // v3(2026-12-04 소유자: 두께감·분리·체험이 이상함 → 다시): 다섯 장, 장마다 작품 한 점과 깊은 체험 하나.
 // 그림은 사진 그대로 평평하게, AI(SAM 2)가 하나씩 오려 낸 소스(꽃·잎·물결 덩어리)만 입체로 떠오름(humming-3d.js).
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=12';
-import { voice, startVoice, stopVoice } from './humming-voice.js?v=8';
-import { snd } from './humming-sound.js?v=3';
+import { voice, startVoice, stopVoice } from './humming-voice.js?v=9';
+import { snd } from './humming-sound.js?v=4';
 import * as G3 from './humming-3d.js?v=12';
 
 const PC = !IS_MOBILE;
@@ -109,7 +109,7 @@ function piece(wid, i) { const m = pk(wid); return m[i] || (m[i] = { i, dx: 0, d
 function piecesOut(wid) {
   const m = PK[wid]; if (!m) return [];
   const out = [];
-  for (const k in m) { const q = m[k]; const off = Math.hypot(q.dx, q.dy); out.push({ i: q.i, dx: q.dx, dy: q.dy, z: q.z + q.hop * 0.09, s: q.s * (1 + q.hop * 0.1), rot: q.rot, ry: q.ry, glow: q.glow + q.hop * 0.35, hole: Math.min(1, off * 14 + q.z * 9 + (q.mode === 'held' ? 1 : 0)) }); }
+  for (const k in m) { const q = m[k]; const off = Math.hypot(q.dx, q.dy); out.push({ i: q.i, dx: q.dx, dy: q.dy, z: q.z + q.hop * 0.09, s: q.s * (1 + q.hop * 0.1), rot: q.rot, ry: q.ry, glow: q.glow + q.hop * 0.35, hole: q.mode === 'lift' ? Math.min(1, off * 14) : Math.min(1, off * 14 + q.z * 9 + (q.mode === 'held' ? 1 : 0)) }); /* 피어오르기(lift)는 제자리에 그대로 있어 빈자리를 드러내지 않음 */ }
   return out;
 }
 function stepPieces(wid, dt, o = {}) {
@@ -274,7 +274,7 @@ def({
   k: 'rhythm', works: ['hl-pink'], title: '나만의 리듬',
   story: ['음악에서 시작한 작가.', '바람과 꽃의 풍경을 리듬과 허밍에 빗대어, 손으로 자유롭게 그립니다.'],
   hint: '그림을 톡톡 두드려 보세요 · 박자가 고르면 그림이 스스로 춤춰요 · 흔들어도 돼요', hintPc: '그림을 클릭하거나 스페이스바로 박자를 두드려 보세요 · 고르면 그림이 스스로 춤춰요',
-  setup(c) { c.taps = []; c.rings = []; c.bpm = 0; c.auto = 0; c.nextBeat = 0; c.k = 0; sensor.onShake(() => { if (c.play && cur === c) this.hit(c, rnd(0.2, 0.8), rnd(0.2, 0.8), true); }); },
+  setup(c) { c.taps = []; c.rings = []; c.bpm = 0; c.auto = 0; c.nextBeat = 0; c.bk = 0; sensor.onShake(() => { if (c.play && cur === c) this.hit(c, rnd(0.2, 0.8), rnd(0.2, 0.8), true); }); },
   hit(c, u, v, user) {
     const id = 'hl-pink', L = G3.pieceList(id);
     L.forEach((p) => { const d = Math.hypot(p.cx - u, (p.cy - v) * 0.8); const q = piece(id, p.i); setTimeout(() => { q.hop = Math.max(q.hop, 1 - d * 0.6); }, d * 520); });
@@ -286,7 +286,7 @@ def({
   },
   frame(c, dt) {
     const id = 'hl-pink', r = fit(img(id), artBox(c)); c.r = r;
-    if (c.auto > 0 && c.play && performance.now() >= c.nextBeat) { c.k++; c.auto--; c.nextBeat += c.beatMs; this.hit(c, c.k % 2 ? 0.15 : 0.85, 0.5 + Math.sin(c.k) * 0.3, false); }
+    if (c.auto > 0 && c.play && performance.now() >= c.nextBeat) { c.bk++; c.auto--; c.nextBeat += c.beatMs; this.hit(c, c.bk % 2 ? 0.15 : 0.85, 0.5 + Math.sin(c.bk) * 0.3, false); }
     stepPieces(id, dt);
     art(c, id, r);
     const x = c.x; // 박자 고리
@@ -405,7 +405,7 @@ def({
     if (O) O.list.forEach((p, j) => {
       const b = c.b[p.i] || 0, q = PK[id] && PK[id][p.i];
       if (b < 0.01) { if (q && q.mode === 'lift') q.mode = 'home'; return; }
-      const qq = piece(id, p.i); qq.mode = 'lift'; qq.tz = b * 0.07 + c.full * (0.04 + 0.03 * Math.sin(c.t * 1.2 + j)); qq.ts = 1 + b * 0.12; qq.tg = b * 0.45; qq.trot = Math.sin(c.t * 1.6 + j) * 0.05 * b; qq.tdx = 0; qq.tdy = -b * 0.004;
+      const qq = piece(id, p.i); qq.mode = 'lift'; qq.tz = b * 0.045 + c.full * (0.025 + 0.02 * Math.sin(c.t * 1.2 + j)); qq.ts = 1 + b * 0.07; qq.tg = b * 0.35; qq.trot = Math.sin(c.t * 1.6 + j) * 0.05 * b; qq.tdx = 0; qq.tdy = -b * 0.004;
     });
     stepPieces(id, dt);
     // 만개: 둘레로 다른 작품들이 천천히 모여듦
