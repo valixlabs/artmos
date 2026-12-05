@@ -855,8 +855,15 @@ function startSensorRelay(fromTap = true) {
 let micR = null;
 const micAsk = $('#mic-ask');
 const micState = (state, name = '') => relay({ type: 'artmos:mic-state', state, name });
+const nativeMic = () => { try { const P = window.Capacitor && window.Capacitor.Plugins; return P && P.ArtmosMic && window.Capacitor.isPluginAvailable && window.Capacitor.isPluginAvailable('ArtmosMic') ? P.ArtmosMic : null; } catch (e) { return null; } };
 function stopMicRelay() {
   if (!micR) return;
+  if (micR.native) { // 앱이 직접 받던 마이크(통화 모드 없음) — 끄면 앱이 소리 설정을 재생으로 되돌림
+    const m = micR; micR = null; if (micAsk) micAsk.hidden = true;
+    try { m.subs.forEach((h) => h && h.remove && h.remove()); } catch (e) {}
+    try { m.plugin.stop(); } catch (e) {}
+    return;
+  }
   clearInterval(micR.timer); try { micR.stream.getTracks().forEach((t) => t.stop()); } catch (e) {} try { micR.ac.close(); } catch (e) {}
   micR = null; if (micAsk) micAsk.hidden = true;
   setTimeout(() => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }, 120); // 통화 소리에서 원래 재생으로(2026-12-04)
@@ -870,8 +877,27 @@ function micBuild() { // 소리 장치는 마이크를 받은 뒤에 만듦(먼�
   Object.assign(micR, { ac, an, buf: new Float32Array(2048), built: performance.now(), zero: 0 });
   try { ac.resume(); } catch (e) {}
 }
+function b64f32(b64) { const bin = atob(b64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return new Float32Array(u.buffer); }
+async function startNativeMic(P) { // 2026-12-05: 웹뷰 getUserMedia는 아이폰을 통화 모드(수화기·작은 소리·끊김)로 바꿈 → 앱이 직접 받음
+  micState('asking');
+  const m = { native: true, plugin: P, subs: [] }; micR = m;
+  try {
+    m.subs.push(await P.addListener('frame', (f) => { if (micR !== m || !f || !f.b64) return; relay({ type: 'artmos:mic', sr: f.sr, d: b64f32(f.b64) }); }));
+    m.subs.push(await P.addListener('state', (f) => { if (micR === m && f) micState(f.state, f.name || ''); }));
+    await P.start();
+  } catch (e) {
+    if (micR === m) { try { m.subs.forEach((h) => h && h.remove && h.remove()); } catch (er) {} micR = null; }
+    const code = (e && (e.code || e.message)) || '';
+    if (/denied/.test(code)) { micDenied(); micState('denied', 'native'); return true; }
+    return false; // 앱 마이크가 안 되면 예전 방식으로
+  }
+  if (micR !== m || viewer.hidden) { stopMicRelay(); return true; }
+  micState('on'); return true;
+}
 async function startMicRelay(opt = {}) {
+  if (micR && micR.native) { micState('on'); return; }
   if (micR) { try { micR.ac.resume(); } catch (e) {} micState(micR.ac.state === 'running' ? 'on' : 'need-tap'); return; }
+  { const P = nativeMic(); if (P && await startNativeMic(P)) return; }
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { micState('error', 'unsupported'); return; }
   micState('asking'); // 권한 창이 떠 있는 동안 전시가 기다리게
   let stream;
@@ -922,11 +948,11 @@ function micDenied() { // 막혀 있으면 화면 가득 안내 → 설정 열�
   }
   o.hidden = false;
 }
-if (micAsk) micAsk.addEventListener('click', () => { if (micR) { try { micR.ac.resume(); } catch (e) {} micAsk.hidden = true; } else startMicRelay(); });
+if (micAsk) micAsk.addEventListener('click', () => { if (micR) { try { micR.ac && micR.ac.resume(); } catch (e) {} micAsk.hidden = true; } else startMicRelay(); });
 // 마이크를 한 번 '허용 안 함'으로 누르면 아이폰은 다시 묻지 않음 → 이 앱의 설정 화면을 바로 엶
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;
-  if (micR) { try { micR.ac.resume(); } catch (e) {} }
+  if (micR && micR.ac) { try { micR.ac.resume(); } catch (e) {} }
   const o = $('#mic-blocked'); // 설정에서 돌아옴 → 바로 다시 받아 봄
   if (o && !o.hidden && o.dataset.wait && !viewer.hidden) { o.dataset.wait = ''; o.hidden = true; setTimeout(() => startMicRelay(), 300); }
 });
