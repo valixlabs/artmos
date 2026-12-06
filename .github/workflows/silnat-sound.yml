@@ -1,0 +1,42 @@
+# If You Choose To 소리: earshot(MIT, 결과물 상업 이용 자유)으로 배경음·효과음을 만들어 assets/silnat/snd/ 로 올림.
+# docs/exhibitions/c007-silnat/sounds-spec.json 을 고쳐 올리면 다시 만듦. 쓸 수 있는 소리 목록은 docs/exhibitions/c010-humming/earshot-sounds.txt.
+name: If You Choose To 소리
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/silnat-sound.yml', 'docs/exhibitions/c007-silnat/sounds-spec.json']
+permissions:
+  contents: write
+concurrency: silnat-sound
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: earshot 설치
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install "earshot @ git+https://github.com/Leonxlnx/earshot"
+          earshot --help | head -40
+      - name: 소리 만들기
+        run: |
+          S=docs/exhibitions/c007-silnat/sounds-spec.json
+          if [ -f "$S" ]; then
+            mkdir -p /tmp/snd assets/silnat/snd
+            python3 -c "import json,sys;d=json.load(open('$S'));[s.pop('peak_db',None) for s in d['sounds']];json.dump(d,open('/tmp/spec.json','w'))"
+            earshot make --spec /tmp/spec.json -o /tmp/snd --format wav
+            python3 tools/humming-model/sound_loop.py /tmp/snd assets/silnat/snd "$S"
+          fi
+      - name: main에 올리기
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          [ -d assets/silnat/snd ] && git add assets/silnat/snd || true
+          git commit -m "If You Choose To: earshot 소리" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main

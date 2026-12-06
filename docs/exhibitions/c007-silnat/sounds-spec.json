@@ -1,0 +1,168 @@
+{
+ "sounds": [
+  {
+   "name": "bed_room",
+   "want": "the quiet sound of a closed room, a seamless loop",
+   "sound": "room_tone/quiet",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -8
+  },
+  {
+   "name": "bed_rain",
+   "want": "steady soft rain on a window pane, a seamless loop",
+   "sound": "rain/window",
+   "loop": true,
+   "dur": 12,
+   "peak_db": -8
+  },
+  {
+   "name": "bed_wind",
+   "want": "wind through a gap in a window, a long corridor, a seamless loop",
+   "sound": "wind/window",
+   "loop": true,
+   "dur": 12,
+   "peak_db": -9
+  },
+  {
+   "name": "bed_birds",
+   "want": "birds singing in the morning, a seamless loop",
+   "sound": "forest/morning",
+   "loop": true,
+   "dur": 20,
+   "peak_db": -8
+  },
+  {
+   "name": "bed_sparkle",
+   "want": "a magical shimmering sparkle, a seamless loop",
+   "sound": "sparkle/magic",
+   "loop": true,
+   "dur": 12,
+   "peak_db": -9
+  },
+  {
+   "name": "bed_heart",
+   "want": "a slow heartbeat, a seamless loop",
+   "sound": "heartbeat/pulse",
+   "loop": true,
+   "dur": 2,
+   "peak_db": -5
+  },
+  {
+   "name": "stitch_loop",
+   "want": "a needle and thread pulled through paper, soft scratching, loop",
+   "sound": "pencil/write",
+   "loop": true,
+   "dur": 2.75,
+   "peak_db": -6
+  },
+  {
+   "name": "piano",
+   "want": "a soft felt piano note",
+   "sound": "note/felt_piano",
+   "peak_db": -3
+  },
+  {
+   "name": "celesta",
+   "want": "a celesta note",
+   "sound": "note/celesta",
+   "peak_db": -3
+  },
+  {
+   "name": "harp",
+   "want": "a harp note",
+   "sound": "note/harp",
+   "peak_db": -3
+  },
+  {
+   "name": "musicbox",
+   "want": "a music box note",
+   "sound": "note/music_box",
+   "peak_db": -3
+  },
+  {
+   "name": "bowl",
+   "want": "a singing bowl",
+   "sound": "note/singing_bowl",
+   "peak_db": -4
+  },
+  {
+   "name": "tick",
+   "want": "a small dry wooden tick",
+   "sound": "tick/wood",
+   "peak_db": -4
+  },
+  {
+   "name": "page",
+   "want": "a page turned, a papery swish",
+   "sound": "paper/page",
+   "peak_db": -6
+  },
+  {
+   "name": "whoosh",
+   "want": "a flag of cloth flapping once in the wind",
+   "sound": "whoosh/cloth",
+   "peak_db": -6
+  },
+  {
+   "name": "bloom",
+   "want": "a slowly rolled open major chord ringing in a hall",
+   "sound": "logo/bloom",
+   "peak_db": -3
+  },
+  {
+   "name": "chime",
+   "want": "a soft slow rising arpeggio",
+   "sound": "heal/chime",
+   "peak_db": -4
+  },
+  {
+   "name": "glow",
+   "want": "a soft rising magical shimmer",
+   "sound": "heal/glow",
+   "peak_db": -6
+  },
+  {
+   "name": "riser",
+   "want": "a suspended cymbal rolled softly, swelling up",
+   "sound": "swell/cymbal",
+   "peak_db": -8
+  },
+  {
+   "name": "pad_strings",
+   "want": "a string ensemble chord",
+   "sound": "pad/strings",
+   "peak_db": -6
+  },
+  {
+   "name": "pad_warm",
+   "want": "a warm synthesizer pad chord",
+   "sound": "pad/warm",
+   "peak_db": -6
+  },
+  {
+   "name": "step",
+   "want": "a footstep on a wooden floor",
+   "sound": "step/wood",
+   "peak_db": -6
+  },
+  {
+   "name": "sparkle",
+   "want": "a fast sparkling run of high bell notes",
+   "sound": "gem/sparkle",
+   "peak_db": -6
+  },
+  {
+   "name": "triangle",
+   "want": "three rising notes root fifth octave",
+   "sound": "checkpoint/chime",
+   "peak_db": -5
+  },
+  {
+   "name": "drone",
+   "want": "a dark low drone",
+   "sound": "drone/dark",
+   "peak_db": -8
+  }
+ ]
+}
