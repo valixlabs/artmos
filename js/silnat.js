@@ -52,6 +52,7 @@ const TEXT = {
       '실제 전시에서는 이 실이 액자 밖으로 이어지는 설치로 만들어집니다. 이 온라인 전시는 다섯 점에 수놓인 선을 따라 화면에서 한 땀씩 다시 수놓고, 그 사이를 이야기로 이었습니다.'],
     mkH: '한 땀, 한 땀', mk: '판화용 아르쉬지 위에 밑그림을 그린 뒤 바늘로 수놓습니다. 옷, 몸의 윤곽, 벽처럼 요소마다 실의 가닥 수를 달리해 선의 굵기와 질감, 입체감을 다르게 했습니다.',
     mk1: '밑그림 위에 수놓는 중인 Take 5', mk2: '가까이 본 실의 결', zoom: '눌러서 크게 보기', close: '닫기',
+    moNo: 'MORE BY THE ARTIST', moH: '작가의 다른 작품', moSub: '《Eternal Sunshine》(2018)부터 실로 엮어 온 김바늘의 작품들이에요. 눌러서 크게 볼 수 있어요.', moAll: '작가 페이지에서 모두 보기 →',
     quote: '나에게 작업은 지나간 것을 붙잡는 일이 아니라, 바라본 것에 마음을 건네는 하나의 방식이다.', quoteSrc: '김바늘, 작가 노트에서',
     dl: [['작가', '김바늘 · Texture Artist'], ['연도', '2026'], ['재료', '아르쉬지(판화용 종이)에 드로잉, 혼합매체(실)'], ['크기', '50 × 50 cm, 다섯 점'], ['연작', 'Take 1 – Take 5']],
     credit: '© 김바늘. 작품 이미지와 작업 과정 사진은 작가의 허락을 받아 사용했습니다. 이야기 1부의 장면은 원작에 수놓인 선을 따서 다시 수놓은 것이고, 장면 사이의 글은 작가의 뜻을 바탕으로 전시를 위해 각색했습니다.',
@@ -99,6 +100,7 @@ const TEXT = {
       'In the physical exhibition, the thread continues beyond the frame as an installation. This online exhibition follows the lines stitched into the five works, stitches them again on screen one by one, and links the scenes with a story.'],
     mkH: 'Stitch by stitch', mk: 'The artist draws on Arches printmaking paper and then embroiders it with a needle. For each element — clothing, the outline of the body, the walls — she changes the number of strands, giving the lines different weights, textures and depth.',
     mk1: 'Take 5, being stitched over the drawing', mk2: 'The texture of the thread, up close', zoom: 'Tap to enlarge', close: 'Close',
+    moNo: 'MORE BY THE ARTIST', moH: 'Other works by the artist', moSub: 'Kim Baneul’s works stitched in thread since Eternal Sunshine (2018). Tap to see them larger.', moAll: 'See all on the artist page →',
     quote: 'For me, making work is not holding on to what has passed, but a way of offering my heart to what I have looked at.', quoteSrc: 'Kim Baneul, from the artist’s statement',
     dl: [['Artist', 'Kim Baneul · Texture artist'], ['Year', '2026'], ['Medium', 'Drawing and mixed media (thread) on Arches paper'], ['Size', '50 × 50 cm, five works'], ['Series', 'Take 1 – Take 5']],
     credit: '© Kim Baneul. Images of the works and the process photographs are used with the artist’s permission. The scenes in Part 1 were re-stitched by tracing the lines of the original works, and the text between the scenes was adapted for this exhibition from the artist’s intentions.',
@@ -146,6 +148,7 @@ const TEXT = {
       '在实体展览中，这根线会以装置的形式延伸到画框之外。这个线上展览沿着五件作品上绣出的线条，在屏幕上一针一针重新绣出，并用故事把场景连接起来。'],
     mkH: '一针一线', mk: '艺术家先在版画用的阿诗纸上画好底稿，再用针刺绣。衣服、身体轮廓、墙壁等不同元素，使用不同股数的线，让线条的粗细、质感与立体感各不相同。',
     mk1: '正在底稿上刺绣的 Take 5', mk2: '近看线的纹理', zoom: '点击放大', close: '关闭',
+    moNo: 'MORE BY THE ARTIST', moH: '艺术家的其他作品', moSub: '从《Eternal Sunshine》(2018)起，Kim Baneul 用线编织的作品。点击可放大。', moAll: '在艺术家页面查看全部 →',
     quote: '对我来说，创作不是抓住已经过去的东西，而是向我所凝望的事物传递心意的一种方式。', quoteSrc: 'Kim Baneul，摘自艺术家手记',
     dl: [['艺术家', 'Kim Baneul · Texture Artist'], ['年份', '2026'], ['材料', '阿诗纸（版画用纸）上素描、综合材料（线）'], ['尺寸', '50 × 50 cm，五件'], ['系列', 'Take 1 – Take 5']],
     credit: '© Kim Baneul。作品图像与创作过程照片经艺术家许可使用。第一部分的场景是沿着原作上绣出的线条重新绣出的，场景之间的文字依据艺术家的创作意图为本次展览改编。',
@@ -193,6 +196,7 @@ const TEXT = {
       '実際の展示では、この糸が額の外へ続くインスタレーションとしてつくられます。このオンライン展示では、五点に刺繍された線をたどって画面の上で一針ずつ縫い直し、場面のあいだを物語でつなぎました。'],
     mkH: '一針、一針', mk: '版画用のアルシュ紙に下絵を描き、針で刺繍します。服、体の輪郭、壁など要素ごとに糸の本数を変え、線の太さや質感、立体感に違いをもたせています。',
     mk1: '下絵の上に刺繍している Take 5', mk2: '近くで見た糸の質感', zoom: 'タップして拡大', close: '閉じる',
+    moNo: 'MORE BY THE ARTIST', moH: '作家のほかの作品', moSub: '《Eternal Sunshine》(2018)から糸で編んできたキム・バヌルの作品です。タップすると大きく見られます。', moAll: '作家ページですべて見る →',
     quote: '私にとって制作とは、過ぎ去ったものをつかむことではなく、見つめたものに心を手わたす一つの方法だ。', quoteSrc: 'Kim Baneul、作家ノートより',
     dl: [['作家', 'Kim Baneul · Texture Artist'], ['制作年', '2026'], ['素材', 'アルシュ紙（版画用紙）にドローイング、ミクストメディア（糸）'], ['サイズ', '50 × 50 cm、五点'], ['連作', 'Take 1 – Take 5']],
     credit: '© Kim Baneul。作品画像と制作過程の写真は作家の許可を得て使用しています。第1部の場面は原作に刺繍された線をたどって縫い直したもので、場面のあいだの文章は作家の意図をもとに展示のために脚色しました。',
@@ -325,6 +329,11 @@ function build() {
     <dl>${T.dl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
     <p class="note">${T.credit}</p>
   </div>
+</section>
+<section class="sl-more" id="more" hidden>
+  <div class="card reveal"><p class="no">${T.moNo}</p><h2>${T.moH}</h2><p>${T.moSub}</p></div>
+  <div class="mo-row"></div>
+  <a class="mo-all" href="artist.html?id=kim-baneul#works">${T.moAll}</a>
 </section>
 <section class="sl-end">
   <p>${T.end}</p>
@@ -754,13 +763,30 @@ function setupZoom() {
     const z = $('.zin', box); requestAnimationFrame(() => { z.scrollLeft = (z.scrollWidth - z.clientWidth) / 2; z.scrollTop = (z.scrollHeight - z.clientHeight) / 2; });
   };
   const close = () => { box.hidden = true; document.documentElement.classList.remove('zooming'); if (from) from.focus(); };
-  document.querySelectorAll('[data-zoom]').forEach((fig) => {
-    fig.addEventListener('click', () => open(fig));
-    fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig); } });
-  });
+  // 나중에 붙는 작품(작가의 다른 작품)도 열리게 위임
+  document.addEventListener('click', (e) => { const fig = e.target.closest('[data-zoom]'); if (fig) open(fig); });
+  document.addEventListener('keydown', (e) => { const fig = e.target.closest && e.target.closest('[data-zoom]'); if (fig && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); open(fig); } });
   $('.zclose', box).addEventListener('click', close);
   $('.zin', box).addEventListener('click', (e) => { if (e.target === e.currentTarget) close(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
+}
+
+// ───────── 작가의 다른 작품(작가 페이지와 같은 data/artists.json) ─────────
+const MORE_PICK = ['eternal-sunshine', 'frida', 'healing-forest', 'happiest', 'samche', 'secret-forest', 'rainbow', 'gaze'];
+function loadMore() {
+  const sec = $('#more'); if (!sec) return;
+  const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const loc = (o, k) => { const t = lang !== 'ko' && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : o[k]; };
+  fetch('data/artists.json?v=' + Date.now().toString(36).slice(0, -3)).then((r) => r.json()).then((d) => {
+    const a = (d.artists || []).find((x) => x.id === 'kim-baneul'); if (!a) return;
+    const ws = MORE_PICK.map((k) => (a.works || []).find((w) => w.img.endsWith('/' + k + '.webp'))).filter(Boolean);
+    if (!ws.length) return;
+    $('.mo-row', sec).innerHTML = ws.map((w) => `<figure class="mo" data-zoom="${esc(w.img)}" tabindex="0" role="button" aria-label="${esc(loc(w, 'title'))} — ${esc(T.zoom)}">
+      <span><img src="${esc(w.img)}" alt="${esc(loc(w, 'title'))}" loading="lazy" decoding="async"></span>
+      <figcaption><b>${esc(loc(w, 'title'))}</b><small>${esc(String(loc(w, 'meta') || '').split(' · ')[0])}</small></figcaption></figure>`).join('');
+    sec.hidden = false;
+    sec.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+  }).catch(() => {});
 }
 
 // ───────── 시작 ─────────
@@ -772,6 +798,7 @@ R = buildRoute();
 if (DBG) window.__sl = { R, BEATS, get choice() { return choice; }, choose, finishThin, state: null };
 $('#choice').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) choose(b.dataset.c); });
 setupAsk(); setupThin(); setupZoom();
+loadMore();
 $('#introSnd').addEventListener('click', () => setSound(!snd.on));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));

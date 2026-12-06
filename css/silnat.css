@@ -144,3 +144,18 @@ html.zooming, html.zooming body { overflow: hidden; }
 :lang(zh) .card p, :lang(ja) .card p, :lang(zh) .cap p, :lang(ja) .cap p, :lang(zh) .quote p, :lang(ja) .quote p, :lang(zh) .after p, :lang(ja) .after p, :lang(zh) .choice .resp, :lang(ja) .choice .resp { word-break: normal; line-break: strict; }
 .sl-title { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 400px) { .sl-title { visibility: hidden; } .sl-logo { font-size: 11px; letter-spacing: .14em; } }
+
+/* 작가의 다른 작품 */
+.sl-more { width: var(--col); margin: 0 auto; padding: 10vh 0 0; }
+.sl-more[hidden] { display: none; }
+.sl-more .card { text-align: center; padding-bottom: 8px; }
+.mo-row { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 22px 26px 10px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mo-row::-webkit-scrollbar { display: none; }
+.mo { flex: 0 0 62%; max-width: 260px; margin: 0; scroll-snap-align: center; cursor: zoom-in; }
+.mo > span { display: flex; align-items: center; justify-content: center; aspect-ratio: 4 / 5; background: #EFE9DD; border-radius: 2px; overflow: hidden; }
+.mo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; display: block; }
+.mo figcaption { display: grid; gap: 2px; padding: 10px 2px 0; }
+.mo figcaption b { font-family: 'Nanum Myeongjo', serif; font-weight: 700; font-size: 14.5px; line-height: 1.45; color: var(--ink); word-break: keep-all; }
+.mo figcaption small { font-size: 12px; color: var(--mute); }
+:lang(zh) .mo figcaption b, :lang(ja) .mo figcaption b { word-break: normal; }
+.mo-all { display: block; width: max-content; margin: 18px auto 0; font-size: 14px; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }

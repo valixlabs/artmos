@@ -1664,12 +1664,14 @@
       "line": "실과 바늘로 질감을 쌓아, 기억과 감정의 온도를 기록하는 작가.",
       "story": [
         "김바늘은 실과 바늘을 바탕으로 여러 질감과 텍스처를 쌓아 올리는 작가입니다. 사진과 실, 섬유를 화면 위에 겹치고 이어 붙이며, 한 올의 실을 하나의 기억이자 지나온 시간을 잇는 선으로 씁니다.",
-        "《If You Choose To》는 희망과 선택에 관한 다섯 장면의 연작입니다. 붉은 실을 붙잡고 안식처에 닿은 소녀, 그리고 액자 밖으로 흘러나와 또 다른 누군가에게 이어지는 실.",
+        "첫 작업 《Eternal Sunshine》(2018)부터 작가는 사랑했던 사람, 사라져 가는 순간, 타인의 삶을 바라보며 그들이 평온하기를 바라는 마음을 실로 엮어 왔습니다. 프리다를 디에고에게서 놓아주고(《내마음속 프리다》), 참사로 돌아오지 못한 이들을 위해 작은 실의 점으로 숲을 꿰었습니다(《치유의 숲》).",
+        "2026년의 작업은 그 시선을 자기 자신과 지금의 사회로 돌립니다. 자신의 몸을 마주한 《Dear My Utero》, 뉴스의 혼란을 풍자한 《삼체》, 남의 시선을 그리는 《타인의 시선》, 그리고 희망과 선택에 관한 다섯 장면 《If You Choose To》.",
         "작가는 작업을 지나간 것을 붙잡는 일이 아니라, 바라본 것에 마음을 건네고 그것이 평온하기를 바라는 방식이라고 말합니다."
       ],
       "bio": [
         "2027 부산 수영구청 〈무인화랑〉 개인전 (예정)",
         "2026 대구 〈빈집 프로젝트 Adiev 2026〉 그룹전",
+        "2026 라레리룸(RRRR) 라디오 EP.64 게스트 출연",
         "2026 아트경남 선정 작가 · 가나아트x아트경남 〈ARTIST SHOW ROOM〉 가나아뜰리에 단기 레지던시",
         "2026 부산대학교병원 〈부산 해바라기센터〉 작품 5점 설치",
         "2026 성동 힙합 페스티벌 x INK & SOUND 전시 참여",
@@ -1678,7 +1680,8 @@
         "2025 개인전 〈Happy! Happier!〉, 광안리 Under The corner"
       ],
       "check": [
-        "약력은 2026 포트폴리오(작가 제공)에서 옮김 — 작가 확인 필요",
+        "약력·작품은 2026 포트폴리오(작가 제공)에서 옮김 — 작가 확인 필요",
+        "의뢰 초상(Mother with Pearl Earrings·Mansoo)과 해바라기센터 작품은 실제 인물 사진이 들어 있어 사진은 넣지 않음",
         "인스타그램 @kim_baneul"
       ],
       "cells": [
@@ -1710,17 +1713,21 @@
           "i18n": {
             "en": {
               "title": "If You Choose To · Take 1",
-              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper",
+              "desc": "A five-scene series about hope and choice. The number of strands changes for clothing, body outline and walls, giving each line its own weight and depth."
             },
             "zh": {
               "title": "If You Choose To · Take 1",
-              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线",
+              "desc": "关于希望与选择的五幕连作。衣服、身体轮廓、墙壁各用不同股数的线，做出粗细与立体感。"
             },
             "ja": {
               "title": "If You Choose To · Take 1",
-              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸",
+              "desc": "希望と選択をめぐる五場面の連作。服・体の輪郭・壁ごとに糸の本数を変え、太さと立体感を出した。"
             }
-          }
+          },
+          "desc": "희망과 선택에 관한 다섯 장면의 연작. 옷·몸의 윤곽·벽마다 실의 가닥 수를 달리해 굵기와 입체감을 만들었다."
         },
         {
           "img": "assets/silnat/take2.webp",
@@ -1729,17 +1736,21 @@
           "i18n": {
             "en": {
               "title": "If You Choose To · Take 2",
-              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper",
+              "desc": "A five-scene series about hope and choice. The number of strands changes for clothing, body outline and walls, giving each line its own weight and depth."
             },
             "zh": {
               "title": "If You Choose To · Take 2",
-              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线",
+              "desc": "关于希望与选择的五幕连作。衣服、身体轮廓、墙壁各用不同股数的线，做出粗细与立体感。"
             },
             "ja": {
               "title": "If You Choose To · Take 2",
-              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸",
+              "desc": "希望と選択をめぐる五場面の連作。服・体の輪郭・壁ごとに糸の本数を変え、太さと立体感を出した。"
             }
-          }
+          },
+          "desc": "희망과 선택에 관한 다섯 장면의 연작. 옷·몸의 윤곽·벽마다 실의 가닥 수를 달리해 굵기와 입체감을 만들었다."
         },
         {
           "img": "assets/silnat/take3.webp",
@@ -1748,17 +1759,21 @@
           "i18n": {
             "en": {
               "title": "If You Choose To · Take 3",
-              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper",
+              "desc": "A five-scene series about hope and choice. The number of strands changes for clothing, body outline and walls, giving each line its own weight and depth."
             },
             "zh": {
               "title": "If You Choose To · Take 3",
-              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线",
+              "desc": "关于希望与选择的五幕连作。衣服、身体轮廓、墙壁各用不同股数的线，做出粗细与立体感。"
             },
             "ja": {
               "title": "If You Choose To · Take 3",
-              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸",
+              "desc": "希望と選択をめぐる五場面の連作。服・体の輪郭・壁ごとに糸の本数を変え、太さと立体感を出した。"
             }
-          }
+          },
+          "desc": "희망과 선택에 관한 다섯 장면의 연작. 옷·몸의 윤곽·벽마다 실의 가닥 수를 달리해 굵기와 입체감을 만들었다."
         },
         {
           "img": "assets/silnat/take4.webp",
@@ -1767,17 +1782,21 @@
           "i18n": {
             "en": {
               "title": "If You Choose To · Take 4",
-              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper",
+              "desc": "A five-scene series about hope and choice. The number of strands changes for clothing, body outline and walls, giving each line its own weight and depth."
             },
             "zh": {
               "title": "If You Choose To · Take 4",
-              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线",
+              "desc": "关于希望与选择的五幕连作。衣服、身体轮廓、墙壁各用不同股数的线，做出粗细与立体感。"
             },
             "ja": {
               "title": "If You Choose To · Take 4",
-              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸",
+              "desc": "希望と選択をめぐる五場面の連作。服・体の輪郭・壁ごとに糸の本数を変え、太さと立体感を出した。"
             }
-          }
+          },
+          "desc": "희망과 선택에 관한 다섯 장면의 연작. 옷·몸의 윤곽·벽마다 실의 가닥 수를 달리해 굵기와 입체감을 만들었다."
         },
         {
           "img": "assets/silnat/take5.webp",
@@ -1786,15 +1805,439 @@
           "i18n": {
             "en": {
               "title": "If You Choose To · Take 5",
-              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper"
+              "meta": "2026 · 50×50cm · Drawing and thread on Arches paper",
+              "desc": "A five-scene series about hope and choice. The number of strands changes for clothing, body outline and walls, giving each line its own weight and depth."
             },
             "zh": {
               "title": "If You Choose To · Take 5",
-              "meta": "2026 · 50×50cm · 阿诗纸上素描、线"
+              "meta": "2026 · 50×50cm · 阿诗纸上素描、线",
+              "desc": "关于希望与选择的五幕连作。衣服、身体轮廓、墙壁各用不同股数的线，做出粗细与立体感。"
             },
             "ja": {
               "title": "If You Choose To · Take 5",
-              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸"
+              "meta": "2026 · 50×50cm · アルシュ紙にドローイング、糸",
+              "desc": "希望と選択をめぐる五場面の連作。服・体の輪郭・壁ごとに糸の本数を変え、太さと立体感を出した。"
+            }
+          },
+          "desc": "희망과 선택에 관한 다섯 장면의 연작. 옷·몸의 윤곽·벽마다 실의 가닥 수를 달리해 굵기와 입체감을 만들었다."
+        },
+        {
+          "img": "assets/artists/kim-baneul/samche.webp",
+          "title": "삼체 : 격변하는 두번째 조선",
+          "meta": "2026 · 80×60cm · 캔버스에 혼합매체",
+          "desc": "민화 까치호랑이를 다시 그린 뉴트래디션 작업. 진짜와 가짜가 뒤섞인 뉴스의 시대를 호랑이의 길게 뻗은 혀로 풍자하고, 선비의 갓으로 혼란 속에서도 지켜야 할 질서를 말한다. 제목은 류츠신의 소설에서.",
+          "i18n": {
+            "en": {
+              "title": "The Three-Body: A Second Joseon in Upheaval",
+              "meta": "2026 · 80×60cm · Mixed media on canvas",
+              "desc": "A new-traditional reworking of the magpie-and-tiger folk painting. The tiger’s long, snake-like tongue satirises an age flooded with news where real and fake blur; the scholar’s gat hat stands for the order that must hold even in chaos. The title comes from Liu Cixin’s novel."
+            },
+            "zh": {
+              "title": "三体：剧变中的第二个朝鲜",
+              "meta": "2026 · 80×60cm · 布面综合材料",
+              "desc": "重新诠释民画“喜鹊老虎”的新传统作品。以老虎蛇一般伸长的舌头讽刺真假难辨的信息时代，并以朝鲜书生的笠子象征混乱中也应守住的秩序。标题取自刘慈欣的小说。"
+            },
+            "ja": {
+              "title": "三体：激動する二つ目の朝鮮",
+              "meta": "2026 · 80×60cm · キャンバスにミクストメディア",
+              "desc": "民画「カササギと虎」を描き直したニュートラディションの作品。蛇のように伸びた虎の舌で真偽の見分けがつかないニュースの時代を風刺し、ソンビの笠(カッ)で混乱の中でも守るべき秩序を表す。タイトルは劉慈欣の小説から。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/utero.webp",
+          "title": "Dear My Utero : 친애하는 나의 자궁에게",
+          "meta": "2026 · 61×72cm · 캔버스에 바늘·석고·혼합매체",
+          "desc": "작가가 자신의 몸에 일어난 일을 숨기지 않고 마주한 작품. 가운데 자궁을 석고 붕대로 감싸 안았고, 꽂힌 바늘은 몸이 기억하는 아픔, 양쪽으로 뻗은 잎은 생성과 소멸을 뜻한다.",
+          "i18n": {
+            "en": {
+              "title": "Dear My Utero",
+              "meta": "2026 · 61×72cm · Needles, plaster and mixed media on canvas",
+              "desc": "A work in which the artist faces, rather than hides, what happened to her own body. The uterus at the centre is wrapped in plaster bandage; the needles are the pain the body remembers, and the leaves reaching out on both sides speak of growth and fading."
+            },
+            "zh": {
+              "title": "Dear My Utero：亲爱的我的子宫",
+              "meta": "2026 · 61×72cm · 布面针、石膏、综合材料",
+              "desc": "艺术家不再隐藏、而是直面自己身体所经历之事的作品。画面中央的子宫以石膏绷带包裹，插入的针是身体记住的疼痛，向两侧伸展的叶子象征生成与消逝。"
+            },
+            "ja": {
+              "title": "Dear My Utero：親愛なる私の子宮へ",
+              "meta": "2026 · 61×72cm · キャンバスに針・石膏・ミクストメディア",
+              "desc": "作家が自分の体に起きたことを隠さずに向き合った作品。中央の子宮を石膏の包帯で包み、刺さった針は体が覚えている痛み、両側へ伸びる葉は生成と消滅を表す。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/gaze.webp",
+          "title": "타인의 시선",
+          "meta": "2026–2027 · 117×91cm · 캔버스에 혼합매체",
+          "desc": "작업 중. 왕관을 쓴 혀와 이빨, 귀, 수많은 눈으로 남의 말과 평가에 둘러싸인 우리를 그린다. 지금은 드로잉 단계이고, 채색과 질감을 거쳐 실·섬유·인조 속눈썹을 더할 예정.",
+          "i18n": {
+            "en": {
+              "title": "The Gaze of Others",
+              "meta": "2026–2027 · 117×91cm · Mixed media on canvas",
+              "desc": "Work in progress. A crowned tongue and teeth, ears and countless eyes picture us surrounded by other people’s words and judgements. Now at the drawing stage; colour, texture, thread, fibre and false eyelashes are to come."
+            },
+            "zh": {
+              "title": "他人的目光",
+              "meta": "2026–2027 · 117×91cm · 布面综合材料",
+              "desc": "创作中。以戴着王冠的舌头与牙齿、耳朵和无数眼睛，描绘被他人言语与评价包围的我们。目前处于素描阶段，之后将上色、做肌理，并加入线、纤维与假睫毛。"
+            },
+            "ja": {
+              "title": "他人のまなざし",
+              "meta": "2026–2027 · 117×91cm · キャンバスにミクストメディア",
+              "desc": "制作中。王冠をかぶった舌と歯、耳、無数の目で、他人の言葉と評価に囲まれた私たちを描く。いまはドローイングの段階で、彩色と質感を経て糸・繊維・付けまつげを加える予定。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/tongdosa.webp",
+          "title": "작품명 미정 (양산 통도사 의뢰)",
+          "meta": "2026 · Ø30cm · 캔버스에 혼합매체",
+          "desc": "양산 통도사의 의뢰로 작업 중인 둥근 수틀 작품.",
+          "i18n": {
+            "en": {
+              "title": "Untitled (commission for Tongdosa Temple)",
+              "meta": "2026 · Ø30cm · Mixed media on canvas",
+              "desc": "A round embroidery-hoop work in progress, commissioned by Tongdosa Temple, Yangsan."
+            },
+            "zh": {
+              "title": "无题（通度寺委托）",
+              "meta": "2026 · Ø30cm · 布面综合材料",
+              "desc": "受梁山通度寺委托、正在创作中的圆形绣绷作品。"
+            },
+            "ja": {
+              "title": "無題（通度寺の依頼）",
+              "meta": "2026 · Ø30cm · キャンバスにミクストメディア",
+              "desc": "梁山・通度寺の依頼で制作中の丸い刺繍枠の作品。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/frida.webp",
+          "title": "내마음속 프리다",
+          "meta": "2025 · 80×60cm (태슬 제외) · 캔버스에 혼합매체",
+          "desc": "평생 그녀를 따라다닌 디에고를 프리다의 머릿속에서 지워 낸 초상. 누구의 아내도 연인도 아닌 한 사람으로서 평온에 이르기를 바라며, 가장 길고 많은 색의 태슬에 그녀가 지나온 시간을 담았다.",
+          "i18n": {
+            "en": {
+              "title": "Frida in My Heart",
+              "meta": "2025 · 80×60cm (태슬 제외) · Mixed media on canvas",
+              "desc": "A portrait that erases Diego, who followed her all her life, from Frida’s mind — wishing her peace as no one’s wife or lover, only herself. The longest, most colourful tassels hold the time she lived through."
+            },
+            "zh": {
+              "title": "我心中的弗里达",
+              "meta": "2025 · 80×60cm (태슬 제외) · 布面综合材料",
+              "desc": "把一生跟随着她的迭戈从弗里达脑海中抹去的肖像。愿她不再是谁的妻子或恋人，而是作为一个人得到平静；最长、颜色最多的流苏承载着她走过的时光。"
+            },
+            "ja": {
+              "title": "私の心の中のフリーダ",
+              "meta": "2025 · 80×60cm (태슬 제외) · キャンバスにミクストメディア",
+              "desc": "生涯彼女につきまとったディエゴを、フリーダの頭の中から消した肖像。誰の妻でも恋人でもない一人として安らぎに至るよう願い、いちばん長く色の多いタッセルに彼女の歩んだ時間を込めた。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/happiest.webp",
+          "title": "Happiest",
+          "meta": "2025 · 60×80cm · 설치 약 3m · 캔버스에 혼합매체, 모래, 버려진 서핑보드",
+          "desc": "서퍼인 작가가 바다를 바라보며 행복하게 살고 싶은 마음에서 시작한 작품. 서핑의 아버지 듀크 카하나모쿠의 파도를 가운데 두고, 실제 모래와 버려진 서핑보드로 바다를 화면 밖까지 이었다.",
+          "i18n": {
+            "en": {
+              "title": "Happiest",
+              "meta": "2025 · 60×80cm · 설치 약 3m · Mixed media on canvas, sand, discarded surfboard",
+              "desc": "Begun from the artist’s — a surfer’s — wish to live happily facing the sea. The wave of Duke Kahanamoku, the father of surfing, sits at the centre; real sand and a discarded surfboard carry the sea beyond the canvas."
+            },
+            "zh": {
+              "title": "Happiest",
+              "meta": "2025 · 60×80cm · 설치 약 3m · 布面综合材料、沙、废弃冲浪板",
+              "desc": "身为冲浪者的艺术家，出于想望着大海幸福生活的心情而创作。以“冲浪之父”杜克·卡哈纳莫库的浪为中心，用真实的沙子与废弃冲浪板把大海延伸到画面之外。"
+            },
+            "ja": {
+              "title": "Happiest",
+              "meta": "2025 · 60×80cm · 설치 약 3m · キャンバスにミクストメディア、砂、廃サーフボード",
+              "desc": "サーファーである作家が、海を眺めて幸せに生きたいという思いから始めた作品。サーフィンの父デューク・カハナモクの波を中心に、本物の砂と捨てられたサーフボードで海を画面の外へとつないだ。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/eternal-sunshine.webp",
+          "title": "Eternal Sunshine",
+          "meta": "2018 · 66×51cm · 캔버스에 혼합매체",
+          "desc": "영영 볼 수 없게 된 사람의 마지막을 아픔으로만 남기지 않으려, 일그러진 기억을 꽃과 사랑으로 감싼 작품. 김바늘의 첫 작업이자 첫 개인전 포스터로, 텍스처 아트의 출발점.",
+          "i18n": {
+            "en": {
+              "title": "Eternal Sunshine",
+              "meta": "2018 · 66×51cm · Mixed media on canvas",
+              "desc": "Not wanting the last image of someone gone forever to remain only one of pain, the artist wrapped that distorted memory in flowers and love. Kim Baneul’s first work and the poster of her first solo show — where her texture art began."
+            },
+            "zh": {
+              "title": "Eternal Sunshine",
+              "meta": "2018 · 66×51cm · 布面综合材料",
+              "desc": "不愿让再也见不到的人最后的样子只留下痛苦，于是用花与爱包裹扭曲的记忆。这是 Kim Baneul 的第一件作品，也是首次个展的海报，是她质感艺术的起点。"
+            },
+            "ja": {
+              "title": "Eternal Sunshine",
+              "meta": "2018 · 66×51cm · キャンバスにミクストメディア",
+              "desc": "もう会えなくなった人の最後を痛みだけで残したくないと、歪んだ記憶を花と愛で包んだ作品。キム・バヌルの最初の作品であり初個展のポスターで、テクスチャーアートの出発点。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/healing-forest.webp",
+          "title": "치유의 숲",
+          "meta": "2025 · 23×30cm · 캔버스에 혼합매체",
+          "desc": "참사로 사랑하는 이를 잃은 사람들과 끝내 돌아오지 못한 이들을 위한 위로. 작은 실의 점을 하나하나 손으로 꿰어 숲을 만들었고, 흘려보낼 수 없는 이들을 그 자리에서 기억하려 태슬을 일부러 쓰지 않았다.",
+          "i18n": {
+            "en": {
+              "title": "Forest of Healing",
+              "meta": "2025 · 23×30cm · Mixed media on canvas",
+              "desc": "A consolation for those who lost loved ones in disasters, and for those who never came home. Each small dot of thread was stitched by hand to make a forest; tassels were left out on purpose, to remember in place those who cannot be let go."
+            },
+            "zh": {
+              "title": "疗愈之森",
+              "meta": "2025 · 23×30cm · 布面综合材料",
+              "desc": "献给在灾难中失去所爱之人的人们，以及未能归来的人们的慰藉。用手一针一针缝出细小的线点织成森林，并刻意不用流苏，以便在原地铭记那些无法放手的人。"
+            },
+            "ja": {
+              "title": "癒しの森",
+              "meta": "2025 · 23×30cm · キャンバスにミクストメディア",
+              "desc": "惨事で愛する人を失った人々と、帰ってこられなかった人々への慰め。小さな糸の点をひとつずつ手で縫って森をつくり、手放せない人たちをその場で記憶するため、あえてタッセルを使わなかった。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/era-of-love.webp",
+          "title": "사랑의 시대",
+          "meta": "2025 · 76.3×51cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "The Age of Love",
+              "meta": "2025 · 76.3×51cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "爱的时代",
+              "meta": "2025 · 76.3×51cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "愛の時代",
+              "meta": "2025 · 76.3×51cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/secret-forest.webp",
+          "title": "비밀의 숲",
+          "meta": "2025 · 62×75cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "Secret Forest",
+              "meta": "2025 · 62×75cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "秘密森林",
+              "meta": "2025 · 62×75cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "秘密の森",
+              "meta": "2025 · 62×75cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/beginning-of-love.webp",
+          "title": "Beginning of Love",
+          "meta": "2025 · 40.5×30cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "Beginning of Love",
+              "meta": "2025 · 40.5×30cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "Beginning of Love",
+              "meta": "2025 · 40.5×30cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "Beginning of Love",
+              "meta": "2025 · 40.5×30cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/liberation.webp",
+          "title": "해방!",
+          "meta": "2024 · 80×51.5cm · 캔버스에 혼합매체, 공사용 핸디코드",
+          "i18n": {
+            "en": {
+              "title": "Liberation!",
+              "meta": "2024 · 80×51.5cm · Mixed media on canvas, construction Handycord"
+            },
+            "zh": {
+              "title": "解放！",
+              "meta": "2024 · 80×51.5cm · 布面综合材料、施工用绳"
+            },
+            "ja": {
+              "title": "解放！",
+              "meta": "2024 · 80×51.5cm · キャンバスにミクストメディア、工事用ハンディコード"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/rainbow.webp",
+          "title": "The rainbow",
+          "meta": "2024 · 75×60cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "The rainbow",
+              "meta": "2024 · 75×60cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "The rainbow",
+              "meta": "2024 · 75×60cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "The rainbow",
+              "meta": "2024 · 75×60cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/let-it-be-1.webp",
+          "title": "Let it be vol.1",
+          "meta": "2024 · 60×80cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "Let it be vol.1",
+              "meta": "2024 · 60×80cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "Let it be vol.1",
+              "meta": "2024 · 60×80cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "Let it be vol.1",
+              "meta": "2024 · 60×80cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/let-it-be-2.webp",
+          "title": "Let it be vol.2",
+          "meta": "2024 · 40.5×50.3cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "Let it be vol.2",
+              "meta": "2024 · 40.5×50.3cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "Let it be vol.2",
+              "meta": "2024 · 40.5×50.3cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "Let it be vol.2",
+              "meta": "2024 · 40.5×50.3cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/my-che.webp",
+          "title": "나의 체!",
+          "meta": "2023 · 80×56cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "My Che!",
+              "meta": "2023 · 80×56cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "我的切！",
+              "meta": "2023 · 80×56cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "私のチェ！",
+              "meta": "2023 · 80×56cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/romantico.webp",
+          "title": "romàntoco eterno.",
+          "meta": "2023 · 25×36cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "romàntoco eterno.",
+              "meta": "2023 · 25×36cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "romàntoco eterno.",
+              "meta": "2023 · 25×36cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "romàntoco eterno.",
+              "meta": "2023 · 25×36cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/basquiat.webp",
+          "title": "어젯밤 꿈에 바스키아가,",
+          "meta": "2023 · 55×66cm · 캔버스에 혼합매체",
+          "i18n": {
+            "en": {
+              "title": "Last Night, Basquiat in My Dream,",
+              "meta": "2023 · 55×66cm · Mixed media on canvas"
+            },
+            "zh": {
+              "title": "昨晚梦里巴斯奎特，",
+              "meta": "2023 · 55×66cm · 布面综合材料"
+            },
+            "ja": {
+              "title": "昨夜の夢にバスキアが、",
+              "meta": "2023 · 55×66cm · キャンバスにミクストメディア"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/showroom.webp",
+          "title": "ARTIST SHOW ROOM (가나아뜰리에)",
+          "meta": "2026 · 단기 레지던시·오픈스튜디오 전시",
+          "desc": "가나아트 x 아트경남. 작가가 머물며 작업하는 공간을 그대로 열어 관객을 만난 전시.",
+          "i18n": {
+            "en": {
+              "title": "ARTIST SHOW ROOM (Gana Atelier)",
+              "meta": "2026 · Short residency and open-studio exhibition",
+              "desc": "Gana Art x Art Gyeongnam. An exhibition that opened the space where the artist stayed and worked, to meet visitors there."
+            },
+            "zh": {
+              "title": "ARTIST SHOW ROOM（Gana Atelier）",
+              "meta": "2026 · 短期驻留与开放工作室展",
+              "desc": "Gana Art x Art Gyeongnam。把艺术家驻留创作的空间原样开放、与观众相遇的展览。"
+            },
+            "ja": {
+              "title": "ARTIST SHOW ROOM（ガナアトリエ）",
+              "meta": "2026 · 短期レジデンシー・オープンスタジオ展",
+              "desc": "ガナアート x アート慶南。作家が滞在して制作する空間をそのまま開き、観客と出会った展示。"
+            }
+          }
+        },
+        {
+          "img": "assets/artists/kim-baneul/vans.webp",
+          "title": "Vans Custom Workshop",
+          "meta": "2026 · 신발에 실",
+          "desc": "INKBOMB KOREA with VANS, 성수 S팩토리. 현장에서 약 7시간 바느질을 이어 신발 하나를 하나의 작품으로 — 캔버스의 텍스처 작업을 실제 사물로 넓혔다.",
+          "i18n": {
+            "en": {
+              "title": "Vans Custom Workshop",
+              "meta": "2026 · Thread on shoes",
+              "desc": "INKBOMB KOREA with VANS, S Factory, Seongsu. About seven hours of stitching on site turned one pair of shoes into one work — taking her canvas texture work onto a real object."
+            },
+            "zh": {
+              "title": "Vans Custom Workshop",
+              "meta": "2026 · 鞋上的线",
+              "desc": "INKBOMB KOREA with VANS，圣水 S Factory。在现场连续缝了约7个小时，把一双鞋完成为一件作品——把画布上的质感创作延伸到真实物件。"
+            },
+            "ja": {
+              "title": "Vans Custom Workshop",
+              "meta": "2026 · 靴に糸",
+              "desc": "INKBOMB KOREA with VANS、聖水 S Factory。現場で約7時間縫い続け、一足の靴を一つの作品に——キャンバスのテクスチャー作業を実際の物へ広げた。"
             }
           }
         }
@@ -1807,12 +2250,14 @@
           "line": "An artist who layers texture with needle and thread to record the temperature of memory and feeling.",
           "story": [
             "Kim Baneul builds up textures with needle and thread. Layering photographs, thread and fabric on the surface, she uses each strand as a memory and as a line that links the time we have passed through.",
-            "If You Choose To is a series of five scenes about hope and choice: a girl who holds on to a red thread and reaches a refuge, and a thread that flows out of the frame to reach someone else.",
+            "From her first work, Eternal Sunshine (2018), she has looked at people she loved, moments slipping away and the lives of others, stitching in the wish that they find peace. She set Frida free of Diego (Frida in My Heart) and stitched a forest of tiny dots of thread for those who never came home from disasters (Forest of Healing).",
+            "Her 2026 works turn that gaze toward herself and today’s society: Dear My Utero, facing her own body; The Three-Body, a satire of the confusion of news; The Gaze of Others; and If You Choose To, five scenes about hope and choice.",
             "For the artist, making work is not holding on to what has passed, but a way of offering her heart to what she has looked at, wishing it peace."
           ],
           "bio": [
             "2027 Solo exhibition, “Unmanned Gallery”, Suyeong-gu Office, Busan (upcoming)",
             "2026 Group exhibition “Empty House Project Adiev 2026”, Daegu",
+            "2026 Guest, RRRR (Radio Revolution Reading Room) radio EP.64",
             "2026 Selected artist, Art Gyeongnam · short residency, Gana Atelier (Gana Art x Art Gyeongnam “ARTIST SHOW ROOM”)",
             "2026 Five works installed at Busan Sunflower Center, Pusan National University Hospital",
             "2026 Seongdong Hip-hop Festival x INK & SOUND exhibition",
@@ -1828,12 +2273,14 @@
           "line": "以针线堆叠质感，记录记忆与情感温度的艺术家。",
           "story": [
             "Kim Baneul 以针和线为基础，层层堆叠各种质感与纹理。她把照片、线与织物在画面上重叠、拼接，让每一缕线成为一段记忆，也成为连接过往时间的线。",
-            "《If You Choose To》是一组关于希望与选择的五幅连作：抓住红线、终于抵达安身之处的女孩，以及流出画框、延续到另一个人身上的线。",
+            "从第一件作品《Eternal Sunshine》(2018)起，她凝望所爱之人、渐渐消逝的瞬间与他人的人生，把愿他们平静的心意织进线里。她让弗里达从迭戈那里解脱(《我心中的弗里达》)，也为在灾难中未能归来的人们，用细小的线点缝出一片森林(《疗愈之森》)。",
+            "2026年的作品把目光转向自己与当下的社会：直面自己身体的《Dear My Utero》、讽刺信息混乱的《三体》、描绘他人目光的《他人的目光》，以及关于希望与选择的五幕《If You Choose To》。",
             "艺术家说，创作不是抓住已经过去的东西，而是向她凝望的事物传递心意、祝愿它平静的一种方式。"
           ],
           "bio": [
             "2027 个展〈无人画廊〉，釜山水营区厅（预定）",
             "2026 群展〈空屋计划 Adiev 2026〉，大邱",
+            "2026 RRRR 电台 EP.64 嘉宾",
             "2026 Art Gyeongnam 入选艺术家 · Gana Atelier 短期驻留（Gana Art x Art Gyeongnam〈ARTIST SHOW ROOM〉）",
             "2026 釜山大学医院〈釜山向日葵中心〉安装作品5件",
             "2026 城东嘻哈节 x INK & SOUND 展",
@@ -1848,13 +2295,15 @@
           "role": "Texture Artist · テキスタイルアート",
           "line": "針と糸で質感を重ね、記憶と感情の温度を記録する作家。",
           "story": [
-            "Kim Baneul は針と糸をもとに、さまざまな質感やテクスチャーを積み重ねていく作家です。写真や糸、布を画面に重ね、つなぎ合わせながら、一本の糸をひとつの記憶として、また過ぎてきた時間をつなぐ線として用います。",
-            "《If You Choose To》は希望と選択をめぐる五つの場面の連作です。赤い糸をつかんで安らげる場所へたどり着いた少女と、額の外へ流れ出して別の誰かへつながっていく糸。",
-            "作家にとって制作とは、過ぎ去ったものをつかむことではなく、見つめたものに心を手わたし、その平穏を願うひとつの方法だといいます。"
+            "キム・バヌルは針と糸をもとに、さまざまな質感とテクスチャーを積み上げる作家です。写真や糸、繊維を画面に重ね、つなぎ合わせ、一本の糸を一つの記憶として、また過ぎた時間をつなぐ線として使います。",
+            "最初の作品《Eternal Sunshine》(2018)から、作家は愛した人、消えゆく瞬間、他人の人生を見つめ、その人たちが安らかであるよう願う気持ちを糸で編んできました。フリーダをディエゴから解き放ち(《私の心の中のフリーダ》)、惨事から帰れなかった人たちのために小さな糸の点で森を縫いました(《癒しの森》)。",
+            "2026年の作品はそのまなざしを自分自身と今の社会へ向けます。自分の体と向き合った《Dear My Utero》、ニュースの混乱を風刺した《三体》、他人の視線を描く《他人のまなざし》、そして希望と選択をめぐる五場面《If You Choose To》。",
+            "作家にとって制作とは、過ぎ去ったものをつかむことではなく、見つめたものに心を手わたし、それが安らかであるよう願う方法だといいます。"
           ],
           "bio": [
             "2027 個展〈無人画廊〉、釜山 水営区庁（予定）",
             "2026 グループ展〈空き家プロジェクト Adiev 2026〉、大邱",
+            "2026 RRRR ラジオ EP.64 ゲスト出演",
             "2026 アート慶南 選定作家 · ガナアトリエ短期レジデンシー（ガナアート x アート慶南〈ARTIST SHOW ROOM〉）",
             "2026 釜山大学病院〈釜山ひまわりセンター〉作品5点設置",
             "2026 城東ヒップホップフェスティバル x INK & SOUND 展",

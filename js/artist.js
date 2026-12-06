@@ -208,11 +208,11 @@ function renderOne(a) {
       <button class="ar-btn line" data-all>${tx('all')}</button>
       ${IN_FRAME && !FROM_TAB ? `<button class="ar-btn line" data-leave>${tx('leave')}</button>` : ''}
     </div>
-    <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p></div>`;
+    <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p><small class="ar-lb-d"></small></div>`;
   mountVideos($('#ar-main'));
   mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name') });
   backTo(from);
-  window.__works = works.map((w) => ({ img: w.img, title: loc(w, 'title'), meta: loc(w, 'meta') }));
+  window.__works = works.map((w) => ({ img: w.img, title: loc(w, 'title'), meta: loc(w, 'meta'), desc: loc(w, 'desc') }));
   showTab((location.hash || '').slice(1) || 'home', false);
   loadShop(a);
 }
@@ -294,6 +294,7 @@ function openCell(id) {
 function lightbox(i) {
   const w = (window.__works || [])[i], lb = $('#ar-lb'); if (!w || !lb) return;
   lb.querySelector('img').src = w.img; lb.querySelector('p').textContent = w.title + (w.meta ? ' · ' + w.meta : '');
+  const dd = lb.querySelector('.ar-lb-d'); if (dd) { dd.textContent = w.desc || ''; dd.hidden = !w.desc; }
   lb.dataset.i = i; lb.hidden = false;
 }
 
