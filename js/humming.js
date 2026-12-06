@@ -1,7 +1,7 @@
 // c010 Humming Letter — 권지안 (ARTMOS 온라인 전시)
 // v3(2026-12-04 소유자: 두께감·분리·체험이 이상함 → 다시): 다섯 장, 장마다 작품 한 점과 깊은 체험 하나.
 // 그림은 사진 그대로 평평하게, AI(SAM 2)가 하나씩 오려 낸 소스(꽃·잎·물결 덩어리)만 입체로 떠오름(humming-3d.js).
-import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=12';
+import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=13';
 import { voice, startVoice, stopVoice } from './humming-voice.js?v=9';
 import { snd } from './humming-sound.js?v=4';
 import * as G3 from './humming-3d.js?v=12';

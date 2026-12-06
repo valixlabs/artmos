@@ -11,11 +11,11 @@
 //   7 하나의 유기체(사진 30장이 세포 구가 되어 이웃과 이어짐, 앞에서 깨운 세포는 밝음) + 크레딧·소장
 // 영상은 지금 장에 필요한 것만 재생(그 밖엔 멈춤·사진). #debug면 window.__sho.
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=12';
+import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=13';
 import { snd } from './sho-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=5';
-import { makeCoach } from './coach.js?v=4';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=6';
+import { makeCoach } from './coach.js?v=5';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME = window !== window.top;
@@ -160,6 +160,8 @@ KID_IDS.forEach((id,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.42,32,
 const kidLines=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending}));
 kidLines.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6*4*3),3));kidLines.frustumCulled=false;scene.add(kidLines);
 let holdCell=false,beats=0,beatT=0,born=0,bornDone=false;
+// 휴대폰: 손가락이 세포를 가리지 않게 '폰을 들고 가만히'로도 깨움(2026-12-06 소유자)
+const cellHeld=()=>holdCell||(IS_MOBILE&&sensor.on&&started&&ch===0&&!dive&&sensor.still>.6);
 
 /* ===== 1 TV의 몸 ===== */
 // 2026-12-03 소유자: 남준쇼 TV를 코드로 더 정교하게(전체 업그레이드).
@@ -588,12 +590,12 @@ function rub(h){const g=h.paint;const u=g.userData;const before=u.alive;u.alive=
 let lastMsg='',sayHold=0;function say(m){if(performance.now()<sayHold||m===lastMsg)return;lastMsg=m;const s=$('status');s.style.opacity=0;setTimeout(()=>{s.textContent=m;s.style.opacity=.92;},300);}
 function sayNow(m){lastMsg='';sayHold=0;say(m);sayHold=performance.now()+2600;}
 function showCaption(h,p){h=t(h);p=t(p);const c=$('caption');c.querySelector('h2').textContent=h;c.querySelector('p').innerHTML=p;c.style.opacity=1;setTimeout(()=>c.style.opacity=0,5500);}
-function statusText(){const s0=statusText0();if(!IS_MOBILE||dive)return s0;const H={1:synced?'':' · '+t('흔들면 채널이 뒤섞여요'),2:arrived?'':' · '+t('흔들면 훅 날아가요'),3:netDone?'':' · '+t('흔들면 꽃이 이어져요'),4:paintsDone?'':' · '+t('폰을 천천히 좌우로 기울여 그림을 비춰 보세요'),7:' · '+t('흔들면 세포가 깨어나요')};return s0+(H[ch]||'');}
+function statusText(){const s0=statusText0();if(!IS_MOBILE||dive)return s0;const H={1:synced?'':' · '+t('흔들면 채널이 뒤섞여요'),2:arrived?'':' · '+t('흔들면 훅 날아가요'),3:netDone?'':' · '+t('흔들면 꽃이 이어져요'),4:paintsDone?'':' · '+t('폰을 천천히 좌우로 기울여 그림을 비춰 보세요'),7:' · '+t('흔들거나 폰 뒷면을 두드리면 세포가 깨어나요')};return s0+(H[ch]||'');}
 function statusText0(){
   if(dive)return (TITLE[dive.id]||'')+' · '+t('아무 데나 누르면 돌아가요');
-  if(ch===0)return bornDone?t('세포가 갈라져 여섯 개의 조각이 태어났어요. 아래로 내려가 보세요.'):holdCell?t('두근… {n} / 4',{n:beats}):t('빛나는 세포를 꾹 누르고 있어 보세요.');
+  if(ch===0)return bornDone?t('세포가 갈라져 여섯 개의 조각이 태어났어요. 아래로 내려가 보세요.'):cellHeld()?t('두근… {n} / 4',{n:beats}):IS_MOBILE?t('폰을 두 손으로 들고 가만히 있어 보세요'):t('빛나는 세포를 꾹 누르고 있어 보세요.');
   if(ch===1){if(synced)return t('모든 화면이 하나의 채널로 — 하나의 몸이 됐어요.');const first=tvs[0].ch;const same=tvs.filter(o=>o.ch===first).length;
-    return same>1?t('같은 채널 {n} / {m} · TV를 눌러 채널을 맞춰 보세요',{n:same,m:tvs.length}):t('TV를 누르면 채널이 바뀌어요 · 끌면 로봇이 돌아요');}
+    return IS_MOBILE?t('같은 채널 {n} / {m} · 폰 뒷면을 톡톡 두드리면 채널이 맞춰져요',{n:same,m:tvs.length}):same>1?t('같은 채널 {n} / {m} · TV를 눌러 채널을 맞춰 보세요',{n:same,m:tvs.length}):t('TV를 누르면 채널이 바뀌어요 · 끌면 로봇이 돌아요');}
   if(ch===2)return arrived?t('신전에 닿았어요 · 쇼니가우디 《Becoming one》'):flyV>.5?t('빛의 터널을 날아가는 중…'):t('꾹 누르거나 폰을 앞으로 기울이면 날아가요');
   if(ch===3)return netDone?t('모든 꽃이 하나의 신경망으로 이어졌어요.'):links.length?t('이어진 꽃 {n} / {m} · 더 이어 보세요',{n:netBiggest,m:NET_IDS.length}):selNode?t('이어 줄 다른 꽃을 눌러요'):t('꽃 하나를 누르고, 이어 줄 다른 꽃을 눌러요');
   if(ch===4){const n=paints.filter(p=>p.userData.alive>=1).length;return paintsDone?t('네 점의 명화가 모두 숨을 쉬어요.'):n?t('깨어난 그림 {n} / 4 · 다른 그림도 문질러 보세요',{n}):t('잠든 그림을 문지르면 깨어나요');}
@@ -619,6 +621,12 @@ if(IS_MOBILE){
     else if(ch===3&&!netDone){const deg=nodes.map((n,i)=>[links.filter(l=>l.a===i||l.b===i).length,i]).sort((a,b)=>a[0]-b[0]);const a=deg[0][1];const b=deg.find(d=>d[1]!==a&&!links.some(l=>(l.a===a&&l.b===d[1])||(l.a===d[1]&&l.b===a)));if(b){link(nodes[a],nodes[b[1]]);sayNow(t('흔들었더니 두 꽃이 이어졌어요'));}}
     else if(ch===7){const sleep=orgNodes.filter(n=>!woke.has(n.userData.id));if(sleep.length){const n=sleep[Math.floor(Math.random()*sleep.length)];const id=n.userData.id;wakeChain(orgNodes.indexOf(n));snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}}
   });
+  // 폰 뒷면 두드리기(2026-12-06 소유자: 손가락이 가려 변화가 안 보이는 체험 대신)
+  sensor.onKnock&&sensor.onKnock(()=>{if(!started||dive)return;
+    if(ch===1&&!synced){const cnt={};tvs.forEach(o=>{cnt[o.ch]=(cnt[o.ch]||0)+1;});const maj=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];const off=tvs.filter(o=>o.ch!==maj);if(off.length){off.forEach((o,i)=>setTimeout(()=>setChannel(o,(o.ch+1)%CH1.length),i*60));sensor.vibrate(8);}}
+    else if(ch===6){if(night>.5){nightT=0;sunrises++;snd.sun(true);burst('sun',.8);}else{if(sunrises>0)sunDone=true;nightT=1;snd.sun(false);}}
+    else if(ch===7){const sleep=orgNodes.filter(n=>!woke.has(n.userData.id));if(sleep.length){const n=sleep[Math.floor(Math.random()*sleep.length)];const id=n.userData.id;wakeChain(orgNodes.indexOf(n));snd.tap(IDS.indexOf(id));kalBoost=Math.max(kalBoost,.5);kalOver=id;kalOverT=3;sayNow(TITLE[id]);}}
+  });
   // 4 명화: 폰을 천천히 좌우로 기울이면 손전등처럼 비춘 그림이 조금씩 깨어남
   let lastTX=null;setInterval(()=>{if(!started||ch!==4||!sensor.on||dive||paintsDone){lastTX=null;return;}
     const tx=sensor.tiltX;if(lastTX==null){lastTX=tx;return;}const mv=Math.abs(tx-lastTX);lastTX=tx;if(mv<.004)return;
@@ -633,20 +641,20 @@ if(IS_MOBILE){
    화면 아래 미션 칸(#mission) = 손짓 아이콘 + 할 일 + 지금 상황 + 진행 막대. 3초 넘게 손대지 않으면 해야 할 곳에 손짓(#hand)이 뜸.
    배경엔 그 장을 둘러싼 연결망(plexus, 점과 선 위로 불꽃이 오감) — 진행할수록 밝아짐. */
 const CHN=['세포 하나','TV의 몸','빛의 신전','꽃의 신경망','명화의 숨','오행','해와 달','하나의 유기체'].map(x=>t(x));
-const GOAL=['세포를 꾹 눌러 깨우기','TV 일곱 대를 한 채널로 잇기','빛의 터널을 날아 신전에 닿기','꽃 열 송이를 하나로 잇기','잠든 명화 네 점 깨우기','고리를 돌려 세 기운 만나기','해와 달을 한 바퀴 잇기','잠든 세포를 깨워 모두 잇기'].map(x=>t(x));
+const GOAL=[IS_MOBILE?'폰을 가만히 들어 세포 깨우기':'세포를 꾹 눌러 깨우기','TV 일곱 대를 한 채널로 잇기','빛의 터널을 날아 신전에 닿기','꽃 열 송이를 하나로 잇기','잠든 명화 네 점 깨우기','고리를 돌려 세 기운 만나기','해와 달을 한 바퀴 잇기','잠든 세포를 깨워 모두 잇기'].map(x=>t(x));
 const GEST=['hold','tap','hold','link','rub','drag',IS_MOBILE?'flip':'tap','tap'];
 // 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 — 장에 들어올 때 반투명 아이콘으로)
 const coach=makeCoach();
 const COACH=(IS_MOBILE?[
-  ['hold:세포를 꾹 누르기'],['tap:TV 눌러 채널 바꾸기','shake:흔들어 뒤섞기','drag:끌어서 돌리기'],['hold:꾹 누르면 날아가요','tilt:앞으로 기울이기','scroll:스크롤'],
-  ['tap:두 꽃을 차례로 누르기','drag:끌어서 잇기','shake:흔들어 잇기'],['rub:명화 문지르기','tilt:천천히 기울여 비추기'],['turn:몸을 돌려 고리 돌리기','drag:끌어서 돌리기'],
-  ['flip:엎었다 들기','tap:눌러도 돼요'],['tap:세포 눌러 깨우기','shake:흔들어 깨우기']]:[
+  ['still:폰을 들고 가만히'],['knock:폰 뒷면 톡톡','shake:흔들어 뒤섞기','drag:끌어서 돌리기'],['tilt:앞으로 기울이기','scroll:스크롤','hold:꾹 누르면 날아가요'],
+  ['tap:두 꽃을 차례로 누르기','drag:끌어서 잇기','shake:흔들어 잇기'],['tilt:천천히 기울여 비추기','rub:문질러도 돼요'],['turn:몸을 돌려 고리 돌리기','drag:끌어서 돌리기'],
+  ['flip:엎었다 들기','knock:폰 뒷면 톡톡'],['shake:흔들어 깨우기','knock:폰 뒷면 톡톡']]:[
   ['hold:세포를 꾹 누르기'],['tap:TV 클릭해 채널 바꾸기','drag:끌어서 돌리기'],['hold:꾹 누르면 날아가요','scroll:스크롤'],
   ['tap:두 꽃을 차례로 클릭','drag:끌어서 잇기'],['drag:명화 위를 끌며 문지르기'],['drag:끌어서 고리 돌리기'],['tap:해·달 클릭'],['tap:세포 클릭해 깨우기']]
 ).map(a=>a.map(x=>{const i=x.indexOf(':');return x.slice(0,i+1)+t(x.slice(i+1));}));
 const linked=new Array(CH_N).fill(false);let linkN=0,sunDone=false,lastAct=performance.now(),actCh=-1;
 function prog(k){switch(k){
-  case 0:return bornDone?1:clamp((beats+(holdCell?beatT/.85:0))/4,0,1);
+  case 0:return bornDone?1:clamp((beats+(cellHeld()?beatT/.85:0))/4,0,1);
   case 1:{if(synced)return 1;const c={};tvs.forEach(o=>c[o.ch]=(c[o.ch]||0)+1);return (Math.max(...Object.values(c))-1)/(tvs.length-1);}
   case 2:return arrived?1:clamp(flyZ/(TUN_L-16),0,1);
   case 3:return netDone?1:(netBiggest-1)/(NET_IDS.length-1);
@@ -802,8 +810,8 @@ function frame(){
   if(performance.now()-lastTouch>3500&&!mode)theta+=dt*.06;
   // 0 세포
   if(ch===0||born>0){
-    if(holdCell&&!bornDone){beatT+=dt;if(beatT>.85){beatT=0;beats++;snd.beat(beats);kalBoost=Math.max(kalBoost,.25*beats);if(beats>=4){bornDone=true;snd.win();burst('bloom',1);showCaption('세포 하나','갈라지고, 이어지고, 다시 하나가 돼요.');}}}
-    const pulse=Math.exp(-beatT*7)*(holdCell?.18:0);cell.scale.setScalar(1+pulse+Math.sin(t*1.6)*.03);
+    if(cellHeld()&&!bornDone){beatT+=dt;if(beatT>.85){beatT=0;beats++;snd.beat(beats);kalBoost=Math.max(kalBoost,.25*beats);if(beats>=4){bornDone=true;snd.win();burst('bloom',1);showCaption('세포 하나','갈라지고, 이어지고, 다시 하나가 돼요.');}}}
+    const pulse=Math.exp(-beatT*7)*(cellHeld()?.18:0);cell.scale.setScalar(1+pulse+Math.sin(t*1.6)*.03);
     cellMat.emissiveIntensity=.8+pulse*3+(bornDone?.4:0);cell.rotation.y+=dt*.15;membrane.rotation.y+=dt*.2;membrane.rotation.x+=dt*.07;
     cellLight.intensity=4+pulse*30;
     born+=((bornDone?1:0)-born)*dt*1.2;const lp=kidLines.geometry.attributes.position;
@@ -872,7 +880,7 @@ function frame(){
   stepLinks(dt,t);stepRelief(dt);
   stepConfetti(dt);rubSpeed=Math.max(0,rubSpeed-dt*3);
   if(dive){dive.mesh.material.color&&dive.mesh.material.color.setScalar(1);if(Math.abs(scrollY-diveY)>80)endDive();}
-  snd.update({hold:holdCell,born:bornDone,same:tvs.filter(o=>o.ch===tvs[0].ch).length/tvs.length,synced,fly:flyV,arrived,netDone,
+  snd.update({hold:cellHeld(),born:bornDone,same:tvs.filter(o=>o.ch===tvs[0].ch).length/tvs.length,synced,fly:flyV,arrived,netDone,
     alive:paints.reduce((a,p)=>a+p.userData.alive,0)/4,rub:rubSpeed,el:ohFront,night,lit:orgNodes.filter(m=>woke.has(m.userData.id)).length/IDS.length});
   // 화면·카메라
   syncScreens();

@@ -46,6 +46,8 @@ const ICON = {
   arrows: '<i class="kb ar2">← →</i>',
   mic: '<i class="mo"></i><i class="wv"></i>',
   still: '<i class="ph st"></i><i class="zz">…</i>', // 가만히
+  lay: '<i class="ph ly"></i>', // 평평하게 눕히기
+  knock: '<i class="ph kn"></i><i class="rp kr"></i><i class="kt">tok</i>', // 폰 뒷면 두드리기
 };
 
 const CSS = `
@@ -97,6 +99,10 @@ html:lang(ja) #ac-coach .ci,html:lang(zh) #ac-coach .ci,html:lang(ja) #ac-coach 
 .ac .ph.lf{animation:acLift 2s ease-in-out infinite}
 .ac .ph.sc{animation:acScoop 1.6s ease-in-out infinite;transform-origin:50% 90%}
 .ac .ph.st{opacity:.8}
+.ac .ph.ly{animation:acLay 2.4s ease-in-out infinite}
+.ac .ph.kn{animation:acKnock 1.1s ease-in-out infinite}
+.ac .rp.kr{margin:0 0 0 44%;width:16%;height:16%}
+.ac .kt{font-style:normal;font-size:9px;color:#fff;opacity:.7;margin:-58% 0 0 52%;animation:acBlink 1.1s ease-in-out infinite}
 .ac .zz{font-style:normal;color:#fff;opacity:.6;margin-top:-70%;margin-left:44%;animation:acBlink 2s ease-in-out infinite}
 .ac .mo{width:22%;height:22%;border-radius:50%;border:2px solid rgba(255,255,255,.9);margin-left:-40%}
 .ac .wd{height:2px;border-radius:1px;background:rgba(255,255,255,.8);margin-left:24%;animation:acWind 1.2s ease-out infinite}
@@ -128,6 +134,8 @@ html:lang(ja) #ac-coach .ci,html:lang(zh) #ac-coach .ci,html:lang(ja) #ac-coach 
 @keyframes acFlip{0%,15%{transform:perspective(120px) rotateX(0)}45%,70%{transform:perspective(120px) rotateX(180deg);opacity:.5}100%{transform:perspective(120px) rotateX(360deg)}}
 @keyframes acLift{0%,100%{transform:translateY(10px)}50%{transform:translateY(-8px)}}
 @keyframes acScoop{0%,100%{transform:rotate(0)}40%{transform:rotate(-38deg)}70%{transform:rotate(6deg)}}
+@keyframes acLay{0%,15%{transform:perspective(120px) rotateX(0)}50%,80%{transform:perspective(120px) rotateX(62deg) translateY(6px)}100%{transform:perspective(120px) rotateX(0)}}
+@keyframes acKnock{0%,30%,100%{transform:translateX(0)}35%{transform:translateX(-3px)}42%{transform:translateX(1px)}}
 @keyframes acWind{0%{transform:translateX(-6px);opacity:0}30%{opacity:.9}100%{transform:translateX(12px);opacity:0}}
 @keyframes acNote{0%,100%{transform:translateY(2px)}50%{transform:translateY(-6px)}}
 @keyframes acWheel{0%{transform:translateY(0);opacity:1}100%{transform:translateY(9px);opacity:0}}

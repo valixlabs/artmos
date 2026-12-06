@@ -34,6 +34,7 @@ const T = {
       mine: (m, touch) => `<p class="chap">바닥 없는 어둠</p><p>스크롤할수록 깊이 내려갑니다. 관람객이 무언가를 떨어뜨리는 조작은 없습니다.</p><p class="try">${touch ? '어둠 속에서는 <b>누른 곳이 손전등처럼</b> 밝아집니다.' : '어둠 속에서는 <b>커서가 손전등</b>이 됩니다.'}</p>`,
     },
     mia: { // 휴대폰(앱) 체험 문구
+      light: (tail) => '<p class="try">폰 <b>뒷면을 톡톡</b> 두드려 어둠 속에 작은 빛을 켜 보세요. 폰을 <b>하늘로 들어 올리면</b> 빛이 더 높이 떠오릅니다. 빛이 열 개 모이면, 오빠가 돌아오는 길이 보입니다.</p>' + tail,
       life: (tail) => `<p class="try">폰을 <b>주걱처럼</b> 쥐고, <b>앞으로 숙였다가 들어 올려</b> 밥을 떠 보세요. 솥에서 뜬 밥이 그릇에 담깁니다.</p><p>가운데 <b>솥을 눌러도</b> 밥을 풀 수 있어요. 열 식구의 밥을 차려 보세요.</p>${tail}`,
       erased: (btn) => `<p class="try">먼지 쌓인 문서에 <b>후~ 숨을 불어</b> 보세요. 먼지가 걷히며 오래된 문서가 드러납니다. <b>손가락으로 문질러도</b> 됩니다.</p>${btn}<p class="note">문서는 이해를 돕기 위한 일러스트입니다.</p>`,
     },
@@ -86,6 +87,7 @@ const T = {
       mine: (m, touch) => `<p class="chap">Darkness without a floor</p><p>The more you scroll, the deeper you go. There is no action in which the viewer drops anything.</p><p class="try">${touch ? 'In the dark, <b>wherever you tap lights up like a flashlight</b>.' : 'In the dark, <b>your cursor becomes a flashlight</b>.'}</p>`,
     },
     mia: {
+      light: (tail) => '<p class="try"><b>Tap the back</b> of your phone to light a small lamp in the dark. <b>Raise your phone toward the sky</b> and the lights rise higher. When ten lights gather, the road my brother comes home on appears.</p>' + tail,
       life: (tail) => `<p class="try">Hold your phone <b>like a rice paddle</b>: <b>dip it forward, then lift it up</b> to scoop. Rice from the pot goes into a bowl.</p><p>You can also <b>tap the pot</b> in the middle to scoop. Set the table for ten.</p>${tail}`,
       erased: (btn) => `<p class="try"><b>Blow gently</b> on the dusty document. As the dust lifts, an old document appears. You can also <b>rub it with your finger</b>.</p>${btn}<p class="note">The document is an illustration to aid understanding.</p>`,
     },
@@ -138,6 +140,7 @@ const T = {
       mine: (m, touch) => `<p class="chap">没有底的黑暗</p><p>越往下滚动，就走得越深。这里没有让观众丢下任何东西的操作。</p><p class="try">${touch ? '在黑暗中，<b>你点的地方会像手电筒一样亮起</b>。' : '在黑暗中，<b>光标会变成手电筒</b>。'}</p>`,
     },
     mia: {
+      light: (tail) => '<p class="try">轻轻<b>敲击手机背面</b>，在黑暗中点亮小小的光。把手机<b>举向天空</b>，光会升得更高。十盏光聚齐时，就能看见哥哥回家的路。</p>' + tail,
       life: (tail) => `<p class="try">把手机<b>像饭勺一样</b>握住，<b>往前一倾再抬起来</b>，把饭舀出来。锅里舀起的饭会盛进碗里。</p><p><b>点一下中间的锅</b>也可以盛饭。为十口人摆好饭吧。</p>${tail}`,
       erased: (btn) => `<p class="try">对着积满灰尘的文件<b>轻轻吹一口气</b>。灰尘散开，一份旧文件会显现出来。也可以<b>用手指擦一擦</b>。</p>${btn}<p class="note">文件是帮助理解的插图。</p>`,
     },
@@ -190,6 +193,7 @@ const T = {
       mine: (m, touch) => `<p class="chap">底のない闇</p><p>スクロールするほど深く降りていきます。観覧者が何かを落とすような操作はありません。</p><p class="try">${touch ? '闇の中では、<b>タップした場所が懐中電灯</b>のように明るくなります。' : '闇の中では、<b>カーソルが懐中電灯</b>になります。'}</p>`,
     },
     mia: {
+      light: (tail) => '<p class="try">スマホの<b>背面をトントン</b>と叩いて、暗闇に小さな光をともしてください。スマホを<b>空へ持ち上げると</b>光がもっと高く昇ります。光が十集まると、兄が帰ってくる道が見えてきます。</p>' + tail,
       life: (tail) => `<p class="try">スマホを<b>しゃもじのように</b>持ち、<b>前に傾けてからすくい上げて</b>みてください。お釜からすくったご飯が茶碗によそわれます。</p><p>真ん中の<b>お釜を押して</b>もよそえます。十人分のご飯を並べてみましょう。</p>${tail}`,
       erased: (btn) => `<p class="try">ほこりをかぶった書類に<b>そっと息を吹きかけて</b>みてください。ほこりが払われ、古い書類が現れます。<b>指でこすって</b>もかまいません。</p>${btn}<p class="note">書類は理解を助けるためのイラストです。</p>`,
     },
@@ -227,6 +231,7 @@ export function buildScenes({ lang, IS_MOBILE: M, TOUCH, PH, VD, photo, vid, SRC
     if (!M) return html;
     if (id === 'life') return L.mia.life((html.match(/<p class="legend[^]*$/) || [''])[0]);
     if (id === 'hunger') return html.replace(/<\/p><p>[^]*?<\/p><p class="legend/, '</p><p class="legend');
+    if (id === 'light' && L.mia.light) return L.mia.light((html.match(/<p class="legend[^]*$/) || [''])[0]);
     if (id === 'erased') return L.mia.erased((html.match(/<button[^]*?<\/button>/) || [''])[0]);
     return html;
   };
@@ -249,7 +254,7 @@ export function buildScenes({ lang, IS_MOBILE: M, TOUCH, PH, VD, photo, vid, SRC
     { id: 'mine', part: 1, h: 400, cards: [open('mine'), story('mine', 0, 0.05), ...(M ? [] : [{ at: 0.4, play: true, html: L.ia.mine(M, TOUCH) }]), { at: 0.86, html: L.mineEnd + (M ? `<p class="try center">${L.mob.bow}</p>` : '') }] },
     { id: 'truth', part: 1, h: 340, cards: [open('truth'), story('truth', 0, 0.04), ia('truth', 0.36), story('truth', 1, 0.64)] },
     // 'share'(1980 광주 주먹밥) 장은 뺌 — 2026-11-18 소유자 결정. 글·체험 문구는 파일에 남겨 둠
-    { id: 'light', part: 1, h: 340, cards: [open('light'), story('light', 0, 0.04), { at: 0.3, play: true, html: L.ia.light() }, { at: 0.55, kind: 'input' }, { at: 0.86, html: L.end }] },
+    { id: 'light', part: 1, h: 340, cards: [open('light'), story('light', 0, 0.04), { at: 0.3, play: true, html: mobIa('light', L.ia.light()) }, { at: 0.55, kind: 'input' }, { at: 0.86, html: L.end }] },
     { id: 'work', part: 2, h: 420, cards: [{ at: 0.03, html: L.part2 }, { at: 0.16, html: L.work0 }, ...(M ? [{ at: 0.2, play: true, html: `<p class="try">${L.workTilt}</p>` }] : []), { at: 0.3, kind: 'carousel', items: L.workItems.map(([t, d], k) => ({ id: PH[k], t, d })) }, { at: 0.52, ...vid(VD.main, L.workVid[1], L.workVid[0]) }, V('acc', VD.acc, 0.66), V('dark', VD.dark, 0.78), V('light', VD.light, 0.9)] },
     { id: 'records', part: 2, h: 420, cards: [{ at: 0.03, html: L.recIntro }, ...['hunger', 'demand', 'street', 'spread', 'erased', 'mine', 'truth'].map((k, i) => { const r = L.rec[k]; return { at: 0.14 + i * 0.11, kind: 'record', title: r[0], html: `<p>${r[1]}</p>`, src: ['mine', 'truth'].includes(k) ? SRC2 : SRC1 }; }), { at: 0.94, html: `<p class="note">${L.recNote}</p>` }] },
     { id: 'archive', part: 2, h: 270, cards: [{ at: 0.06, kind: 'archive' }] },

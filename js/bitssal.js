@@ -4,12 +4,12 @@
 import { sound } from './bitssal-sound.js?v=7';
 import { lang, tr, langSwitcher } from './i18n.js?v=8';
 import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=2';
-import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=12';
-import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=12';
+import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=13';
+import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=13';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
 import * as MB from './membership.js?v=19';
-import { makeCoach } from './coach.js?v=4';
+import { makeCoach } from './coach.js?v=5';
 // 전시 번호 — 닫힌 전시를 빼고 다시 매긴 번호(최초의 방 A-001 · 빛쌀 A-002 · 실낱 같은 희망 A-003). 번호가 바뀌면 여기와 bitssal-scenes.js·bitssal.html을 함께
 const NUM = 'A-002';
 // 앱 안(전시 틀 iframe)에서는 아이폰이 상태 표시줄 높이(safe-area)를 0으로 줌 → 상단 바가 시계 줄과 겹침. 기기 화면 높이로 어림해 채움
@@ -280,15 +280,15 @@ document.querySelectorAll('.scene').forEach((sc) => {
 // 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 — 체험 카드가 열려 화면에 들어오면 반투명 아이콘으로, 장마다 한 번)
 const coach = makeCoach();
 const CL = {
-  ko: { scoop: '숙였다 들어 밥 뜨기', pot: '솥 누르기', bowl: '그릇 누르고 있기', shakeJar: '흔들어 쌀독 털기', tapJar: '쌀독 눌러 털기', grab: '길게 눌러 붙잡기', turn: '제자리에서 한 바퀴', tiltGo: '기울이면 그쪽으로', gather: '누르면 모여요', still: '가만히 들고 있기', flip: '엎어 두기', wait: '마우스를 멈추고 기다리기', geo: '버튼 눌러 거리 보기', blow: '후~ 불기', rub: '문지르기', torch: '누른 곳이 손전등', torchPC: '커서가 손전등', bowl1: '누르면 한 그릇', years: '길게 누르면 해마다', lamp: '눌러서 빛 켜기', lift: '하늘로 들어 올리기', flow: '기울이면 쌀이 흘러요' },
-  en: { scoop: 'Tip down, lift to scoop', pot: 'Tap the pot', bowl: 'Hold a bowl', shakeJar: 'Shake the rice jar', tapJar: 'Tap the jar', grab: 'Hold to keep', turn: 'Turn around once', tiltGo: 'Tilt to walk', gather: 'Tap to gather', still: 'Hold still', flip: 'Lay it face down', wait: 'Keep the mouse still', geo: 'Tap to see the distance', blow: 'Blow gently', rub: 'Rub', torch: 'Your touch is a torch', torchPC: 'Your cursor is a torch', bowl1: 'Tap for a bowl', years: 'Hold for year after year', lamp: 'Tap to light', lift: 'Lift to the sky', flow: 'Tilt and the rice flows' },
-  zh: { scoop: '前倾再抬起盛饭', pot: '点锅', bowl: '按住饭碗', shakeJar: '摇米缸', tapJar: '点米缸', grab: '长按留住', turn: '原地转一圈', tiltGo: '倾斜就走过去', gather: '点击聚集', still: '静静拿着', flip: '扣放手机', wait: '鼠标别动，等待', geo: '点按钮看距离', blow: '轻轻吹气', rub: '擦拭', torch: '按下处如手电', torchPC: '光标如手电', bowl1: '点一下一碗饭', years: '长按一年又一年', lamp: '点亮灯光', lift: '举向天空', flow: '倾斜米就流动' },
-  ja: { scoop: '前に傾けて持ち上げ、ご飯をすくう', pot: '釜をタップ', bowl: '茶碗を長押し', shakeJar: '振って米びつを払う', tapJar: '米びつをタップ', grab: '長押しで留める', turn: 'その場で一回り', tiltGo: '傾けた方へ歩く', gather: 'タップで集まる', still: 'じっと持つ', flip: '伏せて置く', wait: 'マウスを止めて待つ', geo: 'ボタンで距離を見る', blow: 'ふーっと吹く', rub: 'こする', torch: '触れた所が懐中電灯', torchPC: 'カーソルが懐中電灯', bowl1: 'タップで一杯', years: '長押しで毎年', lamp: 'タップで灯す', lift: '空へ持ち上げる', flow: '傾けると米が流れる' },
+  ko: { knockLamp: '폰 뒷면 톡톡', scoop: '숙였다 들어 밥 뜨기', pot: '솥 누르기', bowl: '그릇 누르고 있기', shakeJar: '흔들어 쌀독 털기', tapJar: '쌀독 눌러 털기', grab: '길게 눌러 붙잡기', turn: '제자리에서 한 바퀴', tiltGo: '기울이면 그쪽으로', gather: '누르면 모여요', still: '가만히 들고 있기', flip: '엎어 두기', wait: '마우스를 멈추고 기다리기', geo: '버튼 눌러 거리 보기', blow: '후~ 불기', rub: '문지르기', torch: '누른 곳이 손전등', torchPC: '커서가 손전등', bowl1: '누르면 한 그릇', years: '길게 누르면 해마다', lamp: '눌러서 빛 켜기', lift: '하늘로 들어 올리기', flow: '기울이면 쌀이 흘러요' },
+  en: { knockLamp: 'Tap the back of the phone', scoop: 'Tip down, lift to scoop', pot: 'Tap the pot', bowl: 'Hold a bowl', shakeJar: 'Shake the rice jar', tapJar: 'Tap the jar', grab: 'Hold to keep', turn: 'Turn around once', tiltGo: 'Tilt to walk', gather: 'Tap to gather', still: 'Hold still', flip: 'Lay it face down', wait: 'Keep the mouse still', geo: 'Tap to see the distance', blow: 'Blow gently', rub: 'Rub', torch: 'Your touch is a torch', torchPC: 'Your cursor is a torch', bowl1: 'Tap for a bowl', years: 'Hold for year after year', lamp: 'Tap to light', lift: 'Lift to the sky', flow: 'Tilt and the rice flows' },
+  zh: { knockLamp: '轻敲手机背面', scoop: '前倾再抬起盛饭', pot: '点锅', bowl: '按住饭碗', shakeJar: '摇米缸', tapJar: '点米缸', grab: '长按留住', turn: '原地转一圈', tiltGo: '倾斜就走过去', gather: '点击聚集', still: '静静拿着', flip: '扣放手机', wait: '鼠标别动，等待', geo: '点按钮看距离', blow: '轻轻吹气', rub: '擦拭', torch: '按下处如手电', torchPC: '光标如手电', bowl1: '点一下一碗饭', years: '长按一年又一年', lamp: '点亮灯光', lift: '举向天空', flow: '倾斜米就流动' },
+  ja: { knockLamp: 'スマホの背面をトントン', scoop: '前に傾けて持ち上げ、ご飯をすくう', pot: '釜をタップ', bowl: '茶碗を長押し', shakeJar: '振って米びつを払う', tapJar: '米びつをタップ', grab: '長押しで留める', turn: 'その場で一回り', tiltGo: '傾けた方へ歩く', gather: 'タップで集まる', still: 'じっと持つ', flip: '伏せて置く', wait: 'マウスを止めて待つ', geo: 'ボタンで距離を見る', blow: 'ふーっと吹く', rub: 'こする', torch: '触れた所が懐中電灯', torchPC: 'カーソルが懐中電灯', bowl1: 'タップで一杯', years: '長押しで毎年', lamp: 'タップで灯す', lift: '空へ持ち上げる', flow: '傾けると米が流れる' },
 };
 const cl = (k) => (CL[lang] || CL.ko)[k] || CL.ko[k];
 const PLAY_COACH = IS_MOBILE ? {
   life: ['scoop:scoop', 'tap:pot'], hunger: ['shake:shakeJar', 'hold:grab'], demand: ['turn:turn', 'tilt:tiltGo', 'tap:gather'], street: ['still:still', 'flip:flip'],
-  spread: ['tap:geo'], erased: ['blow:blow', 'rub:rub'], mine: ['tap:torch'], truth: ['tap:bowl1', 'hold:years'], light: ['tap:lamp', 'lift:lift'], work: ['tilt:flow'],
+  spread: ['tap:geo'], erased: ['blow:blow', 'rub:rub'], mine: ['tap:torch'], truth: ['tap:bowl1', 'hold:years'], light: ['knock:knockLamp', 'lift:lift'], work: ['tilt:flow'],
 } : {
   life: ['hold:bowl'], hunger: ['tap:tapJar', 'hold:grab'], demand: ['tap:gather'], street: ['still:wait'], erased: ['rub:rub'], mine: ['hover:torchPC'], truth: ['tap:bowl1', 'hold:years'], light: ['tap:lamp'],
 };
@@ -1210,6 +1210,13 @@ document.fonts.ready.catch(() => {}).then(() => { document.querySelector('.bs-lo
 if (IS_MOBILE) {
   document.body.classList.add('is-mobile');
   addEventListener('click', function once() { if (sensor.on) { removeEventListener('click', once, true); return; } sensor.enable(); }, true); // iPhone: 탭할 때 기울기 권한 (켜질 때까지 다시 시도)
+  // 폰 뒷면 두드리기(2026-12-06 소유자: 누른 자리에 빛이 켜지면 손가락에 가려 안 보여서) → 빛 장면에서 화면 아래쪽 아무 데서나 빛이 하나 켜져 떠오름
+  sensor.onKnock(() => {
+    const id = SCENES[cur].id; if (hold || id !== 'light' || state.lamps.length >= 60) return;
+    const c = document.querySelector('#s-light .card.play'); if (c && c.classList.contains('locked')) return;
+    sound.ping('lamp'); state.lamps.push({ x: W * (0.2 + Math.random() * 0.6), y: H * (0.62 + Math.random() * 0.2), v: 0.25 + Math.random() * 0.35, ph: Math.random() * 6, ar: false });
+    document.querySelectorAll('.lamp-n').forEach((n) => (n.textContent = state.lamps.length));
+  });
   sensor.onShake((v) => {
     const id = SCENES[cur].id;
     if (hold || id === 'boundary' || id === 'mine' || id === 'truth') return;

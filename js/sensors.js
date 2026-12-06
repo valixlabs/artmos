@@ -4,7 +4,7 @@ import { openMic, releaseAudio } from './mic-relay.js?v=6';
 
 export const IS_MOBILE = matchMedia('(hover: none) and (pointer: coarse)').matches || (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && innerWidth < 1100);
 
-const listeners = { shake: [], tilt: [], spin: [], face: [], blow: [] };
+const listeners = { shake: [], tilt: [], spin: [], face: [], blow: [], knock: [] };
 export const sensor = {
   on: false,          // 센서 사용 중
   tiltX: 0, tiltY: 0, // -1~1 (좌우, 앞뒤), 부드럽게 보정된 값
@@ -15,6 +15,9 @@ export const sensor = {
   blow: 0,            // 0~1 마이크에 '후~' 부는 세기
   micOn: false,
   micLevel: 0,        // 0~1 마이크에 들어오는 소리 크기(평소보다 얼마나 큰지)
+  // 2026-12-06 소유자: 손가락이 가려 변화가 안 보이는 체험은 폰 동작으로 — 두드리기·가만히·눕히기
+  still: 0,           // 0~1 폰을 들고 가만히 있는 정도(움직이면 바로 0으로, 가만히 1.5초면 1)
+  flat: 0,            // 0~1 폰을 화면이 위로 오게 평평하게 눕힌 정도
   async enable() {
     if (!IS_MOBILE || this.on) return this.on;
     // 앱 틀(껍데기) 안의 전시: 아이폰은 다른 출처 iframe에 기울기 신호를 주지 않아서, 앱 화면이 받아 넘겨줌(아래 'artmos:sensor')
@@ -37,6 +40,7 @@ export const sensor = {
   onSpin(fn) { listeners.spin.push(fn); },         // 한 바퀴의 1/4쯤 빠르게 돌렸을 때 (부호 = 방향)
   onFaceDown(fn) { listeners.face.push(fn); },     // fn(true) 엎음 · fn(false) 다시 듦
   onBlow(fn) { listeners.blow.push(fn); },         // 한 번 세게 불었을 때
+  onKnock(fn) { listeners.knock.push(fn); },       // 폰 뒷면·옆을 손가락으로 톡 두드렸을 때 (화면은 안 만짐)
   vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} },
 };
 
@@ -49,7 +53,7 @@ addEventListener('message', (e) => {
   relayed = true;
   if (d.o) onOrient(d.o, true); if (d.a) onAbs(d.a, true); if (d.m) onMotion(d.m, true);
 });
-let rawX = 0, rawY = 0, lastShake = 0, absSeen = false, faceRaw = false, faceSince = 0, spinAcc = 0, lastSpin = 0, loopT = 0;
+let rawFlat = 0, motE = 0, prevM = 0, motAt = 0, lastKnock = 0, rawX = 0, rawY = 0, lastShake = 0, absSeen = false, faceRaw = false, faceSince = 0, spinAcc = 0, lastSpin = 0, loopT = 0;
 function onOrient(e, fromApp) {
   if (relayed && !fromApp) return; // 앱이 넘겨주는 값을 쓰는 중이면 직접 받은 값은 무시(겹치지 않게)
   if (e.gamma == null) return;
@@ -60,6 +64,7 @@ function onOrient(e, fromApp) {
   if (ang === -90 || ang === 270) [x, y] = [-(e.beta) / 45, e.gamma / 45];
   rawX = Math.max(-1, Math.min(1, x)); rawY = Math.max(-1, Math.min(1, y));
   faceRaw = Math.abs(e.beta) > 150 && Math.abs(e.gamma) < 35;
+  rawFlat = Math.max(0, 1 - Math.max(Math.abs(e.beta), Math.abs(e.gamma)) / 22); // 화면이 위로, 거의 수평
   if (e.webkitCompassHeading != null) sensor.heading = e.webkitCompassHeading; // iPhone
   else if (!absSeen && e.absolute && e.alpha != null) sensor.heading = (360 - e.alpha) % 360;
 }
@@ -75,6 +80,12 @@ function onMotion(e, fromApp) {
   let m;
   if (a) m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
   else { const g = e.accelerationIncludingGravity; if (!g) return; m = Math.abs(Math.hypot(g.x || 0, g.y || 0, g.z || 0) - 9.8); }
+  // 두드리기: 앞뒤(z) 방향으로 짧고 날카로운 튐(앞 순간은 조용, 옆으로 흔든 게 아님), 흔드는 중엔 무시
+  const az = a ? Math.abs(a.z || 0) : 0, axy = a ? Math.hypot(a.x || 0, a.y || 0) : 0;
+  { const now = performance.now();
+    if (a && az > 1.6 && az < 12 && axy < az * 0.8 && prevM < 0.9 && sensor.shake < 0.35 && now - lastKnock > 170 && now - lastShake > 500) { lastKnock = now; listeners.knock.forEach((f) => f(Math.min(1, az / 6))); } }
+  prevM = m; motAt = performance.now();
+  motE = Math.max(motE * 0.9, m + (rr ? (Math.abs(rr.alpha || 0) + Math.abs(rr.beta || 0) + Math.abs(rr.gamma || 0)) / 60 : 0));
   if (m > 3) {
     sensor.shake = Math.min(1, sensor.shake + m / 25);
     const now = performance.now();
@@ -86,6 +97,9 @@ function onMotion(e, fromApp) {
   sensor.tiltX += (rawX - sensor.tiltX) * 0.12;
   sensor.tiltY += (rawY - sensor.tiltY) * 0.12;
   sensor.shake *= 0.94;
+  sensor.flat += (rawFlat - sensor.flat) * 0.12;
+  motE *= 0.96;
+  { const quiet = sensor.on && performance.now() - motAt < 600 && motE < 0.55 && !sensor.faceDown; const dtS = Math.min(0.1, (performance.now() - (loopT || performance.now())) / 1000); sensor.still = quiet ? Math.min(1, sensor.still + dtS / 1.5) : Math.max(0, sensor.still - dtS * 4); }
   const now = performance.now();
   if (faceRaw !== sensor.faceDown) { if (!faceSince) faceSince = now; if (now - faceSince > (faceRaw ? 1200 : 300)) { sensor.faceDown = faceRaw; faceSince = 0; listeners.face.forEach((f) => f(faceRaw)); } } else faceSince = 0;
   const dt = Math.min(0.1, (now - (loopT || now)) / 1000); loopT = now;

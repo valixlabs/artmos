@@ -7,12 +7,12 @@
 // 알루미늄은 사진: 만지면 입김처럼 뿌옇게 흐렸다가 다시 맑아짐(닳지 않는 금속).
 // 모든 센서에 버튼·끌기 대체. 마이크·카메라는 누른 사람에게만. 문서: docs/exhibitions/c008-muchloved/
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=12';
+import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=13';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=8';
+import { t, ARTIST } from './muchloved-i18n.js?v=9';
 import { snd } from './muchloved-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { makeCoach } from './coach.js?v=4';
+import { makeCoach } from './coach.js?v=5';
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,10 +52,10 @@ const TEXT_PC = {
 const TEXT = {
   rub: [t('문질러 보세요'), t('만질수록 손때가 묻어요')],
   blow: [t('후~ 불어 보세요'), t('해진 곳이 벌어지고 솜이 날려요')],
-  press: [t('꾹 누르고 있어 보세요'), t('눌린 자리가 납작하게 남아요')],
+  press: IS_MOBILE ? [t('폰을 평평하게 눕혀 보세요'), t('눕힌 만큼 인형이 폭 눌려 납작한 자리가 남아요')] : [t('꾹 누르고 있어 보세요'), t('눌린 자리가 납작하게 남아요')],
   shake: [IS_MOBILE ? t('휴대폰을 흔들어 보세요') : t('흔들기를 눌러 보세요'), t('해진 틈으로 솜이 빠져나와요')],
-  hug: [IS_MOBILE ? t('두 손가락으로 감싸 보세요') : t('꾹 누르고 있어 보세요'), t('폭 안기며 심장이 뛰어요')],
-  tap: [t('톡톡 두드려 보세요'), t('두드린 자리가 반들반들 닳아요')],
+  hug: IS_MOBILE ? [t('폰을 두 손으로 감싸 쥐고 가만히 있어 보세요'), t('가만히 안고 있으면 심장이 뛰어요')] : [t('꾹 누르고 있어 보세요'), t('폭 안기며 심장이 뛰어요')],
+  tap: IS_MOBILE ? [t('폰 뒷면을 톡톡 두드려 보세요'), t('두드릴 때마다 인형이 반들반들 닳아요')] : [t('톡톡 두드려 보세요'), t('두드린 자리가 반들반들 닳아요')],
   stretch: [t('잡아당겨 보세요'), t('천이 늘어나요 · 세게 당기면 실밥이 터져요')],
   roll: [IS_MOBILE ? t('휴대폰을 좌우로 기울여 보세요') : t('인형을 좌우로 끌어 보세요'), t('소파 위를 구르며 먼지가 일어요')],
   pull: [t('위로 끌어 꺼내 보세요'), t('쿠션 틈에 끼어 있어요')],
@@ -69,8 +69,10 @@ const TOUCH = new Set(['rub', 'press', 'hug', 'tap', 'stretch', 'pull', 'cover',
 const coach = makeCoach();
 const CICON = PC
   ? { rub: ['hover'], blow: ['space', 'mic'], press: ['wheel'], shake: ['swipe'], hug: ['circle'], tap: ['key'], stretch: ['drag'], roll: ['arrows', 'drag'], pull: ['up'], cover: ['up', 'wheel'] }
-  : { rub: ['rub'], blow: ['blow'], press: ['hold'], shake: ['shake'], hug: ['two'], tap: ['tap2'], stretch: ['drag'], roll: ['tilt'], pull: ['up'], cover: ['up'] };
+  : { rub: ['rub'], blow: ['blow'], press: ['lay'], shake: ['shake'], hug: ['still'], tap: ['knock'], stretch: ['drag'], roll: ['tilt'], pull: ['up'], cover: ['up'] };
 const coachFor = (m) => (CICON[m] || ['tap']).map((k, i) => k + ':' + (i === 0 ? TEXT[m][0] : ''));
+// 폰 뒷면 두드리기 → 액자 PEANUT이 두드린 만큼 반들반들(화면을 안 만지니 손가락에 가리지 않음)
+sensor.onKnock(() => { if (!IS_MOBILE || !active || active.d.mode !== 'tap') return; const d = active.d; const [u, v] = d.inside[(Math.random() * d.inside.length) | 0] || [0.5, 0.5]; stamp(d, u, v, 7, 'b', 0.35); d.n++; d.touched = true; snd.fx('knock'); d.wob = (Math.random() - 0.5) * 0.12; });
 const tagHTML = (id) => `<b>${W[id][0]}</b><span>${W[id][2]}mm · ${W[id][1]} · 2025</span>`;
 
 // ── 진동 + 화면 박동 (아이폰 웹은 진동이 없어서 가장자리가 박동에 맞춰 밝아짐)
@@ -895,6 +897,13 @@ function interact() {
     d.press.x = press.u; d.press.y = press.v; d.press.z = Math.min(1, d.press.z + dt / 1200);
     if (Math.random() < 0.05) sensor.vibrate(6);
   }
+  // 휴대폰: 손가락이 인형을 가리지 않게 폰 동작으로(2026-12-06 소유자) — 눕히면 눌림, 가만히 감싸면 안김
+  if (IS_MOBILE && sensor.on && m === 'press' && !(press && press.d === d)) {
+    if (!d.pressPt) { const c = d.inside.filter(([u, y]) => Math.abs(u - 0.5) < 0.18 && y > 0.3 && y < 0.6); d.pressPt = c[(Math.random() * c.length) | 0] || [0.5, 0.45]; }
+    const f = clamp((sensor.flat - 0.35) / 0.5, 0, 1);
+    if (f > 0.05) { d.press.x = d.pressPt[0]; d.press.y = d.pressPt[1]; if (!d.flatOn && f > 0.4) { d.flatOn = true; snd.fx('squish'); } d.press.z = Math.max(d.press.z * 0.98, Math.min(1, d.press.z + dt / 1100 * f)); }
+    else if (d.flatOn) { d.flatOn = false; if (d.press.z > 0.15) { stamp(d, d.press.x, d.press.y, 20, 'b', 0.55 * d.press.z); d.n++; d.touched = true; snd.fx('unsquish'); } d.pressPt = null; }
+  }
   if (m === 'press' && d.wheelDown && now - d.wheelAt > 450) { d.wheelDown = false; if (d.press.z > 0.15) { stamp(d, d.press.x, d.press.y, 20, 'b', 0.55 * d.press.z); d.n++; d.touched = true; snd.fx('unsquish'); } }
   if (m === 'shake' && d.wob && !(press && press.d === d)) { d.wob *= Math.pow(0.86, dt / 16); if (Math.abs(d.wob) < 0.01) d.wob = 0; }
   if (m === 'blow') {
@@ -904,7 +913,7 @@ function interact() {
   } else snd.set('wind', 0);
   if (m === 'shake' && holding('shake') && now - holdAct.t > 500 && Math.random() < dt / 200) shakeNow(0.5);
   if (m === 'hug') {
-    const on = hugIds.size >= 2 || (press && press.d === d && now - press.t0 > 400) || (d.hugUntil && now < d.hugUntil);
+    const on = hugIds.size >= 2 || (press && press.d === d && now - press.t0 > 400) || (d.hugUntil && now < d.hugUntil) || (IS_MOBILE && sensor.on && sensor.still > 0.6);
     d.hug += ((on ? 1 : 0) - d.hug) * Math.min(1, dt / 160);
     if (on) { d.hugT += dt; d.touched = true; if (Math.floor(d.hugT / 1100) > Math.floor((d.hugT - dt) / 1100)) beat(); }
   }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { loadData, imageUrl, esc } from './data.js?v=38';
 import { hsound } from './home-sound.js?v=7';
 import { tr, lang, langSwitcher } from './i18n.js?v=7';
-import { IS_MOBILE } from './sensors.js?v=12';
+import { IS_MOBILE } from './sensors.js?v=13';
 import { initHomeInterface } from './home-interface.js?v=5';
 const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
 let calm = motionQuery.matches;
