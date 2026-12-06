@@ -3,6 +3,7 @@
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
 import { redThread, curve, loop } from './silnat-art.js?v=3';
 import { lang, langSwitcher } from './i18n.js?v=7';
+import { snd } from './silnat-sound.js?v=1';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IN_FRAME = window !== window.top;
@@ -56,6 +57,8 @@ const TEXT = {
     credit: '© 김바늘. 작품 이미지와 작업 과정 사진은 작가의 허락을 받아 사용했습니다. 이야기 1부의 장면은 원작에 수놓인 선을 따서 다시 수놓은 것이고, 장면 사이의 글은 작가의 뜻을 바탕으로 전시를 위해 각색했습니다.',
     end: '오늘, 당신의 실은<br>어디로 이어져 있나요.', exit: '전시 행성 나가기',
     help: '마음이 힘들 때는 자살예방 상담전화 <b>109</b>(24시간),<br>카카오톡·문자 상담 ‘마들랜’에서 이야기를 들어 줍니다.',
+    wNo: "THE WORKS", wH: "실제 작품", wSub: "다섯 점의 원작이에요. 눌러서 크게 볼 수 있어요.", wCaps: ["방 한구석에 웅크린 소녀", "고개를 들고, 구석의 붉은 실", "실을 쥐고 걷는 복도", "붉은 세모를 향해", "안식처, 그리고 액자 밖으로 흘러나온 실"], wNote5: "액자 밖 바닥까지 이어진 붉은 실은 실제 전시의 설치예요.", wMeta: "2026 · 50 × 50 cm · 아르쉬지에 드로잉, 실",
+    introSnd: '🎧 소리를 켜고 보면 더 좋아요',
     sndOn: '소리 켜기', sndOff: '소리 끄기',
   },
   en: {
@@ -101,6 +104,8 @@ const TEXT = {
     credit: '© Kim Baneul. Images of the works and the process photographs are used with the artist’s permission. The scenes in Part 1 were re-stitched by tracing the lines of the original works, and the text between the scenes was adapted for this exhibition from the artist’s intentions.',
     end: 'Today, where does<br>your thread lead?', exit: 'Leave this planet',
     help: 'If you are struggling, please reach out to a crisis line or counselling service near you.',
+    wNo: "THE WORKS", wH: "The works", wSub: "The five original works. Tap to see them larger.", wCaps: ["A girl curled up in the corner", "Lifting her head; a red thread in the corner", "The corridor, thread in hand", "Toward the red triangle", "A refuge, and the thread flowing out of the frame"], wNote5: "The red thread running onto the floor outside the frame is part of the installation.", wMeta: "2026 · 50 × 50 cm · Drawing and thread on Arches paper",
+    introSnd: '🎧 Best with sound on',
     sndOn: 'Sound on', sndOff: 'Sound off',
   },
   zh: {
@@ -146,6 +151,8 @@ const TEXT = {
     credit: '© Kim Baneul。作品图像与创作过程照片经艺术家许可使用。第一部分的场景是沿着原作上绣出的线条重新绣出的，场景之间的文字依据艺术家的创作意图为本次展览改编。',
     end: '今天，你的线<br>通向哪里？', exit: '离开展览星球',
     help: '如果你感到难以承受，请联系当地的心理援助热线或咨询机构。',
+    wNo: "THE WORKS", wH: "原作", wSub: "五件原作，点击可放大。", wCaps: ["蜷缩在角落的女孩", "抬起头，角落里的红线", "握着线走过的走廊", "奔向红色三角", "安身之处，以及流出画框的线"], wNote5: "一直延伸到画框外地面的红线，是实体展览中的装置。", wMeta: "2026 · 50 × 50 cm · 阿诗纸上素描、线",
+    introSnd: '🎧 打开声音观看效果更好',
     sndOn: '开启声音', sndOff: '关闭声音',
   },
   ja: {
@@ -191,6 +198,8 @@ const TEXT = {
     credit: '© Kim Baneul。作品画像と制作過程の写真は作家の許可を得て使用しています。第1部の場面は原作に刺繍された線をたどって縫い直したもので、場面のあいだの文章は作家の意図をもとに展示のために脚色しました。',
     end: '今日、あなたの糸は<br>どこへつながっていますか。', exit: '展示の惑星を出る',
     help: 'つらいときは、お住まいの地域の相談窓口や電話相談に連絡してください。',
+    wNo: "THE WORKS", wH: "実際の作品", wSub: "五点の原作です。タップすると大きく見られます。", wCaps: ["部屋の隅にうずくまる少女", "顔を上げて、隅の赤い糸", "糸を握って歩く廊下", "赤い三角へ", "安らげる場所、そして額の外へ流れ出した糸"], wNote5: "額の外の床まで続く赤い糸は、実際の展示のインスタレーションです。", wMeta: "2026 · 50 × 50 cm · アルシュ紙にドローイング、糸",
+    introSnd: '🎧 音をオンにするとより楽しめます',
     sndOn: '音をオン', sndOff: '音をオフ',
   },
 };
@@ -264,7 +273,7 @@ function build() {
 <section class="sl-world" id="world" style="--beats:${NB}">
   <div class="stick">
     <canvas id="cv" aria-hidden="true"></canvas>
-    <div class="intro"><p class="pre">${ARTIST}</p><h1>${T.title}</h1><p class="sub">${T.sub}</p><p class="hint">${T.hint}</p></div>
+    <div class="intro"><p class="pre">${ARTIST}</p><h1>${T.title}</h1><p class="sub">${T.sub}</p><p class="hint">${T.hint}</p><button type="button" class="intro-snd" id="introSnd" aria-pressed="false">${T.introSnd}</button></div>
     <p class="takeno" aria-hidden="true"><b>${T.take} <span id="tkn">1</span></b> / 5</p>
     <div class="caps" aria-live="polite">${caps}
       <div class="choice" id="choice">
@@ -290,14 +299,18 @@ function build() {
   </div>
   <div class="after" id="after" aria-live="polite"></div>
 </section>
+<section class="sl-works" id="works">
+  <div class="card reveal"><p class="no">${T.wNo}</p><h2>${T.wH}</h2><p>${T.wSub}</p></div>
+  ${[1, 2, 3, 4, 5].map((n) => `<figure class="work reveal" data-zoom="assets/silnat/work${n}.webp?v=1" tabindex="0" role="button" aria-label="Take ${n} — ${T.zoom}">
+    <img src="assets/silnat/work${n}.webp?v=1" alt="Take ${n}. ${T.wCaps[n - 1]}" loading="lazy" decoding="async" width="1100" height="1030">
+    <figcaption><b>Take ${n}</b><span>${T.wCaps[n - 1]}</span><small>${T.wMeta}</small>${n === 5 ? `<em>${T.wNote5}</em>` : ''}</figcaption>
+  </figure>`).join('')}
+</section>
 <section class="sl-part2">
   <div class="card reveal">
     <p class="no">${T.p2No}</p>
     <h2>${T.p2H}</h2>
     ${T.p2.map((t) => `<p>${t}</p>`).join('')}
-  </div>
-  <div class="works">
-    ${[1, 2, 3, 4, 5].map((n) => `<figure><img src="assets/silnat/take${n}.webp?v=1" alt="Take ${n}" loading="lazy" decoding="async"><figcaption>Take ${n}</figcaption></figure>`).join('')}
   </div>
   <div class="card reveal">
     <h3>${T.mkH}</h3>
@@ -305,7 +318,7 @@ function build() {
   </div>
   <div class="making">
     <figure><img src="assets/silnat/process-sketch.webp?v=1" alt="${T.mk1}" loading="lazy" decoding="async"><figcaption>${T.mk1}</figcaption></figure>
-    <figure class="zoomable" tabindex="0" role="button" aria-label="${T.mk2} — ${T.zoom}"><img src="assets/silnat/process-stitch.webp?v=1" alt="${T.mk2}" loading="lazy" decoding="async"><figcaption>${T.mk2} · ${T.zoom}</figcaption></figure>
+    <figure class="zoomable" data-zoom="assets/silnat/process-stitch.webp?v=1" tabindex="0" role="button" aria-label="${T.mk2} — ${T.zoom}"><img src="assets/silnat/process-stitch.webp?v=1" alt="${T.mk2}" loading="lazy" decoding="async"><figcaption>${T.mk2} · ${T.zoom}</figcaption></figure>
   </div>
   <blockquote class="quote reveal"><p>${T.quote}</p><cite>${T.quoteSrc}</cite></blockquote>
   <div class="card">
@@ -313,8 +326,9 @@ function build() {
     <p class="note">${T.credit}</p>
   </div>
 </section>
-<section class="sl-end" data-artist-slot>
+<section class="sl-end">
   <p>${T.end}</p>
+  <div data-artist-slot></div>
   <a class="sl-back" href="./">${T.exit}</a>
   <p class="help">${T.help}</p>
 </section>
@@ -477,7 +491,7 @@ function drawNeedle(x, y, a, sc) {
   ctx.restore();
 }
 
-let lastB = -1, needleShown = 0;
+let lastB = -1, lastTk = 1, needleShown = 0, lastL = 0, lastRv = 0;
 function render(now) {
   if (!R || !ST) return;
   const { P, b, p } = progress();
@@ -501,6 +515,10 @@ function render(now) {
   needleShown += ((moving ? 1 : 0) - needleShown) * .15;
   if (needleShown > .05 && L > 1) { ctx.globalAlpha = needleShown; drawNeedle(end[0], end[1], end[2], sc); ctx.globalAlpha = 1; }
   // 글
+  // 소리: 장면, 바늘(실이 나아간 만큼 + 원작을 수놓는 만큼), 달리기
+  let rvSum = 0; for (const t of [1, 3, 4, 5]) rvSum += takeState(t, b, p).rv;
+  const dL = Math.abs(L - lastL) + Math.abs(rvSum - lastRv) * 3000; lastL = L; lastRv = rvSum;
+  snd.scene(b, p); snd.stitch(dL); if (b === 13) snd.run(scrollY !== lastY);
   if (b !== lastB) onBeat(b);
   ui(b, p, P);
   if (DBG) window.__sl.state = { b, p: +p.toFixed(3), L: Math.round(L), cam };
@@ -509,11 +527,12 @@ function onBeat(b) {
   lastB = b;
   const tk = b <= 4 ? 1 : b <= 7 ? 2 : b <= 10 ? 3 : b <= 13 ? 4 : 5;
   $('#tkn').textContent = tk;
-  if (b > 0) pluck(Math.min(5, tk - 1));
+  if (tk !== lastTk && b > 1) snd.take();
+  lastTk = tk; snd.beat(b);
 }
 function ui(b, p, P) {
   const W = $('#world');
-  $('.intro', W).style.opacity = String(b === 0 ? 1 - ease((p - .25) / .5) : 0);
+  const io_ = b === 0 ? 1 - ease((p - .25) / .5) : 0; const ie = $('.intro', W); ie.style.opacity = String(io_); ie.classList.toggle('gone', io_ < .05);
   $('.takeno', W).style.opacity = b >= 2 ? '1' : '0';
   $('#progBar').style.transform = `scaleX(${P.toFixed(4)})`;
   W.querySelectorAll('.cap').forEach((c, i) => {
@@ -531,41 +550,23 @@ function choose(c) {
   const box = $('#choice'); box.classList.add('done');
   $('.resp', box).innerHTML = c === 'yes' ? T.yesR : T.stayR;
   if (c === 'stay') { const cap = $('.cap[data-b="8"]'); T.b8stay.forEach((l, j) => { const el = $(`p[data-l="${j}"]`, cap); if (el) el.innerHTML = l; }); }
-  pluck(2);
+  snd.choose(c);
 }
 
 // ───────── 소리(아주 작게, 끌 수 있음) ─────────
-let ac = null, rustle = null, sndOn = false;
-function soundOn() {
-  if (ac) { ac.resume(); return; }
-  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-  ac = new (window.AudioContext || window.webkitAudioContext)();
-  const buf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate), ch = buf.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1;
-  const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
-  const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .7;
-  rustle = ac.createGain(); rustle.gain.value = 0;
-  src.connect(bp).connect(rustle).connect(ac.destination); src.start();
-}
-const NOTES = [196, 220, 246.9, 293.7, 329.6, 392];
-function pluck(i = 0) {
-  if (!ac || !sndOn || ac.state !== 'running') return;
-  const o = ac.createOscillator(), g = ac.createGain(), now = ac.currentTime, f = NOTES[Math.min(NOTES.length - 1, i)];
-  o.type = 'triangle';
-  o.frequency.setValueAtTime(f, now); o.frequency.exponentialRampToValueAtTime(f * .985, now + .5);
-  g.gain.setValueAtTime(.0001, now); g.gain.exponentialRampToValueAtTime(.08, now + .01); g.gain.exponentialRampToValueAtTime(.0001, now + 1.1);
-  o.connect(g).connect(ac.destination); o.start(now); o.stop(now + 1.2);
-}
 const sndBtn = $('.sl-snd');
 sndBtn.textContent = T.sndOn;
 $('.sl-title').textContent = T.title;
 document.title = `${T.title} — ${ARTIST} | ARTMOS`;
 langSwitcher($('.sl-top'), { before: sndBtn, cls: 'sl-lang' });
-sndBtn.addEventListener('click', () => {
-  sndOn = !sndOn; sndBtn.setAttribute('aria-pressed', String(sndOn)); sndBtn.textContent = sndOn ? T.sndOff : T.sndOn;
-  if (sndOn) soundOn(); else if (ac) ac.suspend();
-});
-document.addEventListener('visibilitychange', () => { if (ac && sndOn) document.hidden ? ac.suspend() : ac.resume(); });
+function setSound(v) {
+  if (v) snd.start(); else snd.stop();
+  sndBtn.setAttribute('aria-pressed', String(v)); sndBtn.textContent = v ? T.sndOff : T.sndOn;
+  const ib = $('#introSnd'); if (ib) { ib.setAttribute('aria-pressed', String(v)); ib.textContent = v ? T.sndOff : T.introSnd; }
+  kick();
+}
+sndBtn.addEventListener('click', () => setSound(!snd.on));
+document.addEventListener('visibilitychange', () => snd.pause(document.hidden));
 
 // ───────── 화면 밖으로 나간 실 → 질문까지 (화면 위 실, 예전 방식) ─────────
 const th = $('#thread');
@@ -664,12 +665,12 @@ function loopFrame(now) {
   try {
     const sec = $('#world').getBoundingClientRect();
     if (sec.bottom > -50) render(now);
+    if (sec.bottom < innerHeight * .5) { snd.scene('after', 0); snd.stitch(0); }
     busy = domThread() || busy;
   } catch (e) { if (DBG) console.error(e); }
-  if (rustle && sndOn) { const v = Math.min(1, Math.abs(scrollY - lastY) / 40); rustle.gain.setTargetAtTime(v * .03, ac.currentTime, .05); }
   const moved = scrollY !== lastY; lastY = scrollY;
   idle = moved || busy || thinPress ? 0 : idle + 1;
-  if (thinPress) { thinHeld += 1 / 60; if (thinHeld > 2.2 && !thinDone) finishThin(); }
+  if (thinPress) { thinHeld += 1 / 60; snd.hold(clamp(thinHeld / 2.2)); if (thinHeld > 2.2 && !thinDone) finishThin(); }
   if (idle < 90) raf = requestAnimationFrame(loopFrame); // 가만히 있으면 잠깐 뒤 멈춤(가는 실 떨림 정도만)
 }
 const kick = () => { idle = 0; if (!raf) raf = requestAnimationFrame(loopFrame); };
@@ -686,7 +687,7 @@ addEventListener('resize', () => {
 function setupThin() {
   const h = $('#thinHold');
   const start = (e) => { if (thinDone) return; if (e.pointerType === 'mouse' && e.button !== 0) return; thinPress = true; h.classList.add('pressing'); try { h.setPointerCapture(e.pointerId); } catch (err) {} kick(); };
-  const stop = () => { thinPress = false; h.classList.remove('pressing'); };
+  const stop = () => { thinPress = false; h.classList.remove('pressing'); snd.release(); };
   h.addEventListener('pointerdown', start);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => h.addEventListener(ev, stop));
   h.addEventListener('click', (e) => { if (e.detail === 0) finishThin(); });
@@ -697,7 +698,7 @@ function finishThin() {
   if (thinDone) return;
   thinDone = true; thinPress = false; thinHeld = 2.2;
   const box = $('#thin'); box.classList.add('done'); $('.resp', box).textContent = T.thinDone;
-  pluck(4); kick();
+  snd.thinDone(); kick();
 }
 
 // ───────── 실 잡기 · 바라보기 · 건네기 ─────────
@@ -707,7 +708,7 @@ function setupAsk() {
   const DUR = 1400;
   const tick = () => {
     const f = Math.min(1, (performance.now() - t0) / DUR);
-    hold.style.setProperty('--f', f.toFixed(3));
+    hold.style.setProperty('--f', f.toFixed(3)); snd.graspHold(f);
     if (f >= 1) return grab();
     r = requestAnimationFrame(tick);
   };
@@ -717,7 +718,7 @@ function setupAsk() {
     t0 = performance.now(); hold.classList.add('pressing'); cancelAnimationFrame(r); r = requestAnimationFrame(tick);
     try { hold.setPointerCapture(e.pointerId); } catch (err) {}
   };
-  const stop = () => { if (done) return; cancelAnimationFrame(r); hold.classList.remove('pressing'); hold.style.setProperty('--f', 0); };
+  const stop = () => { if (done) return; cancelAnimationFrame(r); hold.classList.remove('pressing'); hold.style.setProperty('--f', 0); snd.graspStop(); };
   hold.addEventListener('pointerdown', start);
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => hold.addEventListener(ev, stop));
   hold.addEventListener('click', (e) => { if (e.detail === 0) grab(); });
@@ -730,12 +731,13 @@ function setupAsk() {
     acts.hidden = true;
     after.innerHTML = `${T.got.map((t) => `<p>${t}</p>`).join('')}<button type="button" class="pass" id="pass">${T.pass}</button><p class="copied" id="copied"></p>`;
     $('#pass').addEventListener('click', pass);
-    pluck(5); setTimeout(() => pluck(3), 180);
+    snd.grab();
     try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
   }
-  $('#look').addEventListener('click', () => { $('#look').hidden = true; after.innerHTML = `<p class="soft">${T.lookR}</p>`; });
+  $('#look').addEventListener('click', () => { snd.look(); $('#look').hidden = true; after.innerHTML = `<p class="soft">${T.lookR}</p>`; });
 }
 async function pass() {
+  snd.pass();
   const data = { title: `${T.title} — ${ARTIST}`, text: T.passText, url: SHARE_URL };
   try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(`${T.passText}\n${SHARE_URL}`); $('#copied').textContent = T.copied; }
@@ -744,12 +746,20 @@ async function pass() {
 
 // ───────── 실의 결 크게 보기 ─────────
 function setupZoom() {
-  const box = $('#zoombox'), fig = $('.zoomable');
-  const open = () => { box.hidden = false; document.documentElement.classList.add('zooming'); const z = $('.zin', box); requestAnimationFrame(() => { z.scrollLeft = (z.scrollWidth - z.clientWidth) / 2; z.scrollTop = (z.scrollHeight - z.clientHeight) / 2; }); };
-  const close = () => { box.hidden = true; document.documentElement.classList.remove('zooming'); fig.focus(); };
-  fig.addEventListener('click', open);
-  fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  const box = $('#zoombox'), img = $('.zin img', box); let from = null;
+  const open = (fig) => {
+    from = fig; img.src = fig.dataset.zoom; img.alt = (fig.querySelector('img') || {}).alt || '';
+    box.classList.toggle('wide', fig.classList.contains('zoomable'));
+    box.hidden = false; document.documentElement.classList.add('zooming');
+    const z = $('.zin', box); requestAnimationFrame(() => { z.scrollLeft = (z.scrollWidth - z.clientWidth) / 2; z.scrollTop = (z.scrollHeight - z.clientHeight) / 2; });
+  };
+  const close = () => { box.hidden = true; document.documentElement.classList.remove('zooming'); if (from) from.focus(); };
+  document.querySelectorAll('[data-zoom]').forEach((fig) => {
+    fig.addEventListener('click', () => open(fig));
+    fig.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(fig); } });
+  });
   $('.zclose', box).addEventListener('click', close);
+  $('.zin', box).addEventListener('click', (e) => { if (e.target === e.currentTarget) close(); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !box.hidden) close(); });
 }
 
@@ -762,6 +772,7 @@ R = buildRoute();
 if (DBG) window.__sl = { R, BEATS, get choice() { return choice; }, choose, finishThin, state: null };
 $('#choice').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) choose(b.dataset.c); });
 setupAsk(); setupThin(); setupZoom();
+$('#introSnd').addEventListener('click', () => setSound(!snd.on));
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 document.querySelectorAll('.sl-back').forEach((a) => a.addEventListener('click', (e) => {

@@ -27,6 +27,9 @@ main { position: relative; z-index: 2; }
 .sl-world .intro h1::after { content: ''; display: block; width: 46px; height: 2px; margin: 18px auto 0; background: var(--red); border-radius: 2px; }
 .sl-world .intro .sub { margin: 16px 0 0; font-family: 'Nanum Myeongjo', serif; font-size: 17px; color: var(--ink2); }
 .sl-world .intro .hint { margin: 30px 0 0; font-size: 13px; color: var(--mute); }
+.intro-snd { pointer-events: auto; margin-top: 18px; font: inherit; font-size: 14px; color: var(--ink); background: #FBF9F4; border: 1px solid #CFC7B8; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.intro-snd[aria-pressed="true"] { border-color: var(--red); color: var(--red); }
+.intro.gone .intro-snd { pointer-events: none; }
 .takeno { position: absolute; top: calc(max(10px, env(safe-area-inset-top)) + 48px); left: 0; right: 0; margin: 0; text-align: center; font-size: 11px; letter-spacing: .24em; color: var(--mute); opacity: 0; transition: opacity .6s; pointer-events: none; }
 .takeno b { color: var(--red); font-weight: 700; }
 .prog { position: absolute; left: 0; right: 0; top: calc(max(10px, env(safe-area-inset-top)) + 40px); height: 2px; background: rgba(168,35,27,.08); pointer-events: none; }
@@ -50,6 +53,23 @@ main { position: relative; z-index: 2; }
 .hold.sm { font-size: 15px !important; padding: 12px 22px !important; }
 
 /* 질문: 당신은 이 실을 잡으시겠습니까? */
+.card { padding: 26px 26px 0; }
+.card .no { font-size: 12px; letter-spacing: .2em; color: var(--red); font-weight: 700; margin: 0 0 8px; }
+.card h2 { margin: 0 0 14px; font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: clamp(22px, 6vw, 28px); line-height: 1.35; }
+.card p { margin: 0 0 12px; font-size: 16.5px; line-height: 1.85; color: var(--ink2); word-break: keep-all; }
+.card .note { font-size: 12.5px; line-height: 1.75; color: var(--mute); margin-top: 18px; }
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 1s, transform 1s; }
+.reveal.in { opacity: 1; transform: none; }
+/* 실제 작품 */
+.sl-works { width: var(--col); margin: 0 auto; padding: 18vh 0 2vh; }
+.sl-works .card { text-align: center; padding-bottom: 8px; }
+.sl-works .work { margin: 34px 16px 0; cursor: zoom-in; }
+.sl-works .work img { display: block; width: 100%; height: auto; border-radius: 2px; box-shadow: 0 18px 40px -26px rgba(40,30,15,.55); }
+.sl-works figcaption { display: grid; gap: 4px; padding: 14px 10px 0; text-align: center; }
+.sl-works figcaption b { font-size: 12px; letter-spacing: .22em; color: var(--red); }
+.sl-works figcaption span { font-family: 'Nanum Myeongjo', serif; font-size: 17px; line-height: 1.6; color: var(--ink); word-break: keep-all; }
+.sl-works figcaption small { font-size: 12.5px; color: var(--mute); }
+.sl-works figcaption em { font-style: normal; font-size: 13px; line-height: 1.7; color: var(--ink2); margin-top: 6px; word-break: keep-all; }
 .sl-ask { width: var(--col); margin: 0 auto; padding: 46vh 0 10vh; text-align: center; position: relative; }
 .sl-ask .card { padding-top: 0; }
 .sl-ask h2 { font-size: clamp(26px, 7.4vw, 36px) !important; line-height: 1.35; }
@@ -74,7 +94,8 @@ main { position: relative; z-index: 2; }
 @keyframes sl-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* PART 2 · 작품과 작가 */
-.sl-part2 { width: var(--col); margin: 0 auto; padding: 16vh 0 4vh; }
+.sl-part2 { width: var(--col); margin: 0 auto; padding: 12vh 0 4vh; }
+.sl-part2 dl, .sl-part2 .note { padding: 0; }
 .sl-part2 .works { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; padding: 26px 16px 8px; }
 .sl-part2 .works figure { grid-column: span 2; }
 .sl-part2 .works figure:nth-child(4) { grid-column: 2 / span 2; }
@@ -89,14 +110,15 @@ main { position: relative; z-index: 2; }
 .zoombox { position: fixed; inset: 0; z-index: 50; background: rgba(243,240,232,.97); }
 .zoombox[hidden] { display: none; }
 .zoombox .zin { position: absolute; inset: 0; overflow: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
-.zoombox .zin img { width: max(240vw, 1600px); max-width: none; display: block; }
+.zoombox .zin img { width: max(150vw, 1000px); max-width: none; display: block; margin: auto; }
+.zoombox.wide .zin img { width: max(240vw, 1600px); }
 .zoombox .zclose { position: absolute; z-index: 2; top: calc(max(10px, env(safe-area-inset-top)) + 6px); right: 14px; font: inherit; font-size: 14px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--ink); background: #FBF9F4; color: var(--ink); cursor: pointer; }
 html.zooming, html.zooming body { overflow: hidden; }
 @media (min-width: 760px) { .sl-part2 .works { grid-template-columns: repeat(5, 1fr); } .sl-part2 .works figure, .sl-part2 .works figure:nth-child(4) { grid-column: auto; } }
 .sl-part2 figure { margin: 0; background: #FBF9F4; padding: 10px; box-shadow: 0 1px 0 #d9d5cc; }
 
 .sl-part2 figcaption { font-size: 12px; color: var(--mute); margin-top: 8px; }
-.sl-part2 dl { margin: 18px 0 0; display: grid; grid-template-columns: 6em 1fr; gap: 6px 12px; font-size: 14px; color: var(--ink2); }
+.sl-part2 dl { margin: 18px 0 0; padding: 0 !important; display: grid; grid-template-columns: 6em 1fr; gap: 6px 12px; font-size: 14px; color: var(--ink2); }
 .sl-part2 dt { color: var(--mute); }
 .sl-part2 dd { margin: 0; }
 
