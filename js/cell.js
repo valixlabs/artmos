@@ -1,6 +1,6 @@
 import { loadData, imageUrl, videoEmbed, esc, paras } from './data.js?v=38';
 import { tr, langSwitcher } from './i18n.js?v=7';
-import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=13';
+import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=14';
 import { videoHTML, mountVideos } from './video.js?v=2';
 import { labRenderers, setupSakamotoLab } from './sakamoto-lab.js?v=11';
 import * as MB from './membership.js?v=19';

@@ -53,7 +53,7 @@ addEventListener('message', (e) => {
   relayed = true;
   if (d.o) onOrient(d.o, true); if (d.a) onAbs(d.a, true); if (d.m) onMotion(d.m, true);
 });
-let rawFlat = 0, motE = 0, prevM = 0, motAt = 0, lastKnock = 0, rawX = 0, rawY = 0, lastShake = 0, absSeen = false, faceRaw = false, faceSince = 0, spinAcc = 0, lastSpin = 0, loopT = 0;
+let rawFlat = 0, motE = 0, prevM = 0, prevAz = 0, motAt = 0, lastKnock = 0, rawX = 0, rawY = 0, lastShake = 0, absSeen = false, faceRaw = false, faceSince = 0, spinAcc = 0, lastSpin = 0, loopT = 0;
 function onOrient(e, fromApp) {
   if (relayed && !fromApp) return; // 앱이 넘겨주는 값을 쓰는 중이면 직접 받은 값은 무시(겹치지 않게)
   if (e.gamma == null) return;
@@ -64,7 +64,7 @@ function onOrient(e, fromApp) {
   if (ang === -90 || ang === 270) [x, y] = [-(e.beta) / 45, e.gamma / 45];
   rawX = Math.max(-1, Math.min(1, x)); rawY = Math.max(-1, Math.min(1, y));
   faceRaw = Math.abs(e.beta) > 150 && Math.abs(e.gamma) < 35;
-  rawFlat = Math.max(0, 1 - Math.max(Math.abs(e.beta), Math.abs(e.gamma)) / 22); // 화면이 위로, 거의 수평
+  rawFlat = Math.max(0, 1 - Math.max(Math.abs(e.beta), Math.abs(e.gamma)) / 30); // 화면이 위로, 거의 수평
   if (e.webkitCompassHeading != null) sensor.heading = e.webkitCompassHeading; // iPhone
   else if (!absSeen && e.absolute && e.alpha != null) sensor.heading = (360 - e.alpha) % 360;
 }
@@ -81,9 +81,11 @@ function onMotion(e, fromApp) {
   if (a) m = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
   else { const g = e.accelerationIncludingGravity; if (!g) return; m = Math.abs(Math.hypot(g.x || 0, g.y || 0, g.z || 0) - 9.8); }
   // 두드리기: 앞뒤(z) 방향으로 짧고 날카로운 튐(앞 순간은 조용, 옆으로 흔든 게 아님), 흔드는 중엔 무시
-  const az = a ? Math.abs(a.z || 0) : 0, axy = a ? Math.hypot(a.x || 0, a.y || 0) : 0;
+  const azS = a ? (a.z || 0) : 0, az = Math.abs(azS), axy = a ? Math.hypot(a.x || 0, a.y || 0) : 0, dz = Math.abs(azS - prevAz);
   { const now = performance.now();
-    if (a && az > 1.6 && az < 12 && axy < az * 0.8 && prevM < 0.9 && sensor.shake < 0.35 && now - lastKnock > 170 && now - lastShake > 500) { lastKnock = now; listeners.knock.forEach((f) => f(Math.min(1, az / 6))); } }
+    // 실제 폰은 두드림이 0.8~3 정도로 약하게 잡힘 → 앞뒤(z) 값이 한 순간 확 바뀌면 두드림으로(옆으로 흔든 건 빼고)
+    if (a && dz > 0.9 && az > 0.6 && az < 14 && axy < Math.max(0.9, az * 1.1) && prevM < 2 && sensor.shake < 0.45 && now - lastKnock > 160 && now - lastShake > 400) { lastKnock = now; listeners.knock.forEach((f) => f(Math.min(1, dz / 4))); } }
+  prevAz = azS;
   prevM = m; motAt = performance.now();
   motE = Math.max(motE * 0.9, m + (rr ? (Math.abs(rr.alpha || 0) + Math.abs(rr.beta || 0) + Math.abs(rr.gamma || 0)) / 60 : 0));
   if (m > 3) {
@@ -99,7 +101,7 @@ function onMotion(e, fromApp) {
   sensor.shake *= 0.94;
   sensor.flat += (rawFlat - sensor.flat) * 0.12;
   motE *= 0.96;
-  { const quiet = sensor.on && performance.now() - motAt < 600 && motE < 0.55 && !sensor.faceDown; const dtS = Math.min(0.1, (performance.now() - (loopT || performance.now())) / 1000); sensor.still = quiet ? Math.min(1, sensor.still + dtS / 1.5) : Math.max(0, sensor.still - dtS * 4); }
+  { const quiet = sensor.on && performance.now() - motAt < 600 && motE < 1.1 && !sensor.faceDown; const dtS = Math.min(0.1, (performance.now() - (loopT || performance.now())) / 1000); sensor.still = quiet ? Math.min(1, sensor.still + dtS / 1.5) : Math.max(0, sensor.still - dtS * 1.5); }
   const now = performance.now();
   if (faceRaw !== sensor.faceDown) { if (!faceSince) faceSince = now; if (now - faceSince > (faceRaw ? 1200 : 300)) { sensor.faceDown = faceRaw; faceSince = 0; listeners.face.forEach((f) => f(faceRaw)); } } else faceSince = 0;
   const dt = Math.min(0.1, (now - (loopT || now)) / 1000); loopT = now;
