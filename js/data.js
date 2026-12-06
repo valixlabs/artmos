@@ -1,6 +1,6 @@
 import { CONFIG } from './config.js?v=39';
 import { lang, tr } from './i18n.js?v=7';
-import { web } from './web-base.js?v=1';
+import { web, IN_SHELL } from './web-base.js?v=1';
 
 // 응답 본문을 읽는 동안에도 제한 시간을 유지 (느린 연결에서 시작이 멈추지 않게)
 async function fetchBody(url, type, timeout, label = 'data') {
@@ -111,13 +111,18 @@ export function loadRemote() {
   return remotePromise;
 }
 // 닫힌 전시(data/remote.json의 closed, 없으면 config.closed)는 목록·번호·월간 호 어디에도 넣지 않음
-export const isClosed = (id) => (Array.isArray(REMOTE.closed) ? REMOTE.closed : CONFIG.closed || []).includes(id);
+const webClosed = (id) => (Array.isArray(REMOTE.closed) ? REMOTE.closed : CONFIG.closed || []).includes(id);
+// 앱에서만 여는 전시(data/remote.json의 appOpen, 2026-12-06 소유자: 권리 확인 전에는 앱 출시 때 최초의 방만).
+// 앱 틀(IN_SHELL)과 앱 안 전시 틀(iframe, ?app=1)에서만 적용 — 웹 사이트는 그대로. appOpen이 없으면 앱도 웹과 같음.
+const IN_APP = (() => { if (IN_SHELL) return true; try { return window.parent !== window && (sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search)); } catch (e) { return false; } })();
+export const appOff = (id) => IN_APP && Array.isArray(REMOTE.appOpen) && !REMOTE.appOpen.includes(id) && !webClosed(id);
+export const isClosed = (id) => webClosed(id) || appOff(id);
 
 // 메모된 원본에 제목·그룹 역참조가 섞이지 않도록 행을 복사한 뒤 공통 처리
 async function prepareData(cellRows, blockRows, source, translations) {
   await loadRemote();
   let cells = cellRows.map((c) => ({ ...c }))
-    .filter((c) => c.id && c.status !== 'hidden' && !isClosed(c.id))
+    .filter((c) => c.id && c.status !== 'hidden' && !webClosed(c.id))
     .sort((a, b) => Number(a.order) - Number(b.order));
   let blocks = blockRows.map((b) => ({ ...b }))
     .filter((b) => b.cell_id).sort((a, b) => Number(a.order) - Number(b.order));
@@ -128,6 +133,9 @@ async function prepareData(cellRows, blockRows, source, translations) {
     cells = cells.map((c) => loc(c, ['title', 'subtitle', 'artist', 'period', 'summary'], tx.cells?.[c.id]?.[lang]));
     blocks = blocks.map((b) => loc(b, ['title', 'body', 'caption'], tx.blocks?.[`${b.cell_id}:${b.order}`]?.[lang]));
   }
+  // 앱에서만 닫은 전시는 목록에서 빼고 따로 둠(아티스트 탭이 작가를 계속 보여 줄 수 있게, 입장은 안 됨)
+  const appHidden = cells.filter((c) => appOff(c.id));
+  cells = cells.filter((c) => !appOff(c.id));
   // 기획전 묶기: 멤버 전시는 행성 목록에서 빠지고, 첫 멤버 자리에 기획전 행성이 들어감
   const all = cells.slice(), top = [];
   const groups = (CONFIG.groups || []).map((g) => ({ ...g, members: [...g.members], title: tr(g.title), subtitle: tr(g.subtitle), artist: tr(g.artist), status: 'open', isGroup: true, rooms: [] }));
@@ -153,7 +161,7 @@ async function prepareData(cellRows, blockRows, source, translations) {
       r.title = `${g.title} · ROOM ${String(k + 1).padStart(2, '0')} — ${r.short}`;
     });
   }
-  return { cells: top, all, groups, blocks, source };
+  return { cells: top, all, groups, blocks, source, appHidden };
 }
 
 // 드라이브 파일 ID / 공유 링크 / 일반 URL → 이미지 URL

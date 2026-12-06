@@ -104,7 +104,10 @@ Promise.all([
   const closed = new Set(R.closed || []);
   const cells = CELLS.filter((c) => !closed.has(c.id) && c.status !== 'closed');
   const byId = Object.fromEntries(cells.map((c) => [c.id, c]));
-  ARTISTS = (A.artists || []).map((a) => ({ ...a, open: (a.cells || []).map((id) => byId[id]).filter(Boolean) }))
+  // 앱 안이면 remote.json appOpen 밖의 전시는 '들어가기' 목록에서 뺌(작가 페이지·피드는 그대로, 2026-12-06 소유자)
+  const inApp = IN_FRAME && (() => { try { return sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search); } catch (e) { return false; } })();
+  const appOpen = inApp && Array.isArray(R.appOpen) ? new Set(R.appOpen) : null;
+  ARTISTS = (A.artists || []).map((a) => { const open = (a.cells || []).map((id) => byId[id]).filter(Boolean); return { ...a, open, enter: appOpen ? open.filter((c) => appOpen.has(c.id)) : open }; })
     .filter((a) => a.open.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (ID) { const a = ARTISTS.find((x) => x.id === ID); a ? renderOne(a) : renderNone(); }
   else renderList();
@@ -156,7 +159,7 @@ function renderOne(a) {
   const docs = vids.filter((v) => v.kind !== 'work'), wv = vids.filter((v) => v.kind === 'work');
   const joined = follows().includes(a.id);
   const vidList = (list) => `<div class="ar-vids">${list.map((v) => `<figure class="ar-vid">${videoHTML(v.src, { cls: 'ar-vx', w: 900 })}<figcaption><b>${esc(loc(v, 'title'))}</b>${v.by ? `<span>${esc(loc(v, 'by'))}${v.kind !== 'work' ? kr() : ''}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
-  const shows = `<div class="ar-works">${a.open.map((c) => `
+  const shows = !a.enter.length ? '' : `<div class="ar-works">${a.enter.map((c) => `
       <button class="ar-work${c.id === FROM ? ' here' : ''}" data-cell="${esc(c.id)}">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
         <span class="ar-wt"><b>${esc(cT(c, 'title'))}</b><small>${c.id === FROM ? tx('here') : esc(cT(c, 'subtitle'))}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`).join('')}</div>`;
   const nV = vids.length, nW = works.length;
@@ -178,7 +181,7 @@ function renderOne(a) {
           ${nV ? `<button class="ar-now-c" data-go-tab="media"><small>${tx('tMedia')}</small><b>${esc(loc(vids[0], 'title'))}</b><span>${tx('nVid', nV)}</span></button>` : ''}
           ${nW ? `<button class="ar-now-c img" data-go-tab="works"><img src="${esc(works[0].img)}" alt="" loading="lazy"><small>${tx('tWorks')}</small><b>${esc(loc(works[0], 'title'))}</b><span>${tx('nPc', nW)}</span></button>` : ''}
         </div></section>
-      <section class="ar-sec"><div class="ar-sh"><h2>${tx('works')}</h2></div>${shows}</section>
+      ${shows ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('works')}</h2></div>${shows}</section>` : ''}
       ${story.length ? `<section class="ar-sec ar-story"><div class="ar-sh"><h2>${tx('story')}</h2></div>${story.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
       ${bio.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('bio')}</h2></div><ul class="ar-bio">${bio.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></section>` : ''}
       ${press.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('press')}</h2></div><div class="ar-press">${press.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(loc(p, 'title'))}</b><span>${esc(loc(p, 'src') || '')}${kr()} ↗</span></a>`).join('')}</div></section>` : ''}

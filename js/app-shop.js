@@ -3,7 +3,7 @@
 // 작품 데이터: cells 시트의 'artworks' 탭(work_id 칸이 있어야 함) → 없으면 data/artworks.json. 칸 설명은 docs/shop/README.md
 // 저장·팔로우·문의 기록은 이 기기(localStorage nebula-shop-*)에만.
 import { CONFIG } from './config.js?v=39';
-import { fetchSheet, imageUrl, esc } from './data.js?v=38';
+import { fetchSheet, imageUrl, esc } from './data.js?v=39';
 import { lang } from './i18n.js?v=7';
 import { web } from './web-base.js?v=1';
 import { PAY_ON, SHOP_TEST, SHIPPING_KRW, buyable, checkout, orders, needsLogin, currentUser, SHOP_SIM } from './shop-pay.js?v=20';
@@ -144,7 +144,7 @@ function workSheet(w) {
         <button class="btn line sp-savebig${on ? ' on' : ''}" data-wsave="${esc(w.id)}" aria-pressed="${on}">${heart(on)} ${st(on ? 'saved' : 'save')}</button>
       </div>
       <p class="small sp-pn">${st('priceNote')}</p>
-      ${w.cell ? `<button class="row sp-cell" data-detail="${esc(w.cell)}"><b>${st('exhibit')}</b><span class="v">›</span></button>` : ''}
+      ${w.cell && (typeof window.__artmosHasCell !== 'function' || window.__artmosHasCell(w.cell)) ? `<button class="row sp-cell" data-detail="${esc(w.cell)}"><b>${st('exhibit')}</b><span class="v">›</span></button>` : ''}
       ${more.length ? `<p class="sp-sub">${st('worksBy', { a: esc(L(a, 'name')) })}</p><div class="hscroll sp-feat">${more.map((x) => card(x, true)).join('')}</div>` : ''}
     </div></div>`;
 }

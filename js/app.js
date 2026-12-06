@@ -1,7 +1,7 @@
 // ARTMOS 앱 화면 — 시작 화면 → 소개 → 로그인 → 닉네임 → 탭(홈·플레이·컬렉트·마이)
 // 전시 내용은 기존 ARTMOS 페이지(cell.html, bitssal.html)를 같은 주소에서 그대로 불러옵니다.
 // 데이터는 기존 data.js(구글 시트 → 백업 JSON)를 그대로 씁니다. 개인 기록은 기기 안(localStorage)에만 저장합니다.
-import { loadData, loadLocalData, esc, isClosed } from './data.js?v=38';
+import { loadData, loadLocalData, esc, isClosed } from './data.js?v=39';
 import { lang, LANGS } from './i18n.js?v=7';
 import { hasRing } from './planets.js?v=4';
 import { planetSrc, planetKey, onPlanet, planetBitmap, warm } from './planet-store.js?v=2';
@@ -15,7 +15,7 @@ import { createAppDiscover } from './app-discover.js?v=4';
 import { createExhibitShare } from './app-share.js?v=2';
 import { APP_COPY } from './app-copy.js?v=2';
 import * as MB from './membership.js?v=19';
-import * as SHOP from './app-shop.js?v=23';
+import * as SHOP from './app-shop.js?v=24';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=2';
 import { web, IN_SHELL } from './web-base.js?v=1';
@@ -83,7 +83,7 @@ const me = () => store.get('valix-me', null);
 function fmtTime(sec) { const m = Math.round(sec / 60); return m < 60 ? `${m}${t('분')}` : `${Math.floor(m / 60)}${t('시간')} ${m % 60 ? (m % 60) + t('분') : ''}`.trim(); }
 
 /* ---------- 전시 도우미 ---------- */
-let cells = [];
+let cells = [], APP_HIDDEN = []; // APP_HIDDEN: 웹엔 열려 있지만 앱에서만 닫은 전시(remote.json appOpen 밖) — 아티스트 탭에서 작가를 보여 줄 때만 씀
 const name = (c) => String(c.title || '').replace(/^\s*(?:(?:CELL|X|N|A)\s*-?\s*\d+\s*[·:|–-]\s*)+/i, '');
 const href = (c) => c.url || `cell.html?id=${encodeURIComponent(c.id)}`;
 const isOpen = (c) => c.status === 'open';
@@ -965,6 +965,7 @@ function openAppSettings() { // 아이폰: 이 앱의 설정 화면 / 안드로�
 let payCell = '';
 let verTaps = 0, verAt = 0;
 const cellById = (id) => cells.find((x) => x.id === id);
+window.__artmosHasCell = (id) => !!cellById(id); // 컬렉트 작품 상세의 '전시 보기'는 앱에서 들어갈 수 있는 전시일 때만(app-shop.js)
 const payView = (c) => ({ id: c.id, title: name(c), code: c.code, artist: c.artist });
 async function openPay(c) {
   if (!c) return;
@@ -991,8 +992,11 @@ try { artistSort = localStorage.getItem('valix-artist-sort') || 'new'; } catch (
 function loadArtists() { return fetch(web('data/artists.json?v=3'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; }); }
 function artistList() {
   const order = (c) => Number(c.order) || 0;
-  const L = ARTISTS.map((a) => { const open = (a.cells || []).map((id) => cells.find((c) => c.id === id)).filter((c) => c && isOpen(c)); return { ...a, open, last: open.sort((x, y) => order(x) - order(y))[open.length - 1] }; })
-    .filter((a) => a.open.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
+  // 앱에서만 닫은 전시의 작가도 소통(피드)을 위해 보여 줌 — 전시 이름 칩(open)은 앱에서 들어갈 수 있는 전시만
+  const pool = cells.concat(APP_HIDDEN);
+  const L = ARTISTS.map((a) => { const any = (a.cells || []).map((id) => pool.find((c) => c.id === id)).filter((c) => c && isOpen(c)).sort((x, y) => order(x) - order(y));
+    return { ...a, any, open: any.filter((c) => cells.includes(c)), last: any[any.length - 1] }; })
+    .filter((a) => a.any.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   const key = (a) => String(a.name || '').replace(/\s/g, '');
   if (artistSort === 'name') L.sort((x, y) => String(al(x, 'name')).localeCompare(String(al(y, 'name')), lang));
   else if (artistSort === 'film') L.sort((x, y) => (y.videos || []).length - (x.videos || []).length || order(y.last) - order(x.last));
@@ -1262,7 +1266,7 @@ const landing = createAppLanding({
 const DKEY = `valix-data3-${lang}`;
 const pack = (data = { cells, blocks, ISSUES }) => JSON.stringify(data, (key, value) => key === 'group' ? undefined : value);
 const validData = (data) => data && Array.isArray(data.cells) && data.cells.length > 0 && data.cells.every((cell) => cell && typeof cell.id === 'string');
-function unpack(data) { cells = data.cells.map((cell) => ({ ...cell, artist: String(cell.artist || '').replace(/\bVALIX(?:\s+LAB)?\b/g, 'ARTMOS') })); blocks = Array.isArray(data.blocks) ? data.blocks : []; ISSUES = data.ISSUES || {}; }
+function unpack(data) { APP_HIDDEN = Array.isArray(data.appHidden) ? data.appHidden : []; cells = data.cells.map((cell) => ({ ...cell, artist: String(cell.artist || '').replace(/\bVALIX(?:\s+LAB)?\b/g, 'ARTMOS') })); blocks = Array.isArray(data.blocks) ? data.blocks : []; ISSUES = data.ISSUES || {}; }
 let pendingData = null;
 function applyPendingData(redraw = true) {
   if (!pendingData || !nativeActive || document.hidden || !viewer.hidden || sheet.isOpen || !ob.hidden) return;
@@ -1303,8 +1307,8 @@ function firstValidData(promises) {
   if (!validData(saved)) saved = null;
   if (saved) saved.cells = saved.cells.filter((c) => !isClosed(c.id)); // 지난번 저장분에 남은 닫힌 전시 빼기
   const issues = loadIssues();
-  const fresh = Promise.all([loadData().catch(() => null), issues]).then(([data, issue]) => data ? { cells: data.cells, blocks: data.blocks || [], ISSUES: issue || saved?.ISSUES || {} } : null);
-  const local = saved ? null : loadLocalData().catch(() => null).then((data) => data ? { cells: data.cells, blocks: data.blocks || [], ISSUES: {} } : null);
+  const fresh = Promise.all([loadData().catch(() => null), issues]).then(([data, issue]) => data ? { cells: data.cells, blocks: data.blocks || [], appHidden: data.appHidden || [], ISSUES: issue || saved?.ISSUES || {} } : null);
+  const local = saved ? null : loadLocalData().catch(() => null).then((data) => data ? { cells: data.cells, blocks: data.blocks || [], appHidden: data.appHidden || [], ISSUES: {} } : null);
   // 켤 때는 최신 목록을 1.5초까지 기다림(그동안 시작 화면) → 오면 최신으로, 늦거나 오프라인이면 폰에 저장해 둔 목록으로(2026-11-17 소유자 선택 C)
   const FRESH_WAIT = 1500;
   const freshFirst = await Promise.race([fresh.catch(() => null), new Promise((r) => setTimeout(() => r(null), FRESH_WAIT))]);
