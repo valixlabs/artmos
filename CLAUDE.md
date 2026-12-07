@@ -176,7 +176,8 @@
 ## 보안 점검·고침 (2026-12-07)
 - 14개 항목 점검(관리자·IDOR·키 노출·가격·수량·가짜 결제·쿠폰·Mass Assignment·인증 대입·프롬프트 인젝션·XSS·업로드·깃 비밀 값·DB 직접 쿼리). 커밋 기록 전체에 비밀 키 없음.
 - **고침**: `js/remote.js`(v=15) — 스크린 실시간 통로는 공개 채널(4자리 코드)이라 누구나 메시지를 보낼 수 있음 → 받은 값은 숫자·짧은 글자·같은 출처 그림 주소로만 받아 화면에 넣음(`num`·`str`·`safeImg`·`cleanTop`). 예전엔 `players` 등에 HTML을 넣어 스크립트를 실행할 수 있었음(로그인 세션·앱 토큰 탈취 가능). 새 메시지 값을 화면에 넣을 때도 같은 방법으로.
-- **서버(소유자가 SQL Editor에서 `docs/security/2026-12-07-patch.sql` 실행해야 적용)**: 피드 글·댓글 `created_at`은 트리거가 `now()`로(보낸 시각으로 도배 제한 우회·맨 위 고정 막기), `hold_work`는 한 계정의 결제 대기 주문 3개까지(`ARTMOS_TOO_MANY_HOLDS` → create-order 429 `TOO_MANY_HOLDS`, 함수 다시 배포 필요).
+- **서버(2026-12-07 Supabase에 적용 완료 — 패치 실행·확인, `create-order` 다시 배포, Verify JWT 꺼진 그대로)**: 피드 글·댓글 `created_at`은 트리거가 `now()`로(보낸 시각으로 도배 제한 우회·맨 위 고정 막기), `hold_work`는 한 계정의 결제 대기 주문 3개까지(`ARTMOS_TOO_MANY_HOLDS` → create-order 429 `TOO_MANY_HOLDS`, 함수 다시 배포 필요).
 - `docs/paid/webhook.ts`: 비밀 값이 없거나 32자 미만이면 모두 거절(예전엔 'Bearer undefined'가 통과), 상수 시간 비교, app_user_id가 UUID가 아니면 저장 안 함.
 - `.gitignore` 추가(공개 저장소 — .env·키 파일).
-- **남은 것**: Supabase 대시보드 — Auth 속도 제한·CAPTCHA·운영자 MFA·유출 비밀번호 차단. 멤버십을 켜기 전 유료 본문을 공개 파일에서 빼고 `paid_blocks`(RLS)로, 잠금 판단은 서버 `entitlements`로(지금은 RevenueCat 결과로 기기 안에서만). 스크린 통로를 private 채널(RLS)·긴 코드로 바꾸는 것(앱 스크린 탭이 4자리라 앱 빌드와 함께). 닫은 전시(c004·c006)의 내용이 공개 파일에 남아 있음 — 지금은 소유자 결정대로 파일 유지.
+- Auth 현황(2026-12-07 확인): 로그인·가입 속도 제한 IP당 5분 30회(기본값, 켜져 있음), MFA TOTP 켜짐(운영자 등록·요구는 코드 필요), CAPTCHA 꺼짐(켜려면 Turnstile 키 + auth.js·admin.js가 captchaToken을 보내야 함 — 코드 없이 켜면 로그인이 모두 막힘), 유출 비밀번호 차단은 Pro 요금제.
+- **남은 것**: 운영자 MFA(admin.html에 TOTP 등록·확인 + 서버 함수가 aal2 요구), CAPTCHA(코드와 함께). 멤버십을 켜기 전 유료 본문을 공개 파일에서 빼고 `paid_blocks`(RLS)로, 잠금 판단은 서버 `entitlements`로(지금은 RevenueCat 결과로 기기 안에서만). 스크린 통로를 private 채널(RLS)·긴 코드로 바꾸는 것(앱 스크린 탭이 4자리라 앱 빌드와 함께). 닫은 전시(c004·c006)의 내용이 공개 파일에 남아 있음 — 지금은 소유자 결정대로 파일 유지.
