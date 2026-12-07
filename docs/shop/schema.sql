@@ -77,6 +77,10 @@ begin
    where order_id = (select order_id from orders where user_id = p_user and work_id = p_work and status = 'pending' and hold_until > now() order by created_at desc limit 1)
   returning * into o;
   if o.order_id is not null then return o; end if;
+  -- 2026-12-07 보안: 한 계정이 작품을 모두 잡아 두지 못하게 결제 대기 주문은 3개까지
+  if (select count(*) from orders where user_id = p_user and status = 'pending' and hold_until > now()) >= 3 then
+    raise exception 'ARTMOS_TOO_MANY_HOLDS';
+  end if;
   update works set
     edition_left = case when edition_left is null then null else edition_left - 1 end,
     status = case when edition_left is null or edition_left - 1 = 0 then 'reserved' else 'available' end,

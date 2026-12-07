@@ -9,6 +9,11 @@ const P = new URLSearchParams(location.search);
 const IN_APP = P.get('app') === '1' && window.parent !== window;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// 2026-12-07 보안: 실시간 통로(공개 채널)로 온 값은 누구나 보낼 수 있음 → 화면에 넣기 전에 숫자·글자·같은 출처 그림 주소로만 받음
+const num = (v, d = 0, lo = -1e6, hi = 1e6) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : d; };
+const str = (v, n = 40) => (v == null ? '' : String(v).slice(0, n));
+const safeImg = (u) => { if (!u) return ''; try { const x = new URL(String(u), location.href); return x.origin === location.origin ? x.href : ''; } catch (e) { return ''; } };
+const cleanTop = (t) => (Array.isArray(t) ? t.slice(0, 5).map((x) => ({ nick: str(x && x.nick, 20), n: Math.round(num(x && x.n, 0, 0, 1e5)) })) : []);
 const buzz = (p) => sensor.vibrate(p);
 // 앱 안(전시 틀)에서는 아이폰이 상태 표시줄 높이를 0으로 줌 → 빛쌀과 같은 방법으로 어림, 앱이 정확한 값을 보내면 그걸 씀
 { const setSat = (px) => document.documentElement.style.setProperty('--sat', `${Math.round(px)}px`);
@@ -75,16 +80,16 @@ function close(s) { if (!s) return; clearInterval(s.ping); try { s.ch.send({ t: 
 function onScreen(s, m) {
   if (S !== s || !m) return;
   s.lastHeard = Date.now();
-  if (m.t === 'welcome') { const first = !s.welcomed; s.welcomed = true; Object.assign(s, { game: m.game || 'bf', hue: m.hue, bf: m.bf, mir: m.mir, formName: m.formName, hz: m.hz || 15, title: m.title, total: m.total, done: m.done, mine: m.mine }); if (first || s.view !== 'play') { playView(s); buzz(30); } }
-  else if (m.t === 'got') { const up = m.mine > s.mine; s.mine = m.mine; paintHud(s); if (up) { buzz(s.game === 'ml' ? 8 : 15); popGot(); } }
-  else if (m.t === 'complete') completeView(s, m);
+  if (m.t === 'welcome') { const first = !s.welcomed; s.welcomed = true; Object.assign(s, { game: m.game === 'ml' ? 'ml' : 'bf', hue: num(m.hue, 30, 0, 360), bf: safeImg(m.bf), mir: !!m.mir, formName: str(m.formName, 30), hz: num(m.hz, 15, 1, 30), title: str(m.title, 60), total: num(m.total, 0, 0, 1e5), done: num(m.done, 0, 0, 1e5), mine: num(m.mine, 0, 0, 1e5) }); if (first || s.view !== 'play') { playView(s); buzz(30); } }
+  else if (m.t === 'got') { const v = num(m.mine, s.mine, 0, 1e5); const up = v > s.mine; s.mine = v; paintHud(s); if (up) { buzz(s.game === 'ml' ? 8 : 15); popGot(); } }
+  else if (m.t === 'complete') completeView(s, { game: m.game === 'ml' ? 'ml' : 'bf', title: str(m.title, 60), line: str(m.line, 200), img: safeImg(m.img), mine: Math.round(num(m.mine, 0, 0, 1e5)), players: Math.round(num(m.players, 1, 0, 1000)), rank: Math.round(num(m.rank, 0, 0, 1000)), top: cleanTop(m.top) });
   else if (m.t === 'full') { close(s); enterView('지금 나비가 가득 찼어요. 조금 뒤에 다시 들어와 주세요.'); }
 }
 function onAll(s, m) {
   if (S !== s || !m) return;
-  if (m.t === 'prog') { s.done = m.done; s.total = m.total; s.lastHeard = Date.now(); paintHud(s); }
-  else if (m.t === 'rate') s.hz = m.hz || s.hz;
-  else if (m.t === 'round') { s.title = m.title; s.total = m.total; s.done = 0; s.mine = 0; if (s.welcomed && s.view !== 'play') { playView(s); toast(s.game === 'ml' ? `새 인형 ${m.title}이 기다려요` : '새 작품이 숨었어요! 다시 모아 볼까요'); } }
+  if (m.t === 'prog') { s.done = num(m.done, s.done, 0, 1e5); s.total = num(m.total, s.total, 0, 1e5); s.lastHeard = Date.now(); paintHud(s); }
+  else if (m.t === 'rate') s.hz = num(m.hz, s.hz, 1, 30);
+  else if (m.t === 'round') { s.title = str(m.title, 60); s.total = num(m.total, s.total, 0, 1e5); s.done = 0; s.mine = 0; if (s.welcomed && s.view !== 'play') { playView(s); toast(s.game === 'ml' ? `새 인형 ${m.title}이 기다려요` : '새 작품이 숨었어요! 다시 모아 볼까요'); } }
 }
 setInterval(() => { // 화면 소식이 9초 넘게 없으면 끊긴 것
   const s = S; if (!s || !s.welcomed) return;
@@ -161,11 +166,11 @@ function popGot() { const m = $('#mine'); if (!m) return; m.classList.remove('po
 function completeView(s, m) {
   stopPlay(); s.view = 'done'; buzz([30, 60, 30, 60, 80]);
   if (m.game === 'ml') { // MUCH LOVED: 인형·한 문장·내 손길 %, 전시로
-    app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">손 ${m.players}개가 함께</p><h1>사랑이 가득 찼어요</h1>
+    app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">손 ${esc(m.players)}개가 함께</p><h1>사랑이 가득 찼어요</h1>
       <div class="rmt-art"><img src="${esc(m.img)}" alt="" draggable="false" style="background:#1a1410"></div>
       <p class="rmt-meta">${esc(m.title)} · 김규진 《MUCH LOVED》</p>
       <p class="rmt-lead">${esc(m.line || '')}</p>
-      <p class="rmt-lead">내가 채운 온기 <b>${m.mine}%</b>${m.rank && m.players > 1 ? ` · ${m.players}명 중 ${m.rank}번째` : ''}</p>
+      <p class="rmt-lead">내가 채운 온기 <b>${esc(m.mine)}%</b>${m.rank && m.players > 1 ? ` · ${m.players}명 중 ${m.rank}번째` : ''}</p>
       ${m.top && m.top.length ? `<p class="rmt-note">가장 많이 쓰다듬은 손 · ${m.top.map((x) => `${esc(x.nick)} ${x.n}%`).join(' · ')}</p>` : ''}
       <div class="rmt-row"><button id="see" class="rmt-btn main" type="button">MUCH LOVED 전시 보러 가기</button></div>
       <p class="rmt-note">잠시 뒤 다음 인형이 기다려요. 이 화면을 켜 두면 바로 이어서 쓰다듬을 수 있어요.</p>
@@ -176,10 +181,10 @@ function completeView(s, m) {
     });
     $('#out').addEventListener('click', leaveAll); return;
   }
-  app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">나비 ${m.players}마리가 함께</p><h1>활짝 피었어요!</h1>
+  app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">나비 ${esc(m.players)}마리가 함께</p><h1>활짝 피었어요!</h1>
       <div class="rmt-art"><img src="${esc(m.img)}" alt="" draggable="false"></div>
       <p class="rmt-meta">${m.title && m.title !== '장승효 작가의 나비' ? esc(m.title) + ' · ' : ''}장승효</p>
-      <p class="rmt-lead">내가 모은 조각 <b>${m.mine}개</b>${m.rank && m.players > 1 ? ` · ${m.players}마리 중 ${m.rank}번째로 많이` : ''}</p>
+      <p class="rmt-lead">내가 모은 조각 <b>${esc(m.mine)}개</b>${m.rank && m.players > 1 ? ` · ${m.players}마리 중 ${m.rank}번째로 많이` : ''}</p>
       ${m.top && m.top.length ? `<p class="rmt-note">가장 많이 모은 나비 · ${m.top.map((x) => `${esc(x.nick)} ${x.n}`).join(' · ')}</p>` : ''}
       <div class="rmt-row"><button id="collect" class="rmt-btn main" type="button">장승효 작품 소장하러 가기</button></div>
       <p class="rmt-note">잠시 뒤 새 작품의 조각이 날아와요. 이 화면을 켜 두면 바로 이어서 날 수 있어요.</p>

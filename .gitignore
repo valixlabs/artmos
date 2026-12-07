@@ -1,0 +1,16 @@
+# 2026-12-07 보안: 이 저장소는 공개 — 비밀 값·키 파일은 절대 올리지 않음
+.env
+.env.*
+*.pem
+*.p8
+*.p12
+*.key
+*.keystore
+*.jks
+service-account*.json
+*-service-account.json
+credentials*.json
+supabase/.temp/
+.DS_Store
+node_modules/
+__pycache__/

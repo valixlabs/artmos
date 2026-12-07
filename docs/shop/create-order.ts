@@ -38,7 +38,10 @@ Deno.serve(async (req) => {
   const { data: o, error } = await db.rpc('hold_work', {
     p_work: clip(body.work_id, 40), p_order: orderId, p_user: user.id, p_cell: body.cell ? clip(body.cell, 20) : null, p_buyer: buyer, p_test: TEST,
   });
-  if (error) { console.error(error); return json({ code: 'DB' }, 500); }
+  if (error) {
+    if (String(error.message ?? '').includes('ARTMOS_TOO_MANY_HOLDS')) return json({ code: 'TOO_MANY_HOLDS', message: '결제를 기다리는 작품이 많아요. 먼저 결제하거나 30분 뒤에 다시 해 주세요.' }, 429);
+    console.error(error); return json({ code: 'DB' }, 500);
+  }
   if (!o?.order_id) return json({ code: 'NOT_AVAILABLE', message: 'sold or on hold' }, 409);
 
   const { data: w } = await db.from('works').select('title').eq('work_id', o.work_id).single();

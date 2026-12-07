@@ -172,3 +172,11 @@
 - 전시 끝 카드 `js/artist-card.js`: 전시 html에 `<script type="module" src="js/artist-card.js?v=3" data-cell="셀ID">` 한 줄 → '전시 행성 나가기' 버튼(`.ml-exit`·`.hl-exit`·`.btn.sho-exit`·`.btn.co-exit`·`.bs-back`, 새 전시는 `data-artist-slot`) 바로 위에 '이 전시를 만든 작가' 카드. 지금 c005·c008·c009·c010·c011.
 - **김바늘 작품(2026-12-06 소유자: 포트폴리오 참고해 다른 작품도)**: `data/artists.json` kim-baneul works 25점 = If You Choose To Take 1~5 + 포트폴리오 20점(사진 `assets/artists/kim-baneul/<slug>.webp`, 포트폴리오 PDF 안 그림을 긴 변 1000px로) — 삼체·Dear My Utero·타인의 시선(작업 중)·통도사 의뢰(작업 중)·내마음속 프리다·Happiest·Eternal Sunshine·치유의 숲·사랑의 시대·비밀의 숲·Beginning of Love·해방!·The rainbow·Let it be 1·2·나의 체!·romàntoco eterno.·어젯밤 꿈에 바스키아가,·ARTIST SHOW ROOM·Vans. 작품에 `desc`(4개 언어)가 있으면 크게 보기 아래에 한 단락(`artist.js` v=11). 의뢰 초상(Mother with Pearl Earrings·Mansoo)·해바라기센터 작품은 실제 인물(일반인·아이) 사진이라 넣지 않음. 이야기 4단락·약력(RRRR 라디오)도 포트폴리오로 보강. 전시 c007 끝(크레딧 뒤)에 '작가의 다른 작품' 8점 가로 줄(`#more`, 같은 artists.json을 읽음, 누르면 크게, '작가 페이지에서 모두 보기').
 - 약력 상태(2026-12-02 공개 자료로 채움): 김규진(도록), 권지안·장승효·신예진·진시영(언론·기관·작가 사이트 — 작가 확인 필요), 김동선은 같은 분인지 확인 전이라 비움. 각 작가의 `check` 참고. 신예진은 계약 전이라 이야기도 작가 확인 필요.
+
+## 보안 점검·고침 (2026-12-07)
+- 14개 항목 점검(관리자·IDOR·키 노출·가격·수량·가짜 결제·쿠폰·Mass Assignment·인증 대입·프롬프트 인젝션·XSS·업로드·깃 비밀 값·DB 직접 쿼리). 커밋 기록 전체에 비밀 키 없음.
+- **고침**: `js/remote.js`(v=15) — 스크린 실시간 통로는 공개 채널(4자리 코드)이라 누구나 메시지를 보낼 수 있음 → 받은 값은 숫자·짧은 글자·같은 출처 그림 주소로만 받아 화면에 넣음(`num`·`str`·`safeImg`·`cleanTop`). 예전엔 `players` 등에 HTML을 넣어 스크립트를 실행할 수 있었음(로그인 세션·앱 토큰 탈취 가능). 새 메시지 값을 화면에 넣을 때도 같은 방법으로.
+- **서버(소유자가 SQL Editor에서 `docs/security/2026-12-07-patch.sql` 실행해야 적용)**: 피드 글·댓글 `created_at`은 트리거가 `now()`로(보낸 시각으로 도배 제한 우회·맨 위 고정 막기), `hold_work`는 한 계정의 결제 대기 주문 3개까지(`ARTMOS_TOO_MANY_HOLDS` → create-order 429 `TOO_MANY_HOLDS`, 함수 다시 배포 필요).
+- `docs/paid/webhook.ts`: 비밀 값이 없거나 32자 미만이면 모두 거절(예전엔 'Bearer undefined'가 통과), 상수 시간 비교, app_user_id가 UUID가 아니면 저장 안 함.
+- `.gitignore` 추가(공개 저장소 — .env·키 파일).
+- **남은 것**: Supabase 대시보드 — Auth 속도 제한·CAPTCHA·운영자 MFA·유출 비밀번호 차단. 멤버십을 켜기 전 유료 본문을 공개 파일에서 빼고 `paid_blocks`(RLS)로, 잠금 판단은 서버 `entitlements`로(지금은 RevenueCat 결과로 기기 안에서만). 스크린 통로를 private 채널(RLS)·긴 코드로 바꾸는 것(앱 스크린 탭이 4자리라 앱 빌드와 함께). 닫은 전시(c004·c006)의 내용이 공개 파일에 남아 있음 — 지금은 소유자 결정대로 파일 유지.

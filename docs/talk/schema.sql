@@ -142,6 +142,7 @@ begin
   end if;
   if exists (select 1 from public.talk_posts where user_id = auth.uid() and created_at > now() - interval '5 seconds') then raise exception 'ARTMOS_TOO_FAST'; end if;
   new.nick := dn; new.is_artist := not new.by_admin; new.hearts := 0; new.comments := 0; new.hidden := false;
+  new.created_at := now(); -- 2026-12-07 보안: 시각은 서버가 정함(보낸 값으로 5초 제한을 피하거나 맨 위에 고정하지 못하게)
   return new;
 end $$;
 drop trigger if exists talk_posts_before on public.talk_posts;
@@ -155,6 +156,7 @@ begin
   select artist_id into a from public.talk_posts where id = new.post_id and not hidden;
   if a is null then raise exception 'ARTMOS_NO_POST'; end if;
   new.artist_id := a; new.hidden := false;
+  new.created_at := now(); -- 2026-12-07 보안: 시각은 서버가 정함(10초 제한 우회·맨 위 고정 막기)
   if new.parent_id is not null then -- 답글은 같은 글의 첫 단계 댓글에만
     select post_id into pp from public.talk_comments where id = new.parent_id and parent_id is null;
     if pp is distinct from new.post_id then raise exception 'ARTMOS_BAD_PARENT'; end if;
