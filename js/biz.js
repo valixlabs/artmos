@@ -9,7 +9,7 @@ export const BIZ = {
   bizNo: '877-86-03639',
   address: '전남광주통합특별시 동구 중앙로 358, 2층 292-13호(계림동, 금호계림주상복합)',
   mailOrderNo: '', // 통신판매업 신고번호(신고 후 채움)
-  email: 'winwtr@valixlab.com', phone: '', // 고객센터
+  email: 'winwtr@valixlab.com', phone: '010-2559-4190', // 고객센터
 };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function bizHTML(base = '') {

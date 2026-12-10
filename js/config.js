@@ -34,8 +34,8 @@ export const CONFIG = {
   // shippingKrw: 국내 배송비(작품가에 더해 결제). 해외 배송은 문의로. seller: 판매자 정보(전자상거래법 표시, 대괄호는 채울 것)
   shop: { enabled: true, sheetTab: 'artworks', inquiryEmail: 'winwtr@valixlab.com', showSamples: false,
     pay: { enabled: false, provider: 'toss', clientKey: 'test_gck_docs_Ovk5rk1EwkEbP0W43n07xlzm', api: 'https://tyuvosvhmvmlbbinhehz.supabase.co/functions/v1' },
-    shippingKrw: 0,
-    seller: { name: '주식회사 밸릭스랩', ceo: '대표 김승수', bizNo: '사업자등록번호 877-86-03639', mailOrderNo: '', address: '전남광주통합특별시 동구 중앙로 358, 2층 292-13호(계림동, 금호계림주상복합)', contact: '고객센터 winwtr@valixlab.com' } },
+    shippingKrw: 0, shipDays: 7, // shipDays: 결제 후 발송까지 영업일(작품 상세·환불 정책에 표시)
+    seller: { name: '주식회사 밸릭스랩', ceo: '대표 김승수', bizNo: '사업자등록번호 877-86-03639', mailOrderNo: '', address: '전남광주통합특별시 동구 중앙로 358, 2층 292-13호(계림동, 금호계림주상복합)', contact: '고객센터 010-2559-4190 · winwtr@valixlab.com' } },
   // 로그인·회원가입(Supabase Auth): 카카오·Apple·구글 + 이메일. 두 값을 채우면 켜짐(anon 키는 공개돼도 되는 키, 서비스 키는 절대 넣지 말 것)
   // appRedirect: 앱(Capacitor)에서 로그인 뒤 돌아올 앱 주소(예: 'artmos://auth'), redirectTo: 웹에서 돌아올 주소(비우면 지금 페이지)
   // providers: Supabase에서 실제로 켠 소셜 로그인만 적기(예: ['kakao', 'apple', 'google']). 비어 있으면 버튼은 보이되 '곧 열려요'. 설정 순서: docs/auth/README.md

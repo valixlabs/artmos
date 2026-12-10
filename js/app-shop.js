@@ -143,7 +143,7 @@ function workSheet(w) {
         ${w.offer && canAsk && !w.price_request ? `<button class="btn line" data-ask="${esc(w.id)}" data-askoffer="1">${st('offer')}</button>` : ''}
         <button class="btn line sp-savebig${on ? ' on' : ''}" data-wsave="${esc(w.id)}" aria-pressed="${on}">${heart(on)} ${st(on ? 'saved' : 'save')}</button>
       </div>
-      <p class="small sp-pn">${st('priceNote')}</p>
+      <p class="small sp-pn">${buyable(w) ? buyNote() : st('priceNote')}</p>
       ${w.cell && (typeof window.__artmosHasCell !== 'function' || window.__artmosHasCell(w.cell)) ? `<button class="row sp-cell" data-detail="${esc(w.cell)}"><b>${st('exhibit')}</b><span class="v">›</span></button>` : ''}
       ${more.length ? `<p class="sp-sub">${st('worksBy', { a: esc(L(a, 'name')) })}</p><div class="hscroll sp-feat">${more.map((x) => card(x, true)).join('')}</div>` : ''}
     </div></div>`;
@@ -174,6 +174,18 @@ function listSheet(kind) {
 }
 // ---------- 구매(결제) 시트: 국내 배송만, 해외는 문의 ----------
 const won = (n) => KRW ? `${n.toLocaleString('ko-KR')}원` : `₩${n.toLocaleString('en-US')}`;
+// 결제할 수 있는 작품의 배송·환불 안내(카드사 심사: 실물 상품은 배송 기간·환불 정책을 보여야 함)
+const BUYNOTE = {
+  ko: (d, f) => `실물 작품 · 국내 배송${f ? ' · 배송비 무료' : ''} · 결제 후 ${d}영업일 안에 발송 · 받은 날부터 7일 안에 청약철회(반품) 가능 · `,
+  en: (d, f) => `Physical artwork · ships within Korea${f ? ' · free shipping' : ''} · dispatched within ${d} business days of payment · returns within 7 days of delivery · `,
+  zh: (d, f) => `实物作品 · 韩国境内配送${f ? ' · 免运费' : ''} · 付款后${d}个工作日内发货 · 收货后7天内可撤回（退货） · `,
+  ja: (d, f) => `実物の作品 · 韓国国内配送${f ? ' · 送料無料' : ''} · お支払い後${d}営業日以内に発送 · 受け取りから7日以内は申込みの撤回（返品）可 · `,
+};
+const REFUND_T = { ko: '환불 정책', en: 'Refund policy', zh: '退款政策', ja: '返金ポリシー' };
+function buyNote() {
+  const d = Number(SH.shipDays) || 7, free = !(SHIPPING_KRW > 0);
+  return esc((BUYNOTE[lang] || BUYNOTE.en)(d, free)) + `<a href="${esc(web('refund.html'))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${esc(REFUND_T[lang] || REFUND_T.en)}</a>`;
+}
 function sellerHTML() {
   const sl = SH.seller || {};
   return `<details class="sp-seller"><summary>${st('sellerT')}</summary><p>${[sl.name, sl.ceo, sl.bizNo, sl.mailOrderNo, sl.address, sl.contact].filter(Boolean).map(esc).join('<br>')}</p></details>`;
