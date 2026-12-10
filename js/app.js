@@ -531,7 +531,7 @@ const screens = {
         ${seen.length ? `<div class="list">${seen.map(([id, x]) => { const c = cells.find((y) => y.id === id); return `<button class="row" data-detail="${esc(id)}">${poster(c)}<div><b>${esc(name(c))}</b><span>${new Date(x.last).toLocaleDateString(lang)}</span></div><span class="v">${fmtTime(x.time || 0)}</span></button>`; }).join('')}</div>` : `<p class="empty">${t('아직 다녀온 행성이 없어요.')}</p>`}</section>
       ${AU.accountHTML(AU.cachedUser())}
       ${SHOP.myHTML()}
-      <section class="sec list"><button class="row" data-membership><b>${MB.mt('title')}</b><span class="v">${MB.isMember() ? MB.mt('active') : MB.ENABLED ? MB.mt('start') : '›'}</span></button></section>
+      ${MB.ENABLED ? `<section class="sec list"><button class="row" data-membership><b>${MB.mt('title')}</b><span class="v">${MB.isMember() ? MB.mt('active') : MB.ENABLED ? MB.mt('start') : '›'}</span></button></section>` : ''}
       <section class="sec"><div class="sec-h"><h2 class="h20">${t('언어')}</h2></div><div class="chips">${LANGS.map((l) => `<button data-lang="${l.id}" class="${l.id === lang ? 'on' : ''}">${l.name}</button>`).join('')}</div></section>
       <section class="sec"><button class="nb-preference" data-motion role="switch" aria-checked="${motionQuery.matches}" ${motionQuery.systemReduced ? 'disabled' : ''}><span><b>${t('모션 줄이기')}</b><small>${t(motionQuery.systemReduced ? '시스템에서 모션 감소를 사용 중이에요.' : '카드 기울기와 장식 애니메이션을 줄여요.')}</small></span><i class="nb-switch" aria-hidden="true"></i></button></section>
       <section class="sec list"><button class="row" data-intro-replay><b>${t('인트로 다시 보기')}</b><span class="v">›</span></button></section>
@@ -705,7 +705,8 @@ function onAction(e) {
   const byId = (id) => cells.find((x) => x.id === id);
   let b;
   if (SHOP.shopAction(e, { sheet, toast, refresh: shopRefresh, login: () => showOB('login') })) return true;
-  if (q('[data-ver]')) { // 버전을 7번 누르면 이 기기에서 결제 시험 모드(돈은 안 나감)
+  if (q('[data-ver]')) { // 버전을 7번 누르면 이 기기에서 결제 시험 모드(돈은 안 나감) — 앱 안에서는 끔(애플 심사 2.1(b): 인앱결제 상품 없이 구독 화면이 보이면 반려)
+    if (IN_SHELL && !MB.ENABLED) return true;
     verTaps = Date.now() - verAt < 1500 ? verTaps + 1 : 1; verAt = Date.now();
     if (verTaps >= 7) { verTaps = 0; try { localStorage.setItem('artmos-paytest', '1'); } catch (e) {} toast('결제 시험 모드를 켰어요. 실제 결제는 아니에요.'); setTimeout(() => location.reload(), 900); }
     return true;
