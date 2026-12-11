@@ -152,6 +152,8 @@ function stitch(dL) {
 
 export const snd = {
   get on() { return on; },
+  get running() { return !!ac && ac.state === 'running'; },
+  wake() { if (ac && on && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } },
   start() {
     ensure(); on = true;
     ac.resume();

@@ -3,7 +3,7 @@
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
 import { redThread, curve, loop } from './silnat-art.js?v=3';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { snd } from './silnat-sound.js?v=1';
+import { snd } from './silnat-sound.js?v=2';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IN_FRAME = window !== window.top;
@@ -268,13 +268,24 @@ const BEATS = [
   { cam: { t: 5, x: 260, y: 1060, f: 1500 }, L: ['t5hand', 'end'] },
 ];
 const NB = BEATS.length;
+// 장면마다 길이를 글 양에 맞춤(글이 많은 장면은 더 길게 머묾 — 빨리 내려도 읽을 틈)
+const CH_PER = { ko: 62, en: 150, zh: 40, ja: 52 }[lang] || 62;
+const WB = BEATS.map((_, i) => {
+  const txt = (T.beats[i] || []).join('').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+  let w = Math.min(2.3, Math.max(1, .7 + txt.length / CH_PER));
+  if (i === 7) w += .7;   // 선택지가 뜨는 장면
+  if (i === 11) w += .6;  // 함께 붙잡는 장면
+  return +w.toFixed(3);
+});
+const CUM = WB.reduce((a, w) => (a.push(a[a.length - 1] + w), a), [0]);
+const SUMW = CUM[NB];
 
 // ───────── 페이지 ─────────
 const story = $('#story');
 function build() {
   const caps = T.beats.map((lines, i) => `<div class="cap" data-b="${i}">${lines.map((l, j) => `<p data-l="${j}">${l}</p>`).join('')}</div>`).join('');
   story.innerHTML = `
-<section class="sl-world" id="world" style="--beats:${NB}">
+<section class="sl-world" id="world" style="--beats:${SUMW}">
   <div class="stick">
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="intro"><p class="pre">${ARTIST}</p><h1>${T.title}</h1><p class="sub">${T.sub}</p><p class="hint">${T.hint}</p><button type="button" class="intro-snd" id="introSnd" aria-pressed="false">${T.introSnd}</button></div>
@@ -359,8 +370,9 @@ function anchorL(v) { return typeof v === 'number' ? v : R.A[v] ?? 0; }
 function progress() {
   const sec = $('#world'), r = sec.getBoundingClientRect();
   const P = clamp(-r.top / Math.max(1, r.height - innerHeight));
-  const x = P * NB, b = Math.min(NB - 1, Math.floor(x));
-  return { P, b, p: clamp(x - b) };
+  const x = P * SUMW; let b = 0;
+  while (b < NB - 1 && x >= CUM[b + 1]) b++;
+  return { P, b, p: clamp((x - CUM[b]) / WB[b]) };
 }
 // 장면 b, 진행도 p에서 실 길이
 function threadLen(b, p) {
@@ -545,13 +557,14 @@ function ui(b, p, P) {
   $('.takeno', W).style.opacity = b >= 2 ? '1' : '0';
   $('#progBar').style.transform = `scaleX(${P.toFixed(4)})`;
   W.querySelectorAll('.cap').forEach((c, i) => {
-    const on = i === b && !(i === 7 && p > .5) && !(i === 11 && p > .45);
+    const on = i === b && !(i === 7 && p > .6) && !(i === 11 && p > .56);
     c.classList.toggle('on', on);
     const n = c.children.length;
-    [...c.children].forEach((el, j) => el.classList.toggle('on', on && p > .06 + j * (.5 / Math.max(1, n))));
+    // 줄은 장면 앞 1/3 안에 차례로 다 나오고, 장면이 끝날 때까지 남아 있음
+    [...c.children].forEach((el, j) => el.classList.toggle('on', on && p > .03 + j * (.26 / Math.max(1, n))));
   });
-  $('#choice').classList.toggle('on', b === 7 && p > .5);
-  $('#thin').classList.toggle('on', b === 11 && p > .45);
+  $('#choice').classList.toggle('on', b === 7 && p > .6);
+  $('#thin').classList.toggle('on', b === 11 && p > .56);
 }
 function choose(c) {
   if (choice) return;
@@ -568,8 +581,9 @@ sndBtn.textContent = T.sndOn;
 $('.sl-title').textContent = T.title;
 document.title = `${T.title} — ${ARTIST} | ARTMOS`;
 langSwitcher($('.sl-top'), { before: sndBtn, cls: 'sl-lang' });
-function setSound(v) {
+function setSound(v, save = true) {
   if (v) snd.start(); else snd.stop();
+  if (save) { try { localStorage.setItem('xpace-sound', v ? 'on' : 'off'); } catch (e) {} }
   sndBtn.setAttribute('aria-pressed', String(v)); sndBtn.textContent = v ? T.sndOff : T.sndOn;
   const ib = $('#introSnd'); if (ib) { ib.setAttribute('aria-pressed', String(v)); ib.textContent = v ? T.sndOff : T.introSnd; }
   kick();
@@ -800,6 +814,22 @@ $('#choice').addEventListener('click', (e) => { const b = e.target.closest('butt
 setupAsk(); setupThin(); setupZoom();
 loadMore();
 $('#introSnd').addEventListener('click', () => setSound(!snd.on));
+// 소리는 저절로 켬(꺼 둔 사람만 빼고). 브라우저가 막으면 첫 터치·클릭·키에서 바로 이어 켬
+(function autoSound() {
+  let off = false; try { off = localStorage.getItem('xpace-sound') === 'off'; } catch (e) {}
+  if (off) return;
+  setSound(true, false);
+  const kinds = ['pointerdown', 'touchend', 'keydown', 'click'];
+  const unlock = (e) => {
+    if (!snd.on) { done(); return; }
+    // 소리 버튼을 누른 거면 그 버튼이 알아서 함
+    if (e && e.target && e.target.closest && e.target.closest('.sl-snd, #introSnd')) { done(); return; }
+    snd.wake();
+    setTimeout(() => { if (snd.running) done(); }, 60);
+  };
+  const done = () => kinds.forEach((k) => removeEventListener(k, unlock, true));
+  setTimeout(() => { if (snd.running) done(); else kinds.forEach((k) => addEventListener(k, unlock, { capture: true, passive: true })); }, 400);
+})();
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
 document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
 document.querySelectorAll('.sl-back').forEach((a) => a.addEventListener('click', (e) => {
