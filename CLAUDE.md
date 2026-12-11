@@ -14,7 +14,7 @@
 ## 구조
 | 파일 | 역할 |
 |---|---|
-| `index.html` + `js/home-shop.js` + `css/home-shop.css` | **웹 홈 = 판매 플랫폼 중심(2026-12-11 소유자: Artsy 뼈대 + 무신사식 둘러보기, 웹 전시 대신 인터랙티브 사이니지·미디어 아티스트 영상, 체험 전시는 앱으로)**: 기획전 넘김(`EX` 순서, 포스터·작품 보기·작가 보기·앱에서 체험) → 지금 소장할 수 있는 작품(`data/artworks.json`, 결제 가능한 것) → 작가(`data/artists.json`) → 기획전 카드 → 상담으로 만나는 작품(price_request) → 미디어(작가 videos, `video.js`) → ARTMOS SCREEN(사이니지 소개·`screen.html`·설치 문의, 그림 속 QR은 `qr.js`) → 앱 안내(출시 전 '곧 출시') → 사업자 정보(`bizHTML`). 한·영·중·일(`T`). 흑백 원칙. 전시 페이지 파일은 앱이 웹 주소로 불러오므로 지우지 않고 메뉴에서만 뺌. `#debug` 없이 `window.__hs` |
+| `index.html` + `js/home-shop.js` + `css/home-shop.css` | **웹 홈 = 판매 플랫폼 중심(2026-12-11 소유자: Artsy 뼈대 + 무신사식 둘러보기, 웹 전시 대신 인터랙티브 사이니지·미디어 아티스트 영상, 체험 전시는 앱으로)**: 기획전 넘김(`EX` 순서, 포스터·작품 보기·작가 보기·앱에서 체험) → 지금 소장할 수 있는 작품(`data/artworks.json`, 결제 가능한 것) → 작가(`data/artists.json`) → 기획전 카드 → 상담으로 만나는 작품(price_request) → 미디어(작가 videos, `video.js`) → ARTMOS SCREEN(사이니지 소개·설치 문의, 그림 속 QR은 `qr.js`, '지금 할 수 있는 체험' 카드 둘 `SCR_GAMES` — 장승효 나비의 정원 `screen.html`·김규진 MUCH LOVED `screen-ml.html`, 2026-12-11 소유자) → 앱 안내(출시 전 '곧 출시') → 사업자 정보(`bizHTML`). 한·영·중·일(`T`). 흑백 원칙. 전시 페이지 파일은 앱이 웹 주소로 불러오므로 지우지 않고 메뉴에서만 뺌. `#debug` 없이 `window.__hs` |
 | `atlas.html` + `js/main.js` | 예전 홈 행성계(2026-12-11 index에서 옮김, 웹 홈 앱 안내 칸의 '행성 지도로 보기') (Three.js, `js/vendor/three.module.js` importmap). 가운데 별 + 천천히 도는 성운(`nebula`, `puffs`) |
 | `js/home-mobile.js` | 홈 모바일 전용: 나침반 고리(행성계가 방위에 맞춰 회전), 기울이기, 흔들기, 좌우 스와이프, 하단 행성 시트 |
 | `cell.html` + `js/cell.js` | 전시 페이지. 블록 렌더러(cover, text, quote, sticky, timeline, quantum, prism, shadow, soundmap, listen, piano, wave, video …). `?id=g001`이면 기획전(방 여러 개를 한 페이지로) |

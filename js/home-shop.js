@@ -21,6 +21,9 @@ const T = {
     scrTitle: 'ARTMOS SCREEN', scrSub: '매장·로비·전시장의 큰 화면이 함께 노는 작품이 됩니다. 앱을 깔지 않아도, QR 하나로 시작해요.',
     scrSteps: ['큰 화면에 QR이 떠요', '휴대폰으로 찍으면 내 폰이 컨트롤러가 돼요', '여럿이 함께 작품을 완성하고, 마음에 든 작품은 바로 소장해요'],
     scrDemo: '스크린 체험 열기', scrAsk: '설치·대여 문의',
+    scrGamesTitle: '지금 할 수 있는 체험',
+    scrGames: [{ by: '장승효', name: '나비의 정원', line: '모두 각자 나비가 되어 작품 조각을 모아 그림을 함께 피워요.' }, { by: '김규진', name: 'MUCH LOVED', line: '여럿이 함께 쓰다듬어 바랜 애착 인형에 색과 온기를 돌려줘요.' }],
+    scrPlay: '체험 열기',
     appTitle: '전시는 앱에서, 손끝으로', appSub: '기울이고, 흔들고, 숨을 불어 넣는 인터랙티브 전시. 휴대폰 센서로 체험해요.', appSoon: 'App Store · Google Play 곧 출시', appWeb: '웹에서 미리 보기',
     atlas: '행성 지도로 보기', won: (n) => n.toLocaleString('ko-KR') + '원', free: '배송비 무료',
   },
@@ -35,6 +38,9 @@ const T = {
     scrTitle: 'ARTMOS SCREEN', scrSub: 'Turn the big screen in a shop, lobby or gallery into a work people play together. No app needed — just one QR code.',
     scrSteps: ['A QR code appears on the big screen', 'Scan it and your phone becomes the controller', 'Complete the artwork together — and collect the one you love'],
     scrDemo: 'Open the screen demo', scrAsk: 'Installation & rental',
+    scrGamesTitle: 'Experiences on screen now',
+    scrGames: [{ by: 'SHO Jang', name: 'Garden of Butterflies', line: 'Everyone becomes a butterfly, gathering pieces of the work until it blooms together.' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'Stroke a faded comfort toy together until its colour and warmth return.' }],
+    scrPlay: 'Open',
     appTitle: 'Exhibitions live in the app', appSub: 'Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.', appSoon: 'Coming soon to the App Store · Google Play', appWeb: 'Preview on the web',
     atlas: 'Planet map', won: (n) => '₩' + n.toLocaleString('en-US'), free: 'Free shipping',
   },
@@ -49,6 +55,9 @@ const T = {
     scrTitle: 'ARTMOS SCREEN', scrSub: '让门店、大堂、展厅的大屏幕成为大家一起玩的作品。无需安装 App，扫一个二维码即可开始。',
     scrSteps: ['大屏幕上出现二维码', '用手机扫码，手机就成了控制器', '大家一起完成作品，喜欢的作品可以直接收藏'],
     scrDemo: '打开屏幕体验', scrAsk: '安装·租赁咨询',
+    scrGamesTitle: '现在可以体验',
+    scrGames: [{ by: 'SHO Jang', name: '蝴蝶花园', line: '每个人化身一只蝴蝶，收集作品碎片，一起让画作绽放。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: '大家一起抚摸褪色的安抚玩偶，让它找回颜色与温度。' }],
+    scrPlay: '打开体验',
     appTitle: '展览在 App 中，用指尖体验', appSub: '倾斜、摇晃、吹气——用手机传感器体验互动展览。', appSoon: 'App Store · Google Play 即将上线', appWeb: '在网页上预览',
     atlas: '行星地图', won: (n) => '₩' + n.toLocaleString('en-US'), free: '免运费',
   },
@@ -63,6 +72,9 @@ const T = {
     scrTitle: 'ARTMOS SCREEN', scrSub: '店舗・ロビー・展示室の大きな画面が、みんなで遊ぶ作品になります。アプリ不要、QR ひとつで始まります。',
     scrSteps: ['大きな画面に QR が表示されます', 'スマホで読み取ると、スマホがコントローラーに', 'みんなで作品を完成させ、気に入った作品はそのまま所蔵'],
     scrDemo: 'スクリーン体験を開く', scrAsk: '設置・レンタルのご相談',
+    scrGamesTitle: 'いま体験できる作品',
+    scrGames: [{ by: 'SHO Jang', name: '蝶の庭', line: 'みんなが一匹ずつ蝶になり、作品のかけらを集めて絵を咲かせます。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'みんなでなでて、色あせた愛着人形に色とぬくもりを取り戻します。' }],
+    scrPlay: '体験を開く',
     appTitle: '展示はアプリで、指先で', appSub: '傾けて、振って、息を吹きかける。スマホのセンサーで体験するインタラクティブ展示。', appSoon: 'App Store · Google Play 近日公開', appWeb: 'ウェブでプレビュー',
     atlas: '惑星マップ', won: (n) => '₩' + n.toLocaleString('en-US'), free: '送料無料',
   },
@@ -155,10 +167,17 @@ function mediaHTML() {
     <figcaption><em>${esc(v.kind === 'work' ? T.work : T.doc)}</em><b>${esc(tx(v, 'title'))}</b><span>${esc(artistName(a))}${v.by ? ` · ${esc(tx(v, 'by'))}` : ''}</span></figcaption></figure>`).join('')}</div>`;
 }
 
+const SCR_GAMES = [
+  { href: 'screen.html', img: 'assets/screen/jangsh-art-2.webp' },
+  { href: 'screen-ml.html', img: 'assets/muchloved/r/snow_color.webp', cut: true },
+];
+
 function screenHTML() {
   return `<section class="hs-sec hs-screen" id="screen"><div class="hs-screen-in">
     <div><p class="tag">INTERACTIVE SIGNAGE</p><h2>${esc(T.scrTitle)}</h2><p class="lead">${esc(T.scrSub)}</p>
       <ol>${T.scrSteps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+      <p class="hs-games-t">${esc(T.scrGamesTitle)}</p>
+      <div class="hs-games">${SCR_GAMES.map((g, i) => `<a class="hs-game" href="${g.href}" target="_blank" rel="noopener"><span class="th${g.cut ? ' cut' : ''}"><img src="${g.img}" alt="" loading="lazy"></span><span class="tx"><em>${esc(T.scrGames[i].by)}</em><b>${esc(T.scrGames[i].name)}</b><span>${esc(T.scrGames[i].line)}</span><i>${esc(T.scrPlay)} →</i></span></a>`).join('')}</div>
       <div class="acts"><a class="hs-btn w" href="screen.html" target="_blank" rel="noopener">${esc(T.scrDemo)}</a><a class="hs-btn" href="mailto:${MAIL}?subject=${encodeURIComponent('ARTMOS SCREEN')}">${esc(T.scrAsk)}</a></div></div>
     <div class="hs-screen-viz" aria-hidden="true"><div class="tv"><img src="assets/screen/jangsh-art-1.webp" alt="" loading="lazy"><i class="qr">${qrSVG(new URL('screen.html', location.href).href, { quiet: 2 })}</i></div><div class="ph"><img src="assets/screen/jangsh-bf-1.webp" alt="" loading="lazy"></div></div>
   </div></section>`;
