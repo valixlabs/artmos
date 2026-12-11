@@ -13,6 +13,7 @@ export const AUTH_ON = AUTH_TEST || !!(A.supabaseUrl && A.supabaseAnonKey);
 export const PROVIDERS = ['kakao', 'apple', 'google']; // 소셜 로그인(2026-11-25 소유자: 앱스토어 출시로 Apple 다시 넣음 — 애플 심사 4.8. 네이버는 뺌)
 const SOCIAL_ON = AUTH_TEST ? PROVIDERS : (A.providers || []).filter((p) => PROVIDERS.includes(p)); // Supabase에서 켠 것만 실제로 동작
 // 아이폰 앱(껍데기)에는 'Apple로 로그인' 네이티브 플러그인(ArtmosAppleSignIn, 앱 빌드 2026-12-04~)이 들어 있음 → providers에 없어도 늘 켬(App Store 4.8)
+const isAndroidApp = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'android'); }; // 안드로이드 앱: Apple 로그인 버튼 숨김(애플 네이티브 로그인은 아이폰만, 구글 플레이는 Apple 로그인 의무 없음)
 const appleNative = () => { const C = window.Capacitor; return !!(C && C.isNativePlatform && C.isNativePlatform() && C.getPlatform && C.getPlatform() === 'ios' && ((C.isPluginAvailable && C.isPluginAvailable('ArtmosAppleSignIn')) || (C.Plugins && C.Plugins.ArtmosAppleSignIn))); };
 const applePlugin = () => { const C = window.Capacitor; return (C.Plugins && C.Plugins.ArtmosAppleSignIn) || C.registerPlugin('ArtmosAppleSignIn'); };
 if (!AUTH_TEST && appleNative() && !SOCIAL_ON.includes('apple')) SOCIAL_ON.push('apple');
@@ -175,7 +176,7 @@ const backBtn = (to) => `<button class="back" data-au="${to}" aria-label="${esc(
 export function loginHTML() {
   return `${testNote()}<div class="au-top"><p class="au-logo">ARTMOS</p><h1>${br(at('head'))}</h1><p>${esc(at('sub'))}</p></div>
     <div class="ob-login au-login">
-      ${PROVIDERS.filter((p) => p !== 'apple' || SOCIAL_ON.includes('apple')).map((p) => `<button class="btn au-${p}" data-au-social="${p}">${icon[p]}${esc(at(p))}</button>`).join('')}
+      ${PROVIDERS.filter((p) => p !== 'apple' || (SOCIAL_ON.includes('apple') && !isAndroidApp())).map((p) => `<button class="btn au-${p}" data-au-social="${p}">${icon[p]}${esc(at(p))}</button>`).join('')}
       <div class="au-or"><span>${esc(at('or'))}</span></div>
       <button class="btn line" data-au="signup">${esc(at('email'))}</button>
       <p class="au-row"><span>${esc(at('haveAcc'))}</span><button class="link" data-au="login-form">${esc(at('login'))}</button></p>
