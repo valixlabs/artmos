@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#05060a">
+<title>아트모스 키즈</title>
+<meta name="claude:search" content="아트모스 키즈 앱 시제품. 5~7세 아이가 전래동화 호랑이 형님을 음성으로 듣고, 장면을 색칠하고, 직접 그림을 그려 나의 작품집에 모으는 어린이 미술교육 앱이에요. 검은 밤하늘 바탕에 큰 흰 버튼을 쓰고, 색은 그림 안에만 있어요. 어린이 그림책 앱, 키즈 드로잉 앱과 비슷해요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060a;--card:#111218;--card2:#1a1b22;--line:#2c2d36;--ink:#fff;--mute:#a4a5ae}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html{touch-action:manipulation;overscroll-behavior-y:none}
+img,svg{-webkit-user-drag:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Gowun Dodum',system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;background:radial-gradient(1px 1px at 12% 18%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 78% 12%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 55% 34%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 30% 62%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 88% 58%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 8% 86%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 66% 90%,#fff 50%,transparent 51%)}
+h1,h2,h3,.j,button{font-family:Jua,'Gowun Dodum',sans-serif;font-weight:400;margin:0}
+button{color:inherit;background:none;border:0;font-size:inherit;cursor:pointer;min-height:48px}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#app{position:relative;max-width:540px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 110px)}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;border-radius:999px;background:#fff;color:#000;font-size:26px}
+.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:999px;border:2px solid var(--line);font-size:20px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
+.logo{font-family:Jua,sans-serif;font-size:22px;letter-spacing:.02em}
+.logo b{font-weight:400;display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:#fff;color:#000;font-size:16px;vertical-align:3px}
+.ib{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+.splash{min-height:80dvh;display:flex;flex-direction:column;justify-content:center;gap:26px;text-align:center}
+.splash h1{font-size:46px;line-height:1.05}
+</style>
+
+<div id="app">
+  <div class="splash">
+    <h1>ARTMOS<br>KIDS</h1>
+    <p class="mute">이야기를 듣고, 색을 고르고, 내 그림을 그려요</p>
+  </div>
+</div>
+
+<style>
+.art{position:relative;border-radius:28px;overflow:hidden;background:#0d0e14;border:2px solid var(--line)}
+.art svg{display:block;width:100%;height:auto}
+.tag{position:absolute;left:12px;bottom:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd}
+.hero{margin-top:12px;padding:14px;border-radius:34px;background:var(--card);border:2px solid var(--line);display:grid;gap:16px}
+.hero h2{font-size:34px;line-height:1.05}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:4px 14px;border-radius:999px;border:2px solid var(--line);font-size:16px}
+.chip.on{background:#fff;color:#000;border-color:#fff}
+.hello{font-family:Jua,sans-serif;font-size:30px;line-height:1.15;margin:18px 0 0}
+.sec{font-family:Jua,sans-serif;font-size:22px;margin:30px 0 12px}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.soon{flex:0 0 62%;scroll-snap-align:start;padding:18px;border-radius:26px;background:var(--card);border:2px dashed var(--line);display:grid;gap:6px}
+.soon h3{font-size:22px;line-height:1.15}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 30%)}
+.nav button{flex:1;max-width:170px;min-height:64px;border-radius:24px;display:grid;place-items:center;gap:2px;font-size:17px;color:var(--mute);background:var(--card);border:2px solid var(--line)}
+.nav button.on{background:#fff;color:#000;border-color:#fff}
+.av{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+.av button{min-height:150px;border-radius:30px;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;gap:6px;font-size:22px}
+.av button.on{border-color:#fff}
+</style>
+
+<style>
+.steps{display:flex;gap:6px;flex:1;justify-content:center}
+.steps span{flex:1;max-width:76px;text-align:center;font-family:Jua,sans-serif;font-size:14px;color:var(--mute);padding-top:10px;border-top:5px solid var(--line)}
+.steps span.on{color:#fff;border-color:#fff}
+.steps span.done{border-color:#777}
+.say{font-family:Jua,sans-serif;font-size:24px;line-height:1.35;margin:18px 4px 0}
+.q{margin-top:16px;padding:16px;border-radius:24px;border:2px solid #fff;display:grid;gap:12px}
+.q p{margin:0;font-family:Jua,sans-serif;font-size:22px;line-height:1.3}
+.dots{display:flex;gap:7px;justify-content:center;margin:16px 0}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.on{background:#fff}
+.bar{display:flex;gap:10px;margin-top:16px}
+.bar>*{flex:1}
+.moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.moods button{min-height:110px;border-radius:28px;background:var(--card);border:3px solid var(--line);font-size:26px}
+.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.pal button{aspect-ratio:1;min-height:0;border-radius:50%;border:3px solid #333;box-shadow:0 0 0 0 #fff;transition:box-shadow .15s}
+.pal button.on{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #fff}
+#cp [data-g]{cursor:pointer;stroke:#111;stroke-width:3;stroke-linejoin:round}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.tools button{min-width:52px;min-height:52px;padding:0 14px;border-radius:999px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px}
+.tools button.on{background:#fff;color:#000;border-color:#fff}
+.sz{border-radius:50%;background:#fff;display:block}
+#cv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:24px;touch-action:none}
+.tabs{display:flex;gap:8px;margin:14px 0 12px}
+.tabs button{flex:1;padding:8px 12px;border-radius:20px;border:2px solid var(--line);font-size:17px;line-height:1.25}
+.tabs button.on{background:#fff;color:#000;border-color:#fff}
+</style>
+
+<style>
+.vid{aspect-ratio:16/10;border-radius:28px;border:3px dashed var(--line);display:grid;place-items:center;text-align:center;padding:20px;gap:8px;background:var(--card)}
+.star{display:grid;place-items:center;margin:20px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wk{border-radius:22px;overflow:hidden;background:var(--card);border:2px solid var(--line);text-align:left;padding:0;display:block;width:100%}
+.wk img,.wk svg{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#fff}
+.wk div{padding:8px 12px;font-size:15px;line-height:1.3}
+.empty{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:28px}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px}
+.modal .box{width:100%;max-width:500px;display:grid;gap:14px}
+.modal img,.modal svg{width:100%;border-radius:22px;background:#fff;display:block}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
+.keys button{min-height:64px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:26px}
+.ans{font-family:Jua,sans-serif;font-size:40px;text-align:center;min-height:56px;margin-top:10px;letter-spacing:.1em}
+.card{padding:18px;border-radius:24px;background:var(--card);border:2px solid var(--line);margin-top:12px}
+.card h3{font-size:20px;margin-bottom:6px}
+.card p{margin:4px 0;color:#ddd;font-size:16px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.stat div{padding:14px 10px;border-radius:20px;background:var(--card);border:2px solid var(--line);text-align:center}
+.stat b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:32px;line-height:1.1}
+.stat span{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:30;background:#fff;color:#000;font-family:Jua,sans-serif;font-size:18px;padding:10px 20px;border-radius:999px;max-width:90vw;text-align:center}
+.note{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.45}
+</style>
+
+<script>
+{
+const K='artmoskids-v1';
+const base=()=>({avatar:null,sound:true,lessons:[],works:[]});
+let S;
+try{S=Object.assign(base(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=base()}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){toast('기기에 저장하지 못했어요');return false}}
+
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const kdate=s=>{const p=String(s).split('-');return p.length===3?`${p[1]}월 ${p[2]}일`:''};
+
+/* 소리 (기기 음성) */
+let voice=null;
+function pickVoice(){try{voice=speechSynthesis.getVoices().find(v=>/^ko/i.test(v.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(t){
+  try{
+    if(!S.sound||!window.speechSynthesis)return;
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(t);
+    u.lang='ko-KR';u.rate=.9;u.pitch=1.12;if(voice)u.voice=voice;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function hush(){try{speechSynthesis.cancel()}catch(e){}}
+
+let tt;
+function toast(m){let el=document.querySelector('.toast');if(!el){el=document.createElement('div');el.className='toast';document.body.appendChild(el)}el.textContent=m;el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>el.hidden=true,2200)}
+
+/* 아이콘 */
+const I={
+ back:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>',
+ spk:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
+ off:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+ book:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>',
+ frame:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.8" fill="currentColor"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+ next:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>',
+ undo:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
+ play:'<svg viewBox="0 0 24 24" width="54" height="54"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 8l6 4-6 4z" fill="#000"/></svg>'
+};
+
+/* 그림 (임시: 콜라보 작가 그림이 들어갈 자리) */
+const STARS=[[30,30],[80,60],[140,24],[190,50],[240,20],[300,44],[350,26],[370,70],[60,96],[220,84]];
+const sky=n=>`<rect width="400" height="260" fill="${n?'#151b3d':'#bfe3f2'}"/>`+(n?STARS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join(''):'');
+const hills=n=>`<path d="M0 185Q80 118 160 175T320 155T400 165V260H0Z" fill="${n?'#22305a':'#8cc68a'}"/><path d="M0 215Q100 178 200 212T400 202V260H0Z" fill="${n?'#1b2747':'#6aae6b'}"/>`;
+const moon=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#fff4c2"/><circle cx="${x}" cy="${y}" r="32" fill="#fff4c2" opacity=".15"/>`;
+const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="20" fill="#ffd23f"/>`;
+const tree=(x,y,n)=>{const c=n?'#2c5a4a':'#3f8f4f';return `<g transform="translate(${x} ${y})"><rect x="-5" y="-12" width="10" height="30" rx="3" fill="#7a4b2a"/><circle cy="-34" r="24" fill="${c}"/><circle cx="-15" cy="-20" r="16" fill="${c}"/><circle cx="15" cy="-20" r="16" fill="${c}"/></g>`};
+const house=(x,y,n)=>`<g transform="translate(${x} ${y})"><rect x="-48" y="-42" width="96" height="42" rx="4" fill="#e8d2a8"/><rect x="-34" y="-30" width="18" height="16" rx="2" fill="${n?'#ffd977':'#8a6a44'}"/><rect x="6" y="-30" width="22" height="30" rx="2" fill="#8a5a32"/><path d="M-62-38Q0-92 62-38Q0-50-62-38Z" fill="#c99a4c"/></g>`;
+function person(x,y,o={}){
+  const sk='#f2c9a0',f=o.flip?-1:1;
+  let s=`<g transform="translate(${x} ${y}) scale(${f} 1)">`;
+  if(o.jige)s+=`<path d="M8-70L14 0M22-70L28 0M10-40H26M10-20H28" stroke="#7a4b2a" stroke-width="4" stroke-linecap="round"/>`;
+  if(o.mom)s+=`<path d="M-18 0L-12-44H12L18 0Z" fill="${o.shirt}"/>`;
+  else s+=`<rect x="-9" y="-18" width="7" height="18" rx="3" fill="#4a3b2e"/><rect x="2" y="-18" width="7" height="18" rx="3" fill="#4a3b2e"/><rect x="-13" y="-48" width="26" height="34" rx="9" fill="${o.shirt}"/>`;
+  s+=o.open?`<path d="M-12-42L-28-56M12-42L28-56" stroke="${sk}" stroke-width="6" stroke-linecap="round"/>`:`<path d="M-12-40L-18-22M12-40L18-22" stroke="${sk}" stroke-width="6" stroke-linecap="round"/>`;
+  s+=`<circle cy="-62" r="14" fill="${sk}"/><path d="M-14-64A14 14 0 0 1 14-64Q0-70-14-64Z" fill="${o.hair}"/>`;
+  if(o.mom)s+=`<circle cx="10" cy="-74" r="6" fill="${o.hair}"/>`;
+  s+=`<circle cx="-5" cy="-61" r="1.8" fill="#222"/><circle cx="5" cy="-61" r="1.8" fill="#222"/><path d="M-4-55Q0-52 4-55" stroke="#222" stroke-width="1.6" fill="none"/></g>`;
+  return s;
+}
+function tiger(x,y,s=1,o={}){
+  const or='#f08a24',k='#1d1d1d';
+  let g=`<g transform="translate(${x} ${y}) scale(${o.flip?-s:s} ${s})">`;
+  g+=`<path d="M50-20Q84-36 72-64" stroke="${or}" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  g+=`<rect x="-22" y="-14" width="11" height="16" rx="5" fill="${or}"/><rect x="-4" y="-14" width="11" height="16" rx="5" fill="${or}"/><rect x="22" y="-14" width="11" height="16" rx="5" fill="${or}"/><rect x="38" y="-14" width="11" height="16" rx="5" fill="${or}"/>`;
+  g+=`<ellipse cx="12" cy="-26" rx="44" ry="22" fill="${or}"/>`;
+  g+=`<path d="M0-46L5-30M16-48L20-30M32-46L34-30" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+  g+=`<circle cx="-54" cy="-62" r="8" fill="${or}"/><circle cx="-24" cy="-64" r="8" fill="${or}"/><circle cx="-54" cy="-62" r="4" fill="#ffd0b0"/><circle cx="-24" cy="-64" r="4" fill="#ffd0b0"/>`;
+  g+=`<circle cx="-39" cy="-42" r="24" fill="${or}"/>`;
+  g+=`<path d="M-39-66V-58M-47-64L-45-57M-31-64L-33-57M-62-44H-55M-62-37H-56M-16-44H-23M-16-37H-22" stroke="${k}" stroke-width="3" stroke-linecap="round"/>`;
+  if(o.ribbon)g+=`<rect x="-62" y="-60" width="46" height="7" rx="3" fill="#fff"/>`;
+  g+=`<ellipse cx="-39" cy="-32" rx="13" ry="9" fill="#fff3e0"/><ellipse cx="-39" cy="-37" rx="4" ry="3" fill="${k}"/>`;
+  g+=o.sad?`<path d="M-50-46Q-46-43-42-46M-36-46Q-32-43-28-46" stroke="${k}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`:`<circle cx="-46" cy="-46" r="3.2" fill="${k}"/><circle cx="-32" cy="-46" r="3.2" fill="${k}"/>`;
+  if(o.basket)g+=`<path d="M-80-6Q-80-26-62-26Q-44-26-44-6Z" fill="none" stroke="#7a4b2a" stroke-width="3"/><path d="M-84-8H-40L-46 6H-78Z" fill="#a0703f"/><circle cx="-70" cy="-12" r="5" fill="#e63946"/><circle cx="-58" cy="-13" r="5" fill="#ffd23f"/>`;
+  return g+'</g>';
+}
+const heart=(x,y)=>`<path transform="translate(${x} ${y})" d="M0 8C-14-2-12-14-4-14C-1-14 0-12 0-10C0-12 1-14 4-14C12-14 14-2 0 8Z" fill="#ff8fab"/>`;
+const svg=b=>`<svg viewBox="0 0 400 260" role="img">${b}</svg>`;
+const WC={shirt:'#d9cbb0',hair:'#2b2b2b',jige:true},MOM={mom:true,shirt:'#c9b9e8',hair:'#cfcfcf'};
+
+const SCENES=[
+ {t:'옛날 옛적 깊은 산골에 나무꾼이 살았어요. 나이 드신 어머니를 모시고, 둘이서 오순도순 살았지요.',
+  a:()=>svg(sky()+sun(340,50)+hills()+tree(52,200)+house(270,205)+person(140,222,WC)+person(182,222,MOM))},
+ {t:'어느 날, 나무를 하러 산에 갔다가 커다란 호랑이를 딱 만났어요. 어흥!',q:'너라면 이럴 때 어떻게 했을까?',
+  a:()=>svg(sky()+hills()+tree(40,198)+tree(360,190)+person(100,222,WC)+tiger(270,222,1.25))},
+ {t:'나무꾼은 꾀를 냈어요. "아이고, 형님! 어릴 때 잃어버린 우리 형님이시군요! 어머니가 형님을 얼마나 기다리셨는데요."',
+  a:()=>svg(sky()+hills()+tree(360,190)+person(110,222,{...WC,open:true})+tiger(265,222,1.15)+heart(190,110))},
+ {t:'호랑이는 그 말을 믿었어요. 그날부터 밤마다 어머니께 산에서 먹을 것을 몰래 갖다 드렸지요.',q:'호랑이는 왜 형님이 되기로 했을까?',
+  a:()=>svg(sky(1)+moon(70,56)+hills(1)+house(290,205,1)+tiger(140,222,1.05,{flip:true,basket:true}))},
+ {t:'여러 해가 지나 어머니가 하늘나라로 가셨어요. 호랑이도 머리에 흰 띠를 두르고, 산에서 함께 슬퍼했대요.',
+  a:()=>svg(sky(1)+moon(320,58)+hills(1)+tree(60,200,1)+tiger(210,222,1.2,{ribbon:true,sad:true}))},
+ {t:'모습이 달라도, 피가 섞이지 않아도, 서로 아끼는 마음이 있으면 가족이 될 수 있어요.',q:'거짓말로 시작했는데, 진짜 가족이 되었을까?',
+  a:()=>svg(sky(1)+moon(330,52)+hills(1)+person(130,222,WC)+tiger(265,222,1.1)+heart(198,96))}
+];
+
+const MOODS=[['기쁜','기쁜 호랑이 형님은 무슨 색일까?'],['슬픈','슬픈 호랑이 형님은 무슨 색일까?'],['무서운','무서운 호랑이는 무슨 색일까?'],['다정한','다정한 호랑이 형님은 무슨 색일까?']];
+const PAL=['#e63946','#f4a261','#ffd23f','#7bd389','#2a9d8f','#4ea8de','#3a0ca3','#c77dff','#ff8fab','#8d5524','#ffffff','#111111'];
+const PROMPTS=['우리 가족을 동물로 그려 볼까?','호랑이 형님께 줄 선물을 그려 볼까?'];
+const SOON=[['소가 된 잠꾸러기','부지런함'],['귀중한 지게','어른 공경'],['훈장님의 거짓말','정직'],['황금알을 낳는 닭','욕심']];
+const STEPS=['듣기','색칠','그리기','작가'];
+const AVS=[['tiger','호랑이'],['rabbit','토끼'],['bear','곰'],['chick','병아리']];
+
+function avatar(k,size=72){
+  const f={tiger:'#f08a24',rabbit:'#f4f4f4',bear:'#9a6a43',chick:'#ffd23f'}[k]||'#888';
+  let e='';
+  if(k==='rabbit')e=`<ellipse cx="34" cy="16" rx="8" ry="20" fill="${f}"/><ellipse cx="66" cy="16" rx="8" ry="20" fill="${f}"/><ellipse cx="34" cy="18" rx="4" ry="13" fill="#ffb3c6"/><ellipse cx="66" cy="18" rx="4" ry="13" fill="#ffb3c6"/>`;
+  else if(k!=='chick')e=`<circle cx="26" cy="30" r="13" fill="${f}"/><circle cx="74" cy="30" r="13" fill="${f}"/>`;
+  let d=`<circle cx="50" cy="56" r="36" fill="${f}"/>`;
+  if(k==='tiger')d+=`<path d="M50 22V34M40 24L42 34M60 24L58 34M16 54H26M16 64H26M84 54H74M84 64H74" stroke="#1d1d1d" stroke-width="4" stroke-linecap="round"/>`;
+  d+=`<circle cx="38" cy="52" r="5" fill="#1d1d1d"/><circle cx="62" cy="52" r="5" fill="#1d1d1d"/>`;
+  d+=k==='chick'?`<path d="M42 64L58 64L50 74Z" fill="#f4a261"/>`:`<ellipse cx="50" cy="68" rx="9" ry="6" fill="${k==='bear'?'#d9b48f':'#fff3e0'}"/><ellipse cx="50" cy="65" rx="4" ry="3" fill="#1d1d1d"/>`;
+  return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${e}${d}</svg>`;
+}
+function colorArt(){
+  return `<svg id="cp" viewBox="0 0 300 300" role="img" aria-label="색칠할 호랑이 얼굴">
+<rect data-g="sky" x="1.5" y="1.5" width="297" height="297" rx="20" fill="#fff"/>
+<path data-g="hill" d="M1.5 238Q150 196 298.5 238V278Q298.5 298.5 278 298.5H22Q1.5 298.5 1.5 278Z" fill="#fff"/>
+<circle data-g="ear" cx="88" cy="86" r="30" fill="#fff"/><circle data-g="ear" cx="212" cy="86" r="30" fill="#fff"/>
+<circle data-g="inner" cx="88" cy="86" r="14" fill="#fff"/><circle data-g="inner" cx="212" cy="86" r="14" fill="#fff"/>
+<circle data-g="face" cx="150" cy="160" r="86" fill="#fff"/>
+<path data-g="stripe" d="M150 76L138 108H162Z" fill="#fff"/><path data-g="stripe" d="M116 84L112 114L130 106Z" fill="#fff"/><path data-g="stripe" d="M184 84L188 114L170 106Z" fill="#fff"/>
+<path data-g="stripe" d="M66 146L102 154L68 166Z" fill="#fff"/><path data-g="stripe" d="M66 180L100 180L72 194Z" fill="#fff"/><path data-g="stripe" d="M234 146L198 154L232 166Z" fill="#fff"/><path data-g="stripe" d="M234 180L200 180L228 194Z" fill="#fff"/>
+<circle data-g="cheek" cx="104" cy="196" r="14" fill="#fff"/><circle data-g="cheek" cx="196" cy="196" r="14" fill="#fff"/>
+<ellipse data-g="muzzle" cx="150" cy="202" rx="38" ry="28" fill="#fff"/>
+<path data-g="nose" d="M136 186H164L150 200Z" fill="#fff"/>
+<circle cx="120" cy="146" r="10" fill="#111"/><circle cx="180" cy="146" r="10" fill="#111"/><circle cx="123" cy="142" r="3" fill="#fff"/><circle cx="183" cy="142" r="3" fill="#fff"/>
+<path d="M150 200V212M136 216Q150 226 164 216" stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>`;
+}
+
+/* 화면 상태 */
+let V='home',L={step:0,scene:0,mood:null,color:'#f4a261',prompt:0,size:10,eraser:false,drew:false,made:[]},gate={a:0,b:0,v:'',to:'parent'};
+
+function topBar(){
+  return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div><div style="display:flex;gap:8px"><button class="ib" data-a="sound" aria-label="소리 켜고 끄기">${S.sound?I.spk:I.off}</button></div></div>`;
+}
+function nav(){
+  const t=[['home','이야기',I.book],['works','작품집',I.frame],['gate','보호자',I.lock]];
+  return `<nav class="nav">${t.map(([v,l,i])=>`<button data-a="go" data-v="${v}" class="${V===v||(v==='gate'&&V==='parent')?'on':''}">${i}<span>${l}</span></button>`).join('')}</nav>`;
+}
+
+function vOnboard(){
+  return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div></div>
+<h1 class="hello" style="font-size:36px">어떤 친구로<br>시작할까?</h1>
+<p class="mute" style="margin:8px 0 0">마음에 드는 친구를 골라 주세요</p>
+<div class="av">${AVS.map(([k,n])=>`<button data-a="pick" data-v="${k}" aria-label="${n}">${avatar(k,86)}<span>${n}</span></button>`).join('')}</div>`;
+}
+
+function vHome(){
+  const done=S.lessons.some(l=>l.ep===1);
+  const nm=(AVS.find(a=>a[0]===S.avatar)||AVS[0])[1];
+  return topBar()+`
+<h1 class="hello">안녕, ${esc(nm)} 친구!<br>오늘은 어떤 이야기를 들어 볼까?</h1>
+<div class="hero">
+  <div class="art">${SCENES[3].a()}<span class="tag">임시 그림 · 작가 그림이 들어갈 자리</span></div>
+  <div style="padding:0 6px;display:grid;gap:10px">
+    <span class="mute j" style="font-size:18px">1화 · 가족이 뭘까?</span>
+    <h2>호랑이 형님</h2>
+    <div class="chips">${STEPS.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
+  </div>
+  <button class="big" data-a="start">${done?'다시 해요':'시작해요'} ${I.next}</button>
+</div>
+<h2 class="sec">곧 만나요</h2>
+<div class="row">${SOON.map(([t,w])=>`<div class="soon"><span class="mute">${I.lock}</span><h3>${t}</h3><span class="mute">${w}</span></div>`).join('')}</div>
+`+nav();
+}
+
+function lessonTop(){
+  return `<div class="top"><button class="ib" data-a="home" aria-label="처음으로">${I.back}</button>
+<div class="steps">${STEPS.map((s,i)=>`<span class="${i===L.step?'on':i<L.step?'done':''}">${s}</span>`).join('')}</div>
+<button class="ib" data-a="sound" aria-label="소리 켜고 끄기">${S.sound?I.spk:I.off}</button></div>`;
+}
+
+function vListen(){
+  const sc=SCENES[L.scene],last=L.scene===SCENES.length-1;
+  return lessonTop()+`
+<div class="art" style="margin-top:12px">${sc.a()}<span class="tag">임시 그림 · 작가 그림이 들어갈 자리</span></div>
+<div class="dots">${SCENES.map((_,i)=>`<i class="${i<=L.scene?'on':''}"></i>`).join('')}</div>
+<p class="say">${esc(sc.t)}</p>
+${sc.q?`<div class="q"><p>${esc(sc.q)}</p><button class="ghost" data-a="answered">말로 대답했어요</button></div>`:''}
+<div class="bar">
+  <button class="ghost" data-a="again">${I.spk} 다시 듣기</button>
+  <button class="big" style="font-size:22px;min-height:56px" data-a="next">${last?'색칠하러 가요':'다음'} ${I.next}</button>
+</div>`;
+}
+
+function vColor(){
+  if(!L.mood)return lessonTop()+`
+<h1 class="hello" style="font-size:32px">호랑이 형님은<br>지금 어떤 마음일까?</h1>
+<p class="mute" style="margin:8px 0 0">하나를 골라 주세요</p>
+<div class="moods">${MOODS.map(([m])=>`<button data-a="mood" data-v="${m}">${m} 마음</button>`).join('')}</div>`;
+  return lessonTop()+`
+<h1 class="hello" style="font-size:28px">${esc(L.mood)} 호랑이를 색칠해요</h1>
+<p class="mute" style="margin:6px 0 10px">색을 고르고, 칠하고 싶은 곳을 콕 눌러요</p>
+<div class="art" style="background:#fff">${colorArt()}</div>
+<div class="pal">${PAL.map(c=>`<button data-a="pick-color" data-v="${c}" style="background:${c}" class="${c===L.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
+<div class="bar"><button class="ghost" data-a="color-reset">처음부터</button><button class="big" style="font-size:22px;min-height:56px" data-a="color-done">다 칠했어요</button></div>`;
+}
+
+function vDraw(){
+  return lessonTop()+`
+<h1 class="hello" style="font-size:28px">내 그림을 그려요</h1>
+<div class="tabs">${PROMPTS.map((p,i)=>`<button data-a="prompt" data-v="${i}" class="${i===L.prompt?'on':''}">${p}</button>`).join('')}</div>
+<canvas id="cv" aria-label="그림 그리는 곳"></canvas>
+<div class="pal">${PAL.map(c=>`<button data-a="pen-color" data-v="${c}" style="background:${c}" class="${!L.eraser&&c===L.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
+<div class="tools">
+  ${[6,14,26].map(s=>`<button data-a="size" data-v="${s}" class="${L.size===s?'on':''}" aria-label="굵기 ${s}"><i class="sz" style="width:${s}px;height:${s}px;${L.size===s?'background:#000':''}"></i></button>`).join('')}
+  <button data-a="eraser" class="${L.eraser?'on':''}">지우개</button>
+  <button data-a="undo" aria-label="되돌리기">${I.undo}</button>
+  <button data-a="clear">새 종이</button>
+</div>
+<div class="bar"><button class="big" style="font-size:22px;min-height:56px" data-a="draw-done">다 그렸어요</button></div>`;
+}
+
+function vArtist(){
+  return lessonTop()+`
+<h1 class="hello" style="font-size:30px">작가님을 만나요</h1>
+<p class="mute" style="margin:6px 0 14px">이 이야기를 그린 작가님이 그림을 어떻게 그렸는지 보여 줘요</p>
+<div class="vid">${I.play}<p class="j" style="margin:0;font-size:20px">작가님 영상이 들어갈 자리</p><p class="mute" style="margin:0;font-size:14px">콜라보 작가가 정해지면 작업 과정 영상으로 바뀌어요</p></div>
+<div class="bar"><button class="ghost" data-a="artist-talk">${I.spk} 작가님 이야기 듣기</button></div>
+<p class="note">작가님 이야기는 예시 문구예요. 실제 작가님 말로 바뀌어요.</p>
+<div class="bar"><button class="big" data-a="finish">수업 마치기 ${I.next}</button></div>`;
+}
+
+function thumb(w){return w.img?`<img src="${w.img}" alt="">`:w.svg||''}
+function vDone(){
+  const ws=S.works.filter(w=>L.made.includes(w.id));
+  return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div></div>
+<div class="star"><svg viewBox="0 0 100 100" width="140" height="140"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<h1 class="hello" style="text-align:center;font-size:36px">1화를 마쳤어요!</h1>
+<p class="mute" style="text-align:center;margin:6px 0 18px">오늘 만든 작품이 작품집에 들어갔어요</p>
+${ws.length?`<div class="grid">${ws.map(w=>`<div class="wk">${thumb(w)}<div>${esc(w.label)}</div></div>`).join('')}</div>`:''}
+<div style="display:grid;gap:10px;margin-top:18px"><button class="big" data-a="go" data-v="works">작품집 보기</button><button class="ghost" data-a="home">처음으로</button></div>`;
+}
+
+function vWorks(){
+  const ws=[...S.works].reverse();
+  return topBar()+`<h1 class="hello">나의 작품집</h1><p class="mute" style="margin:6px 0 16px">${ws.length?`작품 ${ws.length}점`:'아직 작품이 없어요'}</p>
+${ws.length?`<div class="grid">${ws.map(w=>`<button class="wk" data-a="view" data-v="${w.id}">${thumb(w)}<div>${esc(w.label)}<br><span class="mute">${kdate(w.date)}</span></div></button>`).join('')}</div>`
+:`<div class="empty"><p class="j" style="font-size:22px;margin:0 0 14px">이야기를 듣고 첫 그림을 그려 볼까?</p><button class="big" data-a="start">1화 시작하기</button></div>`}`+nav();
+}
+
+function vGate(){
+  return topBar()+`<h1 class="hello" style="font-size:30px">보호자 확인</h1>
+<p class="mute" style="margin:8px 0 0">보호자 화면이에요. 두 수를 더한 값을 눌러 주세요.</p>
+<p class="j" style="text-align:center;font-size:44px;margin:24px 0 0">${gate.a} + ${gate.b}</p>
+<div class="ans" id="ans">${esc(gate.v)||'&nbsp;'}</div>
+<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join('')}<button data-a="key" data-v="del" aria-label="지우기">${I.undo}</button><button data-a="key" data-v="0">0</button><button data-a="key" data-v="ok" style="background:#fff;color:#000">확인</button></div>`+nav();
+}
+
+function vParent(){
+  const colors=S.works.filter(w=>w.type==='color'),draws=S.works.filter(w=>w.type==='draw');
+  const moods={};colors.forEach(w=>{if(w.mood)moods[w.mood]=(moods[w.mood]||0)+1});
+  const lessons=[...S.lessons].reverse();
+  return topBar()+`<h1 class="hello" style="font-size:30px">보호자 화면</h1>
+<div class="stat"><div><b>${S.lessons.length}</b><span>마친 수업</span></div><div><b>${colors.length}</b><span>색칠 작품</span></div><div><b>${draws.length}</b><span>그림 작품</span></div></div>
+<div class="card"><h3>아이가 고른 마음</h3>${Object.keys(moods).length?Object.entries(moods).map(([m,n])=>`<p>${esc(m)} 마음 · ${n}번</p>`).join(''):'<p>아직 기록이 없어요</p>'}
+<p class="mute" style="font-size:14px;margin-top:8px">같은 호랑이라도 마음에 따라 어떤 색을 골랐는지 작품집에서 함께 이야기해 보세요.</p></div>
+<div class="card"><h3>수업 기록</h3>${lessons.length?lessons.map(l=>`<p>${kdate(l.date)} · 1화 호랑이 형님</p>`).join(''):'<p>아직 마친 수업이 없어요</p>'}</div>
+<div class="card"><h3>1화 함께 이야기하기</h3><p>"우리 가족은 누가 있지?", "가족은 꼭 닮아야 할까?" 하고 물어봐 주세요. 어머니가 돌아가시는 장면에서 아이가 슬퍼하면, 슬픈 마음도 괜찮다고 말해 주세요.</p></div>
+<div class="card"><h3>개인정보</h3><p>아이 그림과 기록은 이 기기 안에만 저장돼요. 바깥으로 보내지 않고, 광고도 없어요.</p>
+<button class="ghost" style="margin-top:12px;width:100%" data-a="wipe">모든 기록 지우기</button></div>`+nav();
+}
+
+/* 그리기 판 */
+let cv,cx,hist=[];
+function initCanvas(){
+  cv=document.getElementById('cv');if(!cv)return;
+  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);
+  cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);
+  cx.lineCap='round';cx.lineJoin='round';hist=[];L.drew=false;
+  let down=false,lx=0,ly=0;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    try{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>12)hist.shift()}catch(_){}
+    [lx,ly]=pt(e);cx.strokeStyle=L.eraser?'#fff':L.color;cx.lineWidth=L.eraser?L.size*2:L.size;
+    cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+.1,ly+.1);cx.stroke();L.drew=true;
+  });
+  cv.addEventListener('pointermove',e=>{if(!down)return;const [x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
+  const up=()=>down=false;
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+function snapshot(){
+  const w=Math.min(720,cv.width),h=Math.round(cv.height*w/cv.width),t=document.createElement('canvas');
+  t.width=w;t.height=h;const c=t.getContext('2d');c.drawImage(cv,0,0,w,h);
+  return t.toDataURL('image/jpeg',.82);
+}
+
+function addWork(w){
+  w.id='w'+Date.now()+Math.floor(Math.random()*1000);w.date=today();
+  S.works.push(w);
+  if(!save()){S.works.pop();return false}
+  L.made.push(w.id);return true;
+}
+
+/* 화면 그리기 */
+function render(){
+  hush();
+  if(!S.avatar)V='onboard';
+  const html={onboard:vOnboard,home:vHome,works:vWorks,gate:vGate,parent:vParent,done:vDone}[V];
+  if(html)app.innerHTML=html();
+  else app.innerHTML=[vListen,vColor,vDraw,vArtist][L.step]();
+  window.scrollTo(0,0);
+  if(V==='lesson'&&L.step===2)initCanvas();
+}
+function speakScene(){const sc=SCENES[L.scene];say(sc.t+(sc.q?' '+sc.q:''))}
+function newGate(){gate.a=11+Math.floor(Math.random()*9);gate.b=6+Math.floor(Math.random()*9);gate.v=''}
+
+const A={
+  pick:v=>{S.avatar=v;save();V='home';render();say('반가워! 아트모스 키즈에 온 걸 환영해.')},
+  sound:()=>{S.sound=!S.sound;save();hush();document.querySelectorAll('[data-a="sound"]').forEach(b=>b.innerHTML=S.sound?I.spk:I.off);if(S.sound)say('소리를 켰어요')},
+  go:v=>{if(v==='gate'){if(V==='parent')return;newGate()}V=v;render()},
+  home:()=>{V='home';render()},
+  start:()=>{L={...L,step:0,scene:0,mood:null,eraser:false,made:[]};V='lesson';render();speakScene()},
+  again:()=>speakScene(),
+  answered:(v,b)=>{b.textContent='잘했어요!';b.disabled=true;say('좋은 생각이야!')},
+  next:()=>{if(L.scene<SCENES.length-1){L.scene++;render();speakScene()}else{L.step=1;render();say('호랑이 형님은 지금 어떤 마음일까?')}},
+  mood:v=>{L.mood=v;render();say((MOODS.find(m=>m[0]===v)||MOODS[0])[1]+' 색을 골라서 칠해 보자.')},
+  'pick-color':(v,b)=>{L.color=v;document.querySelectorAll('[data-a="pick-color"]').forEach(x=>x.classList.toggle('on',x===b))},
+  'color-reset':()=>{document.querySelectorAll('#cp [data-g]').forEach(p=>p.setAttribute('fill','#fff'))},
+  'color-done':()=>{
+    const s=document.getElementById('cp');
+    const painted=[...s.querySelectorAll('[data-g]')].some(p=>p.getAttribute('fill')!=='#fff');
+    if(!painted){toast('한 곳만 콕 눌러서 칠해 볼까?');say('한 곳만 콕 눌러서 칠해 볼까?');return}
+    const c=s.cloneNode(true);c.removeAttribute('id');
+    addWork({type:'color',svg:c.outerHTML,mood:L.mood,label:L.mood+' 호랑이 형님'});
+    L.step=2;render();say(PROMPTS[L.prompt]);
+  },
+  prompt:(v,b)=>{L.prompt=+v;document.querySelectorAll('[data-a="prompt"]').forEach(x=>x.classList.toggle('on',x===b));say(PROMPTS[L.prompt])},
+  'pen-color':(v,b)=>{L.color=v;L.eraser=false;document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',x===b));document.querySelector('[data-a="eraser"]').classList.remove('on')},
+  size:(v,b)=>{L.size=+v;document.querySelectorAll('[data-a="size"]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.firstElementChild.style.background=on?'#000':'#fff'})},
+  eraser:(v,b)=>{L.eraser=!L.eraser;b.classList.toggle('on',L.eraser);document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',!L.eraser&&x.dataset.v===L.color))},
+  undo:()=>{const d=hist.pop();if(d&&cx)cx.putImageData(d,0,0)},
+  clear:()=>{if(!cx)return;try{hist.push(cx.getImageData(0,0,cv.width,cv.height))}catch(_){}const r=cv.getBoundingClientRect();cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height)},
+  'draw-done':()=>{
+    if(!L.drew){toast('손가락으로 쓱쓱 그려 볼까?');say('손가락으로 쓱쓱 그려 볼까?');return}
+    let img;try{img=snapshot()}catch(e){toast('그림을 저장하지 못했어요');return}
+    addWork({type:'draw',img,label:L.prompt?'호랑이 형님께 줄 선물':'동물로 그린 우리 가족'});
+    L.step=3;render();say('이제 이 이야기를 그린 작가님을 만나 볼까?');
+  },
+  'artist-talk':()=>say('안녕! 나는 이 이야기를 그린 작가야. 나는 호랑이가 무섭지 않게 보이도록 둥근 모양과 따뜻한 색을 골랐어. 너는 어떤 색을 골랐니?'),
+  finish:()=>{S.lessons.push({ep:1,date:today()});save();V='done';render();say('일화를 마쳤어요! 정말 잘했어요.')},
+  view:v=>{
+    const w=S.works.find(x=>x.id===v);if(!w)return;
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box">${thumb(w)}<p class="j" style="margin:0;font-size:22px;text-align:center">${esc(w.label)}</p><button class="big" data-close>닫기</button></div>`;
+    m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.remove()});
+    document.body.appendChild(m);
+  },
+  key:v=>{
+    if(v==='del')gate.v=gate.v.slice(0,-1);
+    else if(v==='ok'){if(+gate.v===gate.a+gate.b){V='parent';render();return}toast('다시 한 번 확인해 주세요');newGate();render();return}
+    else if(gate.v.length<3)gate.v+=v;
+    document.getElementById('ans').innerHTML=esc(gate.v)||'&nbsp;';
+  },
+  wipe:()=>{
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box" style="background:var(--card);padding:22px;border-radius:28px;border:2px solid var(--line)"><h2 style="font-size:26px">모든 기록을 지울까요?</h2><p class="mute" style="margin:0">작품 ${S.works.length}점과 수업 기록이 모두 지워지고, 되돌릴 수 없어요.</p><button class="big" data-yes style="font-size:22px">모두 지우기</button><button class="ghost" data-close>취소</button></div>`;
+    m.addEventListener('click',e=>{
+      if(e.target.closest('[data-yes]')){const keep=S.avatar;S=base();S.avatar=keep;save();m.remove();render();toast('기록을 모두 지웠어요');return}
+      if(e.target===m||e.target.closest('[data-close]'))m.remove();
+    });
+    document.body.appendChild(m);
+  }
+};
+
+app.addEventListener('click',e=>{
+  const g=e.target.closest('#cp [data-g]');
+  if(g){const k=g.dataset.g;document.querySelectorAll(`#cp [data-g="${k}"]`).forEach(p=>p.setAttribute('fill',L.color));return}
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const f=A[b.dataset.a];if(f)f(b.dataset.v,b);
+});
+document.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.modal');if(m)m.remove()}});
+
+render();
+}
+</script>
+</body>
+</html>
