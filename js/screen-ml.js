@@ -3,7 +3,7 @@
 // '쓰다듬기'를 누르고 있으면 손이 지나간 자리부터 원래 색과 금빛 온기가 돌아옴(닳은 자리 = 사랑받은 자리).
 // 두 사람 이상이 함께 쓰다듬으면 인형이 폭 안기며 심장이 뛰고 더 빨리 채워짐. 다 채우면 금빛으로 빛나고 다음 인형.
 // 연결 방식은 나비의 정원(screen.js)과 같음: 폰 입력은 그 폰 통로로만, 진행률·완성은 큰 통로로.
-import { open, room, newCode, newId, linkMode } from './screen-link.js?v=2';
+import { open, room, newCode, newId, linkMode } from './screen-link.js?v=3';
 import { qrSVG } from './qr.js?v=1';
 
 const $ = (s) => document.querySelector(s);
@@ -76,7 +76,7 @@ function remoteUrl(c) { const u = new URL('remote.html', location.href); u.searc
 function setCode(c) {
   code = c; const url = remoteUrl(c);
   $('#qr').innerHTML = qrSVG(url); $('#qr2').innerHTML = qrSVG(url);
-  $('#code').textContent = c.split('').join(' '); $('#code2').textContent = c;
+  $('#code').textContent = c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c.split('').join(' '); $('#code2').textContent = c;
   $('#url').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '  ·  ' + c;
 }
 function openRoom() {

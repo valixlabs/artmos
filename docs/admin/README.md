@@ -22,3 +22,10 @@
 ## 일부러 안 넣은 것
 - 회원 전체 목록·이메일 보기(개인정보 최소), 결제 금액 수정·환불(토스 관리자 화면에서), 운영자 추가(SQL로만).
 - 2단계 후보: 소장 주문 보기, 전시 열고 닫기 버튼(지금은 `data/remote.json`), 공지 글.
+
+## 2단계 인증 (2026-12-12)
+- 운영 화면(admin.html)은 비밀번호 로그인 뒤 **인증 앱 6자리**를 한 번 더 넣어야 열림. 처음 들어가면 QR이 나오고, Google Authenticator·Microsoft Authenticator 같은 앱으로 찍어 등록함.
+- 서버 관리 함수(`admin_*`)도 2단계 인증을 거친 로그인(aal2)만 받음 — `public.admin_guard()`, 적용 SQL `docs/security/2026-12-12-admin-mfa.sql`. 운영자로 작가 피드에 글쓰기(`is_admin()`)는 그대로 앱 일반 로그인으로 됨.
+- 순서: ① admin.html에서 인증 앱 등록 ② SQL Editor에서 위 SQL 실행. (먼저 실행해도 잠기지 않음 — 등록에는 2단계 인증이 필요 없음)
+- 휴대폰을 잃으면 SQL Editor에서 등록을 지우고 다시 등록:
+  `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'winwtr@valixlab.com');`

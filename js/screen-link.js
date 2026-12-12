@@ -51,5 +51,6 @@ export function open(name, onMsg, opt = {}) {
   return api;
 }
 
-export const newCode = () => String(Math.floor(Math.random() * 10000)).padStart(4, '0');
+// 2026-12-12 보안: 입장 숫자 4자리(1만 개) → 6자리(100만 개), 암호용 난수 — 남이 숫자를 때려 맞혀 방에 들어오기 어렵게
+export const newCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(a[0] % 1000000).padStart(6, '0'); };
 export const newId = () => Math.random().toString(36).slice(2, 10);

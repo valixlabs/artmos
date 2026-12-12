@@ -2,7 +2,7 @@
 // 휴대폰으로 각자 나비 한 마리를 조종해 떠다니는 작품 조각을 모으면 모두 함께 작품이 완성됨. 많은 사람이 동시에(MAX_P).
 // 나비는 작품 속 나비를 오려 낸 그림(assets/screen/jangsh-bf-*.webp, 작가 전시·게임 사용 허락 있음 — 2026-11-21 소유자 확인).
 // 연결은 screen-link.js: 폰 입력은 그 폰 통로로만, 진행률·완성은 큰 통로로 모두에게.
-import { open, room, newCode, newId, linkMode } from './screen-link.js?v=2';
+import { open, room, newCode, newId, linkMode } from './screen-link.js?v=3';
 import { qrSVG } from './qr.js?v=1';
 
 const $ = (s) => document.querySelector(s);
@@ -66,7 +66,7 @@ function remoteUrl(c) { const u = new URL('remote.html', location.href); u.searc
 function setCode(c) {
   code = c; const url = remoteUrl(c);
   $('#qr').innerHTML = qrSVG(url); $('#qr2').innerHTML = qrSVG(url);
-  $('#code').textContent = c.split('').join(' '); $('#code2').textContent = c;
+  $('#code').textContent = c.length === 6 ? c.slice(0, 3) + ' ' + c.slice(3) : c.split('').join(' '); $('#code2').textContent = c;
   $('#url').textContent = url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '  ·  ' + c;
 }
 function openRoom() {

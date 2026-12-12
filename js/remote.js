@@ -1,6 +1,6 @@
 // ARTMOS SCREEN 컨트롤러 — 휴대폰이 나비 한 마리(장승효 · 나비의 정원). 앱 설치 없이(QR → 브라우저) 또는 앱 '스크린' 탭(앱 안 전시 틀)에서.
 // 입력은 내 통로(artmos-scr-<코드>-<내 id>)로만 큰 화면에 보냄. 내 기록은 이 휴대폰에만 도착.
-import { open, room, newId, linkMode } from './screen-link.js?v=2';
+import { open, room, newId, linkMode } from './screen-link.js?v=3';
 import { IS_MOBILE, sensor } from './sensors.js?v=14';
 
 const $ = (s) => document.querySelector(s);
@@ -36,20 +36,20 @@ function myNick() {
 let S = null;
 function enterView(err = '') {
   stopPlay();
-  const code = (P.get('c') || '').replace(/\D/g, '').slice(0, 4);
+  const code = (P.get('c') || '').replace(/\D/g, '').slice(0, 6);
   app.innerHTML = `<section class="rmt-enter">
       <h1>큰 화면과 연결하기</h1>
-      <p class="rmt-lead">화면에 보이는 <b>숫자 4자리</b>를 넣어 주세요.</p>
-      <input id="code" class="rmt-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" value="${esc(code)}" aria-label="입장 숫자">
+      <p class="rmt-lead">화면에 보이는 <b>숫자 6자리</b>를 넣어 주세요.</p>
+      <input id="code" class="rmt-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="000000" value="${esc(code)}" aria-label="입장 숫자">
       <label class="rmt-nick"><span>화면에 보일 이름</span><input id="nick" maxlength="20" placeholder="방랑자" value="${esc(myNick())}"></label>
       ${err ? `<p class="rmt-err">${esc(err)}</p>` : ''}
       <button id="go" class="rmt-btn main" type="button">연결하기</button>
       <p class="rmt-note">움직임·기울기는 이 화면을 움직이는 데에만 쓰고 저장하지 않아요.${linkMode === 'local' ? '<br>시험 연결(같은 기기)' : ''}</p>
     </section>`;
   const inp = $('#code');
-  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 4); });
+  inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); });
   $('#go').addEventListener('click', () => {
-    const c = inp.value; if (c.length !== 4) { inp.focus(); toast('숫자 4자리를 넣어 주세요'); return; }
+    const c = inp.value; if (c.length !== 6 && c.length !== 4) { inp.focus(); toast('숫자 6자리를 넣어 주세요'); return; } // 4자리는 예전 화면이 아직 켜져 있을 때만
     const nick = $('#nick').value.trim().slice(0, 20) || '방랑자';
     try { localStorage.setItem('artmos-screen-nick', nick); } catch (e) {}
     if (IS_MOBILE) sensor.enable().catch(() => {}); // 누른 순간 안에서 권한(아이폰)
@@ -207,6 +207,6 @@ addEventListener('pagehide', () => { if (S) try { S.ch.send({ t: 'bye' }); } cat
 
 const c0 = (P.get('c') || '').replace(/\D/g, '');
 const n0 = myNick();
-if (c0.length === 4 && IN_APP && n0) connect(c0, n0); // 앱 '스크린' 탭에서 숫자를 넣고 온 경우 바로 연결
+if ((c0.length === 6 || c0.length === 4) && IN_APP && n0) connect(c0, n0); // 앱 '스크린' 탭에서 숫자를 넣고 온 경우 바로 연결
 else enterView();
 if (location.hash === '#debug') window.__rmt = { get S() { return S; } };

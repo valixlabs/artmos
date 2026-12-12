@@ -18,12 +18,21 @@ language sql stable security definer set search_path = public as $$
   select exists (select 1 from public.admins where user_id = auth.uid());
 $$;
 
+-- 2026-12-12 보안: 운영 기능은 2단계 인증(인증 앱)을 거친 로그인(aal2)만. 운영자가 아니면 ARTMOS_ADMIN_ONLY, 2단계 인증 전이면 ARTMOS_MFA_REQUIRED.
+-- is_admin() 자체는 그대로 둠(작가 피드에 운영자로 글쓰기는 앱 일반 로그인으로도 되게). 휴대폰을 잃으면: delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');
+create or replace function public.admin_guard() returns void
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  if coalesce(auth.jwt() ->> 'aal', '') <> 'aal2' then raise exception 'ARTMOS_MFA_REQUIRED'; end if;
+end $$;
+
 -- 작가 권한 목록(이메일은 작가로 연결된 계정만)
 create or replace function public.admin_artist_list()
 returns table (artist_id text, user_id uuid, display_name text, email text, created_at timestamptz)
 language plpgsql stable security definer set search_path = public, auth as $$
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   return query select m.artist_id, m.user_id, m.display_name, u.email::text, m.created_at
     from public.artist_members m left join auth.users u on u.id = m.user_id order by m.artist_id, m.created_at;
 end $$;
@@ -33,7 +42,7 @@ create or replace function public.admin_grant_artist(p_email text, p_artist text
 returns text language plpgsql security definer set search_path = public, auth as $$
 declare uid uuid;
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   if coalesce(btrim(p_artist), '') = '' then raise exception 'ARTMOS_BAD_ARTIST'; end if;
   select id into uid from auth.users where lower(email) = lower(btrim(p_email)) limit 1;
   if uid is null then raise exception 'ARTMOS_NO_USER'; end if;
@@ -46,7 +55,7 @@ end $$;
 create or replace function public.admin_revoke_artist(p_artist text, p_user uuid)
 returns text language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   delete from public.artist_members where artist_id = p_artist and user_id = p_user;
   return 'ok';
 end $$;
@@ -56,11 +65,11 @@ create or replace function public.admin_feed(p_only_reported boolean default fal
 returns table (kind text, id bigint, post_id bigint, artist_id text, nick text, is_artist boolean, body text, images text[], hidden boolean, reports bigint, created_at timestamptz)
 language plpgsql stable security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   return query
   select * from (
-    select 'post'::text, p.id, p.id, p.artist_id, p.nick, p.is_artist, p.body, p.images, p.hidden,
-           (select count(*) from public.talk_reports r where r.kind = 'post' and r.target_id = p.id), p.created_at
+    select 'post'::text as kind, p.id as id, p.id as post_id, p.artist_id as artist_id, p.nick as nick, p.is_artist as is_artist, p.body as body, p.images as images, p.hidden as hidden,
+           (select count(*) from public.talk_reports r where r.kind = 'post' and r.target_id = p.id) as reports, p.created_at as created_at -- 2026-12-12: 이름을 붙여야 아래 x.reports가 찾아짐(전엔 늘 오류)
       from public.talk_posts p
     union all
     select 'comment'::text, c.id, c.post_id, c.artist_id, c.nick, c.is_artist, c.body, '{}'::text[], c.hidden,
@@ -75,7 +84,7 @@ end $$;
 create or replace function public.admin_set_hidden(p_kind text, p_id bigint, p_hidden boolean)
 returns text language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   if p_kind = 'post' then update public.talk_posts set hidden = p_hidden where id = p_id;
   elsif p_kind = 'comment' then update public.talk_comments set hidden = p_hidden where id = p_id;
   else raise exception 'ARTMOS_BAD_KIND'; end if;
@@ -87,7 +96,7 @@ end $$;
 create or replace function public.admin_delete(p_kind text, p_id bigint)
 returns text language plpgsql security definer set search_path = public as $$
 begin
-  if not public.is_admin() then raise exception 'ARTMOS_ADMIN_ONLY'; end if;
+  perform public.admin_guard();
   if p_kind = 'post' then delete from public.talk_posts where id = p_id;
   elsif p_kind = 'comment' then delete from public.talk_comments where id = p_id;
   else raise exception 'ARTMOS_BAD_KIND'; end if;
@@ -98,9 +107,10 @@ end $$;
 -- 운영자가 글을 지울 때 사진도 지울 수 있게
 drop policy if exists "talk admin delete" on storage.objects;
 create policy "talk admin delete" on storage.objects for delete to authenticated
-  using (bucket_id = 'talk' and public.is_admin());
+  using (bucket_id = 'talk' and public.is_admin() and coalesce(auth.jwt() ->> 'aal', '') = 'aal2');
 
 -- 함수는 로그인한 사람만 부를 수 있게(안에서 다시 운영자 확인)
+revoke all on function public.admin_guard() from public, anon;
 revoke all on function public.admin_artist_list() from public, anon;
 revoke all on function public.admin_grant_artist(text, text, text) from public, anon;
 revoke all on function public.admin_revoke_artist(text, uuid) from public, anon;

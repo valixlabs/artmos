@@ -496,8 +496,8 @@ const screens = {
         <p class="scr-tab-lead">큰 화면의 우주를 휴대폰으로 움직여요.<br>디지털 사이니지·노트북·데스크톱 어디서나.</p>
         <div class="scr-tab-card">
           <h2>화면과 연결하기</h2>
-          <p>큰 화면에 보이는 <b>숫자 4자리</b>를 넣어 주세요.</p>
-          <input class="scr-tab-code" data-scr-code inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="입장 숫자">
+          <p>큰 화면에 보이는 <b>숫자 6자리</b>를 넣어 주세요.</p>
+          <input class="scr-tab-code" data-scr-code inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="000000" aria-label="입장 숫자">
           <button class="scr-tab-go" data-scr-go type="button">연결하기</button>
         </div>
         <div class="scr-tab-card">
@@ -729,7 +729,7 @@ function onAction(e) {
   if ((b = q('[data-cover-index]'))) { changeCover(0, Number(b.dataset.coverIndex), 'index:' + b.dataset.coverIndex); return true; }
   if ((b = q('[data-cat]'))) { homeCat = b.dataset.cat; if (sheet.isOpen) sheet.close({ restoreFocus: false }); tabScroll.home = 0; go('home'); return true; }
   if ((b = q('[data-gotab]'))) { go(b.dataset.gotab); return true; }
-  if (q('[data-scr-go]')) { const inp = view.querySelector('[data-scr-code]'), c = (inp && inp.value || '').replace(/\D/g, ''); if (c.length !== 4) { toast('숫자 4자리를 넣어 주세요'); inp && inp.focus(); } else { inp.blur(); openRemote(c); } return true; }
+  if (q('[data-scr-go]')) { const inp = view.querySelector('[data-scr-code]'), c = (inp && inp.value || '').replace(/\D/g, ''); if (c.length !== 6) { toast('숫자 6자리를 넣어 주세요'); inp && inp.focus(); } else { inp.blur(); openRemote(c); } return true; }
   if ((b = q('[data-aplanet]'))) { openArtist(b.dataset.aplanet); return true; }
   if ((b = q('[data-asort]'))) { artistSort = b.dataset.asort; try { localStorage.setItem('valix-artist-sort', artistSort); } catch (er) {} go('artists', true); return true; }
   if (q('[data-scr-copy]')) { (navigator.clipboard ? navigator.clipboard.writeText(SCREEN_URL) : Promise.reject()).then(() => toast('주소를 복사했어요'), () => toast(SCREEN_URL)); return true; }
@@ -985,7 +985,7 @@ async function doPay(b) {
 }
 MB.initStore().catch(() => {});
 AU.onAuth?.((u) => { MB.initStore(u && u.id).catch(() => {}); });
-view.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-scr-code]'); if (i) i.value = i.value.replace(/\D/g, '').slice(0, 4); });
+view.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-scr-code]'); if (i) i.value = i.value.replace(/\D/g, '').slice(0, 6); });
 view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-scr-code]')) { e.preventDefault(); view.querySelector('[data-scr-go]')?.click(); } });
 // 아티스트 플래닛 데이터·정렬·열기
 let ARTISTS = null, artistSort = 'new';
