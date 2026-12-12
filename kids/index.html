@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#05060a">
 <title>아트모스 키즈</title>
-<meta name="claude:search" content="아트모스 키즈 앱 시제품. 5~7세 아이가 전래동화 호랑이 형님을 음성으로 듣고, 장면을 색칠하고, 직접 그림을 그려 나의 작품집에 모으는 어린이 미술교육 앱이에요. 검은 밤하늘 바탕에 큰 흰 버튼을 쓰고, 색은 그림 안에만 있어요. 어린이 그림책 앱, 키즈 드로잉 앱과 비슷해요.">
+<meta name="claude:search" content="아트모스 키즈 앱. 5~7세 아이가 ARTMOS 전시(최초의 방·MUCH LOVED·SHO·Humming Letter·자연선택·빨간 실)와 전래동화 호랑이 형님을 포스터 카드로 골라, 보고 놀고 그리며 작품집을 채우는 어린이 미술교육 앱이에요. 검은 밤하늘 바탕에 큰 흰 버튼, 색은 작품과 그림 안에만 있어요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#05060a;--card:#111218;--card2:#1a1b22;--line:#2c2d36;--ink:#fff;--mute:#a4a5ae}
+:root{color-scheme:dark;--bg:#05060a;--card:#111218;--line:#2c2d36;--ink:#fff;--mute:#a4a5ae}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 html{touch-action:manipulation;overscroll-behavior-y:none}
 img,svg{-webkit-user-drag:none}
@@ -19,9 +19,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.55;b
 h1,h2,h3,.j,button{font-family:Jua,'Gowun Dodum',sans-serif;font-weight:400;margin:0}
 button{color:inherit;background:none;border:0;font-size:inherit;cursor:pointer;min-height:48px}
 button:focus-visible{outline:3px solid #fff;outline-offset:3px}
-#app{position:relative;max-width:540px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 110px)}
-.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:68px;border-radius:999px;background:#fff;color:#000;font-size:26px}
-.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 22px;border-radius:999px;border:2px solid var(--line);font-size:20px}
+#app{position:relative;max-width:540px;margin:0 auto;min-height:100dvh;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 40px)}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:999px;background:#fff;color:#000;font-size:24px}
+.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;padding:0 20px;border-radius:999px;border:2px solid var(--line);font-size:19px}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,38 +32,33 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px}
 .logo{font-family:Jua,sans-serif;font-size:22px;letter-spacing:.02em}
 .logo b{font-weight:400;display:inline-block;margin-left:6px;padding:0 10px;border-radius:999px;background:#fff;color:#000;font-size:16px;vertical-align:3px}
-.ib{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line)}
+.ib{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);flex:none}
+.ib.sm{width:44px;height:44px;min-height:44px;opacity:.7}
 .splash{min-height:80dvh;display:flex;flex-direction:column;justify-content:center;gap:26px;text-align:center}
 .splash h1{font-size:46px;line-height:1.05}
 </style>
 
 <div id="app">
-  <div class="splash">
-    <h1>ARTMOS<br>KIDS</h1>
-    <p class="mute">이야기를 듣고, 색을 고르고, 내 그림을 그려요</p>
-  </div>
+  <div class="splash"><h1>ARTMOS<br>KIDS</h1><p class="mute">작품을 보고, 놀고, 내 그림을 그려요</p></div>
 </div>
 
 <style>
-.art{position:relative;border-radius:28px;overflow:hidden;background:#0d0e14;border:2px solid var(--line)}
-.art svg{display:block;width:100%;height:auto}
-.tag{position:absolute;left:12px;bottom:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd}
-.hero{margin-top:12px;padding:14px;border-radius:34px;background:var(--card);border:2px solid var(--line);display:grid;gap:16px}
-.hero h2{font-size:34px;line-height:1.05}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{padding:4px 14px;border-radius:999px;border:2px solid var(--line);font-size:16px}
-.chip.on{background:#fff;color:#000;border-color:#fff}
-.hello{font-family:Jua,sans-serif;font-size:30px;line-height:1.15;margin:18px 0 0}
-.sec{font-family:Jua,sans-serif;font-size:22px;margin:30px 0 12px}
-.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
-.soon{flex:0 0 62%;scroll-snap-align:start;padding:18px;border-radius:26px;background:var(--card);border:2px dashed var(--line);display:grid;gap:6px}
-.soon h3{font-size:22px;line-height:1.15}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(transparent,var(--bg) 30%)}
-.nav button{flex:1;max-width:170px;min-height:64px;border-radius:24px;display:grid;place-items:center;gap:2px;font-size:17px;color:var(--mute);background:var(--card);border:2px solid var(--line)}
-.nav button.on{background:#fff;color:#000;border-color:#fff}
+.hello{font-family:Jua,sans-serif;font-size:30px;line-height:1.15;margin:14px 0 0}
+.deck{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px -18px 0;padding:0 18px 8px;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.pc{flex:0 0 80%;scroll-snap-align:center;border-radius:30px;overflow:hidden;background:var(--card);border:2px solid var(--line);text-align:left;padding:0;display:flex;flex-direction:column}
+.pc .pv{position:relative;aspect-ratio:3/4;background:#0d0e14;overflow:hidden}
+.pc .pv img{width:100%;height:100%;object-fit:cover;display:block}
+.pc .pv svg{position:absolute;inset:0;width:100%;height:100%}
+.pc .pv .done{position:absolute;right:12px;top:12px;background:#fff;color:#000;border-radius:999px;padding:2px 12px;font-family:Jua,sans-serif;font-size:16px}
+.pc .pi{padding:14px 16px 16px;display:grid;gap:4px}
+.pc h2{font-size:28px;line-height:1.1}
+.pc .go{margin-top:8px;min-height:56px;font-size:22px}
+.dots{display:flex;gap:7px;justify-content:center;margin:14px 0}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dots i.on{background:#fff}
 .av{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
 .av button{min-height:150px;border-radius:30px;background:var(--card);border:3px solid var(--line);display:grid;place-items:center;gap:6px;font-size:22px}
-.av button.on{border-color:#fff}
 </style>
 
 <style>
@@ -71,18 +66,24 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .steps span{flex:1;max-width:76px;text-align:center;font-family:Jua,sans-serif;font-size:14px;color:var(--mute);padding-top:10px;border-top:5px solid var(--line)}
 .steps span.on{color:#fff;border-color:#fff}
 .steps span.done{border-color:#777}
-.say{font-family:Jua,sans-serif;font-size:24px;line-height:1.35;margin:18px 4px 0}
+.say{font-family:Jua,sans-serif;font-size:23px;line-height:1.35;margin:16px 4px 0}
 .q{margin-top:16px;padding:16px;border-radius:24px;border:2px solid #fff;display:grid;gap:12px}
-.q p{margin:0;font-family:Jua,sans-serif;font-size:22px;line-height:1.3}
-.dots{display:flex;gap:7px;justify-content:center;margin:16px 0}
-.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
-.dots i.on{background:#fff}
+.q p{margin:0;font-family:Jua,sans-serif;font-size:21px;line-height:1.3}
 .bar{display:flex;gap:10px;margin-top:16px}
 .bar>*{flex:1}
+.art{position:relative;border-radius:28px;overflow:hidden;background:#0d0e14;border:2px solid var(--line)}
+.art svg,.art>img{display:block;width:100%;height:auto}
+.tag{position:absolute;left:12px;bottom:10px;font-size:13px;padding:2px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#ddd}
+.credit{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.strip{display:flex;gap:10px;overflow-x:auto;margin:14px -18px 0;padding:0 18px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip button{flex:0 0 112px;height:112px;border-radius:20px;overflow:hidden;padding:0;border:2px solid var(--line);background:#fff}
+.strip img{width:100%;height:100%;object-fit:cover;display:block}
+.strip .fit img{object-fit:contain;padding:6px}
 .moods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
-.moods button{min-height:110px;border-radius:28px;background:var(--card);border:3px solid var(--line);font-size:26px}
+.moods button{min-height:104px;border-radius:28px;background:var(--card);border:3px solid var(--line);font-size:25px}
 .pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
-.pal button{aspect-ratio:1;min-height:0;border-radius:50%;border:3px solid #333;box-shadow:0 0 0 0 #fff;transition:box-shadow .15s}
+.pal button{aspect-ratio:1;min-height:0;border-radius:50%;border:3px solid #333;transition:box-shadow .15s}
 .pal button.on{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #fff}
 #cp [data-g]{cursor:pointer;stroke:#111;stroke-width:3;stroke-linejoin:round}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -90,9 +91,66 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .tools button.on{background:#fff;color:#000;border-color:#fff}
 .sz{border-radius:50%;background:#fff;display:block}
 #cv{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:24px;touch-action:none}
-.tabs{display:flex;gap:8px;margin:14px 0 12px}
+.tabs{display:flex;gap:8px;margin:12px 0}
 .tabs button{flex:1;padding:8px 12px;border-radius:20px;border:2px solid var(--line);font-size:17px;line-height:1.25}
 .tabs button.on{background:#fff;color:#000;border-color:#fff}
+.meter{height:12px;border-radius:999px;background:var(--line);overflow:hidden;margin-top:12px}
+.meter i{display:block;height:100%;width:0;background:#fff;transition:width .2s}
+.hint{font-family:Jua,sans-serif;font-size:21px;line-height:1.3;margin:12px 4px 0;min-height:56px}
+</style>
+
+<style>
+/* 놀기: 공통 무대 */
+.stage{position:relative;border-radius:28px;overflow:hidden;border:2px solid var(--line);touch-action:none;margin-top:12px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+/* 최초의 방 */
+.space{aspect-ratio:1;display:grid;place-items:center;transition:background 1.2s}
+.space.s0{background:radial-gradient(circle at 50% 60%,#3a3550,#14121e)}
+.space.s1{background:radial-gradient(circle at 50% 60%,#26324e,#0d1222)}
+.space.s2{background:radial-gradient(circle at 50% 60%,#1a2c48,#081020)}
+.space.s3{background:radial-gradient(circle at 50% 50%,#1d4a7a 0 18%,#06101e 19%)}
+.space.s4{background:radial-gradient(circle at 50% 50%,#101a33,#020308)}
+.lbl{position:absolute;top:14px;left:0;right:0;text-align:center;font-family:Jua,sans-serif;font-size:22px}
+#cloud{width:58%;aspect-ratio:1.4;border-radius:50%;background:radial-gradient(circle at 40% 40%,#8a8a98,#4a4a58);display:grid;place-items:center;font-family:Jua,sans-serif;font-size:22px;color:#fff;transition:border-radius .6s,background .6s}
+#cloud.star{border-radius:0;background:none;color:transparent}
+#cloud.star::before{content:"";width:60%;aspect-ratio:1;background:#ffe27a;clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 18px #ffe27a)}
+/* MUCH LOVED */
+.dolls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}
+.dolls button{aspect-ratio:1;min-height:0;border-radius:16px;background:#fff;border:3px solid transparent;padding:4px}
+.dolls button.on{border-color:#ffd23f}
+.dolls img{width:100%;height:100%;object-fit:contain}
+.dstage{aspect-ratio:1;background:radial-gradient(circle at 50% 45%,#fff7e6,#e9dcc6)}
+.dstage img,.dstage canvas{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.dstage canvas{-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;mix-blend-mode:screen}
+.heart{position:absolute;width:28px;height:28px;pointer-events:none;animation:up 1.4s ease-out forwards}
+@keyframes up{to{transform:translateY(-140px) scale(1.4);opacity:0}}
+/* SHO */
+.pstage{aspect-ratio:1;background:#0d0e14}
+.pstage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .5s,transform .8s}
+.piece{position:absolute;width:20%;aspect-ratio:1;min-height:0;border-radius:50%;border:3px solid #fff;background-size:500% 500%;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:float var(--d) ease-in-out infinite alternate;transition:transform .5s,opacity .5s}
+@keyframes float{from{translate:0 0}to{translate:var(--x) var(--y)}}
+.piece.got{transform:scale(.2);opacity:0;pointer-events:none}
+/* Humming */
+.wstage{aspect-ratio:4/5;background:#0d0e14}
+.wstage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* 자연선택 */
+.cstage{aspect-ratio:1;background:linear-gradient(#7d8590,#4c535c);transition:background 1.4s}
+.cstage.alive{background:linear-gradient(#bfe3f2,#e8f6d8)}
+.cstage svg{position:absolute;inset:0;width:100%;height:100%}
+#gears{transform-box:fill-box;transform-origin:center}
+.gear{transform-box:fill-box;transform-origin:center}
+.cstage.spin .gear{animation:spin 3s linear infinite}
+.cstage.spin .gear.r{animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#leaves circle{transition:r .3s,fill .8s}
+.alive-only{opacity:0;transition:opacity 1.2s}
+.cstage.alive .alive-only{opacity:1}
+.bf{animation:bfly 4s ease-in-out infinite alternate}
+@keyframes bfly{to{transform:translate(30px,-24px)}}
+/* 빨간 실 */
+.tstage{aspect-ratio:4/5;background:#f4efe6}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.two span{font-size:15px;color:var(--mute)}
 </style>
 
 <style>
@@ -105,7 +163,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .empty{padding:40px 20px;text-align:center;border:2px dashed var(--line);border-radius:28px}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.88);display:grid;place-items:center;padding:20px}
 .modal .box{width:100%;max-width:500px;display:grid;gap:14px}
-.modal img,.modal svg{width:100%;border-radius:22px;background:#fff;display:block}
+.modal img,.modal svg{width:100%;max-height:70dvh;object-fit:contain;border-radius:22px;background:#fff;display:block}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:16px}
 .keys button{min-height:64px;border-radius:20px;background:var(--card);border:2px solid var(--line);font-size:26px}
 .ans{font-family:Jua,sans-serif;font-size:40px;text-align:center;min-height:56px;margin-top:10px;letter-spacing:.1em}
@@ -116,22 +174,28 @@ button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .stat div{padding:14px 10px;border-radius:20px;background:var(--card);border:2px solid var(--line);text-align:center}
 .stat b{display:block;font-family:Jua,sans-serif;font-weight:400;font-size:32px;line-height:1.1}
 .stat span{font-size:14px;color:var(--mute)}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translateX(-50%);z-index:30;background:#fff;color:#000;font-family:Jua,sans-serif;font-size:18px;padding:10px 20px;border-radius:999px;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);transform:translateX(-50%);z-index:30;background:#fff;color:#000;font-family:Jua,sans-serif;font-size:18px;padding:10px 20px;border-radius:999px;max-width:90vw;text-align:center}
 .note{font-size:13px;color:var(--mute);margin-top:10px;line-height:1.45}
 </style>
 
 <script>
 {
 const K='artmoskids-v1';
-const base=()=>({avatar:null,sound:true,lessons:[],works:[]});
+const base=()=>({avatar:null,sound:true,lessons:[],works:[],done:{}});
 let S;
 try{S=Object.assign(base(),JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){S=base()}
+if(!S.done||typeof S.done!=='object')S.done={};
 function save(){try{localStorage.setItem(K,JSON.stringify(S));return true}catch(e){toast('기기에 저장하지 못했어요');return false}}
+
+/* 작품 그림은 ARTMOS 웹에서 불러옴 (앱 안에서도 같은 주소) */
+const BASE=/github\.io$|^localhost$|^127\./.test(location.hostname)?'../':'https://valixlabs.github.io/artmos/';
+const A=p=>BASE+p;
 
 const app=document.getElementById('app');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const kdate=s=>{const p=String(s).split('-');return p.length===3?`${p[1]}월 ${p[2]}일`:''};
+const rnd=(a,b)=>a+Math.random()*(b-a);
 
 /* 소리 (기기 음성) */
 let voice=null;
@@ -156,15 +220,14 @@ const I={
  back:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4l-8 8 8 8"/></svg>',
  spk:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
  off:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
- book:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 5c3-1 6-1 9 1 3-2 6-2 9-1v14c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6v14"/></svg>',
- frame:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 16l5-5 4 4 3-3 6 6"/><circle cx="16" cy="9" r="1.8" fill="currentColor"/></svg>',
- lock:'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+ lock:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="10" width="14" height="10" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
  next:'<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7"/></svg>',
  undo:'<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>',
- play:'<svg viewBox="0 0 24 24" width="54" height="54"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 8l6 4-6 4z" fill="#000"/></svg>'
+ play:'<svg viewBox="0 0 24 24" width="54" height="54"><circle cx="12" cy="12" r="11" fill="#fff"/><path d="M10 8l6 4-6 4z" fill="#000"/></svg>',
+ heart:'<svg viewBox="-16 -16 32 26" width="28" height="28"><path d="M0 8C-14-2-12-14-4-14C-1-14 0-12 0-10C0-12 1-14 4-14C12-14 14-2 0 8Z" fill="#ff8fab"/></svg>'
 };
 
-/* 그림 (임시: 콜라보 작가 그림이 들어갈 자리) */
+/* ── 호랑이 형님 그림 (임시: 콜라보 작가 그림이 들어갈 자리) ── */
 const STARS=[[30,30],[80,60],[140,24],[190,50],[240,20],[300,44],[350,26],[370,70],[60,96],[220,84]];
 const sky=n=>`<rect width="400" height="260" fill="${n?'#151b3d':'#bfe3f2'}"/>`+(n?STARS.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="#fff"/>`).join(''):'');
 const hills=n=>`<path d="M0 185Q80 118 160 175T320 155T400 165V260H0Z" fill="${n?'#22305a':'#8cc68a'}"/><path d="M0 215Q100 178 200 212T400 202V260H0Z" fill="${n?'#1b2747':'#6aae6b'}"/>`;
@@ -200,31 +263,50 @@ function tiger(x,y,s=1,o={}){
   if(o.basket)g+=`<path d="M-80-6Q-80-26-62-26Q-44-26-44-6Z" fill="none" stroke="#7a4b2a" stroke-width="3"/><path d="M-84-8H-40L-46 6H-78Z" fill="#a0703f"/><circle cx="-70" cy="-12" r="5" fill="#e63946"/><circle cx="-58" cy="-13" r="5" fill="#ffd23f"/>`;
   return g+'</g>';
 }
-const heart=(x,y)=>`<path transform="translate(${x} ${y})" d="M0 8C-14-2-12-14-4-14C-1-14 0-12 0-10C0-12 1-14 4-14C12-14 14-2 0 8Z" fill="#ff8fab"/>`;
+const heartP=(x,y)=>`<path transform="translate(${x} ${y})" d="M0 8C-14-2-12-14-4-14C-1-14 0-12 0-10C0-12 1-14 4-14C12-14 14-2 0 8Z" fill="#ff8fab"/>`;
 const svg=b=>`<svg viewBox="0 0 400 260" role="img">${b}</svg>`;
 const WC={shirt:'#d9cbb0',hair:'#2b2b2b',jige:true},MOM={mom:true,shirt:'#c9b9e8',hair:'#cfcfcf'};
-
 const SCENES=[
- {t:'옛날 옛적 깊은 산골에 나무꾼이 살았어요. 나이 드신 어머니를 모시고, 둘이서 오순도순 살았지요.',
-  a:()=>svg(sky()+sun(340,50)+hills()+tree(52,200)+house(270,205)+person(140,222,WC)+person(182,222,MOM))},
- {t:'어느 날, 나무를 하러 산에 갔다가 커다란 호랑이를 딱 만났어요. 어흥!',q:'너라면 이럴 때 어떻게 했을까?',
-  a:()=>svg(sky()+hills()+tree(40,198)+tree(360,190)+person(100,222,WC)+tiger(270,222,1.25))},
- {t:'나무꾼은 꾀를 냈어요. "아이고, 형님! 어릴 때 잃어버린 우리 형님이시군요! 어머니가 형님을 얼마나 기다리셨는데요."',
-  a:()=>svg(sky()+hills()+tree(360,190)+person(110,222,{...WC,open:true})+tiger(265,222,1.15)+heart(190,110))},
- {t:'호랑이는 그 말을 믿었어요. 그날부터 밤마다 어머니께 산에서 먹을 것을 몰래 갖다 드렸지요.',q:'호랑이는 왜 형님이 되기로 했을까?',
-  a:()=>svg(sky(1)+moon(70,56)+hills(1)+house(290,205,1)+tiger(140,222,1.05,{flip:true,basket:true}))},
- {t:'여러 해가 지나 어머니가 하늘나라로 가셨어요. 호랑이도 머리에 흰 띠를 두르고, 산에서 함께 슬퍼했대요.',
-  a:()=>svg(sky(1)+moon(320,58)+hills(1)+tree(60,200,1)+tiger(210,222,1.2,{ribbon:true,sad:true}))},
- {t:'모습이 달라도, 피가 섞이지 않아도, 서로 아끼는 마음이 있으면 가족이 될 수 있어요.',q:'거짓말로 시작했는데, 진짜 가족이 되었을까?',
-  a:()=>svg(sky(1)+moon(330,52)+hills(1)+person(130,222,WC)+tiger(265,222,1.1)+heart(198,96))}
+ {t:'옛날 옛적 깊은 산골에 나무꾼이 살았어요. 나이 드신 어머니를 모시고, 둘이서 오순도순 살았지요.',a:()=>svg(sky()+sun(340,50)+hills()+tree(52,200)+house(270,205)+person(140,222,WC)+person(182,222,MOM))},
+ {t:'어느 날, 나무를 하러 산에 갔다가 커다란 호랑이를 딱 만났어요. 어흥!',q:'너라면 이럴 때 어떻게 했을까?',a:()=>svg(sky()+hills()+tree(40,198)+tree(360,190)+person(100,222,WC)+tiger(270,222,1.25))},
+ {t:'나무꾼은 꾀를 냈어요. "아이고, 형님! 어릴 때 잃어버린 우리 형님이시군요! 어머니가 형님을 얼마나 기다리셨는데요."',a:()=>svg(sky()+hills()+tree(360,190)+person(110,222,{...WC,open:true})+tiger(265,222,1.15)+heartP(190,110))},
+ {t:'호랑이는 그 말을 믿었어요. 그날부터 밤마다 어머니께 산에서 먹을 것을 몰래 갖다 드렸지요.',q:'호랑이는 왜 형님이 되기로 했을까?',a:()=>svg(sky(1)+moon(70,56)+hills(1)+house(290,205,1)+tiger(140,222,1.05,{flip:true,basket:true}))},
+ {t:'여러 해가 지나 어머니가 하늘나라로 가셨어요. 호랑이도 머리에 흰 띠를 두르고, 산에서 함께 슬퍼했대요.',a:()=>svg(sky(1)+moon(320,58)+hills(1)+tree(60,200,1)+tiger(210,222,1.2,{ribbon:true,sad:true}))},
+ {t:'모습이 달라도, 피가 섞이지 않아도, 서로 아끼는 마음이 있으면 가족이 될 수 있어요.',q:'거짓말로 시작했는데, 진짜 가족이 되었을까?',a:()=>svg(sky(1)+moon(330,52)+hills(1)+person(130,222,WC)+tiger(265,222,1.1)+heartP(198,96))}
 ];
-
 const MOODS=[['기쁜','기쁜 호랑이 형님은 무슨 색일까?'],['슬픈','슬픈 호랑이 형님은 무슨 색일까?'],['무서운','무서운 호랑이는 무슨 색일까?'],['다정한','다정한 호랑이 형님은 무슨 색일까?']];
 const PAL=['#e63946','#f4a261','#ffd23f','#7bd389','#2a9d8f','#4ea8de','#3a0ca3','#c77dff','#ff8fab','#8d5524','#ffffff','#111111'];
-const PROMPTS=['우리 가족을 동물로 그려 볼까?','호랑이 형님께 줄 선물을 그려 볼까?'];
-const SOON=[['소가 된 잠꾸러기','부지런함'],['귀중한 지게','어른 공경'],['훈장님의 거짓말','정직'],['황금알을 낳는 닭','욕심']];
-const STEPS=['듣기','색칠','그리기','작가'];
 const AVS=[['tiger','호랑이'],['rabbit','토끼'],['bear','곰'],['chick','병아리']];
+
+/* ── ARTMOS 전시 (아이용) ── */
+const EX=[
+ {id:'tiger',story:true,title:'호랑이 형님',by:'옛이야기',theme:'가족이 뭘까?'},
+ {id:'g001',title:'최초의 방',by:'ARTMOS',theme:'속상한 마음이 별이 돼요',poster:'assets/posters/g001-poster-s.webp',play:'star',
+  intro:'최초의 방에 온 걸 환영해. 오늘 속상했던 마음을 우주 끝까지 가서 바라볼 거야. 아주 작은 별처럼 보일걸.',
+  prompts:['나만의 별자리를 그려 볼까?','우주에서 본 우리 집을 그려 볼까?']},
+ {id:'c008',title:'MUCH LOVED',by:'김규진',theme:'많이 사랑받은 인형들',poster:'assets/posters/c008-poster-s.webp',play:'doll',
+  intro:'김규진 작가님은 어릴 때 아끼던 인형들을 작품으로 만들었어. 아빠가 퇴근길에 몰래 건네주던 장난감처럼, 많이 안아 줘서 닳은 인형들이야.',
+  gallery:[['snow','SNOW'],['dino','DINO'],['floopy','FLOOPY'],['hobby','HOBBY'],['fufu','FU FU'],['peanut-frame','PEANUT'],['moon','MOON'],['jake','JAKE'],['mas','MAS']].map(([f,n])=>[`assets/muchloved/r/${f}_color.webp`,n,true]),
+  prompts:['내가 제일 아끼는 인형을 그려 볼까?','인형에게 포근한 이불을 그려 줄까?']},
+ {id:'c011',title:'SHO',by:'장승효',theme:'반짝이는 조각을 모아요',poster:'assets/posters/c011-poster-s.webp',play:'pieces',
+  intro:'장승효 작가님은 꽃과 나비, 반짝이는 조각을 아주 많이 모아서 커다란 작품을 만들어. 작품 속 모든 것이 서로 이어져 있대.',
+  gallery:['robot','butterfly','bloom','blossom','gaudi','sun','moon','earth'].map(f=>[`assets/sho/${f}.webp`,'']),
+  prompts:['나만의 꽃 로봇을 그려 볼까?','하트와 꽃으로 가득 채워 볼까?']},
+ {id:'c010',title:'Humming Letter',by:'권지안',theme:'바람에 춤추는 꽃밭',poster:'assets/posters/c010-poster-s.webp',play:'wind',
+  intro:'권지안 작가님은 붓 대신 손가락으로 꽃밭을 그려. 콧노래를 흥얼거리듯 그린 그림이래. 작품 속 꽃들이 바람에 춤추는 것 같지?',
+  gallery:['red','sun','pink','garden','monet','tide','blue'].map(f=>[`assets/humming/hl-${f}-s.webp`,'']),
+  prompts:['작가님처럼 손가락으로 꽃밭을 그려 봐요','바람에 날리는 꽃잎을 그려 볼까?']},
+ {id:'c009',title:'자연선택',by:'신예진',theme:'나무와 기계가 친구가 돼요',poster:'assets/posters/c009-poster-s.webp',play:'coexist',
+  intro:'신예진 작가님은 나무와 기계를 함께 붙여서 작품을 만들어. 자연과 기계가 사이좋게 함께 사는 세상이야.',
+  prompts:['나무와 기계가 함께 사는 집을 그려 볼까?','기계 친구에게 꽃을 선물해 볼까?']},
+ {id:'c007',title:'빨간 실',by:'김바늘',theme:'끊어지지 않는 실을 따라가요',poster:'assets/posters/c007-poster-s.webp',play:'thread',
+  intro:'김바늘 작가님은 그림 위에 진짜 실로 수를 놓아. 작품 이름은 If You Choose To. 방 한구석에 있던 소녀에게 빨간 실 하나가 찾아왔대.',
+  gallery:[1,2,3,4,5].map(n=>[`assets/silnat/work${n}.webp`,'']),
+  prompts:['빨간 실로 이어진 친구를 그려 볼까?','나만의 아늑한 집을 그려 볼까?']}
+];
+const EXS=['보기','놀기','그리기'];
+const TSTEPS=['듣기','색칠','그리기','작가'];
+const exOf=id=>EX.find(e=>e.id===id);
 
 function avatar(k,size=72){
   const f={tiger:'#f08a24',rabbit:'#f4f4f4',bear:'#9a6a43',chick:'#ffd23f'}[k]||'#888';
@@ -255,15 +337,14 @@ function colorArt(){
 }
 
 /* 화면 상태 */
-let V='home',L={step:0,scene:0,mood:null,color:'#f4a261',prompt:0,size:10,eraser:false,drew:false,made:[]},gate={a:0,b:0,v:'',to:'parent'};
+let V='home',X={id:null,step:0},L={step:0,scene:0,mood:null},D={color:'#f4a261',prompt:0,size:10,eraser:false,drew:false},made=[],gate={a:0,b:0,v:''};
+let stop=null;              /* 놀기 화면 정리 함수 */
+let homeAt=0;
 
-function topBar(){
-  return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div><div style="display:flex;gap:8px"><button class="ib" data-a="sound" aria-label="소리 켜고 끄기">${S.sound?I.spk:I.off}</button></div></div>`;
-}
-function nav(){
-  const t=[['home','이야기',I.book],['works','작품집',I.frame],['gate','보호자',I.lock]];
-  return `<nav class="nav">${t.map(([v,l,i])=>`<button data-a="go" data-v="${v}" class="${V===v||(v==='gate'&&V==='parent')?'on':''}">${i}<span>${l}</span></button>`).join('')}</nav>`;
-}
+const sndBtn=()=>`<button class="ib" data-a="sound" aria-label="소리 켜고 끄기">${S.sound?I.spk:I.off}</button>`;
+const backTop=(right='')=>`<div class="top"><button class="ib" data-a="home" aria-label="처음으로">${I.back}</button>${right}</div>`;
+const steps=(list,i)=>`<div class="steps">${list.map((s,k)=>`<span class="${k===i?'on':k<i?'done':''}">${s}</span>`).join('')}</div>`;
+const stepTop=(list,i)=>`<div class="top"><button class="ib" data-a="home" aria-label="처음으로">${I.back}</button>${steps(list,i)}${sndBtn()}</div>`;
 
 function vOnboard(){
   return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div></div>
@@ -272,75 +353,285 @@ function vOnboard(){
 <div class="av">${AVS.map(([k,n])=>`<button data-a="pick" data-v="${k}" aria-label="${n}">${avatar(k,86)}<span>${n}</span></button>`).join('')}</div>`;
 }
 
+function posterOf(e){
+  if(e.story)return `<div style="position:absolute;inset:0;background:#151b3d"></div>${SCENES[3].a().replace('<svg','<svg preserveAspectRatio="xMidYMid slice"')}`;
+  return `<img src="${A(e.poster)}" alt="" loading="lazy">`;
+}
 function vHome(){
-  const done=S.lessons.some(l=>l.ep===1);
   const nm=(AVS.find(a=>a[0]===S.avatar)||AVS[0])[1];
-  return topBar()+`
-<h1 class="hello">안녕, ${esc(nm)} 친구!<br>오늘은 어떤 이야기를 들어 볼까?</h1>
-<div class="hero">
-  <div class="art">${SCENES[3].a()}<span class="tag">임시 그림 · 작가 그림이 들어갈 자리</span></div>
-  <div style="padding:0 6px;display:grid;gap:10px">
-    <span class="mute j" style="font-size:18px">1화 · 가족이 뭘까?</span>
-    <h2>호랑이 형님</h2>
-    <div class="chips">${STEPS.map(s=>`<span class="chip">${s}</span>`).join('')}</div>
-  </div>
-  <button class="big" data-a="start">${done?'다시 해요':'시작해요'} ${I.next}</button>
-</div>
-<h2 class="sec">곧 만나요</h2>
-<div class="row">${SOON.map(([t,w])=>`<div class="soon"><span class="mute">${I.lock}</span><h3>${t}</h3><span class="mute">${w}</span></div>`).join('')}</div>
-`+nav();
+  const cards=EX.map(e=>{
+    const done=e.story?S.lessons.some(l=>l.ep===1):!!S.done[e.id];
+    return `<div class="pc"><div class="pv">${posterOf(e)}${done?'<span class="done">다 봤어요</span>':''}</div>
+<div class="pi"><span class="mute">${esc(e.by)}</span><h2>${esc(e.title)}</h2><span class="mute">${esc(e.theme)}</span>
+<button class="big go" data-a="open" data-v="${e.id}">들어가기 ${I.next}</button></div></div>`;
+  }).join('');
+  const works=`<div class="pc"><div class="pv" style="display:grid;place-items:center;background:#fff">${S.works.length?thumb(S.works[S.works.length-1]):avatar(S.avatar||'tiger',140)}</div>
+<div class="pi"><span class="mute">내 그림 ${S.works.length}점</span><h2>나의 작품집</h2><span class="mute">내가 그린 그림을 모아 봐요</span>
+<button class="big go" data-a="go" data-v="works">보러 가기 ${I.next}</button></div></div>`;
+  return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div><div style="display:flex;gap:8px;align-items:center">${sndBtn()}<button class="ib sm" data-a="go" data-v="gate" aria-label="보호자">${I.lock}</button></div></div>
+<h1 class="hello">안녕, ${esc(nm)} 친구!<br>오늘은 어떤 작품을 만나 볼까?</h1>
+<div class="deck" id="deck">${cards}${works}</div>
+<div class="dots" id="dots">${[...EX,0].map((_,i)=>`<i class="${i===homeAt?'on':''}"></i>`).join('')}</div>`;
 }
 
-function lessonTop(){
-  return `<div class="top"><button class="ib" data-a="home" aria-label="처음으로">${I.back}</button>
-<div class="steps">${STEPS.map((s,i)=>`<span class="${i===L.step?'on':i<L.step?'done':''}">${s}</span>`).join('')}</div>
-<button class="ib" data-a="sound" aria-label="소리 켜고 끄기">${S.sound?I.spk:I.off}</button></div>`;
+/* 전시: 보기 */
+function vLook(e){
+  return stepTop(EXS,0)+`
+<div class="art" style="margin-top:12px;aspect-ratio:3/4"><img src="${A(e.poster)}" alt="" style="width:100%;height:100%;object-fit:cover"></div>
+<p class="say">${esc(e.intro)}</p>
+${e.gallery?`<div class="strip">${e.gallery.map(([src,n,fit],i)=>`<button class="${fit?'fit':''}" data-a="zoom" data-v="${i}" aria-label="작품 크게 보기">${'<img src="'+A(src)+'" alt="" loading="lazy">'}</button>`).join('')}</div><p class="credit">작품을 누르면 크게 볼 수 있어요</p>`:''}
+<p class="credit">작품 · ${esc(e.by)} · ARTMOS 전시에서</p>
+<div class="bar"><button class="ghost" data-a="ex-say">${I.spk} 다시 듣기</button><button class="big" style="font-size:22px;min-height:56px" data-a="ex-next">놀러 가요 ${I.next}</button></div>`;
 }
 
-function vListen(){
-  const sc=SCENES[L.scene],last=L.scene===SCENES.length-1;
-  return lessonTop()+`
-<div class="art" style="margin-top:12px">${sc.a()}<span class="tag">임시 그림 · 작가 그림이 들어갈 자리</span></div>
-<div class="dots">${SCENES.map((_,i)=>`<i class="${i<=L.scene?'on':''}"></i>`).join('')}</div>
-<p class="say">${esc(sc.t)}</p>
-${sc.q?`<div class="q"><p>${esc(sc.q)}</p><button class="ghost" data-a="answered">말로 대답했어요</button></div>`:''}
-<div class="bar">
-  <button class="ghost" data-a="again">${I.spk} 다시 듣기</button>
-  <button class="big" style="font-size:22px;min-height:56px" data-a="next">${last?'색칠하러 가요':'다음'} ${I.next}</button>
-</div>`;
+/* 전시: 놀기 */
+const PLAY={
+ star:{html:()=>`<p class="hint" id="hint">오늘 속상했던 일을 마음속으로 떠올려 봐요</p>
+<div class="stage space s0" id="sp"><div class="lbl" id="splbl">우리 방</div><div id="cloud">속상한 마음</div></div>
+<div class="bar"><button class="big" id="hold" style="touch-action:none">꾹 눌러서 작게 만들기</button></div>`,
+  init(){
+    const cloud=document.getElementById('cloud'),sp=document.getElementById('sp'),hint=document.getElementById('hint'),btn=document.getElementById('hold');
+    let p=0,hold=false,raf=0,last=0,done=false,timers=[];
+    const tick=t=>{const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+      if(hold&&!done){p=Math.min(1,p+dt/2.6);cloud.style.transform=`scale(${1-.6*p})`;if(p>=1)finish()}
+      raf=requestAnimationFrame(tick)};
+    raf=requestAnimationFrame(tick);
+    const down=e=>{e.preventDefault();hold=true};const up=()=>hold=false;
+    btn.addEventListener('pointerdown',down);btn.addEventListener('pointerup',up);btn.addEventListener('pointerleave',up);btn.addEventListener('pointercancel',up);
+    say('오늘 속상했던 일을 마음속으로 떠올려 봐. 그리고 아래 버튼을 꾹 눌러 봐.');
+    function finish(){
+      done=true;btn.disabled=true;btn.textContent='우주로 날아가는 중…';cloud.classList.add('star');
+      const lbls=['우리 방','우리 동네','우리 나라','지구','우주'];
+      say('속상한 마음이 별이 됐어! 이제 멀리멀리 날아가 보자.');
+      lbls.forEach((l,i)=>timers.push(setTimeout(()=>{
+        sp.className='stage space s'+i;document.getElementById('splbl').textContent=l;
+        cloud.style.transform=`scale(${.4-.07*i})`;
+        if(i===4){hint.textContent='봐요, 우주에서 보면 아주 작은 별이에요';say('봐, 우주에서 보면 속상한 마음도 아주 작은 별이야. 이제 그림을 그리러 가 볼까?');btn.textContent='다 했어요!';markPlayed()}
+      },1400+i*1700)));
+    }
+    return ()=>{cancelAnimationFrame(raf);timers.forEach(clearTimeout)};
+  }},
+ doll:{html:e=>`<p class="hint" id="hint">인형을 골라서 손가락으로 쓰다듬어 줘요</p>
+<div class="dolls">${e.gallery.map(([src,n],i)=>`<button data-doll="${i}" aria-label="${n}"><img src="${A(src)}" alt=""></button>`).join('')}</div>
+<div class="stage dstage" id="ds"><img id="dimg" alt=""><canvas id="dc"></canvas></div>
+<div class="meter"><i id="dm"></i></div>`,
+  init(e){
+    const ds=document.getElementById('ds'),img=document.getElementById('dimg'),cv=document.getElementById('dc'),hint=document.getElementById('hint'),meter=document.getElementById('dm');
+    let cx,cells,cur=-1,done=false,last=null,dpr=1;
+    function size(){const r=ds.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);cv.width=r.width*dpr;cv.height=r.height*dpr;cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0)}
+    function pick(i){cur=i;done=false;cells=new Set();meter.style.width='0';size();img.src=A(e.gallery[i][0]);cv.style.setProperty('--m',`url("${A(e.gallery[i][0])}")`);cx.clearRect(0,0,cv.width,cv.height);
+      document.querySelectorAll('[data-doll]').forEach(b=>b.classList.toggle('on',+b.dataset.doll===i));
+      const n=e.gallery[i][1];hint.textContent=`${n}를 손가락으로 쓰다듬어 줘요`;say(`${n}를 손가락으로 살살 쓰다듬어 줘.`)}
+    const onPick=ev=>{const b=ev.target.closest('[data-doll]');if(b)pick(+b.dataset.doll)};
+    document.querySelector('.dolls').addEventListener('click',onPick);
+    const pt=ev=>{const r=cv.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top,r.width,r.height]};
+    function rub(ev){if(!cx)return;const [x,y,w,h]=pt(ev);
+      const g=cx.createRadialGradient(x,y,0,x,y,34);g.addColorStop(0,'rgba(255,200,110,.16)');g.addColorStop(1,'rgba(255,214,120,0)');
+      cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.beginPath();cx.arc(x,y,34,0,7);cx.fill();cx.globalCompositeOperation='source-over';
+      cells.add(Math.floor(x/w*10)+','+Math.floor(y/h*10));
+      const p=Math.min(1,cells.size/42);meter.style.width=p*100+'%';
+      if(Math.random()<.08)popHeart(x,y);
+      if(p>=1&&!done){done=true;const n=e.gallery[cur][1];hint.textContent=`${n}가 따뜻해졌어요!`;say(`${n}가 정말 따뜻해졌대. 고마워! 다른 인형도 쓰다듬어 줄래?`);for(let k=0;k<8;k++)setTimeout(()=>popHeart(rnd(w*.2,w*.8),rnd(h*.3,h*.8)),k*90);markPlayed()}}
+    function popHeart(x,y){const h=document.createElement('div');h.className='heart';h.innerHTML=I.heart;const o=cv.getBoundingClientRect(),q=ds.getBoundingClientRect();h.style.left=(x+o.left-q.left-14)+'px';h.style.top=(y+o.top-q.top-14)+'px';ds.appendChild(h);setTimeout(()=>h.remove(),1500)}
+    const down=ev=>{ev.preventDefault();last=1;try{cv.setPointerCapture(ev.pointerId)}catch(_){}rub(ev)};
+    const move=ev=>{if(last)rub(ev)};const up=()=>last=null;
+    cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    pick(0);
+    return ()=>{};
+  }},
+ pieces:{html:()=>`<p class="hint" id="hint">떠다니는 동그란 조각을 콕콕 눌러 모아요</p>
+<div class="stage pstage" id="ps"><img id="pimg" alt=""></div>
+<div class="meter"><i id="pm"></i></div>
+<div class="bar"><button class="ghost" id="pnext">다른 작품으로</button></div>`,
+  init(){
+    const ARTS=['bloom','butterfly','robot','blossom'];let ai=0,n=0,timer=0;const N=12;
+    const ps=document.getElementById('ps'),img=document.getElementById('pimg'),meter=document.getElementById('pm'),hint=document.getElementById('hint');
+    function round(){
+      ps.querySelectorAll('.piece').forEach(p=>p.remove());n=0;meter.style.width='0';
+      const src=A(`assets/sho/${ARTS[ai]}.webp`);img.src=src;img.style.filter='grayscale(1) blur(6px) brightness(.55)';img.style.transform='scale(1.08)';
+      hint.textContent='떠다니는 동그란 조각을 콕콕 눌러 모아요';
+      for(let i=0;i<N;i++){const b=document.createElement('button');b.className='piece';b.setAttribute('aria-label','작품 조각');
+        b.style.left=rnd(4,74)+'%';b.style.top=rnd(4,74)+'%';b.style.backgroundImage=`url("${src}")`;b.style.backgroundPosition=`${rnd(0,100)}% ${rnd(0,100)}%`;
+        b.style.setProperty('--x',rnd(-40,40)+'px');b.style.setProperty('--y',rnd(-40,40)+'px');b.style.setProperty('--d',rnd(1.6,3.2)+'s');ps.appendChild(b)}
+    }
+    const onTap=ev=>{const b=ev.target.closest('.piece');if(!b||b.classList.contains('got'))return;b.classList.add('got');n++;
+      const p=n/N;meter.style.width=p*100+'%';img.style.filter=`grayscale(${1-p}) blur(${6*(1-p)}px) brightness(${.55+.45*p})`;
+      if(n===N){img.style.transform='scale(1)';hint.textContent='조각이 모여서 작품이 활짝 피었어요!';say('조각이 다 모였어! 작품이 활짝 피었어. 작은 조각들이 모여서 큰 작품이 됐지?');markPlayed()}};
+    ps.addEventListener('click',onTap);
+    const nx=document.getElementById('pnext');nx.onclick=()=>{ai=(ai+1)%ARTS.length;round()};
+    round();say('떠다니는 동그란 조각을 콕콕 눌러서 모아 봐. 다 모으면 작품이 나타날 거야.');
+    return ()=>clearTimeout(timer);
+  }},
+ wind:{html:()=>`<p class="hint" id="hint">손가락으로 쓱 바람을 불어 꽃잎을 날려요</p>
+<div class="stage wstage" id="ws"><img src="${A('assets/humming/hl-red-s.webp')}" alt=""><canvas id="wc"></canvas></div>
+<div class="meter"><i id="wm"></i></div>
+<div class="bar"><button class="ghost" id="gust">후~ 바람</button></div>`,
+  init(){
+    const ws=document.getElementById('ws'),cv=document.getElementById('wc'),meter=document.getElementById('wm'),hint=document.getElementById('hint');
+    const COL=['#e63946','#ff6b6b','#ff8fab','#ffd23f','#f4a261','#ffffff','#c77dff'];
+    let cx,W,H,raf=0,flown=0,done=false,lp=null,lt=0;
+    const r=ws.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);
+    const P=Array.from({length:40},()=>{const hx=rnd(.06,.94)*W,hy=rnd(.35,.95)*H;return{hx,hy,x:hx,y:hy,vx:0,vy:0,fly:false,c:COL[Math.floor(Math.random()*COL.length)],r:rnd(6,10),a:rnd(0,6),wait:0}});
+    function push(x,y,vx,vy,rad){for(const p of P){const d=Math.hypot(p.x-x,p.y-y);if(d<rad){const f=1-d/rad;p.vx+=vx*f*.5;p.vy+=vy*f*.5-2*f;if(Math.hypot(vx,vy)>6)p.fly=true}}}
+    const pt=ev=>{const b=cv.getBoundingClientRect();return [ev.clientX-b.left,ev.clientY-b.top]};
+    const down=ev=>{ev.preventDefault();lp=pt(ev);lt=performance.now();try{cv.setPointerCapture(ev.pointerId)}catch(_){}};
+    const move=ev=>{if(!lp)return;const q=pt(ev),t=performance.now(),dt=Math.max(8,t-lt);const vx=(q[0]-lp[0])/dt*16,vy=(q[1]-lp[1])/dt*16;push(q[0],q[1],vx,vy,80);lp=q;lt=t};
+    const up=()=>lp=null;
+    cv.addEventListener('pointerdown',down);cv.addEventListener('pointermove',move);cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    document.getElementById('gust').onclick=()=>{for(const p of P){p.vx+=rnd(6,12);p.vy-=rnd(2,6);p.fly=true}say('후~')};
+    const step=()=>{cx.clearRect(0,0,W,H);
+      for(const p of P){
+        if(p.wait>0){p.wait--;continue}
+        if(p.fly){p.vy-=.05;p.vx+=.04}else{p.vx+=(p.hx-p.x)*.02;p.vy+=(p.hy-p.y)*.02}
+        p.vx*=.94;p.vy*=.94;p.x+=p.vx;p.y+=p.vy;p.a+=.1+Math.abs(p.vx)*.05;
+        if(p.x<-20||p.x>W+20||p.y<-20){flown++;p.x=p.hx;p.y=p.hy+30;p.vx=p.vy=0;p.fly=false;p.wait=60;
+          const pr=Math.min(1,flown/25);meter.style.width=pr*100+'%';
+          if(pr>=1&&!done){done=true;hint.textContent='꽃잎이 바람을 타고 춤췄어요!';say('꽃잎이 바람을 타고 춤을 췄어! 작가님 그림처럼 꽃밭이 노래하는 것 같지?');markPlayed()}}
+        cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.globalAlpha=.92;cx.beginPath();cx.ellipse(0,0,p.r,p.r*.55,0,0,7);cx.fill();cx.restore()}
+      raf=requestAnimationFrame(step)};
+    raf=requestAnimationFrame(step);
+    say('손가락으로 그림을 쓱 쓸어서 바람을 불어 봐. 꽃잎이 날아갈 거야.');
+    return ()=>cancelAnimationFrame(raf);
+  }},
+ coexist:{html:()=>`<p class="hint" id="hint">나무를 쓱쓱 문지르고, 톱니바퀴를 콕콕 눌러요</p>
+<div class="stage cstage" id="cs">
+<svg viewBox="0 0 300 300" aria-label="나무와 기계">
+<g class="alive-only"><circle cx="250" cy="50" r="22" fill="#ffd23f"/></g>
+<path d="M0 250Q150 230 300 250V300H0Z" fill="#5c6a52"/>
+<g data-hit="tree"><path d="M78 252C80 210 70 180 86 150L96 150C108 182 100 214 104 252Z" fill="#8a6a4c"/><path d="M90 160L60 130M92 156L122 122M90 175L68 160" stroke="#8a6a4c" stroke-width="7" stroke-linecap="round"/>
+<g id="leaves">${[[60,122],[92,108],[124,118],[74,96],[110,92],[52,146],[132,140],[92,84]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="0" fill="#8fbf7a"/>`).join('')}</g></g>
+<g data-hit="gear"><rect x="172" y="172" width="96" height="80" rx="10" fill="#6b7078"/>
+<g class="gear"><circle cx="200" cy="170" r="26" fill="#9aa0a8"/>${Array.from({length:8},(_,i)=>`<rect x="196" y="138" width="8" height="12" fill="#9aa0a8" transform="rotate(${i*45} 200 170)"/>`).join('')}<circle cx="200" cy="170" r="8" fill="#555"/></g>
+<g class="gear r"><circle cx="244" cy="150" r="18" fill="#b5bac1"/>${Array.from({length:6},(_,i)=>`<rect x="241" y="126" width="6" height="10" fill="#b5bac1" transform="rotate(${i*60} 244 150)"/>`).join('')}<circle cx="244" cy="150" r="6" fill="#555"/></g></g>
+<g class="alive-only">${[[40,262,'#ff8fab'],[140,258,'#ffd23f'],[160,266,'#c77dff'],[280,262,'#ff8fab'],[20,270,'#ffd23f']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/><circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join('')}
+<g class="bf"><path d="M150 90q-14-14-18 2q4 12 18 0q14 12 18 0q-4-16-18-2z" fill="#4ea8de"/></g>
+<g class="bf" style="animation-delay:-2s"><path d="M210 70q-10-10-13 2q3 9 13 0q10 9 13 0q-3-12-13-2z" fill="#ff8fab"/></g></g>
+</svg></div>
+<div class="two"><div><span>나무</span><div class="meter" style="margin-top:4px"><i id="tm"></i></div></div><div><span>기계</span><div class="meter" style="margin-top:4px"><i id="gm"></i></div></div></div>`,
+  init(){
+    const cs=document.getElementById('cs'),hint=document.getElementById('hint'),tm=document.getElementById('tm'),gm=document.getElementById('gm');
+    const leaves=[...document.querySelectorAll('#leaves circle')];let tp=0,gp=0,rubbing=false,done=false;
+    const upd=()=>{tm.style.width=tp*100+'%';gm.style.width=gp*100+'%';leaves.forEach((c,i)=>c.setAttribute('r',Math.max(0,Math.min(1,tp*leaves.length-i))*18));
+      if(tp>=1&&gp>=1&&!done){done=true;cs.classList.add('alive');hint.textContent='나무와 기계가 친구가 돼서 숲이 깨어났어요!';say('나무와 기계가 사이좋게 함께하니까 숲이 깨어났어! 꽃도 피고 나비도 날아왔어.');markPlayed()}};
+    const down=ev=>{const h=ev.target.closest('[data-hit]');if(!h)return;ev.preventDefault();
+      if(h.dataset.hit==='gear'){gp=Math.min(1,gp+.2);cs.classList.add('spin');if(gp<1&&gp>.15&&gp<.25)say('톱니바퀴가 돌기 시작했어! 계속 눌러 봐.');upd()}
+      else rubbing=true};
+    const move=ev=>{if(!rubbing)return;const h=document.elementFromPoint(ev.clientX,ev.clientY);if(h&&h.closest('[data-hit="tree"]')){tp=Math.min(1,tp+.012);upd()}};
+    const up=()=>rubbing=false;
+    cs.addEventListener('pointerdown',down);cs.addEventListener('pointermove',move);cs.addEventListener('pointerup',up);cs.addEventListener('pointercancel',up);
+    say('나무를 손가락으로 쓱쓱 문지르면 잎이 자라. 톱니바퀴를 콕콕 누르면 기계가 돌아가. 둘 다 깨워 볼까?');
+    return ()=>{};
+  }},
+ thread:{html:()=>`<p class="hint" id="hint">빨간 점을 따라 손가락으로 실을 이어요</p>
+<div class="stage tstage" id="ts"><canvas id="tc"></canvas></div>
+<div class="meter"><i id="tmr"></i></div>`,
+  init(){
+    const ts=document.getElementById('ts'),cv=document.getElementById('tc'),hint=document.getElementById('hint'),meter=document.getElementById('tmr');
+    const r=ts.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2),W=r.width,H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+    const cx=cv.getContext('2d');cx.setTransform(dpr,0,0,dpr,0,0);
+    const C=[[.2,.16],[.75,.2],[.82,.38],[.3,.42],[.18,.6],[.5,.66],[.82,.6],[.78,.84]].map(([x,y])=>[x*W,y*H]);
+    const pts=[];for(let i=0;i<C.length-1;i++){const a=C[i],b=C[i+1],m=[(a[0]+b[0])/2,(a[1]+b[1])/2];const s=Math.max(6,Math.hypot(b[0]-a[0],b[1]-a[1])/4);for(let k=0;k<s;k++){const t=k/s;pts.push([a[0]+(b[0]-a[0])*t+Math.sin(t*Math.PI)*0,a[1]+(b[1]-a[1])*t])}}pts.push(C[C.length-1]);
+    let at=0,down=false,said=0,done=false,raf=0,t0=0;
+    const LINES=[[.33,'실을 꼭 잡고 따라가 봐.'],[.66,'실이 조금 가늘어져도 괜찮아. 끊어지지 않아.']];
+    function girl(x,y){cx.fillStyle='#2b2b2b';cx.beginPath();cx.arc(x,y-26,10,0,7);cx.fill();cx.fillStyle='#f2c9a0';cx.beginPath();cx.arc(x,y-22,8,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.moveTo(x-12,y+8);cx.lineTo(x,y-14);cx.lineTo(x+12,y+8);cx.closePath();cx.fill();cx.strokeStyle='#333';cx.lineWidth=2;cx.stroke()}
+    function draw(t){cx.clearRect(0,0,W,H);
+      cx.setLineDash([2,9]);cx.lineCap='round';cx.strokeStyle='rgba(200,40,40,.45)';cx.lineWidth=5;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.stroke();cx.setLineDash([]);
+      cx.strokeStyle='#c81e1e';cx.lineWidth=6;cx.beginPath();for(let i=0;i<=at;i++){const p=pts[i];i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1])}cx.stroke();
+      const e=C[C.length-1];cx.fillStyle='#c81e1e';cx.beginPath();cx.moveTo(e[0],e[1]-34);cx.lineTo(e[0]+30,e[1]+18);cx.lineTo(e[0]-30,e[1]+18);cx.closePath();cx.fill();
+      girl(C[0][0]-30,C[0][1]+10);
+      if(!done){const p=pts[at];const s=14+Math.sin(t/220)*5;cx.strokeStyle='rgba(200,30,30,.8)';cx.lineWidth=3;cx.beginPath();cx.arc(p[0],p[1],s,0,7);cx.stroke()}
+      raf=requestAnimationFrame(draw)}
+    raf=requestAnimationFrame(draw);
+    const pt=ev=>{const b=cv.getBoundingClientRect();return [ev.clientX-b.left,ev.clientY-b.top]};
+    function follow(ev){const [x,y]=pt(ev);for(let i=at;i<Math.min(pts.length,at+14);i++){if(Math.hypot(pts[i][0]-x,pts[i][1]-y)<38)at=i}
+      const p=at/(pts.length-1);meter.style.width=p*100+'%';
+      if(said<LINES.length&&p>=LINES[said][0]){say(LINES[said][1]);hint.textContent=LINES[said][1];said++}
+      if(p>=1&&!done){done=true;hint.textContent='세모 집에 도착했어요!';say('빨간 세모 집에 도착했어! 실은 한 번도 끊어지지 않았어. 혼자 있지 않아도 돼.');markPlayed()}}
+    cv.addEventListener('pointerdown',ev=>{ev.preventDefault();down=true;try{cv.setPointerCapture(ev.pointerId)}catch(_){}follow(ev)});
+    cv.addEventListener('pointermove',ev=>{if(down)follow(ev)});
+    const up=()=>down=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+    say('방 한구석의 소녀에게 빨간 실이 찾아왔어. 빨간 점을 따라 손가락으로 실을 이어서 세모 집까지 데려다줄래?');
+    return ()=>cancelAnimationFrame(raf);
+  }}
+};
+let played=false;
+function markPlayed(){played=true;const b=document.querySelector('[data-a="ex-next"]');if(b)b.classList.remove('wait')}
+function vPlay(e){
+  return stepTop(EXS,1)+PLAY[e.play].html(e)+`<div class="bar"><button class="big" style="font-size:22px;min-height:56px" data-a="ex-next">그림 그리러 가요 ${I.next}</button></div>`;
 }
 
-function vColor(){
-  if(!L.mood)return lessonTop()+`
-<h1 class="hello" style="font-size:32px">호랑이 형님은<br>지금 어떤 마음일까?</h1>
-<p class="mute" style="margin:8px 0 0">하나를 골라 주세요</p>
-<div class="moods">${MOODS.map(([m])=>`<button data-a="mood" data-v="${m}">${m} 마음</button>`).join('')}</div>`;
-  return lessonTop()+`
-<h1 class="hello" style="font-size:28px">${esc(L.mood)} 호랑이를 색칠해요</h1>
-<p class="mute" style="margin:6px 0 10px">색을 고르고, 칠하고 싶은 곳을 콕 눌러요</p>
-<div class="art" style="background:#fff">${colorArt()}</div>
-<div class="pal">${PAL.map(c=>`<button data-a="pick-color" data-v="${c}" style="background:${c}" class="${c===L.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
-<div class="bar"><button class="ghost" data-a="color-reset">처음부터</button><button class="big" style="font-size:22px;min-height:56px" data-a="color-done">다 칠했어요</button></div>`;
-}
-
-function vDraw(){
-  return lessonTop()+`
-<h1 class="hello" style="font-size:28px">내 그림을 그려요</h1>
-<div class="tabs">${PROMPTS.map((p,i)=>`<button data-a="prompt" data-v="${i}" class="${i===L.prompt?'on':''}">${p}</button>`).join('')}</div>
+/* 공통: 그리기 */
+function vDraw(list,i,prompts){
+  return stepTop(list,i)+`
+<h1 class="hello" style="font-size:27px">내 그림을 그려요</h1>
+<div class="tabs">${prompts.map((p,k)=>`<button data-a="prompt" data-v="${k}" class="${k===D.prompt?'on':''}">${esc(p)}</button>`).join('')}</div>
 <canvas id="cv" aria-label="그림 그리는 곳"></canvas>
-<div class="pal">${PAL.map(c=>`<button data-a="pen-color" data-v="${c}" style="background:${c}" class="${!L.eraser&&c===L.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
+<div class="pal">${PAL.map(c=>`<button data-a="pen-color" data-v="${c}" style="background:${c}" class="${!D.eraser&&c===D.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
 <div class="tools">
-  ${[6,14,26].map(s=>`<button data-a="size" data-v="${s}" class="${L.size===s?'on':''}" aria-label="굵기 ${s}"><i class="sz" style="width:${s}px;height:${s}px;${L.size===s?'background:#000':''}"></i></button>`).join('')}
-  <button data-a="eraser" class="${L.eraser?'on':''}">지우개</button>
+  ${[6,14,26].map(s=>`<button data-a="size" data-v="${s}" class="${D.size===s?'on':''}" aria-label="굵기 ${s}"><i class="sz" style="width:${s}px;height:${s}px;${D.size===s?'background:#000':''}"></i></button>`).join('')}
+  <button data-a="eraser" class="${D.eraser?'on':''}">지우개</button>
   <button data-a="undo" aria-label="되돌리기">${I.undo}</button>
   <button data-a="clear">새 종이</button>
 </div>
 <div class="bar"><button class="big" style="font-size:22px;min-height:56px" data-a="draw-done">다 그렸어요</button></div>`;
 }
+let cv,cx,hist=[];
+function initCanvas(){
+  cv=document.getElementById('cv');if(!cv)return;
+  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
+  cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);
+  cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);
+  cx.lineCap='round';cx.lineJoin='round';hist=[];D.drew=false;
+  let down=false,lx=0,ly=0;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
+    try{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>12)hist.shift()}catch(_){}
+    [lx,ly]=pt(e);cx.strokeStyle=D.eraser?'#fff':D.color;cx.lineWidth=D.eraser?D.size*2:D.size;
+    cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+.1,ly+.1);cx.stroke();D.drew=true;
+  });
+  cv.addEventListener('pointermove',e=>{if(!down)return;const [x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
+  const up=()=>down=false;cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+}
+function snapshot(){
+  const w=Math.min(720,cv.width),h=Math.round(cv.height*w/cv.width),t=document.createElement('canvas');
+  t.width=w;t.height=h;t.getContext('2d').drawImage(cv,0,0,w,h);
+  return t.toDataURL('image/jpeg',.82);
+}
+function addWork(w){
+  w.id='w'+Date.now()+Math.floor(Math.random()*1000);w.date=today();
+  S.works.push(w);
+  if(!save()){S.works.pop();return false}
+  made.push(w.id);return true;
+}
 
+/* 호랑이 형님 */
+function vListen(){
+  const sc=SCENES[L.scene],last=L.scene===SCENES.length-1;
+  return stepTop(TSTEPS,0)+`
+<div class="art" style="margin-top:12px">${sc.a()}<span class="tag">임시 그림 · 작가 그림이 들어갈 자리</span></div>
+<div class="dots">${SCENES.map((_,i)=>`<i class="${i<=L.scene?'on':''}"></i>`).join('')}</div>
+<p class="say">${esc(sc.t)}</p>
+${sc.q?`<div class="q"><p>${esc(sc.q)}</p><button class="ghost" data-a="answered">말로 대답했어요</button></div>`:''}
+<div class="bar"><button class="ghost" data-a="again">${I.spk} 다시 듣기</button>
+<button class="big" style="font-size:22px;min-height:56px" data-a="next">${last?'색칠하러 가요':'다음'} ${I.next}</button></div>`;
+}
+function vColor(){
+  if(!L.mood)return stepTop(TSTEPS,1)+`
+<h1 class="hello" style="font-size:31px">호랑이 형님은<br>지금 어떤 마음일까?</h1>
+<p class="mute" style="margin:8px 0 0">하나를 골라 주세요</p>
+<div class="moods">${MOODS.map(([m])=>`<button data-a="mood" data-v="${m}">${m} 마음</button>`).join('')}</div>`;
+  return stepTop(TSTEPS,1)+`
+<h1 class="hello" style="font-size:27px">${esc(L.mood)} 호랑이를 색칠해요</h1>
+<p class="mute" style="margin:6px 0 10px">색을 고르고, 칠하고 싶은 곳을 콕 눌러요</p>
+<div class="art" style="background:#fff">${colorArt()}</div>
+<div class="pal">${PAL.map(c=>`<button data-a="pick-color" data-v="${c}" style="background:${c}" class="${c===D.color?'on':''}" aria-label="색 ${c}"></button>`).join('')}</div>
+<div class="bar"><button class="ghost" data-a="color-reset">처음부터</button><button class="big" style="font-size:22px;min-height:56px" data-a="color-done">다 칠했어요</button></div>`;
+}
 function vArtist(){
-  return lessonTop()+`
-<h1 class="hello" style="font-size:30px">작가님을 만나요</h1>
+  return stepTop(TSTEPS,3)+`
+<h1 class="hello" style="font-size:29px">작가님을 만나요</h1>
 <p class="mute" style="margin:6px 0 14px">이 이야기를 그린 작가님이 그림을 어떻게 그렸는지 보여 줘요</p>
 <div class="vid">${I.play}<p class="j" style="margin:0;font-size:20px">작가님 영상이 들어갈 자리</p><p class="mute" style="margin:0;font-size:14px">콜라보 작가가 정해지면 작업 과정 영상으로 바뀌어요</p></div>
 <div class="bar"><button class="ghost" data-a="artist-talk">${I.spk} 작가님 이야기 듣기</button></div>
@@ -350,125 +641,108 @@ function vArtist(){
 
 function thumb(w){return w.img?`<img src="${w.img}" alt="">`:w.svg||''}
 function vDone(){
-  const ws=S.works.filter(w=>L.made.includes(w.id));
+  const ws=S.works.filter(w=>made.includes(w.id));
+  const title=V==='done'&&X.id&&X.id!=='tiger'?exOf(X.id).title:'호랑이 형님';
   return `<div class="top"><div class="logo">ARTMOS<b>KIDS</b></div></div>
 <div class="star"><svg viewBox="0 0 100 100" width="140" height="140"><path d="M50 6l13 28 30 3-23 20 7 30-27-16-27 16 7-30L7 37l30-3z" fill="#ffd23f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
-<h1 class="hello" style="text-align:center;font-size:36px">1화를 마쳤어요!</h1>
-<p class="mute" style="text-align:center;margin:6px 0 18px">오늘 만든 작품이 작품집에 들어갔어요</p>
+<h1 class="hello" style="text-align:center;font-size:33px">${esc(title)}<br>다 봤어요!</h1>
+<p class="mute" style="text-align:center;margin:6px 0 18px">오늘 만든 그림이 작품집에 들어갔어요</p>
 ${ws.length?`<div class="grid">${ws.map(w=>`<div class="wk">${thumb(w)}<div>${esc(w.label)}</div></div>`).join('')}</div>`:''}
-<div style="display:grid;gap:10px;margin-top:18px"><button class="big" data-a="go" data-v="works">작품집 보기</button><button class="ghost" data-a="home">처음으로</button></div>`;
+<div style="display:grid;gap:10px;margin-top:18px"><button class="big" data-a="home">다른 작품 보러 가기</button><button class="ghost" data-a="go" data-v="works">작품집 보기</button></div>`;
 }
 
 function vWorks(){
   const ws=[...S.works].reverse();
-  return topBar()+`<h1 class="hello">나의 작품집</h1><p class="mute" style="margin:6px 0 16px">${ws.length?`작품 ${ws.length}점`:'아직 작품이 없어요'}</p>
+  return backTop(sndBtn())+`<h1 class="hello">나의 작품집</h1><p class="mute" style="margin:6px 0 16px">${ws.length?`작품 ${ws.length}점`:'아직 그림이 없어요'}</p>
 ${ws.length?`<div class="grid">${ws.map(w=>`<button class="wk" data-a="view" data-v="${w.id}">${thumb(w)}<div>${esc(w.label)}<br><span class="mute">${kdate(w.date)}</span></div></button>`).join('')}</div>`
-:`<div class="empty"><p class="j" style="font-size:22px;margin:0 0 14px">이야기를 듣고 첫 그림을 그려 볼까?</p><button class="big" data-a="start">1화 시작하기</button></div>`}`+nav();
+:`<div class="empty"><p class="j" style="font-size:22px;margin:0 0 14px">작품을 보고 첫 그림을 그려 볼까?</p><button class="big" data-a="home">작품 보러 가기</button></div>`}`;
 }
-
 function vGate(){
-  return topBar()+`<h1 class="hello" style="font-size:30px">보호자 확인</h1>
+  return backTop()+`<h1 class="hello" style="font-size:30px">보호자 확인</h1>
 <p class="mute" style="margin:8px 0 0">보호자 화면이에요. 두 수를 더한 값을 눌러 주세요.</p>
 <p class="j" style="text-align:center;font-size:44px;margin:24px 0 0">${gate.a} + ${gate.b}</p>
 <div class="ans" id="ans">${esc(gate.v)||'&nbsp;'}</div>
-<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join('')}<button data-a="key" data-v="del" aria-label="지우기">${I.undo}</button><button data-a="key" data-v="0">0</button><button data-a="key" data-v="ok" style="background:#fff;color:#000">확인</button></div>`+nav();
+<div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="key" data-v="${n}">${n}</button>`).join('')}<button data-a="key" data-v="del" aria-label="지우기">${I.undo}</button><button data-a="key" data-v="0">0</button><button data-a="key" data-v="ok" style="background:#fff;color:#000">확인</button></div>`;
 }
-
 function vParent(){
   const colors=S.works.filter(w=>w.type==='color'),draws=S.works.filter(w=>w.type==='draw');
   const moods={};colors.forEach(w=>{if(w.mood)moods[w.mood]=(moods[w.mood]||0)+1});
-  const lessons=[...S.lessons].reverse();
-  return topBar()+`<h1 class="hello" style="font-size:30px">보호자 화면</h1>
-<div class="stat"><div><b>${S.lessons.length}</b><span>마친 수업</span></div><div><b>${colors.length}</b><span>색칠 작품</span></div><div><b>${draws.length}</b><span>그림 작품</span></div></div>
-<div class="card"><h3>아이가 고른 마음</h3>${Object.keys(moods).length?Object.entries(moods).map(([m,n])=>`<p>${esc(m)} 마음 · ${n}번</p>`).join(''):'<p>아직 기록이 없어요</p>'}
-<p class="mute" style="font-size:14px;margin-top:8px">같은 호랑이라도 마음에 따라 어떤 색을 골랐는지 작품집에서 함께 이야기해 보세요.</p></div>
-<div class="card"><h3>수업 기록</h3>${lessons.length?lessons.map(l=>`<p>${kdate(l.date)} · 1화 호랑이 형님</p>`).join(''):'<p>아직 마친 수업이 없어요</p>'}</div>
-<div class="card"><h3>1화 함께 이야기하기</h3><p>"우리 가족은 누가 있지?", "가족은 꼭 닮아야 할까?" 하고 물어봐 주세요. 어머니가 돌아가시는 장면에서 아이가 슬퍼하면, 슬픈 마음도 괜찮다고 말해 주세요.</p></div>
-<div class="card"><h3>개인정보</h3><p>아이 그림과 기록은 이 기기 안에만 저장돼요. 바깥으로 보내지 않고, 광고도 없어요.</p>
-<button class="ghost" style="margin-top:12px;width:100%" data-a="wipe">모든 기록 지우기</button></div>`+nav();
-}
-
-/* 그리기 판 */
-let cv,cx,hist=[];
-function initCanvas(){
-  cv=document.getElementById('cv');if(!cv)return;
-  const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
-  cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);
-  cx=cv.getContext('2d');cx.setTransform(d,0,0,d,0,0);
-  cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height);
-  cx.lineCap='round';cx.lineJoin='round';hist=[];L.drew=false;
-  let down=false,lx=0,ly=0;
-  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
-  cv.addEventListener('pointerdown',e=>{
-    e.preventDefault();down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}
-    try{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>12)hist.shift()}catch(_){}
-    [lx,ly]=pt(e);cx.strokeStyle=L.eraser?'#fff':L.color;cx.lineWidth=L.eraser?L.size*2:L.size;
-    cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(lx+.1,ly+.1);cx.stroke();L.drew=true;
-  });
-  cv.addEventListener('pointermove',e=>{if(!down)return;const [x,y]=pt(e);cx.beginPath();cx.moveTo(lx,ly);cx.lineTo(x,y);cx.stroke();lx=x;ly=y});
-  const up=()=>down=false;
-  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-}
-function snapshot(){
-  const w=Math.min(720,cv.width),h=Math.round(cv.height*w/cv.width),t=document.createElement('canvas');
-  t.width=w;t.height=h;const c=t.getContext('2d');c.drawImage(cv,0,0,w,h);
-  return t.toDataURL('image/jpeg',.82);
-}
-
-function addWork(w){
-  w.id='w'+Date.now()+Math.floor(Math.random()*1000);w.date=today();
-  S.works.push(w);
-  if(!save()){S.works.pop();return false}
-  L.made.push(w.id);return true;
+  const seen=EX.filter(e=>e.story?S.lessons.length:S.done[e.id]);
+  return backTop()+`<h1 class="hello" style="font-size:30px">보호자 화면</h1>
+<div class="stat"><div><b>${seen.length}</b><span>본 작품</span></div><div><b>${draws.length}</b><span>그린 그림</span></div><div><b>${colors.length}</b><span>색칠</span></div></div>
+<div class="card"><h3>본 작품</h3>${EX.map(e=>{const d=e.story?(S.lessons[S.lessons.length-1]||{}).date:S.done[e.id];return `<p>${esc(e.title)} · ${esc(e.by)} — ${d?kdate(d):'아직'}</p>`}).join('')}</div>
+<div class="card"><h3>호랑이 형님에서 고른 마음</h3>${Object.keys(moods).length?Object.entries(moods).map(([m,n])=>`<p>${esc(m)} 마음 · ${n}번</p>`).join(''):'<p>아직 기록이 없어요</p>'}</div>
+<div class="card"><h3>함께 이야기해 보세요</h3><p>작품집의 그림을 같이 보며 "왜 이 색을 골랐어?", "이 작품에서 뭐가 제일 좋았어?" 하고 물어봐 주세요. 호랑이 형님에서 어머니가 돌아가시는 장면에 아이가 슬퍼하면, 슬픈 마음도 괜찮다고 말해 주세요.</p></div>
+<div class="card"><h3>개인정보</h3><p>아이 그림과 기록은 이 기기 안에만 저장돼요. 바깥으로 보내지 않고, 광고도 없어요. 작품 사진은 ARTMOS에서 불러와서 인터넷이 필요해요.</p>
+<button class="ghost" style="margin-top:12px;width:100%" data-a="wipe">모든 기록 지우기</button></div>`;
 }
 
 /* 화면 그리기 */
 function render(){
-  hush();
+  hush();if(stop){try{stop()}catch(_){}stop=null}
   if(!S.avatar)V='onboard';
-  const html={onboard:vOnboard,home:vHome,works:vWorks,gate:vGate,parent:vParent,done:vDone}[V];
-  if(html)app.innerHTML=html();
-  else app.innerHTML=[vListen,vColor,vDraw,vArtist][L.step]();
-  window.scrollTo(0,0);
-  if(V==='lesson'&&L.step===2)initCanvas();
+  let html;
+  if(V==='lesson')html=[vListen,vColor,()=>vDraw(TSTEPS,2,['우리 가족을 동물로 그려 볼까?','호랑이 형님께 줄 선물을 그려 볼까?']),vArtist][L.step]();
+  else if(V==='ex'){const e=exOf(X.id);html=[vLook,vPlay,e2=>vDraw(EXS,2,e2.prompts)][X.step](e)}
+  else html=({onboard:vOnboard,home:vHome,works:vWorks,gate:vGate,parent:vParent,done:vDone}[V]||vHome)();
+  app.innerHTML=html;window.scrollTo(0,0);
+  if((V==='lesson'&&L.step===2)||(V==='ex'&&X.step===2))initCanvas();
+  if(V==='ex'&&X.step===1){const e=exOf(X.id);stop=PLAY[e.play].init(e)||null}
+  if(V==='home')initDeck();
+}
+function initDeck(){
+  const deck=document.getElementById('deck'),dots=document.getElementById('dots');if(!deck)return;
+  const w=()=>deck.firstElementChild.getBoundingClientRect().width+14;
+  if(homeAt)deck.scrollLeft=homeAt*w();
+  deck.addEventListener('scroll',()=>{const i=Math.round(deck.scrollLeft/w());if(i!==homeAt){homeAt=i;[...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i))}},{passive:true});
 }
 function speakScene(){const sc=SCENES[L.scene];say(sc.t+(sc.q?' '+sc.q:''))}
 function newGate(){gate.a=11+Math.floor(Math.random()*9);gate.b=6+Math.floor(Math.random()*9);gate.v=''}
+function curPrompts(){return V==='ex'?exOf(X.id).prompts:['우리 가족을 동물로 그려 볼까?','호랑이 형님께 줄 선물을 그려 볼까?']}
 
-const A={
-  pick:v=>{S.avatar=v;save();V='home';render();say('반가워! 아트모스 키즈에 온 걸 환영해.')},
+const ACT={
+  pick:v=>{S.avatar=v;save();V='home';render();say('반가워! 아트모스 키즈에 온 걸 환영해. 옆으로 넘겨서 보고 싶은 작품을 골라 봐.')},
   sound:()=>{S.sound=!S.sound;save();hush();document.querySelectorAll('[data-a="sound"]').forEach(b=>b.innerHTML=S.sound?I.spk:I.off);if(S.sound)say('소리를 켰어요')},
-  go:v=>{if(v==='gate'){if(V==='parent')return;newGate()}V=v;render()},
+  go:v=>{if(v==='gate')newGate();V=v;render()},
   home:()=>{V='home';render()},
-  start:()=>{L={...L,step:0,scene:0,mood:null,eraser:false,made:[]};V='lesson';render();speakScene()},
+  open:v=>{made=[];D.prompt=0;D.eraser=false;
+    if(v==='tiger'){L={step:0,scene:0,mood:null};X.id='tiger';V='lesson';render();speakScene();return}
+    X={id:v,step:0};played=false;V='ex';render();say(exOf(v).intro)},
+  'ex-say':()=>say(exOf(X.id).intro),
+  'ex-next':()=>{X.step++;D.prompt=0;render();if(X.step===2)say(exOf(X.id).prompts[0])},
+  zoom:v=>{const e=exOf(X.id),g=e.gallery[+v];if(!g)return;
+    const m=document.createElement('div');m.className='modal';
+    m.innerHTML=`<div class="box"><img src="${A(g[0])}" alt="">${g[1]?`<p class="j" style="margin:0;font-size:24px;text-align:center">${esc(g[1])}</p>`:''}<button class="big" data-close>닫기</button></div>`;
+    m.addEventListener('click',ev=>{if(ev.target===m||ev.target.closest('[data-close]'))m.remove()});document.body.appendChild(m);
+    if(g[1])say(g[1])},
   again:()=>speakScene(),
   answered:(v,b)=>{b.textContent='잘했어요!';b.disabled=true;say('좋은 생각이야!')},
   next:()=>{if(L.scene<SCENES.length-1){L.scene++;render();speakScene()}else{L.step=1;render();say('호랑이 형님은 지금 어떤 마음일까?')}},
   mood:v=>{L.mood=v;render();say((MOODS.find(m=>m[0]===v)||MOODS[0])[1]+' 색을 골라서 칠해 보자.')},
-  'pick-color':(v,b)=>{L.color=v;document.querySelectorAll('[data-a="pick-color"]').forEach(x=>x.classList.toggle('on',x===b))},
-  'color-reset':()=>{document.querySelectorAll('#cp [data-g]').forEach(p=>p.setAttribute('fill','#fff'))},
+  'pick-color':(v,b)=>{D.color=v;document.querySelectorAll('[data-a="pick-color"]').forEach(x=>x.classList.toggle('on',x===b))},
+  'color-reset':()=>document.querySelectorAll('#cp [data-g]').forEach(p=>p.setAttribute('fill','#fff')),
   'color-done':()=>{
     const s=document.getElementById('cp');
-    const painted=[...s.querySelectorAll('[data-g]')].some(p=>p.getAttribute('fill')!=='#fff');
-    if(!painted){toast('한 곳만 콕 눌러서 칠해 볼까?');say('한 곳만 콕 눌러서 칠해 볼까?');return}
+    if(![...s.querySelectorAll('[data-g]')].some(p=>p.getAttribute('fill')!=='#fff')){toast('한 곳만 콕 눌러서 칠해 볼까?');say('한 곳만 콕 눌러서 칠해 볼까?');return}
     const c=s.cloneNode(true);c.removeAttribute('id');
     addWork({type:'color',svg:c.outerHTML,mood:L.mood,label:L.mood+' 호랑이 형님'});
-    L.step=2;render();say(PROMPTS[L.prompt]);
+    L.step=2;D.prompt=0;render();say('우리 가족을 동물로 그려 볼까?');
   },
-  prompt:(v,b)=>{L.prompt=+v;document.querySelectorAll('[data-a="prompt"]').forEach(x=>x.classList.toggle('on',x===b));say(PROMPTS[L.prompt])},
-  'pen-color':(v,b)=>{L.color=v;L.eraser=false;document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',x===b));document.querySelector('[data-a="eraser"]').classList.remove('on')},
-  size:(v,b)=>{L.size=+v;document.querySelectorAll('[data-a="size"]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.firstElementChild.style.background=on?'#000':'#fff'})},
-  eraser:(v,b)=>{L.eraser=!L.eraser;b.classList.toggle('on',L.eraser);document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',!L.eraser&&x.dataset.v===L.color))},
+  prompt:(v,b)=>{D.prompt=+v;document.querySelectorAll('[data-a="prompt"]').forEach(x=>x.classList.toggle('on',x===b));say(curPrompts()[D.prompt])},
+  'pen-color':(v,b)=>{D.color=v;D.eraser=false;document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',x===b));const er=document.querySelector('[data-a="eraser"]');if(er)er.classList.remove('on')},
+  size:(v,b)=>{D.size=+v;document.querySelectorAll('[data-a="size"]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.firstElementChild.style.background=on?'#000':'#fff'})},
+  eraser:(v,b)=>{D.eraser=!D.eraser;b.classList.toggle('on',D.eraser);document.querySelectorAll('[data-a="pen-color"]').forEach(x=>x.classList.toggle('on',!D.eraser&&x.dataset.v===D.color))},
   undo:()=>{const d=hist.pop();if(d&&cx)cx.putImageData(d,0,0)},
   clear:()=>{if(!cx)return;try{hist.push(cx.getImageData(0,0,cv.width,cv.height))}catch(_){}const r=cv.getBoundingClientRect();cx.fillStyle='#fff';cx.fillRect(0,0,r.width,r.height)},
   'draw-done':()=>{
-    if(!L.drew){toast('손가락으로 쓱쓱 그려 볼까?');say('손가락으로 쓱쓱 그려 볼까?');return}
+    if(!D.drew){toast('손가락으로 쓱쓱 그려 볼까?');say('손가락으로 쓱쓱 그려 볼까?');return}
     let img;try{img=snapshot()}catch(e){toast('그림을 저장하지 못했어요');return}
-    addWork({type:'draw',img,label:L.prompt?'호랑이 형님께 줄 선물':'동물로 그린 우리 가족'});
-    L.step=3;render();say('이제 이 이야기를 그린 작가님을 만나 볼까?');
+    const p=curPrompts()[D.prompt].replace(/ ?(그려 볼까\?|그려 봐요|그려 줄까\?|채워 볼까\?|선물해 볼까\?)$/,'');
+    if(V==='ex'){const e=exOf(X.id);addWork({type:'draw',img,ex:e.id,label:`${e.title} · ${p}`});S.done[e.id]=today();save();V='done';render();say(`${e.title}을 다 봤어! 정말 멋진 그림이야.`)}
+    else{addWork({type:'draw',img,ex:'tiger',label:L.prompt?'호랑이 형님께 줄 선물':'동물로 그린 우리 가족'});L.step=3;render();say('이제 이 이야기를 그린 작가님을 만나 볼까?')}
   },
   'artist-talk':()=>say('안녕! 나는 이 이야기를 그린 작가야. 나는 호랑이가 무섭지 않게 보이도록 둥근 모양과 따뜻한 색을 골랐어. 너는 어떤 색을 골랐니?'),
-  finish:()=>{S.lessons.push({ep:1,date:today()});save();V='done';render();say('일화를 마쳤어요! 정말 잘했어요.')},
+  finish:()=>{S.lessons.push({ep:1,date:today()});save();X.id='tiger';V='done';render();say('호랑이 형님 이야기를 다 들었어요! 정말 잘했어요.')},
   view:v=>{
     const w=S.works.find(x=>x.id===v);if(!w)return;
     const m=document.createElement('div');m.className='modal';
@@ -484,7 +758,7 @@ const A={
   },
   wipe:()=>{
     const m=document.createElement('div');m.className='modal';
-    m.innerHTML=`<div class="box" style="background:var(--card);padding:22px;border-radius:28px;border:2px solid var(--line)"><h2 style="font-size:26px">모든 기록을 지울까요?</h2><p class="mute" style="margin:0">작품 ${S.works.length}점과 수업 기록이 모두 지워지고, 되돌릴 수 없어요.</p><button class="big" data-yes style="font-size:22px">모두 지우기</button><button class="ghost" data-close>취소</button></div>`;
+    m.innerHTML=`<div class="box" style="background:var(--card);padding:22px;border-radius:28px;border:2px solid var(--line)"><h2 style="font-size:26px">모든 기록을 지울까요?</h2><p class="mute" style="margin:0">그림 ${S.works.length}점과 본 작품 기록이 모두 지워지고, 되돌릴 수 없어요.</p><button class="big" data-yes style="font-size:22px">모두 지우기</button><button class="ghost" data-close>취소</button></div>`;
     m.addEventListener('click',e=>{
       if(e.target.closest('[data-yes]')){const keep=S.avatar;S=base();S.avatar=keep;save();m.remove();render();toast('기록을 모두 지웠어요');return}
       if(e.target===m||e.target.closest('[data-close]'))m.remove();
@@ -495,12 +769,13 @@ const A={
 
 app.addEventListener('click',e=>{
   const g=e.target.closest('#cp [data-g]');
-  if(g){const k=g.dataset.g;document.querySelectorAll(`#cp [data-g="${k}"]`).forEach(p=>p.setAttribute('fill',L.color));return}
+  if(g){document.querySelectorAll(`#cp [data-g="${g.dataset.g}"]`).forEach(p=>p.setAttribute('fill',D.color));return}
   const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
-  const f=A[b.dataset.a];if(f)f(b.dataset.v,b);
+  const f=ACT[b.dataset.a];if(f)f(b.dataset.v,b);
 });
 document.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.querySelector('.modal');if(m)m.remove()}});
+window.__kids={S,EX,go:(v,id)=>{if(v==='open')ACT.open(id);else ACT.go(v)},next:()=>ACT['ex-next']()};
 
 render();
 }
