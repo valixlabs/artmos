@@ -174,15 +174,14 @@
 - **김바늘 작품(2026-12-06 소유자: 포트폴리오 참고해 다른 작품도)**: `data/artists.json` kim-baneul works 25점 = If You Choose To Take 1~5 + 포트폴리오 20점(사진 `assets/artists/kim-baneul/<slug>.webp`, 포트폴리오 PDF 안 그림을 긴 변 1000px로) — 삼체·Dear My Utero·타인의 시선(작업 중)·통도사 의뢰(작업 중)·내마음속 프리다·Happiest·Eternal Sunshine·치유의 숲·사랑의 시대·비밀의 숲·Beginning of Love·해방!·The rainbow·Let it be 1·2·나의 체!·romàntoco eterno.·어젯밤 꿈에 바스키아가,·ARTIST SHOW ROOM·Vans. 작품에 `desc`(4개 언어)가 있으면 크게 보기 아래에 한 단락(`artist.js` v=11). 의뢰 초상(Mother with Pearl Earrings·Mansoo)·해바라기센터 작품은 실제 인물(일반인·아이) 사진이라 넣지 않음. 이야기 4단락·약력(RRRR 라디오)도 포트폴리오로 보강. 전시 c007 끝(크레딧 뒤)에 '작가의 다른 작품' 8점 가로 줄(`#more`, 같은 artists.json을 읽음, 누르면 크게, '작가 페이지에서 모두 보기').
 - 약력 상태(2026-12-02 공개 자료로 채움): 김규진(도록), 권지안·장승효·신예진·진시영(언론·기관·작가 사이트 — 작가 확인 필요), 김동선은 같은 분인지 확인 전이라 비움. 각 작가의 `check` 참고. 신예진은 계약 전이라 이야기도 작가 확인 필요.
 
-## 아트모스 키즈 (2026-12-12 소유자: 따로 만드는 아이들 미술교육 앱, ARTMOS에서 많이 가져오기 — 전시도 모두 키즈용으로)
-- `kids/index.html` 한 파일(주소 https://valixlabs.github.io/artmos/kids/). ARTMOS 앱과 **따로**: 앱 껍데기는 `valixlabs/valixlab`의 `kids/` 폴더(앱 ID `lab.valix.artmoskids`), 그 안 `www/index.html`에 이 파일을 통째로 넣음(`cd kids && npm run web`으로 웹에서 받아옴) → 이 파일을 고치면 껍데기에서 받아 앱을 다시 내야 앱에 들어감.
-- 대상 5~7세(스토어 어린이 분류는 6~8세 칸). 검은 밤하늘 + 흰 큰 버튼(Jua·Gowun Dodum 글꼴), 색은 작품·그림·팔레트 안에만.
-- **홈 = 포스터 카드만, 아래 탭 없음**(소유자: 아이들이 고르지 않게): 옆으로 넘기는 큰 포스터 카드(호랑이 형님 → 최초의 방 → MUCH LOVED → SHO → Humming Letter → 자연선택 → 빨간 실 → 나의 작품집), '들어가기' 하나. 보호자 화면은 오른쪽 위 작은 자물쇠 → 두 자리 덧셈.
-- **ARTMOS 전시 키즈판(`EX`)**: 모두 보기 → 놀기 → 그리기 3단계, 기기 음성(speechSynthesis 한국어)이 안내. 보기 = 포스터·작가 소개 한 단락·작품 사진 줄(누르면 크게). 놀기(`PLAY`): 최초의 방 `star`(속상한 마음 구름을 꾹 눌러 별로 → 방·동네·나라·지구·우주로 멀어짐) · MUCH LOVED `doll`(인형 9점 골라 쓰다듬기 — 인형 모양 안에만 금빛, 하트) · SHO `pieces`(작품에서 떼어 낸 동그란 조각 12개를 눌러 모으면 흐린 작품이 활짝, 작품 4점 bloom·butterfly·robot·blossom) · Humming Letter `wind`(hl-red 위 꽃잎 40개를 손가락 바람·'후~ 바람'으로 날리기 25개) · 자연선택 `coexist`(나무 문지르면 잎, 톱니 누르면 기계 → 둘 다면 꽃·나비, 코드로 그린 그림) · 빨간 실(c007 김바늘 If You Choose To) `thread`(빨간 점선을 따라 손가락으로 실을 이어 소녀를 세모 집까지). 그리기 = 전시마다 주제 2개(`prompts`). 끝나면 별, `done[id]`에 날짜.
-- 작품 그림은 ARTMOS 저장소 `assets/` 것을 그대로 불러옴(`BASE`: github.io·localhost면 `../`, 앱 안이면 `https://valixlabs.github.io/artmos/`) → 앱에서도 인터넷 필요. 빛쌀은 민간인 희생을 다뤄 아직 넣지 않음(소유자 확인 중).
+## 아트모스 키즈 (2026-12-12 소유자: 따로 만드는 아이들 미술교육 앱 — ARTMOS 전시를 3D까지 그대로 불러오고 글·말투만 아이 눈높이로, 그리기는 꼭 하지 않아도 됨)
+- `kids/index.html`(주소 https://valixlabs.github.io/artmos/kids/). 앱 껍데기는 `valixlabs/valixlab`의 `kids/` 폴더(앱 ID `lab.valix.artmoskids`), **앱은 이 웹 주소를 그대로 불러옴**(`server.url`) — 키즈 홈·전시가 같은 사이트라 센서·마이크·기록이 함께 돌고, 웹에서 고치면 앱에 바로 반영(인터넷 필요). 껍데기 `www/index.html`은 예비 사본.
+- 대상 5~7세(스토어 어린이 분류는 6~8세 칸). 검은 밤하늘 + 흰 큰 버튼(Jua·Gowun Dodum), 색은 작품·그림 안에만.
+- **홈 = 포스터 카드만, 아래 탭 없음**(아이들이 고르지 않게): 호랑이 형님 → 최초의 방 → MUCH LOVED → SHO → Humming Letter → 자연선택 → 빨간 실(c007) → 자유롭게 그리기 → 나의 작품집. 보호자 화면은 오른쪽 위 작은 자물쇠 → 두 자리 덧셈.
+- **ARTMOS 전시 = 진짜 전시 그대로**: 카드 '들어가기' → `<전시 주소>?kids=<id>&lang=ko`로 이동. 전시 6개(cell.html·muchloved·sho·humming·coexist·silnat)에 붙인 **`js/kids-mode.js`**가 `?kids=`일 때만: ① 화면 글을 아이 말투로(사전 `W`, 키 = 원래 한국어 문장 그대로 화면에 그려진 글, `<br>`은 `\n`, `{n}`·`{p}` 숫자 자리, 글+`<br>`·짧은 꾸밈 태그만 든 요소는 통째로, 아니면 글 조각마다, MutationObserver로 새로 그려지는 글·placeholder·aria-label도) ② 소장·공유·편지 저장·언어 선택·작가 카드·바깥 링크 숨김(`HIDE_TEXT`·CSS) ③ 홈으로 가는 링크(`href="./"`·index·app.html)는 `kids/?from=<id>` — 돌아오면 그 카드에 '다 봤어요'(`done`). 사전에 없는 글은 원래대로 보임 — 전시 글을 고치면 `W` 키도 함께 고칠 것. 빛쌀은 넣지 않음(소유자 확인 중).
 - **권리**: 작가 계약이 별도 앱(ARTMOS KIDS)·어린이 교육용 사용까지 덮는지 출시 전 작가별 확인 필요.
-- 호랑이 형님(전래동화 1화): 듣기 6장면(생각 질문 3개) → 마음 고르고 호랑이 얼굴 색칠 → 그리기 → 작가 만나기(영상 자리·예시 문구) → 별. 그림은 코드로 그린 **임시 그림** — 콜라보 작가 그림으로 바꿀 것. 기획서: Claude Docs '아트모스 키즈 기획서'. '배추도사 무도사' 캐릭터·대본·그림은 쓰지 않음.
-- 저장은 기기 안 `artmoskids-v1`(localStorage: avatar·sound·lessons·works·done)만, 외부 전송·광고·분석 없음(어린이 앱 규칙). 마이크는 안 씀. 한국어만. 시험 `window.__kids`(go('open',id)·next()).
+- 호랑이 형님(전래동화 1화, 키즈 자체 화면): 듣기 6장면(생각 질문 3개) → 마음 고르고 색칠 → 그리기('그리지 않을래요'로 건너뛸 수 있음) → 작가 만나기(영상 자리) → 별. 그림은 코드로 그린 **임시 그림**. 기획서: Claude Docs '아트모스 키즈 기획서'. '배추도사 무도사' 캐릭터·대본·그림은 쓰지 않음.
+- 저장은 기기 안 `artmoskids-v1`(avatar·sound·lessons·works·done)만, 광고·분석 없음. 키즈 홈의 음성 안내는 기기 음성(speechSynthesis). 시험 `window.__kids`.
 
 ## 보안 점검·고침 (2026-12-07)
 - 14개 항목 점검(관리자·IDOR·키 노출·가격·수량·가짜 결제·쿠폰·Mass Assignment·인증 대입·프롬프트 인젝션·XSS·업로드·깃 비밀 값·DB 직접 쿼리). 커밋 기록 전체에 비밀 키 없음.
