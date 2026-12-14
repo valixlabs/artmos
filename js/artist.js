@@ -6,7 +6,7 @@
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
 import { talkHTML, mountTalk } from './talk.js?v=8';
-import { loadPortraits, portraitOf } from './artist-face.js?v=1';
+import { loadPortraits, portraitOf } from './artist-face.js?v=2';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -138,7 +138,7 @@ function renderList() {
     <div class="ar-sort">${sortBtn('new', 'byNew')}${sortBtn('name', 'byName')}${sortBtn('film', 'byFilm')}</div>
     <div class="ar-list">${sorted().map((a) => {
       const c = a.open[a.open.length - 1], pt = portraitOf(PT, a.id);
-      return `<a class="ar-card${pt ? ' has-pt' : ''}" href="${L('artist.html?id=' + encodeURIComponent(a.id))}">${thumb(c) ? `<img class="ar-card-bg" src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}${pt ? `<img class="ar-card-pt" src="${esc(pt.src)}" alt="" loading="lazy" decoding="async">` : ''}
+      return `<a class="ar-card${pt ? ' has-pt' : ''}" href="${L('artist.html?id=' + encodeURIComponent(a.id))}">${thumb(c) ? `<img class="ar-card-bg" src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}${pt ? `<img class="ar-card-pt" style="--pk:${pt.k}" src="${esc(pt.src)}" alt="" loading="lazy" decoding="async">` : ''}
         <span class="ar-card-in"><b>${esc(loc(a, 'name'))}</b>${subName(a) ? `<i>${esc(subName(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p>
         <small>${a.open.map((x) => '《' + esc(cT(x, 'title')) + '》').join(' ')}${(a.videos || []).length ? ' · ' + tx('nV', a.videos.length) : ''}${(a.works || []).length ? ' · ' + tx('nW', a.works.length) : ''}</small></span></a>`;
     }).join('')}</div>
@@ -168,7 +168,7 @@ function renderOne(a) {
   const nV = vids.length, nW = works.length, pt = portraitOf(PT, a.id);
   $('#ar-main').innerHTML = `
     <header class="ar-hero wv${pt ? ' has-pt' : ''}">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
-      ${pt ? `<img class="ar-hero-pt" id="ar-hero-pt" src="${esc(pt.src)}" alt="${esc(loc(a, 'name'))}" decoding="async" fetchpriority="high">` : ''}
+      ${pt ? `<img class="ar-hero-pt" id="ar-hero-pt" style="--pk:${pt.k}" src="${esc(pt.src)}" alt="${esc(loc(a, 'name'))}" decoding="async" fetchpriority="high">` : ''}
       <div class="ar-hero-in">
         ${joined ? `<p class="ar-joined">${tx('joined')}</p>` : ''}
         <h1 class="ar-name">${esc(loc(a, 'name'))}</h1>${subName(a) ? `<p class="ar-en">${esc(subName(a))}</p>` : ''}
