@@ -5,7 +5,8 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { talkHTML, mountTalk } from './talk.js?v=7';
+import { talkHTML, mountTalk } from './talk.js?v=8';
+import { loadPortraits, portraitOf } from './artist-face.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -90,7 +91,7 @@ const nameKey = (a) => String(a.name || '').replace(/\s/g, '');
 addEventListener('message', (e) => { const d = e.data || {}; if (d.type === 'artmos:safe' && typeof d.top === 'number') document.documentElement.style.setProperty('--sat', d.top + 'px'); });
 if (IN_FRAME && /iPhone/.test(navigator.userAgent)) { const H = screen.height; document.documentElement.style.setProperty('--sat', (H >= 852 ? 59 : H >= 812 ? 47 : 20) + 'px'); }
 
-let CELLS = [], ARTISTS = [], SORT = 'new';
+let CELLS = [], ARTISTS = [], SORT = 'new', PT = {};
 try { SORT = localStorage.getItem('valix-artist-sort') || 'new'; } catch (e) {}
 const getJSON = (u, opt) => fetch(u, opt).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
 Promise.all([
@@ -98,7 +99,9 @@ Promise.all([
   getJSON('data/cells.json'),
   getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({ closed: [] })),
   lang === 'ko' ? Promise.resolve({}) : getJSON('data/i18n.json').catch(() => ({})),
-]).then(([A, C, R, I]) => {
+  loadPortraits(),
+]).then(([A, C, R, I, P]) => {
+  PT = P || {};
   CI = (I && I.cells) || {};
   CELLS = C.cells || [];
   const closed = new Set(R.closed || []);
@@ -134,8 +137,8 @@ function renderList() {
     <p class="ar-line" style="font-size:16px;font-weight:500">${tx('listLead')}</p>
     <div class="ar-sort">${sortBtn('new', 'byNew')}${sortBtn('name', 'byName')}${sortBtn('film', 'byFilm')}</div>
     <div class="ar-list">${sorted().map((a) => {
-      const c = a.open[a.open.length - 1];
-      return `<a class="ar-card" href="${L('artist.html?id=' + encodeURIComponent(a.id))}">${thumb(c) ? `<img class="ar-card-bg" src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
+      const c = a.open[a.open.length - 1], pt = portraitOf(PT, a.id);
+      return `<a class="ar-card${pt ? ' has-pt' : ''}" href="${L('artist.html?id=' + encodeURIComponent(a.id))}">${thumb(c) ? `<img class="ar-card-bg" src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}${pt ? `<img class="ar-card-pt" src="${esc(pt.src)}" alt="" loading="lazy" decoding="async">` : ''}
         <span class="ar-card-in"><b>${esc(loc(a, 'name'))}</b>${subName(a) ? `<i>${esc(subName(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p>
         <small>${a.open.map((x) => '《' + esc(cT(x, 'title')) + '》').join(' ')}${(a.videos || []).length ? ' · ' + tx('nV', a.videos.length) : ''}${(a.works || []).length ? ' · ' + tx('nW', a.works.length) : ''}</small></span></a>`;
     }).join('')}</div>
@@ -162,9 +165,10 @@ function renderOne(a) {
   const shows = !a.enter.length ? '' : `<div class="ar-works">${a.enter.map((c) => `
       <button class="ar-work${c.id === FROM ? ' here' : ''}" data-cell="${esc(c.id)}">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
         <span class="ar-wt"><b>${esc(cT(c, 'title'))}</b><small>${c.id === FROM ? tx('here') : esc(cT(c, 'subtitle'))}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`).join('')}</div>`;
-  const nV = vids.length, nW = works.length;
+  const nV = vids.length, nW = works.length, pt = portraitOf(PT, a.id);
   $('#ar-main').innerHTML = `
-    <header class="ar-hero wv">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
+    <header class="ar-hero wv${pt ? ' has-pt' : ''}">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
+      ${pt ? `<img class="ar-hero-pt" id="ar-hero-pt" src="${esc(pt.src)}" alt="${esc(loc(a, 'name'))}" decoding="async" fetchpriority="high">` : ''}
       <div class="ar-hero-in">
         ${joined ? `<p class="ar-joined">${tx('joined')}</p>` : ''}
         <h1 class="ar-name">${esc(loc(a, 'name'))}</h1>${subName(a) ? `<p class="ar-en">${esc(subName(a))}</p>` : ''}
@@ -213,7 +217,17 @@ function renderOne(a) {
     </div>
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p><small class="ar-lb-d"></small></div>`;
   mountVideos($('#ar-main'));
-  mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name') });
+  mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name'), face: pt && pt.face_src });
+  // 인물 누끼: 들어올 때 살짝 떠오르고, 스크롤하면 그림보다 조금 늦게 움직여 깊이감
+  const ptEl = document.getElementById('ar-hero-pt');
+  if (ptEl) {
+    const on = () => ptEl.classList.add('in');
+    ptEl.complete ? requestAnimationFrame(on) : ptEl.addEventListener('load', on, { once: true });
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let raf = 0;
+      addEventListener('scroll', () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; const y = Math.min(scrollY, innerHeight); ptEl.style.setProperty('--py', (y * 0.18).toFixed(1) + 'px'); }); }, { passive: true });
+    }
+  }
   backTo(from);
   window.__works = works.map((w) => ({ img: w.img, title: loc(w, 'title'), meta: loc(w, 'meta'), desc: loc(w, 'desc') }));
   showTab((location.hash || '').slice(1) || 'home', false);

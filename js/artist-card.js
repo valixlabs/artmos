@@ -18,6 +18,8 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 const CSS = `.am-artist{box-sizing:border-box;width:100%;max-width:560px;margin:28px auto 18px;padding:22px 20px 20px;border:1px solid rgba(255,255,255,.28);border-radius:16px;background:rgba(0,0,0,.72);color:#fff;text-align:left;font:15px/1.65 Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;word-break:keep-all;pointer-events:auto;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .am-artist+.am-artist{margin-top:0}
+.am-artist.has-face{position:relative;padding-right:112px}
+.am-face{position:absolute;right:16px;top:18px;width:80px;height:80px;border-radius:50%;object-fit:cover;background:#111;border:1px solid rgba(255,255,255,.25)}
 .am-artist small{display:block;font-size:12px;letter-spacing:.08em;color:rgba(255,255,255,.6);margin-bottom:8px}
 .am-artist b{display:block;font-size:22px;font-weight:700;line-height:1.3}
 .am-artist i{display:block;font-style:normal;font-size:11px;letter-spacing:.16em;color:rgba(255,255,255,.55);margin:2px 0 10px}
@@ -27,7 +29,8 @@ html:lang(ja) .am-artist,html:lang(zh) .am-artist{word-break:normal;line-break:s
 
 function cardHTML(a) {
   const href = `artist.html?id=${encodeURIComponent(a.id)}&from=${encodeURIComponent(CELL)}${lang !== 'ko' ? '&lang=' + lang : ''}`;
-  return `<aside class="am-artist"><small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${sub(a) ? `<i>${esc(sub(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p><a href="${href}">${tx('more')} →</a></aside>`;
+  const pt = PT && PT[a.id] && PT[a.id].face_src ? PT[a.id] : null;
+  return `<aside class="am-artist${pt ? ' has-face' : ''}">${pt ? `<img class="am-face" src="${esc(pt.face_src)}${pt.v ? '?v=' + pt.v : ''}" alt="" loading="lazy">` : ''}<small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${sub(a) ? `<i>${esc(sub(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p><a href="${href}">${tx('more')} →</a></aside>`;
 }
 
 function mount(list) {
@@ -46,7 +49,10 @@ function mount(list) {
   setTimeout(() => mo.disconnect(), 60000);
 }
 
-if (CELL) fetch('data/artists.json?v=3').then((r) => r.json()).then((d) => {
+// 작가 얼굴(누끼) — data/portraits.json, 없으면 글자 카드 그대로
+let PT = null;
+if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]).then(([d, p]) => {
+  PT = (p && p.artists) || {};
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);
 }).catch(() => {});

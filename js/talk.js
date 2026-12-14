@@ -118,7 +118,7 @@ export function talkHTML(lang) {
 }
 
 // artist: { id, name } · opts.onData({ off, posts, isArtist }) · opts.pageUrl(postId) = 공유 주소 · opts.client = { sb, uid }(이미 만든 로그인을 넘길 때)
-export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, name, pageUrl, client } = {}) {
+export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, name, pageUrl, client, face } = {}) {
   if (lang) LANG = lang;
   const box = document.getElementById('tk-body'); if (!box) return;
   const root = box.closest('.ar-talk');
@@ -126,14 +126,15 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   const aName = name || artist.name;
   const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); u.searchParams.set('id', artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
   const loginBtn = () => `<div class="tk-login"><p>${w('loginP')}</p><button data-tk-login>${w('login')}</button></div>`;
-  const avatar = (n, art) => `<i class="tk-av${art ? ' art' : ''}">${esc(String(n || '?').trim().slice(0, 1))}</i>`;
+  // 작가 얼굴(누끼 데이터 data/portraits.json)이 있으면 작가 글·댓글에 얼굴, 없으면 첫 글자
+  const avatar = (n, art, me) => me && face ? `<i class="tk-av art pic"><img src="${esc(face)}" alt="" loading="lazy"></i>` : `<i class="tk-av${art ? ' art' : ''}">${esc(String(n || '?').trim().slice(0, 1))}</i>`;
 
   function composer() {
     if (!S.isArtist) return '';
     const n = S.files.length;
     const who = S.asAdmin ? 'ARTMOS' : aName;
     return `<div class="tk-compose x">
-      ${avatar(who, true)}
+      ${avatar(who, true, !S.asAdmin)}
       <div class="tk-cbox">
         ${S.asAdmin ? `<p class="tk-asadm">${esc(w('asAdmin', { a: aName }))}</p>` : ''}
         <textarea id="tk-post" maxlength="2000" rows="3" placeholder="${esc(w('postPh'))}"></textarea>
@@ -154,7 +155,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   function cmItem(c, pid, child) {
     const mine = c.user_id === S.uid;
     return `<div class="tk-c${child ? ' child' : ''}${c.is_artist || c.by_admin ? ' art' : ''}" id="cm-${c.id}">
-      ${avatar(c.nick, c.is_artist || c.by_admin)}
+      ${avatar(c.nick, c.is_artist || c.by_admin, c.is_artist && !c.by_admin)}
       <div class="tk-cm">
         <p class="tk-who"><b>${esc(c.nick || '')}</b>${c.by_admin ? '<em>ARTMOS</em>' : c.is_artist ? `<em>${w('artistBadge')}</em>` : ''}<small>${ago(c.created_at)}</small></p>
         <p class="tk-txt">${rich(c.body)}</p>
@@ -182,7 +183,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   function postItem(p) {
     const open = S.open.has(p.id), hearted = S.hearts.has(p.id), mine = p.user_id === S.uid;
     return `<article class="tk-x${S.target === p.id ? ' hl' : ''}" id="post-${p.id}">
-      ${avatar(p.nick || aName, true)}
+      ${avatar(p.nick || aName, true, !p.by_admin)}
       <div class="tk-xb">
         <p class="tk-who"><b>${esc(p.nick || aName)}</b><em>${p.by_admin ? 'ARTMOS' : w('artistBadge')}</em><small>· ${ago(p.created_at)}</small></p>
         ${p.body && p.body !== '·' ? `<p class="tk-txt">${rich(p.body)}</p>` : ''}

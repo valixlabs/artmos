@@ -1,0 +1,4 @@
+{
+ "_note": "작가 얼굴 데이터. tools/portraits/cutout.py가 만듦. face = 얼굴 가운데(x·y)와 반지름(r), 누끼 그림 크기에 대한 비율(0~1). credit = 사진 출처·촬영자.",
+ "artists": {}
+}
