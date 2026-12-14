@@ -1,4 +1,57 @@
 {
  "_note": "작가 얼굴 데이터. tools/portraits/cutout.py가 만듦. face = 얼굴 가운데(x·y)와 반지름(r), 누끼 그림 크기에 대한 비율(0~1). credit = 사진 출처·촬영자.",
- "artists": {}
+ "artists": {
+  "jang-seunghyo": {
+   "src": "assets/artists/jang-seunghyo/portrait.webp",
+   "face_src": "assets/artists/jang-seunghyo/portrait-face.webp",
+   "w": 295,
+   "h": 380,
+   "face": {
+    "x": 0.6051,
+    "y": 0.2224,
+    "r": 0.1615
+   },
+   "credit": "",
+   "v": 1797234694
+  },
+  "jin-kim": {
+   "src": "assets/artists/jin-kim/portrait.webp",
+   "face_src": "assets/artists/jin-kim/portrait-face.webp",
+   "w": 723,
+   "h": 641,
+   "face": {
+    "x": 0.3983,
+    "y": 0.17,
+    "r": 0.1419
+   },
+   "credit": "",
+   "v": 1797234713
+  },
+  "kim-gyuzin": {
+   "src": "assets/artists/kim-gyuzin/portrait.webp",
+   "face_src": "assets/artists/kim-gyuzin/portrait-face.webp",
+   "w": 1320,
+   "h": 1404,
+   "face": {
+    "x": 0.3765,
+    "y": 0.3547,
+    "r": 0.2128
+   },
+   "credit": "",
+   "v": 1797234732
+  },
+  "shin-yejin": {
+   "src": "assets/artists/shin-yejin/portrait.webp",
+   "face_src": "assets/artists/shin-yejin/portrait-face.webp",
+   "w": 348,
+   "h": 427,
+   "face": {
+    "x": 0.5086,
+    "y": 0.2506,
+    "r": 0.1742
+   },
+   "credit": "",
+   "v": 1797234750
+  }
+ }
 }
