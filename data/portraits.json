@@ -57,14 +57,14 @@
    "src": "assets/artists/kwon-jian/portrait.webp",
    "face_src": "assets/artists/kwon-jian/portrait-face.webp",
    "w": 623,
-   "h": 710,
+   "h": 819,
    "face": {
-    "x": 0.5233,
-    "y": 0.17,
-    "r": 0.1404
+    "x": 0.5401,
+    "y": 0.2302,
+    "r": 0.1991
    },
    "credit": "",
-   "v": 1797234913
+   "v": 1797235042
   }
  }
 }
