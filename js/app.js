@@ -479,10 +479,10 @@ const screens = {
     const docs = list.flatMap((a) => (a.videos || []).filter((v) => v.kind !== 'work' && ytId(v.src)).map((v) => ({ url: v.src, title: al(v, 'title'), source: `${al(a, 'name')} · ${al(v, 'by') || ''}` })));
     return `<div class="tv-home ap">${head}
       <p class="ap-lead">${t('전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.')}</p>
-      <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl"><img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt=""></span><b>${esc(al(a, 'name'))}</b></button>`).join('')}</div>
+      <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl${aPortrait(a.id) && aPortrait(a.id).face ? ' face' : ''}">${aPortrait(a.id) && aPortrait(a.id).face ? `<img src="${esc(aPortrait(a.id).face)}" decoding="async" alt="">` : `<img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt="">`}</span><b>${esc(al(a, 'name'))}</b></button>`).join('')}</div>
       <div class="chips ap-sort">${Object.entries(S).map(([k, v]) => `<button data-asort="${k}" class="${artistSort === k ? 'on' : ''}">${t(v)}</button>`).join('')}</div>
-      <div class="ap-list">${list.map((a) => { const th = artOf(a.last).thumb, nv = (a.videos || []).length, nw = (a.works || []).length;
-        return `<button class="ap-card" data-aplanet="${esc(a.id)}">${th ? `<img class="ap-bg" src="${esc(th)}" loading="lazy" decoding="async" alt="">` : ''}
+      <div class="ap-list">${list.map((a) => { const th = artOf(a.last).thumb, pt = aPortrait(a.id), nv = (a.videos || []).length, nw = (a.works || []).length;
+        return `<button class="ap-card${pt ? ' has-pt' : ''}" data-aplanet="${esc(a.id)}">${th ? `<img class="ap-bg" src="${esc(th)}" loading="lazy" decoding="async" alt="">` : ''}${pt ? `<img class="ap-pt" style="--pk:${pt.k}" src="${esc(pt.src)}" loading="lazy" decoding="async" alt="">` : ''}
           <span class="ap-in"><small>${esc(al(a, 'role') || t('작가'))}</small><b>${esc(al(a, 'name'))}</b>${asub(a) ? `<i>${esc(asub(a))}</i>` : ''}<p>${esc(al(a, 'line') || '')}</p>
           <span class="ap-meta">${a.open.map((c) => `<em>${esc(name(c))}</em>`).join('')}${nv ? `<em>${t('영상')} ${nv}</em>` : ''}${nw ? `<em>${t('작품')} ${nw}</em>` : ''}</span></span></button>`; }).join('')}</div>
       ${docs.length ? `<section class="tv-sec">${rowH(t('작가 다큐 모아 보기'))}<div class="tv-row">${docs.map(ytCard).join('')}</div></section>` : ''}
@@ -988,9 +988,19 @@ AU.onAuth?.((u) => { MB.initStore(u && u.id).catch(() => {}); });
 view.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-scr-code]'); if (i) i.value = i.value.replace(/\D/g, '').slice(0, 6); });
 view.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.closest && e.target.closest('[data-scr-code]')) { e.preventDefault(); view.querySelector('[data-scr-go]')?.click(); } });
 // 아티스트 플래닛 데이터·정렬·열기
-let ARTISTS = null, artistSort = 'new';
+let ARTISTS = null, artistSort = 'new', PORTRAITS = {};
 try { artistSort = localStorage.getItem('valix-artist-sort') || 'new'; } catch (e) {}
-function loadArtists() { return fetch(web('data/artists.json?v=3'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; }); }
+function loadArtists() {
+  // 작가 인물 누끼(2026-12-14): 웹 data/portraits.json — 없어도 목록은 그대로
+  fetch(web('data/portraits.json'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { PORTRAITS = d.artists || {}; if (tab === 'artists' && ARTISTS) go('artists', true); }, () => {});
+  return fetch(web('data/artists.json?v=3'), { cache: 'no-cache' }).then((r) => r.json()).then((d) => { ARTISTS = d.artists || []; return ARTISTS; });
+}
+// 작가 사진(누끼·얼굴) 주소와 얼굴 크기 맞춤값 k
+function aPortrait(id) {
+  const p = PORTRAITS[id]; if (!p || !p.src) return null;
+  const v = p.v ? '?v=' + p.v : '', rh = p.face && p.h ? p.face.r * Math.max(p.w, p.h) / p.h : 0;
+  return { src: web(p.src + v), face: p.face_src ? web(p.face_src + v) : '', k: rh ? Math.min(1.1, Math.max(0.6, 0.165 / rh)).toFixed(3) : 1 };
+}
 function artistList() {
   const order = (c) => Number(c.order) || 0;
   // 앱에서만 닫은 전시의 작가도 소통(피드)을 위해 보여 줌 — 전시 이름 칩(open)은 앱에서 들어갈 수 있는 전시만
