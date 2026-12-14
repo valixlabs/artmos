@@ -5,14 +5,14 @@
    "src": "assets/artists/jang-seunghyo/portrait.webp",
    "face_src": "assets/artists/jang-seunghyo/portrait-face.webp",
    "w": 295,
-   "h": 380,
+   "h": 360,
    "face": {
-    "x": 0.6051,
-    "y": 0.2224,
-    "r": 0.1615
+    "x": 0.6034,
+    "y": 0.2306,
+    "r": 0.1688
    },
    "credit": "",
-   "v": 1797234694
+   "v": 1797234895
   },
   "jin-kim": {
    "src": "assets/artists/jin-kim/portrait.webp",
@@ -52,6 +52,19 @@
    },
    "credit": "",
    "v": 1797234750
+  },
+  "kwon-jian": {
+   "src": "assets/artists/kwon-jian/portrait.webp",
+   "face_src": "assets/artists/kwon-jian/portrait-face.webp",
+   "w": 623,
+   "h": 710,
+   "face": {
+    "x": 0.5233,
+    "y": 0.17,
+    "r": 0.1404
+   },
+   "credit": "",
+   "v": 1797234913
   }
  }
 }
