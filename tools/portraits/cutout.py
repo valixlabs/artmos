@@ -11,6 +11,8 @@ from pathlib import Path
 import numpy as np
 import cv2
 from PIL import Image, ImageOps
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from frame import frame  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'tools/portraits/src'
@@ -78,10 +80,13 @@ def main():
             cols = np.where(row.max(0) > 24)[0]
             fx = (cols.min() + cols.max()) / 2 if len(cols) else w / 2
             fy, fr = h * 0.17, min(w, h) * 0.16
+        # 자연스럽게 다듬기(같은 틀로 자르기·가장자리·잘린 곳 서서히 사라지게) — frame.py
+        crop, fx, fy, fr = frame(crop, fx, fy, fr)
+        h, w = crop.shape[:2]
         # 누끼 저장(긴 변 MAX_OUT)
         k = min(1.0, MAX_OUT / max(w, h))
         out = Image.fromarray(crop, 'RGBA')
-        if k < 1: out = out.resize((round(w * k), round(h * k)), Image.LANCZOS)
+        if k < 1: out = out.resize((round(w * k), round(h * k)), Image.LANCZOS)  # 얼굴 좌표는 비율로 적으니 그대로
         d = OUT / aid; d.mkdir(parents=True, exist_ok=True)
         out.save(d / 'portrait.webp', 'WEBP', quality=88, method=6)
         # 얼굴 정사각형(얼굴 반지름의 2.3배 둘레)
@@ -96,6 +101,7 @@ def main():
             'w': out.width, 'h': out.height,
             'face': {'x': round(fx / w, 4), 'y': round(fy / h, 4), 'r': round(fr / max(w, h), 4)},
             'credit': old.get('credit', ''),
+            'framed': 1,
             'v': int(time.time()),
         }
         print(aid, '→', out.size, '얼굴', '찾음' if fc is not None else '어림', arts[aid]['face'])

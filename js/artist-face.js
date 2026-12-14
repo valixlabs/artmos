@@ -17,10 +17,11 @@ export function portraitOf(map, id) {
   const p = map && map[id];
   if (!p || !p.src) return null;
   const v = p.v ? '?v=' + p.v : '';
-  // k = 얼굴이 화면에서 비슷한 크기로 보이게 그림 높이에 곱할 값(얼굴 반지름이 그림 높이의 0.165쯤)
-  const rh = p.face && p.w && p.h ? p.face.r * Math.max(p.w, p.h) / p.h : 0;
+  // 얼굴을 같은 크기·같은 높이에 두기 위한 값: rh = 얼굴 반지름 ÷ 그림 높이(adj = 눈으로 맞춘 보정), fy = 얼굴 가운데 높이(0~1)
+  const rh = p.face && p.w && p.h ? p.face.r * Math.max(p.w, p.h) / p.h * (p.adj || 1) : 0;
   const k = rh ? Math.min(1.1, Math.max(0.6, 0.165 / rh)) : 1;
-  return { ...p, k: Math.round(k * 1000) / 1000, src: BASE + p.src + v, face_src: p.face_src ? BASE + p.face_src + v : null };
+  const fh = rh ? 0.12 / rh : 0, fy = p.face ? p.face.y : 0.25, fx = p.face ? p.face.x : 0.5;
+  return { ...p, k: Math.round(k * 1000) / 1000, fh: Math.round(fh * 1000) / 1000, fy, fx, src: BASE + p.src + v, face_src: p.face_src ? BASE + p.face_src + v : null };
 }
 
 export function faceHTML(map, id, name, cls = '') {
