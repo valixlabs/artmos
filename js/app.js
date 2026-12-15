@@ -41,8 +41,10 @@ const al = (o, k) => { const x = lang !== 'ko' && o && o.i18n && o.i18n[lang]; r
 const asub = (a) => (lang === 'ko' ? a.en : a.name);
 const t = (k, n) => { let s = (T[lang] && T[lang][k]) ?? k; if (n != null) s = s.replace('{n}', n).replace(/^n/, n); return s; };
 const br = (s) => esc(s).replace(/\n/g, '<br>');
-const TAB_WORDS = { en: { '홈': 'Home', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '스크린': 'スクリーン', '아티스트': 'アーティスト' } };
+const TAB_WORDS = { en: { '홈': 'Home', '피드': 'Feed', '피드를 불러오는 중…': 'Loading the feed…', '피드를 불러오지 못했어요.': 'Couldn’t load the feed.', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '피드': '动态', '피드를 불러오는 중…': '正在加载动态…', '피드를 불러오지 못했어요.': '动态加载失败。', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '피드': 'フィード', '피드를 불러오는 중…': 'フィードを読み込み中…', '피드를 불러오지 못했어요.': 'フィードを読み込めませんでした。', '스크린': 'スクリーン', '아티스트': 'アーティスト' } };
 document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = (TAB_WORDS[lang] && TAB_WORDS[lang][el.dataset.t]) || t(el.dataset.t); });
+
+const tw = (k) => (TAB_WORDS[lang] && TAB_WORDS[lang][k]) || k;
 
 const VERSION = '0.9.0';
 
@@ -319,7 +321,7 @@ onPlanet((k, u) => { document.querySelectorAll('img[data-pl]').forEach((im) => {
 
 /* ---------- 탭 화면 ---------- */
 let tab = 'home', ticker = 0, revealIO = null;
-const tabScroll = { home: 0, artists: 0, screen: 0, play: 0, shop: 0, my: 0 };
+const tabScroll = { home: 0, artists: 0, feed: 0, screen: 0, play: 0, shop: 0, my: 0 };
 let countdownNodes = [];
 function stopViewEffects() {
   revealIO?.disconnect(); revealIO = null;
@@ -547,6 +549,7 @@ const screens = {
 const magazineHTML = screens.home;
 screens.home = () => homeHTML();
 delete screens.reward;
+screens.feed = () => ''; // 피드는 view가 아니라 #feedpane(웹 feed.html)에 — showFeed()
 
 /* ---------- 앱 홈 (2026-11-16 개편: 티빙식 — 위 분류 · 큰 카드 · 동그란 바로가기 · 순위 · 보던 전시 · 줄마다 더보기) ---------- */
 const HT = {
@@ -644,7 +647,7 @@ function bindHero() {
   }, { passive: true });
 }
 
-const TAB_I = { home: 0, artists: 1, shop: 2, my: 3 };
+const TAB_I = { home: 0, artists: 1, feed: 2, shop: 3, my: 4 };
 function go(next, keepScroll) {
   if (!Object.hasOwn(screens, next)) return;
   const previous = tab, oldScroll = scrollY;
@@ -652,6 +655,7 @@ function go(next, keepScroll) {
   stopViewEffects(); applyPendingData(false);
   tab = next; view.hidden = false; tabsEl.hidden = false;
   view.className = 'vx-view'; view.innerHTML = screens[tab]();
+  showFeed(tab === 'feed', previous !== next);
   let i = 0;
   view.querySelectorAll('.mc-top, .mc-lines, .mc-foot, .hero, .page-h, .sp-lead, .sp-note, .sp-art, .sp-card, .rw-h, .sec-h, .sec-sub, .card, .gcard, .play, .shelf, .lockcard, .mission, .me, .stat2, .row, .chips, .about, .hscroll.mini, .empty').forEach((el) => {
     el.classList.add('rv'); el.style.animationDelay = `${Math.min(i++, 14) * 45}ms`;
@@ -678,11 +682,43 @@ function go(next, keepScroll) {
   syncRuntime(); syncPreferenceControls();
 }
 
+/* ---------- 피드 탭(2026-12-15 소유자: SNS처럼 소통하는 탭, 작가 페이지 피드와 연결) ----------
+   화면은 웹 feed.html(앱을 다시 내지 않아도 고칠 수 있음), 글·댓글·하트는 작가 페이지 피드와 같은 표. 로그인은 토큰만 건넴. */
+const feedPane = $('#feedpane'), feedFrame = $('#feedframe'), feedWait = $('#feed-wait');
+let feedUser = null, feedFor = null, feedTimer = 0; // feedFor = 지금 틀이 열린 때의 로그인(없으면 '')
+const feedOrigin = () => new URL(web('feed.html'), location.href).origin;
+const tellFeed = (type, more) => { try { feedFrame.contentWindow.postMessage({ type: 'artmos:feed-' + type, ...more }, feedOrigin()); } catch (e) {} };
+function loadFeed() {
+  const u = new URL(web('feed.html'), location.href);
+  u.searchParams.set('tab', '1'); u.searchParams.set('app', '1'); u.searchParams.set('lang', lang);
+  feedPane.classList.remove('ready', 'late'); feedWait.textContent = tw('피드를 불러오는 중…');
+  feedFor = feedUser || ''; clearTimeout(feedTimer);
+  feedTimer = setTimeout(() => { feedPane.classList.add('late'); feedWait.innerHTML = `${esc(tw('피드를 불러오지 못했어요.'))}<button data-feed-retry>${esc(t('다시 시도'))}</button>`; }, 12000);
+  try { feedFrame.contentWindow.location.replace(u.href); } catch (e) { feedFrame.src = u.href; }
+}
+function showFeed(on, entering) {
+  feedPane.hidden = !on; if (!on) return;
+  feedPane.style.setProperty('--tabs-h', tabsEl.offsetHeight + 'px');
+  if (feedFor !== (feedUser || '')) loadFeed(); // 처음이거나 로그인이 바뀌었으면 새로
+  else if (entering) tellFeed('show');
+}
+addEventListener('resize', () => { if (tab === 'feed' && tabsEl.offsetHeight) feedPane.style.setProperty('--tabs-h', tabsEl.offsetHeight + 'px'); });
+feedWait.addEventListener('click', (e) => { if (e.target.closest('[data-feed-retry]')) loadFeed(); });
+AU.onAuth?.((u) => { feedUser = (u && u.id) || null; if (tab === 'feed' && !view.hidden && feedFor !== null && feedFor !== (feedUser || '')) loadFeed(); });
+addEventListener('message', (e) => {
+  const d = e.data; if (e.source !== feedFrame.contentWindow || e.origin !== feedOrigin() || !d) return;
+  if (d.type === 'artmos:feed-ready') { clearTimeout(feedTimer); feedPane.classList.add('ready'); tellFeed('safe', { top: safeTop() }); }
+  else if (d.type === 'artmos:need-token') AU.accessToken().then((token) => { try { feedFrame.contentWindow.postMessage({ type: 'artmos:token', token }, feedOrigin()); } catch (er) {} });
+  else if (d.type === 'artmos:open-artist' && typeof d.id === 'string' && /^[\w-]{1,60}$/.test(d.id)) openArtist(d.id, '#feed');
+  else if (d.type === 'artmos:go-tab' && Object.hasOwn(TAB_I, d.tab)) go(d.tab);
+});
+
 tabsEl.addEventListener('click', (e) => {
   const button = e.target.closest('[data-tab]');
   if (button) {
     const next = button.dataset.tab;
     if (next === tab && !view.hidden && !(next === 'home' && viewMonth)) {
+      if (next === 'feed') { tellFeed('top'); return; }
       scrollTo({ top: 0, behavior: motionQuery.matches ? 'auto' : 'smooth' }); return;
     }
     if (next === 'home') { viewMonth = ''; coverIdx = 0; }
@@ -704,9 +740,9 @@ function syncRuntime() {
   const active = foreground && viewer.hidden && ob.hidden && !view.hidden && !sheet.isOpen;
   document.body.classList.toggle('vx-paused', !foreground || !viewer.hidden || sheet.isOpen);
   document.body.classList.toggle('exhibit-open', !viewer.hidden);
-  view.inert = tabsEl.inert = !viewer.hidden || sheet.isOpen;
+  view.inert = tabsEl.inert = feedPane.inert = !viewer.hidden || sheet.isOpen;
   ob.inert = !viewer.hidden || sheet.isOpen;
-  if (active) sky.start(); else sky.stop();
+  if (active && tab !== 'feed') sky.start(); else sky.stop();
   if (active && tab === 'home' && !motionQuery.matches) scheduleTilt();
   else { cancelAnimationFrame(tiltRaf); tiltRaf = 0; }
   if (active && tab === 'play') {
@@ -1044,11 +1080,11 @@ function artistList() {
   else L.sort((x, y) => order(y.last) - order(x.last));
   return L;
 }
-function openArtist(id) { // 작가 페이지를 전시 틀에 띄움 (착륙 화면 없이)
+function openArtist(id, hash = '') { // 작가 페이지를 전시 틀에 띄움 (착륙 화면 없이)
   if (!viewer.hidden) return;
   stopVideos(); current = null; enteredAt = 0;
   const u = new URL(web('artist.html'), location.href);
-  u.searchParams.set('id', id); u.searchParams.set('src', 'tab'); u.searchParams.set('app', '1'); u.searchParams.set('lang', lang);
+  u.searchParams.set('id', id); u.searchParams.set('src', 'tab'); u.searchParams.set('app', '1'); u.searchParams.set('lang', lang); u.hash = hash;
   $('#toast').hidden = true; viewer.hidden = false; replaceFrame(u.href);
   history.pushState({ viewer: true }, ''); syncRuntime();
 }

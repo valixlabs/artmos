@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="css/refinement-mono.css?v=1" />
   <link rel="stylesheet" href="css/app-artmos.css?v=3" />
   <link rel="stylesheet" href="css/app-polish.css?v=14" />
-  <link rel="stylesheet" href="css/app-home.css?v=17" />
+  <link rel="stylesheet" href="css/app-home.css?v=18" />
   <link rel="stylesheet" href="css/earth.css?v=2" />
   <link rel="stylesheet" href="css/artmos-brand.css?v=1" />
   <link rel="icon" href="assets/artmos-mark.svg" type="image/svg+xml" />
@@ -46,10 +46,14 @@
 
   <main id="view" class="vx-view" hidden></main>
 
+  <!-- 피드 탭: 웹 feed.html을 탭 메뉴 위에 띄움(한 번 열면 다른 탭에 다녀와도 그대로) -->
+  <section id="feedpane" class="vx-feed" hidden><p id="feed-wait"></p><iframe id="feedframe" title="피드" allow="clipboard-write; web-share"></iframe></section>
+
   <nav id="tabs" class="vx-tabs" hidden aria-label="메뉴">
     <div class="pill"><span class="ind"></span>
       <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20h-5.5v-5.5h-5V20H4z"/></svg><span data-t="홈">홈</span></button>
       <button data-tab="artists"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><ellipse cx="12" cy="12" rx="10" ry="3.6" transform="rotate(-24 12 12)"/><circle cx="19.2" cy="6.4" r="1.2" fill="currentColor" stroke="none"/></svg><span data-t="아티스트">아티스트</span></button>
+      <button data-tab="feed"><svg viewBox="0 0 24 24"><path d="M4 5h16v11.5h-8.5L7 20.5v-4H4z"/><path d="M8 9.3h8M8 12.3h5"/></svg><span data-t="피드">피드</span></button>
       <button data-tab="shop"><svg viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><rect x="7.5" y="7" width="9" height="8" rx=".5"/><path d="M8 18h8"/></svg><span data-t="컬렉트">컬렉트</span></button>
       <button data-tab="my"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span data-t="마이">마이</span></button>
     </div>
@@ -71,6 +75,6 @@
   </section>
 
   <div id="toast" class="vx-toast" hidden></div>
-  <script type="module" src="js/app.js?v=94"></script>
+  <script type="module" src="js/app.js?v=95"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { talkHTML, mountTalk } from './talk.js?v=8';
+import { talkHTML, mountTalk } from './talk.js?v=9';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=3';
 
@@ -74,6 +74,7 @@ const T = {
   you: { ko: '당신', en: 'you', zh: '你', ja: 'あなた' },
   feedNow: { ko: '작가 피드', en: 'Artist feed', zh: '艺术家动态', ja: 'アーティストフィード' },
   feedSoon: { ko: '작가가 직접 글을 올리는 곳이에요', en: 'Where the artist posts directly', zh: '艺术家亲自发帖的地方', ja: 'アーティスト本人が投稿する場所です' },
+  allFeed: { ko: '모든 작가 피드 보기', en: 'See all artists’ posts', zh: '查看所有艺术家动态', ja: 'すべてのフィードを見る' },
   photoPost: { ko: '사진을 올렸어요', en: 'Shared photos', zh: '分享了图片', ja: '写真を投稿しました' },
 };
 const tx = (k, n) => (T[k][lang] || T[k].ko).replace('{n}', n);
@@ -221,7 +222,7 @@ function renderOne(a) {
       ${nV || press.length ? `<p class="ar-src">${tx('note')}</p>` : ''}
     </div>
 
-    <div class="ar-panel" data-panel="feed" hidden>${talkHTML(lang)}</div>
+    <div class="ar-panel" data-panel="feed" hidden><a class="ar-allfeed" href="${L('feed.html' + (IN_FRAME ? '?app=1' : ''))}">${tx('allFeed')} →</a>${talkHTML(lang)}</div>
 
     <div class="ar-panel" data-panel="media" hidden>
       ${nV ? `${docs.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('doc')}</h2><span>${docs.length}</span></div>${vidList(docs)}</section>` : ''}

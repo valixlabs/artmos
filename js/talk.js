@@ -5,6 +5,7 @@
 // · 하트·공유(글 주소 artist.html?id=…#post-번호)·신고(3명이면 자동 숨김)·내 글/댓글 지우기, 작가는 자기 페이지 댓글도 지울 수 있음.
 // 로그인: 웹은 같은 출처의 Supabase 로그인을 그대로 씀. 앱 안(전시 틀)은 앱이 로그인 토큰만 건네줌
 //         ('artmos:need-token' → 'artmos:token') — 새로 고침 토큰은 넘기지 않아 앱 로그인이 꼬이지 않음.
+// 모아 보는 피드(2026-12-15, feed.html): mountTalk({ all: true, list: [{ id, name, face }] }) — 모든 작가의 글을 한 줄로. 같은 표를 쓰므로 댓글·하트가 작가 페이지와 그대로 이어짐.
 import { CONFIG } from './config.js?v=39';
 
 const A = CONFIG.auth || {};
@@ -59,6 +60,11 @@ const W = {
   blocked: ['차단했어요', 'Blocked', '已屏蔽', 'ブロックしました'],
   blockedN: ['차단한 사람 {n}명', 'Blocked: {n}', '已屏蔽 {n} 人', 'ブロック中 {n}人'], unblockAll: ['모두 풀기', 'Unblock all', '全部解除', 'すべて解除'],
   unblocked: ['차단을 모두 풀었어요', 'Unblocked everyone', '已全部解除屏蔽', 'ブロックをすべて解除しました'],
+  onFeed: ['{a} 피드', '{a}’s feed', '{a} 的动态', '{a} のフィード'],
+  postTo: ['올릴 피드', 'Post to', '发布到', '投稿先'],
+  emptyAll: ['작가들의 첫 글을 기다리고 있어요.', 'Waiting for the artists’ first posts.', '正在等待艺术家们的第一条帖子。', 'アーティストたちの最初の投稿を待っています。'],
+  soonAll: ['작가가 직접 글을 올리고, 누구나 댓글로 이야기하는 공간을 준비하고 있어요.', 'A place where artists post and everyone can talk in the comments is on its way.', '艺术家亲自发帖、所有人都能在评论中交流的空间正在准备中。', 'アーティストが投稿し、誰でもコメントで話せる場所を準備しています。'],
+  netT: ['피드를 불러오지 못했어요.', 'Couldn’t load the feed.', '动态加载失败。', 'フィードを読み込めませんでした。'], retry: ['다시 시도', 'Try again', '重试', 'もう一度'],
   close: ['닫기', 'Close', '关闭', '閉じる'],
 };
 const LI = { ko: 0, en: 1, zh: 2, ja: 3 };
@@ -118,25 +124,34 @@ export function talkHTML(lang) {
 }
 
 // artist: { id, name } · opts.onData({ off, posts, isArtist }) · opts.pageUrl(postId) = 공유 주소 · opts.client = { sb, uid }(이미 만든 로그인을 넘길 때)
-export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, name, pageUrl, client, face } = {}) {
+export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, name, pageUrl, client, face, onArtist = () => {} } = {}) {
   if (lang) LANG = lang;
   const box = document.getElementById('tk-body'); if (!box) return;
   const root = box.closest('.ar-talk');
-  const S = { sb: null, uid: null, isArtist: false, asAdmin: false, posts: [], more: false, hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null, blocked: loadBlocked() };
-  const aName = name || artist.name;
-  const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); u.searchParams.set('id', artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
+  const S = { sb: null, uid: null, isArtist: false, asAdmin: false, posts: [], more: false, err: false, ids: null, mine: new Set(), admin: false, to: '', hearts: new Set(), open: new Set(), cm: {}, replyTo: {}, files: [], off: false, busy: false, target: null, blocked: loadBlocked() };
+  // many = 모아 보는 피드. 작가 이름·얼굴·권한을 글마다 그 글의 작가로 봄
+  const many = !!artist.all, byId = new Map((artist.list || []).map((a) => [a.id, a]));
+  const aName = many ? 'ARTMOS' : name || artist.name;
+  const nameOf = (aid) => (many ? (byId.get(aid) || {}).name || '' : aName);
+  const faceOf = (aid) => (many ? (byId.get(aid) || {}).face : face);
+  const canRun = (aid) => (many ? S.admin || S.mine.has(aid) : S.isArtist); // 그 작가 피드의 댓글을 지울 수 있음
+  const writable = () => (many ? artist.list.filter((a) => canRun(a.id)) : []);
+  const toId = () => { if (!many) return artist.id; const L = writable(); return (L.find((a) => a.id === S.to) || L[0] || {}).id; };
+  const asAdmin = () => (many ? !S.mine.has(toId()) : S.asAdmin);
+  const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); const p = S.posts.find((x) => x.id === id); u.searchParams.set('id', many ? p.artist_id : artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
   const loginBtn = () => `<div class="tk-login"><p>${w('loginP')}</p><button data-tk-login>${w('login')}</button></div>`;
   // 작가 얼굴(누끼 데이터 data/portraits.json)이 있으면 작가 글·댓글에 얼굴, 없으면 첫 글자
-  const avatar = (n, art, me) => me && face ? `<i class="tk-av art pic"><img src="${esc(face)}" alt="" loading="lazy"></i>` : `<i class="tk-av${art ? ' art' : ''}">${esc(String(n || '?').trim().slice(0, 1))}</i>`;
+  const avatar = (n, art, me, aid) => me && faceOf(aid) ? `<i class="tk-av art pic"><img src="${esc(faceOf(aid))}" alt="" loading="lazy"></i>` : `<i class="tk-av${art ? ' art' : ''}">${esc(String(n || '?').trim().slice(0, 1))}</i>`;
 
   function composer() {
     if (!S.isArtist) return '';
     const n = S.files.length;
-    const who = S.asAdmin ? 'ARTMOS' : aName;
+    const to = toId(), adm = asAdmin(), who = adm ? 'ARTMOS' : nameOf(to), L = writable();
     return `<div class="tk-compose x">
-      ${avatar(who, true, !S.asAdmin)}
+      ${avatar(who, true, !adm, to)}
       <div class="tk-cbox">
-        ${S.asAdmin ? `<p class="tk-asadm">${esc(w('asAdmin', { a: aName }))}</p>` : ''}
+        ${L.length > 1 ? `<label class="tk-to">${w('postTo')} <select data-tk-to>${L.map((a) => `<option value="${esc(a.id)}"${a.id === to ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select></label>` : ''}
+        ${adm ? `<p class="tk-asadm">${esc(w('asAdmin', { a: nameOf(to) }))}</p>` : ''}
         <textarea id="tk-post" maxlength="2000" rows="3" placeholder="${esc(w('postPh'))}"></textarea>
         ${n ? `<div class="tk-prev n${n}">${S.files.map((f, i) => `<span><img src="${f.url}" alt=""><button data-tk-unimg="${i}" aria-label="${w('del')}">✕</button></span>`).join('')}</div>` : ''}
         <div class="tk-cbar">
@@ -152,15 +167,15 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     return `<div class="tk-imgs n${L.length}">${L.map((u, i) => `<button data-tk-img="${p.id}:${i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>`;
   }
 
-  function cmItem(c, pid, child) {
-    const mine = c.user_id === S.uid;
+  function cmItem(c, p, child) {
+    const pid = p.id, mine = c.user_id === S.uid;
     return `<div class="tk-c${child ? ' child' : ''}${c.is_artist || c.by_admin ? ' art' : ''}" id="cm-${c.id}">
-      ${avatar(c.nick, c.is_artist || c.by_admin, c.is_artist && !c.by_admin)}
+      ${avatar(c.nick, c.is_artist || c.by_admin, c.is_artist && !c.by_admin, p.artist_id)}
       <div class="tk-cm">
         <p class="tk-who"><b>${esc(c.nick || '')}</b>${c.by_admin ? '<em>ARTMOS</em>' : c.is_artist ? `<em>${w('artistBadge')}</em>` : ''}<small>${ago(c.created_at)}</small></p>
         <p class="tk-txt">${rich(c.body)}</p>
         <p class="tk-cact">${S.uid && !child ? `<button data-tk-reply="${pid}:${c.id}:${esc(c.nick || '')}">${w('reply')}</button>` : ''}
-          ${mine || S.isArtist ? `<button data-tk-del="comment:${c.id}:${pid}">${w('del')}</button>` : S.uid ? `<button data-tk-report="comment:${c.id}">${w('report')}</button>` : ''}
+          ${mine || canRun(p.artist_id) ? `<button data-tk-del="comment:${c.id}:${pid}">${w('del')}</button>` : S.uid ? `<button data-tk-report="comment:${c.id}">${w('report')}</button>` : ''}
           ${S.uid && !mine && !c.by_admin ? `<button data-tk-block="comment:${c.id}:${c.user_id}">${w('block')}</button>` : ''}</p>
       </div></div>`;
   }
@@ -172,7 +187,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     const kids = (id) => list.filter((c) => c.parent_id === id);
     const rt = S.replyTo[p.id];
     return `<div class="tk-thread">
-      ${tops.length ? tops.map((c) => cmItem(c, p.id) + kids(c.id).map((k) => cmItem(k, p.id, true)).join('')).join('') : `<p class="tk-empty">${w('noCm')}</p>`}
+      ${tops.length ? tops.map((c) => cmItem(c, p) + kids(c.id).map((k) => cmItem(k, p, true)).join('')).join('') : `<p class="tk-empty">${w('noCm')}</p>`}
       ${S.uid ? `<div class="tk-compose cm">
           ${rt ? `<p class="tk-rt">${esc(w('replyTo', { a: rt.nick }))} <button data-tk-unreply="${p.id}">${w('cancel')}</button></p>` : ''}
           <div class="tk-crow"><textarea id="tk-cm-${p.id}" maxlength="500" rows="1" placeholder="${esc(w('cmPh'))}"></textarea><button data-tk-send-cm="${p.id}">${w('send')}</button></div></div>`
@@ -181,11 +196,12 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   }
 
   function postItem(p) {
-    const open = S.open.has(p.id), hearted = S.hearts.has(p.id), mine = p.user_id === S.uid;
+    const open = S.open.has(p.id), hearted = S.hearts.has(p.id), mine = p.user_id === S.uid, nm = nameOf(p.artist_id);
+    const who = esc(many && !p.by_admin ? nm : p.nick || nm);
     return `<article class="tk-x${S.target === p.id ? ' hl' : ''}" id="post-${p.id}">
-      ${avatar(p.nick || aName, true, !p.by_admin)}
+      ${many ? `<button class="tk-go-ar" data-tk-artist="${esc(p.artist_id)}" aria-label="${esc(w('onFeed', { a: nm }))}">${avatar(p.nick || nm, true, !p.by_admin, p.artist_id)}</button>` : avatar(p.nick || nm, true, !p.by_admin, p.artist_id)}
       <div class="tk-xb">
-        <p class="tk-who"><b>${esc(p.nick || aName)}</b><em>${p.by_admin ? 'ARTMOS' : w('artistBadge')}</em><small>· ${ago(p.created_at)}</small></p>
+        <p class="tk-who">${many ? `<button class="tk-nm" data-tk-artist="${esc(p.artist_id)}"><b>${who}</b></button>` : `<b>${who}</b>`}<em>${p.by_admin ? 'ARTMOS' : w('artistBadge')}</em><small>· ${ago(p.created_at)}</small>${many && p.by_admin ? `<button class="tk-on" data-tk-artist="${esc(p.artist_id)}">${esc(w('onFeed', { a: nm }))} ›</button>` : ''}</p>
         ${p.body && p.body !== '·' ? `<p class="tk-txt">${rich(p.body)}</p>` : ''}
         ${imgs(p)}
         <div class="tk-bar">
@@ -206,37 +222,44 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
 
   const seen = (p) => !S.blocked.has(p.user_id);
   function draw() {
-    try { onData({ off: S.off, posts: S.posts, isArtist: S.isArtist }); } catch (e) {}
-    if (S.off) { box.innerHTML = `<div class="tk-soon"><b>${w('soonT')}</b><p>${esc(w('soonP', { a: aName }))}</p></div>`; return; }
+    try { onData({ off: S.off || S.err, posts: S.posts, isArtist: S.isArtist }); } catch (e) {}
+    if (S.off) { box.innerHTML = `<div class="tk-soon"><b>${w('soonT')}</b><p>${esc(many ? w('soonAll') : w('soonP', { a: aName }))}</p></div>`; return; }
+    if (S.err) { box.innerHTML = `<div class="tk-soon"><b>${w('netT')}</b><p><button class="tk-go" data-tk-retry>${w('retry')}</button></p></div>`; return; }
     const keep = snapshot();
     box.innerHTML = `${composer()}${!S.uid ? loginBtn() : ''}
-      <div class="tk-feed">${S.posts.some(seen) ? S.posts.filter(seen).map(postItem).join('') : `<p class="tk-empty big">${S.isArtist ? w('emptyArtist') : esc(w('empty', { a: aName }))}</p>`}</div>
+      <div class="tk-feed">${S.posts.some(seen) ? S.posts.filter(seen).map(postItem).join('') : `<p class="tk-empty big">${many ? w('emptyAll') : S.isArtist ? w('emptyArtist') : esc(w('empty', { a: aName }))}</p>`}</div>
       ${S.more ? `<button class="tk-more" data-tk-more>${w('more')}</button>` : ''}
       <p class="tk-note">${w('rules')}</p>
       ${S.blocked.size ? `<p class="tk-note">${w('blockedN', { n: S.blocked.size })} · <button class="tk-sm" data-tk-unblock>${w('unblockAll')}</button></p>` : ''}`;
     restore(keep);
   }
 
-  const COLS = 'id,user_id,nick,by_admin,body,images,hearts,comments,created_at';
+  const COLS = 'id,artist_id,user_id,nick,by_admin,body,images,hearts,comments,created_at';
+  // 모아 보는 피드는 열려 있는 작가(list) 가운데 고른 작가(S.ids)만
+  const pick = (q) => (many ? q.in('artist_id', S.ids || artist.list.map((a) => a.id)) : q.eq('artist_id', artist.id));
+  let turn = 0; // 작가를 바꿔 고르면 늦게 온 예전 결과는 버림
   async function load(extra = false) {
+    const my = ++turn;
     const sb = S.sb; if (!sb) { S.off = true; return draw(); }
     const n = extra ? S.posts.length + PAGE : Math.max(PAGE, S.posts.length);
-    const P = await sb.from('talk_posts').select(COLS).eq('artist_id', artist.id).order('created_at', { ascending: false }).range(0, n);
+    const P = await pick(sb.from('talk_posts').select(COLS)).order('created_at', { ascending: false }).range(0, n);
+    if (my !== turn) return;
     if (missing(P.error)) { S.off = true; return draw(); }
-    if (P.error) throw P.error;
+    if (P.error) throw P.error; S.err = false;
     let posts = P.data || []; S.more = posts.length > n; posts = posts.slice(0, n);
     // 주소로 연 글(#post-번호)이 목록에 없으면 따로 받아 맨 위에
     if (S.target && !posts.some((p) => p.id === S.target)) {
-      const one = await sb.from('talk_posts').select(COLS).eq('id', S.target).eq('artist_id', artist.id).maybeSingle();
+      const one = await pick(sb.from('talk_posts').select(COLS).eq('id', S.target)).maybeSingle();
       if (one.data) posts.unshift(one.data);
     }
+    if (my !== turn) return;
     S.posts = posts;
     if (S.uid && posts.length) {
       const H = await sb.from('talk_hearts').select('post_id').in('post_id', posts.map((p) => p.id));
       S.hearts = new Set((H.data || []).map((h) => h.post_id));
     }
     await Promise.all([...S.open].map((id) => loadCm(id, false)));
-    draw();
+    if (my === turn) draw();
   }
   async function loadCm(id, redraw = true) {
     const R = await S.sb.from('talk_comments').select('id,post_id,parent_id,user_id,nick,is_artist,by_admin,body,created_at').eq('post_id', id).order('created_at').limit(400);
@@ -249,15 +272,19 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     try {
       const c = client || await makeClient(); S.sb = c.sb; S.uid = c.uid;
       if (S.sb && S.uid) {
-        const ia = await S.sb.rpc('is_artist', { p_artist: artist.id }); S.isArtist = ia.data === true;
+        if (many) {
+          // 어느 작가도 아닌 id로 물으면 운영자일 때만 참, 내가 연결된 작가는 artist_members(내 줄만 보임)
+          const [ad, mm] = await Promise.all([S.sb.rpc('is_artist', { p_artist: '-' }), S.sb.from('artist_members').select('artist_id').eq('user_id', S.uid)]);
+          S.admin = ad.data === true; S.mine = new Set((mm.data || []).map((r) => r.artist_id)); S.isArtist = writable().length > 0;
+        } else { const ia = await S.sb.rpc('is_artist', { p_artist: artist.id }); S.isArtist = ia.data === true; }
         const bl = await S.sb.from('talk_blocks').select('blocked_id').limit(1000);
         if (!bl.error) { (bl.data || []).forEach((r) => S.blocked.add(r.blocked_id)); saveBlocked(S.blocked); }
         // 운영자가 이 작가로 연결돼 있지 않으면 ARTMOS 이름으로 올라감
-        if (S.isArtist) { const m = await S.sb.from('artist_members').select('artist_id').eq('artist_id', artist.id).eq('user_id', S.uid).limit(1); S.asAdmin = !((m.data || []).length); }
+        if (S.isArtist && !many) { const m = await S.sb.from('artist_members').select('artist_id').eq('artist_id', artist.id).eq('user_id', S.uid).limit(1); S.asAdmin = !((m.data || []).length); }
       }
       await load();
       if (S.target) setTimeout(() => { const el = document.getElementById('post-' + S.target); if (el) el.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 120);
-    } catch (e) { S.off = true; draw(); }
+    } catch (e) { S.err = true; draw(); }
   }
 
   // 쓰기 전에는 앱에서 토큰을 다시 받아(1시간이면 만료) 새 클라이언트로
@@ -272,19 +299,19 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
 
   async function sendPost() {
     const body = val('tk-post'); if (!body && !S.files.length) return;
-    if (S.busy) return; S.busy = true; draw();
+    if (S.busy) return; const aid = toId(); if (!aid) return; S.busy = true; draw();
     const up = [];
     try {
       const sb = await fresh();
       for (let i = 0; i < S.files.length; i++) {
         const blob = await shrink(S.files[i].file);
-        const path = `${artist.id}/${S.uid}/${Date.now()}-${i}.jpg`;
+        const path = `${aid}/${S.uid}/${Date.now()}-${i}.jpg`;
         const { error } = await sb.storage.from('talk').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
         if (error) { toast(w('imgFail')); throw error; }
         up.push(path);
       }
       const images = up.map((p) => sb.storage.from('talk').getPublicUrl(p).data.publicUrl);
-      const { error } = await sb.from('talk_posts').insert({ artist_id: artist.id, body: body || '·', images });
+      const { error } = await sb.from('talk_posts').insert({ artist_id: aid, body: body || '·', images });
       if (error) throw error;
       S.files.forEach((f) => URL.revokeObjectURL(f.url)); S.files = [];
       const t = document.getElementById('tk-post'); if (t) t.value = '';
@@ -299,6 +326,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
 
   root.addEventListener('input', (e) => { if (e.target.id === 'tk-post') count(); if (e.target.matches('.tk-crow textarea')) { e.target.style.height = 'auto'; e.target.style.height = Math.min(160, e.target.scrollHeight) + 'px'; } });
   root.addEventListener('change', (e) => {
+    if (e.target.matches('[data-tk-to]')) { S.to = e.target.value; draw(); return; }
     if (!e.target.matches('[data-tk-file]')) return;
     const room = MAX_IMG - S.files.length, list = [...e.target.files].filter((f) => /^image\//.test(f.type));
     if (list.length > room) toast(w('maxImg'));
@@ -314,6 +342,8 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   root.addEventListener('click', async (e) => {
     let b;
     if (e.target.closest('[data-tk-login]')) { if (IN_FRAME) { try { parent.postMessage({ type: 'artmos:go-tab', tab: 'my' }, '*'); } catch (er) {} } else location.href = 'app.html'; return; }
+    if ((b = e.target.closest('[data-tk-artist]'))) { onArtist(b.dataset.tkArtist); return; }
+    if (e.target.closest('[data-tk-retry]')) { box.innerHTML = `<p class="tk-wait">${w('loading')}</p>`; start(); return; }
     if ((b = e.target.closest('[data-tk-unimg]'))) { const f = S.files.splice(Number(b.dataset.tkUnimg), 1)[0]; if (f) URL.revokeObjectURL(f.url); draw(); return; }
     if (e.target.closest('[data-tk-send-post]')) { sendPost(); return; }
     if (e.target.closest('[data-tk-more]')) { try { await load(true); } catch (er) {} return; }
@@ -332,7 +362,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     if ((b = e.target.closest('[data-tk-send-cm]'))) {
       const pid = Number(b.dataset.tkSendCm), v = val('tk-cm-' + pid); if (!v) return;
       const rt = S.replyTo[pid];
-      const ok = await write((sb) => sb.from('talk_comments').insert({ post_id: pid, artist_id: artist.id, parent_id: rt ? rt.id : null, body: v }), null, async () => {
+      const ok = await write((sb) => sb.from('talk_comments').insert({ post_id: pid, artist_id: (S.posts.find((x) => x.id === pid) || {}).artist_id || artist.id, parent_id: rt ? rt.id : null, body: v }), null, async () => {
         const t = document.getElementById('tk-cm-' + pid); if (t) t.value = ''; delete S.replyTo[pid]; await load();
       });
       if (ok) { const list = S.cm[pid] || []; const last = list[list.length - 1]; const el = last && document.getElementById('cm-' + last.id); if (el) el.classList.add('new'); }
@@ -349,7 +379,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     }
     if ((b = e.target.closest('[data-tk-share]'))) {
       const url = linkOf(Number(b.dataset.tkShare));
-      try { if (navigator.share && matchMedia('(hover: none)').matches) { await navigator.share({ title: `${aName} — ARTMOS`, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+      try { if (navigator.share && matchMedia('(hover: none)').matches) { await navigator.share({ title: many ? 'ARTMOS' : `${aName} — ARTMOS`, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(url); toast(w('copied')); } catch (er) { prompt('', url); }
       return;
     }
@@ -407,4 +437,9 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
     if (!document.hidden && !S.off && !S.busy && !typing && !S.files.length && root.offsetParent) load().catch(() => {});
   }, 30000);
   addEventListener('pagehide', () => clearInterval(timer), { once: true });
+  return {
+    refresh() { const t = document.activeElement; if (S.sb && !S.off && !S.err && !S.busy && !S.files.length && !(t && t.tagName === 'TEXTAREA')) load().catch(() => {}); },
+    // ids: 작가 id 배열(null = 모두). 글 쓰는 곳도 고른 작가로
+    filter(ids) { S.ids = ids; S.posts = []; S.more = false; S.open.clear(); S.target = null; if (ids && ids.length === 1) S.to = ids[0]; if (!S.sb || S.off) return; box.querySelector('.tk-feed')?.classList.add('dim'); load().catch(() => { S.err = true; draw(); }); },
+  };
 }
