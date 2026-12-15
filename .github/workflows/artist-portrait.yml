@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['tools/portraits/src/**', 'tools/portraits/cutout.py', '.github/workflows/artist-portrait.yml']
+    paths: ['tools/portraits/src/**', 'tools/portraits/cutout.py', 'tools/portraits/frame.py', 'tools/portraits/faces.json', '.github/workflows/artist-portrait.yml']
 permissions:
   contents: write
 concurrency: artist-portrait

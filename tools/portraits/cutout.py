@@ -13,6 +13,8 @@ import cv2
 from PIL import Image, ImageOps
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from frame import frame  # noqa: E402
+_FJ = Path(__file__).resolve().parent / 'faces.json'
+FACES = json.loads(_FJ.read_text('utf-8')) if _FJ.exists() else {}
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / 'tools/portraits/src'
@@ -72,7 +74,11 @@ def main():
         h, w = crop.shape[:2]
         # 얼굴: 원본 사진에서 찾아 자른 좌표로 옮김
         fc = find_face(np.array(img))
-        if fc is not None:
+        ov = FACES.get(aid)  # 얼굴을 잘못 찾는 사진(기울어진 얼굴 등)은 faces.json에 직접 적음: 원본 비율 x·y, r = 반지름 ÷ 긴 변
+        if ov:
+            W0, H0 = img.size
+            fx, fy, fr = ov['x'] * W0 - x0, ov['y'] * H0 - y0, ov['r'] * max(W0, H0)
+        elif fc is not None:
             fx, fy = fc[0] + fc[2] / 2 - x0, fc[1] + fc[3] / 2 - y0
             fr = max(fc[2], fc[3]) * 0.62
         else:  # 못 찾으면: 위쪽 1/5 높이에서 인물 폭 가운데
