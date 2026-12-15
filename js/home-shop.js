@@ -24,7 +24,7 @@ const T = {
     scrGamesTitle: '지금 할 수 있는 체험',
     scrGames: [{ by: '장승효', name: '나비의 정원', line: '모두 각자 나비가 되어 작품 조각을 모아 그림을 함께 피워요.' }, { by: '김규진', name: 'MUCH LOVED', line: '여럿이 함께 쓰다듬어 바랜 애착 인형에 색과 온기를 돌려줘요.' }],
     scrPlay: '체험 열기',
-    appTitle: '전시는 앱에서, 손끝으로', appSub: '기울이고, 흔들고, 숨을 불어 넣는 인터랙티브 전시. 휴대폰 센서로 체험해요.', appSoon: 'App Store · Google Play 곧 출시', appWeb: '웹에서 미리 보기',
+    appTitle: '전시는 앱에서, 손끝으로', appSub: '기울이고, 흔들고, 숨을 불어 넣는 인터랙티브 전시. 휴대폰 센서로 체험해요.', appStore: 'App Store에서 받기', appSoon: 'Google Play 곧 출시', appWeb: '웹에서 미리 보기',
     atlas: '행성 지도로 보기', won: (n) => n.toLocaleString('ko-KR') + '원', free: '배송비 무료',
   },
   en: {
@@ -41,7 +41,7 @@ const T = {
     scrGamesTitle: 'Experiences on screen now',
     scrGames: [{ by: 'SHO Jang', name: 'Garden of Butterflies', line: 'Everyone becomes a butterfly, gathering pieces of the work until it blooms together.' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'Stroke a faded comfort toy together until its colour and warmth return.' }],
     scrPlay: 'Open',
-    appTitle: 'Exhibitions live in the app', appSub: 'Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.', appSoon: 'Coming soon to the App Store · Google Play', appWeb: 'Preview on the web',
+    appTitle: 'Exhibitions live in the app', appSub: 'Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.', appStore: 'Download on the App Store', appSoon: 'Google Play coming soon', appWeb: 'Preview on the web',
     atlas: 'Planet map', won: (n) => '₩' + n.toLocaleString('en-US'), free: 'Free shipping',
   },
   zh: {
@@ -58,7 +58,7 @@ const T = {
     scrGamesTitle: '现在可以体验',
     scrGames: [{ by: 'SHO Jang', name: '蝴蝶花园', line: '每个人化身一只蝴蝶，收集作品碎片，一起让画作绽放。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: '大家一起抚摸褪色的安抚玩偶，让它找回颜色与温度。' }],
     scrPlay: '打开体验',
-    appTitle: '展览在 App 中，用指尖体验', appSub: '倾斜、摇晃、吹气——用手机传感器体验互动展览。', appSoon: 'App Store · Google Play 即将上线', appWeb: '在网页上预览',
+    appTitle: '展览在 App 中，用指尖体验', appSub: '倾斜、摇晃、吹气——用手机传感器体验互动展览。', appStore: '在 App Store 下载', appSoon: 'Google Play 即将上线', appWeb: '在网页上预览',
     atlas: '行星地图', won: (n) => '₩' + n.toLocaleString('en-US'), free: '免运费',
   },
   ja: {
@@ -75,7 +75,7 @@ const T = {
     scrGamesTitle: 'いま体験できる作品',
     scrGames: [{ by: 'SHO Jang', name: '蝶の庭', line: 'みんなが一匹ずつ蝶になり、作品のかけらを集めて絵を咲かせます。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'みんなでなでて、色あせた愛着人形に色とぬくもりを取り戻します。' }],
     scrPlay: '体験を開く',
-    appTitle: '展示はアプリで、指先で', appSub: '傾けて、振って、息を吹きかける。スマホのセンサーで体験するインタラクティブ展示。', appSoon: 'App Store · Google Play 近日公開', appWeb: 'ウェブでプレビュー',
+    appTitle: '展示はアプリで、指先で', appSub: '傾けて、振って、息を吹きかける。スマホのセンサーで体験するインタラクティブ展示。', appStore: 'App Store でダウンロード', appSoon: 'Google Play 近日公開', appWeb: 'ウェブでプレビュー',
     atlas: '惑星マップ', won: (n) => '₩' + n.toLocaleString('en-US'), free: '送料無料',
   },
 }[L];
@@ -92,6 +92,7 @@ const EX = [
 ];
 const G001 = { ko: ['최초의 방', 'ARTMOS 기획전'], en: ['The First Room', 'ARTMOS Exhibition'], zh: ['最初的房间', 'ARTMOS 策展'], ja: ['最初の部屋', 'ARTMOS 企画展'] }[L];
 const MAIL = 'winwtr@valixlab.com';
+const APP_STORE = 'https://apps.apple.com/app/id6841503677'; // 2026-12-15 iOS 출시
 
 const $ = (s) => document.querySelector(s);
 const stripNo = (t) => String(t || '').replace(/^[A-Z]-\d+\s*·\s*/, '');
@@ -185,7 +186,7 @@ function screenHTML() {
 
 function appHTML() {
   return `<section class="hs-sec hs-app" id="app"><div class="hs-app-in"><p class="tag">ARTMOS APP</p><h2>${esc(T.appTitle)}</h2><p class="lead">${esc(T.appSub)}</p>
-    <div class="acts"><span class="hs-btn soon">${esc(T.appSoon)}</span><a class="hs-btn" href="app.html">${esc(T.appWeb)}</a><a class="hs-btn ghost" href="atlas.html">${esc(T.atlas)}</a></div></div></section>`;
+    <div class="acts"><a class="hs-btn w" href="${APP_STORE}" target="_blank" rel="noopener"><svg width="15" height="18" viewBox="0 0 384 512" aria-hidden="true" fill="currentColor"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>${esc(T.appStore)}</a><span class="hs-btn soon">${esc(T.appSoon)}</span><a class="hs-btn" href="app.html">${esc(T.appWeb)}</a><a class="hs-btn ghost" href="atlas.html">${esc(T.atlas)}</a></div></div></section>`;
 }
 
 const ids = ['works', 'artists', 'exhibitions', 'media', 'screen', 'app'];
