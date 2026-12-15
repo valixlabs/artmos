@@ -1,4 +1,48 @@
 {
   "_설명": "오프라인 전시. 앱을 다시 내지 않아도 여기만 고치면 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드에 바로 나옴. 끝난 전시는 저절로 빠지고, 하나도 없으면 '오프라인 전시' 분류와 줄이 숨음. 적는 법 docs/earth/README.md",
-  "exhibitions": []
+  "exhibitions": [
+    {
+      "id": "prep-1",
+      "status": "prep",
+      "title": "첫 번째 오프라인 행성",
+      "note": "ARTMOS 작가의 작품을 눈앞에서 만날 새로운 행성을 개척하고 있어요.",
+      "artists": [],
+      "i18n": {
+        "en": {
+          "title": "The first offline planet",
+          "note": "We are settling a new planet where you can meet ARTMOS artists’ works face to face."
+        },
+        "zh": {
+          "title": "第一颗线下行星",
+          "note": "我们正在开拓一颗新行星，让你亲眼见到 ARTMOS 艺术家的作品。"
+        },
+        "ja": {
+          "title": "最初のオフライン惑星",
+          "note": "ARTMOSのアーティストの作品に目の前で出会える、新しい惑星を開拓しています。"
+        }
+      }
+    },
+    {
+      "id": "prep-2",
+      "status": "prep",
+      "title": "두 번째 오프라인 행성",
+      "note": "ARTMOS 작가의 작품을 눈앞에서 만날 새로운 행성을 개척하고 있어요.",
+      "artists": [],
+      "i18n": {
+        "en": {
+          "title": "The second offline planet",
+          "note": "We are settling a new planet where you can meet ARTMOS artists’ works face to face."
+        },
+        "zh": {
+          "title": "第二颗线下行星",
+          "note": "我们正在开拓一颗新行星，让你亲眼见到 ARTMOS 艺术家的作品。"
+        },
+        "ja": {
+          "title": "二番目のオフライン惑星",
+          "note": "ARTMOSのアーティストの作品に目の前で出会える、新しい惑星を開拓しています。"
+        }
+      }
+    }
+  ],
+  "_준비중": "prep-1·prep-2는 자리 카드(2026-12-15 소유자: 준비 중을 '행성 개척 중'으로). 실제 전시가 정해지면 그 칸을 바꾸고 status를 지울 것."
 }

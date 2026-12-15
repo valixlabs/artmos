@@ -7,7 +7,7 @@
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
 import { talkHTML, mountTalk } from './talk.js?v=8';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
-import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=2';
+import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);

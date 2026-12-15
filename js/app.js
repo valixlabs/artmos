@@ -19,7 +19,7 @@ import * as SHOP from './app-shop.js?v=25';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=3';
 import { web, IN_SHELL } from './web-base.js?v=1';
-import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=2';
+import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=3';
 const motionQuery = createMotionPreference();
 let nativeActive = true;
 
