@@ -556,7 +556,8 @@ const HT = {
 };
 const ht = (k) => (HT[lang] && HT[lang][k]) || t(k);
 let homeCat = 'home';
-const HOME_CATS = [['home', '홈'], ['all', '전시'], ['earth', '지구'], ['video', '영상'], ['read', '기사']];
+// 영상·기사는 아티스트 플래닛에서만(2026-12-15 소유자) — 홈 분류·줄에서 뺌
+const HOME_CATS = [['home', '홈'], ['all', '전시'], ['earth', '지구']];
 function allLinks() {
   const out = [], seen = new Set(), keys = Object.keys(ISSUES).sort().reverse();
   for (const k of (keys.length ? keys : [thisMonth()])) for (const c of cells) for (const l of linksFor(c, k)) if (!seen.has(l.url)) { seen.add(l.url); out.push({ ...l, c }); }
@@ -589,7 +590,7 @@ function nowShowsHTML(list) {
 }
 function homeHTML() {
   const earth = earthList();
-  if (homeCat === 'earth' && !earth.length) homeCat = 'home';
+  if ((homeCat === 'earth' && !earth.length) || homeCat === 'video' || homeCat === 'read') homeCat = 'home';
   const top = `<header class="tv-top"><b class="tv-logo nb-brand-word">ARTMOS</b><div class="icons"><button data-search aria-label="${t('전시 검색')}">${searchIcon}</button>${bell()}</div></header>
     <nav class="tv-cats" aria-label="${esc(ht('홈'))}">${HOME_CATS.filter(([id]) => id !== 'earth' || earth.length).map(([id, k]) => `<button data-cat="${id}" class="${homeCat === id ? 'on' : ''}" aria-pressed="${homeCat === id}">${esc(id === 'earth' ? ew('earth') : ht(k))}</button>`).join('')}</nav>`;
   const k = viewMonth || thisMonth(), picks = picksFor(k), open = cells.filter(isOpen);
@@ -621,8 +622,6 @@ function homeHTML() {
     ${rank.length ? `<section class="tv-sec">${rowH(ht('지금 열린 행성 TOP') + ' ' + rank.length)}<div class="tv-row tv-rank">${rank.map((c, i) => `<button class="tv-rk" data-detail="${esc(c.id)}"><em>${i + 1}</em>${tvPoster(c)}</button>`).join('')}</div></section>` : ''}
     ${earth.length ? `<section class="tv-sec">${rowH(ew('row'), 'data-cat="earth"')}<div class="tv-row">${earth.slice(0, 10).map(earthCard).join('')}</div></section>` : ''}
     ${seen.length ? `<section class="tv-sec">${rowH((p && p.nick ? p.nick : '') + ht('님이 보던 전시'), 'data-recent')}<div class="tv-row">${seen.map(([c, x]) => { const pr = Math.max(.04, Math.min(1, (x.time || 0) / (readMin(c) * 60))); return `<button class="tv-card tv-cont" data-open="${esc(c.id)}">${tvPoster(c, `<span class="tv-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="tv-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>`)}<span class="tv-cap">${fmtTime(x.time || 0)}</span></button>`; }).join('')}</div></section>` : ''}
-    ${yt.length ? `<section class="tv-sec">${rowH(ht('함께 보기'), 'data-cat="video"')}<div class="tv-row">${yt.slice(0, 10).map(ytCard).join('')}</div></section>` : ''}
-    ${rd.length ? `<section class="tv-sec">${rowH(ht('함께 읽기'), 'data-cat="read"')}<div class="tv-rlist">${rd.slice(0, 4).map(rdCard).join('')}</div></section>` : ''}
     ${soon.length ? `<section class="tv-sec">${rowH(ht('곧 착륙할 행성'), 'data-all')}<div class="tv-row">${soon.map((c) => `<button class="tv-card" data-detail="${esc(c.id)}">${tvPoster(c)}</button>`).join('')}</div></section>` : ''}
     <p class="tv-foot">ARTMOS · BY VALIX LAB</p>
   </div>`;
