@@ -1,4 +1,4 @@
-# 오프라인 전시('지구') 넣는 법
+# 오프라인 전시 넣는 법
 
 `data/offline.json`의 `exhibitions`에 한 칸씩 넣거나, 구글 시트 cells 파일에 `offline` 탭을 만들어 같은 이름의 칸으로 적어요(첫 칸 이름은 꼭 `offline_id`). 같은 id가 둘 다 있으면 시트가 우선이에요.
 

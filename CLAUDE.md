@@ -175,8 +175,8 @@
 - **김바늘 작품(2026-12-06 소유자: 포트폴리오 참고해 다른 작품도)**: `data/artists.json` kim-baneul works 25점 = If You Choose To Take 1~5 + 포트폴리오 20점(사진 `assets/artists/kim-baneul/<slug>.webp`, 포트폴리오 PDF 안 그림을 긴 변 1000px로) — 삼체·Dear My Utero·타인의 시선(작업 중)·통도사 의뢰(작업 중)·내마음속 프리다·Happiest·Eternal Sunshine·치유의 숲·사랑의 시대·비밀의 숲·Beginning of Love·해방!·The rainbow·Let it be 1·2·나의 체!·romàntoco eterno.·어젯밤 꿈에 바스키아가,·ARTIST SHOW ROOM·Vans. 작품에 `desc`(4개 언어)가 있으면 크게 보기 아래에 한 단락(`artist.js` v=11). 의뢰 초상(Mother with Pearl Earrings·Mansoo)·해바라기센터 작품은 실제 인물(일반인·아이) 사진이라 넣지 않음. 이야기 4단락·약력(RRRR 라디오)도 포트폴리오로 보강. 전시 c007 끝(크레딧 뒤)에 '작가의 다른 작품' 8점 가로 줄(`#more`, 같은 artists.json을 읽음, 누르면 크게, '작가 페이지에서 모두 보기').
 - 약력 상태(2026-12-02 공개 자료로 채움): 김규진(도록), 권지안·장승효·신예진·진시영(언론·기관·작가 사이트 — 작가 확인 필요), 김동선은 같은 분인지 확인 전이라 비움. 각 작가의 `check` 참고. 신예진은 계약 전이라 이야기도 작가 확인 필요.
 
-## 지구에 착륙한 전시 = 오프라인 전시 (2026-12-15 소유자: 오프라인도 중요하니 앱에 넣기, 아티스트 플래닛에도 현재 진행 중인 전시)
-- 하단 탭은 늘리지 않음. 앱 홈 분류 **지구**(`homeCat 'earth'`)와 홈 줄, 아티스트 탭 맨 위 '지금 진행 중인 전시'(오프라인 먼저 → 들어갈 수 있는 온라인), 작가 페이지·작가 목록(`artist.js` `nowSec`·`nowStrip`), 전시 끝 작가 카드(`artist-card.js` `.am-earth`), 마이의 '가고 싶은 전시'(기기 안 `artmos-earth-want`).
+## 오프라인 전시 (2026-12-15 소유자: 오프라인도 중요하니 앱에 넣기, 아티스트 플래닛에도 현재 진행 중인 전시)
+- 하단 탭은 늘리지 않음. 앱 홈 분류 **온라인 전시 / 오프라인 전시**(소유자: '지구'라는 이름 대신 온·오프라인으로 구분, 그림 위 표시도 온라인/오프라인, 진행 상태는 날짜 앞 글 — 코드 이름은 `homeCat 'all'`·`'earth'` 그대로)와 홈 줄, 아티스트 탭 맨 위 '지금 진행 중인 전시'(오프라인 먼저 → 들어갈 수 있는 온라인), 작가 페이지·작가 목록(`artist.js` `nowSec`·`nowStrip`), 전시 끝 작가 카드(`artist-card.js` `.am-earth`), 마이의 '가고 싶은 전시'(기기 안 `artmos-earth-want`).
 - 공용 `js/earth.js` + `css/earth.css`. 데이터 `data/offline.json`(+ cells 시트 `offline` 탭, `offline_id` 칸 필수, 시트 우선). 앱 다시 안 내도 바뀜. 끝난 전시는 한국 날짜로 저절로 빠지고, 없으면 분류·줄이 숨음. 적는 법 `docs/earth/README.md`, 시험 `?earthtest=1`(견본).
 - 처음에는 ARTMOS 작가들의 전시만. 날짜·장소는 공식 안내로 확인한 것만, 포스터는 허락받은 것만.
 - 앱 홈·아티스트 탭·마이는 앱 틀이라 껍데기 `npm run web`(새 파일 `js/earth.js`·`css/earth.css`가 함께 복사되는지 확인) 후 새 빌드부터. 작가 페이지·전시 끝 카드는 웹이라 바로.

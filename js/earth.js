@@ -1,11 +1,12 @@
-// 지구에 착륙한 전시(오프라인 전시, 2026-12-15 소유자) — 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드가 같이 씀.
+// 오프라인 전시(2026-12-15 소유자: '지구' 대신 온라인/오프라인으로 구분) — 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드가 같이 씀.
 // 데이터: 웹 data/offline.json + cells 시트의 'offline' 탭(있으면 우선). 적는 법 docs/earth/README.md
 import { web } from './web-base.js?v=1';
 import { CONFIG } from './config.js?v=39';
 
 const W = {
-  earth: { ko: '지구', en: 'On Earth', zh: '地球', ja: '地球' },
-  row: { ko: '지구에 착륙한 전시', en: 'Landed on Earth', zh: '降落地球的展览', ja: '地球に着陸した展示' },
+  offline: { ko: '오프라인', en: 'Offline', zh: '线下', ja: 'オフライン' },
+  onShows: { ko: '온라인 전시', en: 'Online exhibitions', zh: '线上展览', ja: 'オンライン展示' },
+  row: { ko: '오프라인 전시', en: 'Offline exhibitions', zh: '线下展览', ja: 'オフライン展示' },
   lead: { ko: 'ARTMOS 작가들의 작품을 실제로 만날 수 있는 곳이에요.', en: 'Places where you can see ARTMOS artists’ works in person.', zh: '在这里可以亲眼见到 ARTMOS 艺术家的作品。', ja: 'ARTMOSのアーティストの作品に実際に会える場所です。' },
   now: { ko: '진행 중', en: 'On now', zh: '进行中', ja: '開催中' },
   soon: { ko: '곧 열려요', en: 'Soon', zh: '即将开幕', ja: 'まもなく' },
@@ -95,10 +96,11 @@ export const wants = () => { try { const v = JSON.parse(localStorage.getItem(KEY
 export function toggleWant(id) { const w = wants(), on = !w.includes(id); try { localStorage.setItem(KEY, JSON.stringify(on ? [id, ...w] : w.filter((x) => x !== id))); } catch (e) {} return on; }
 export const wantList = () => wants().map(earthById).filter(Boolean);
 
-/* 그림 조각 */
-const art = (e) => `<span class="eth-art">${e.poster ? `<img src="${esc(e.poster)}" alt="" loading="lazy" decoding="async">` : `<i aria-hidden="true"></i><b>${esc(eloc(e, 'title'))}</b>`}<em class="${state(e)}">${ew(state(e))}</em></span>`;
-export const earthCard = (e) => `<button class="eth-card" data-earth="${esc(e.id)}">${art(e)}<b>${esc(eloc(e, 'title'))}</b><small>${esc(eloc(e, 'venue'))}</small><small>${esc(earthDates(e))}</small></button>`;
-export const earthRow = (e) => `<button class="eth-row" data-earth="${esc(e.id)}">${art(e)}<span class="eth-rt"><b>${esc(eloc(e, 'title'))}</b><small>${esc(eloc(e, 'venue'))}</small><small>${esc(earthDates(e))}</small></span><i aria-hidden="true">›</i></button>`;
+/* 그림 조각: 그림 위 표시는 온라인/오프라인만, 진행 상태는 날짜 앞 글로 */
+const when = (e) => `<strong>${ew(state(e))}</strong> · ${esc(earthDates(e))}`;
+const art = (e) => `<span class="eth-art">${e.poster ? `<img src="${esc(e.poster)}" alt="" loading="lazy" decoding="async">` : `<i aria-hidden="true"></i><b>${esc(eloc(e, 'title'))}</b>`}<em>${ew('offline')}</em></span>`;
+export const earthCard = (e) => `<button class="eth-card" data-earth="${esc(e.id)}">${art(e)}<b>${esc(eloc(e, 'title'))}</b><small>${esc(eloc(e, 'venue'))}</small><small><strong>${ew(state(e))}</strong></small><small>${esc(earthDates(e))}</small></button>`;
+export const earthRow = (e) => `<button class="eth-row" data-earth="${esc(e.id)}">${art(e)}<span class="eth-rt"><b>${esc(eloc(e, 'title'))}</b><small>${esc(eloc(e, 'venue'))}</small><small><strong>${ew(state(e))}</strong></small><small>${esc(earthDates(e))}</small></span><i aria-hidden="true">›</i></button>`;
 // opt: artists '작가 이름', cells [{id,title}] 들어갈 수 있는 온라인 전시, open 버튼 속성 이름, want 담기 버튼 보이기
 export function earthDetail(e, { artists = '', cells = [], open = 'data-cell', want = false } = {}) {
   const addr = eloc(e, 'address'), place = e.address || e.venue, ko = L() === 'ko' && /[가-힣]/.test(place);
@@ -107,7 +109,7 @@ export function earthDetail(e, { artists = '', cells = [], open = 'data-cell', w
   const on = wants().includes(e.id), ext = 'target="_blank" rel="noopener"';
   return `<div class="eth-dt">
     <div class="eth-dh">${art(e)}<div><h3>${esc(eloc(e, 'title'))}</h3>${artists ? `<p>${esc(artists)}</p>` : ''}</div></div>
-    <dl>${row('when', esc(earthDates(e)))}${row('where', esc(eloc(e, 'venue')) + (addr ? `<small>${esc(addr)}</small>` : ''))}${row('hours', esc(eloc(e, 'hours')))}${row('fee', esc(eloc(e, 'fee')))}</dl>
+    <dl>${row('when', when(e))}${row('where', esc(eloc(e, 'venue')) + (addr ? `<small>${esc(addr)}</small>` : ''))}${row('hours', esc(eloc(e, 'hours')))}${row('fee', esc(eloc(e, 'fee')))}</dl>
     ${e.note ? `<p class="eth-note">${esc(eloc(e, 'note'))}</p>` : ''}
     <div class="eth-acts">${want ? `<button class="eth-b${on ? ' on' : ''}" data-earth-want="${esc(e.id)}" aria-pressed="${on}">${ew(on ? 'wanted' : 'want')}</button>` : ''}<a class="eth-b" href="${esc(map)}" ${ext}>${ew('way')}</a>${e.ticket ? `<a class="eth-b" href="${esc(e.ticket)}" ${ext}>${ew('ticket')}</a>` : ''}${e.url ? `<a class="eth-b" href="${esc(e.url)}" ${ext}>${ew('site')}</a>` : ''}</div>
     ${cells.length ? `<div class="eth-pre"><h4>${ew('before')}</h4>${cells.map((c) => `<button ${open}="${esc(c.id)}"><b>${esc(c.title)}</b><span>${ew('enter')} →</span></button>`).join('')}</div>` : ''}

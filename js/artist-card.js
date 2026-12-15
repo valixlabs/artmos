@@ -57,7 +57,7 @@ function mount(list) {
 
 // 작가 얼굴(누끼) — data/portraits.json, 없으면 글자 카드 그대로
 let PT = null;
-if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=1').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
+if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=2').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
   PT = (p && p.artists) || {};
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);
