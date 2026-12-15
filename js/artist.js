@@ -7,6 +7,7 @@
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
 import { talkHTML, mountTalk } from './talk.js?v=8';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
+import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=1';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -114,12 +115,38 @@ Promise.all([
     .filter((a) => a.open.length && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (ID) { const a = ARTISTS.find((x) => x.id === ID); a ? renderOne(a) : renderNone(); }
   else renderList();
+  // 오프라인 전시는 늦게 와도 화면을 막지 않음. 전시 끝 카드에서 &earth= 로 오면 상세를 바로 엶
+  loadEarth().then(() => { fillEarth(); const e = earthById(q.get('earth') || ''); if (e && earthList().includes(e)) openEarth(e); }).catch(() => {});
 }).catch(() => renderNone());
 
 function toast(m) {
   let t = document.getElementById('ar-toast'); if (!t) { t = document.createElement('div'); t.id = 'ar-toast'; t.className = 'ar-toast'; document.body.appendChild(t); }
   t.textContent = m; t.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2400);
 }
+
+/* ---------- 지금 진행 중인 전시(오프라인 + 온라인, 2026-12-15 소유자) ---------- */
+const showBtn = (c) => `<button class="ar-work${c.id === FROM ? ' here' : ''}" data-cell="${esc(c.id)}">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
+        <span class="ar-wt"><b>${esc(cT(c, 'title'))}</b><small>${c.id === FROM ? tx('here') : `${ew('online')} · ${esc(cT(c, 'subtitle'))}`}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`;
+const nowSec = (cells) => `<section class="ar-sec" id="ar-on"${cells.length ? '' : ' hidden'}><div class="ar-sh"><h2>${ew('nowShows')}</h2></div><div class="eth-rows" id="ar-earth"></div>${cells.length ? `<div class="ar-works">${cells.map(showBtn).join('')}</div>` : ''}</section>`;
+// 작가 목록에서는 옆으로 넘기는 카드 한 줄(작가들이 아래로 밀리지 않게)
+const onCard = (c) => `<button class="eth-card" data-cell="${esc(c.id)}"><span class="eth-art">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy" decoding="async">` : `<i aria-hidden="true"></i>`}<em class="soon">${ew('online')}</em></span><b>${esc(cT(c, 'title'))}</b></button>`;
+const nowStrip = (cells) => `<section class="ar-sec" id="ar-on"${cells.length ? '' : ' hidden'}><div class="ar-sh"><h2>${ew('nowShows')}</h2></div><div class="eth-strip"><div id="ar-earth" hidden></div>${cells.map(onCard).join('')}</div></section>`;
+function fillEarth() {
+  const box = document.getElementById('ar-earth'); if (!box) return;
+  const ids = new Set(ARTISTS.map((a) => a.id)), L2 = ART ? earthList(ART.id) : earthNow().filter((e) => e.artists.some((id) => ids.has(id)));
+  box.innerHTML = L2.map(ART ? earthRow : earthCard).join(''); box.hidden = !L2.length;
+  if (L2.length) document.getElementById('ar-on').hidden = false;
+}
+let earthBack = null;
+function openEarth(e) {
+  const as = ARTISTS.filter((a) => e.artists.includes(a.id)), cs = [...new Set(as.flatMap((a) => a.enter))].filter((c) => !e.cells.length || e.cells.includes(c.id));
+  let o = document.getElementById('eth-ov');
+  if (!o) { o = document.createElement('div'); o.id = 'eth-ov'; o.className = 'eth-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); document.body.appendChild(o); }
+  o.setAttribute('aria-label', ew('row'));
+  o.innerHTML = `<div><button class="eth-x" data-earth-x aria-label="${ew('close')}">✕</button>${earthDetail(e, { artists: as.map((a) => loc(a, 'name')).join(' · '), cells: cs.map((c) => ({ id: c.id, title: cT(c, 'title') })) })}</div>`;
+  earthBack = document.activeElement; o.hidden = false; document.documentElement.style.overflow = 'hidden'; o.querySelector('.eth-x').focus();
+}
+function closeEarth() { const o = document.getElementById('eth-ov'); if (!o || o.hidden) return; o.hidden = true; document.documentElement.style.overflow = ''; if (earthBack && earthBack.isConnected) earthBack.focus({ preventScroll: true }); }
 
 /* ---------- 작가 목록 ---------- */
 const latest = (a) => Math.max(...a.open.map((c) => Number(c.order) || 0));
@@ -135,6 +162,7 @@ function renderList() {
   const sortBtn = (k, lab) => `<button class="${SORT === k ? 'on' : ''}" data-sort="${k}">${tx(lab)}</button>`;
   $('#ar-main').innerHTML = `<p class="ar-kick">ARTIST PLANET</p><h1 class="ar-name" style="font-size:32px">${tx('artists')}</h1>
     <p class="ar-line" style="font-size:16px;font-weight:500">${tx('listLead')}</p>
+    ${nowStrip([...new Set(ARTISTS.flatMap((a) => a.enter))].sort((x, y) => (Number(y.order) || 0) - (Number(x.order) || 0)))}
     <div class="ar-sort">${sortBtn('new', 'byNew')}${sortBtn('name', 'byName')}${sortBtn('film', 'byFilm')}</div>
     <div class="ar-list">${sorted().map((a) => {
       const c = a.open[a.open.length - 1], pt = portraitOf(PT, a.id);
@@ -143,6 +171,7 @@ function renderList() {
         <small>${a.open.map((x) => '《' + esc(cT(x, 'title')) + '》').join(' ')}${(a.videos || []).length ? ' · ' + tx('nV', a.videos.length) : ''}${(a.works || []).length ? ' · ' + tx('nW', a.works.length) : ''}</small></span></a>`;
     }).join('')}</div>
     ${IN_FRAME ? `<div class="ar-btns"><button class="ar-btn line" data-leave>${tx('leave')}</button></div>` : ''}`;
+  fillEarth();
   backTo(null);
 }
 
@@ -162,9 +191,7 @@ function renderOne(a) {
   const docs = vids.filter((v) => v.kind !== 'work'), wv = vids.filter((v) => v.kind === 'work');
   const joined = follows().includes(a.id);
   const vidList = (list) => `<div class="ar-vids">${list.map((v) => `<figure class="ar-vid">${videoHTML(v.src, { cls: 'ar-vx', w: 900 })}<figcaption><b>${esc(loc(v, 'title'))}</b>${v.by ? `<span>${esc(loc(v, 'by'))}${v.kind !== 'work' ? kr() : ''}</span>` : ''}</figcaption></figure>`).join('')}</div>`;
-  const shows = !a.enter.length ? '' : `<div class="ar-works">${a.enter.map((c) => `
-      <button class="ar-work${c.id === FROM ? ' here' : ''}" data-cell="${esc(c.id)}">${thumb(c) ? `<img src="${esc(thumb(c))}" alt="" loading="lazy">` : ''}
-        <span class="ar-wt"><b>${esc(cT(c, 'title'))}</b><small>${c.id === FROM ? tx('here') : esc(cT(c, 'subtitle'))}</small></span><em>${c.id === FROM ? '↺' : tx('enter') + ' →'}</em></button>`).join('')}</div>`;
+  const shows = a.enter.length ? `<div class="ar-works">${a.enter.map(showBtn).join('')}</div>` : '';
   const nV = vids.length, nW = works.length, pt = portraitOf(PT, a.id);
   $('#ar-main').innerHTML = `
     <header class="ar-hero wv${pt ? ' has-pt' : ''}">${hero && hero.poster ? `<img class="ar-hero-bg" src="${esc(hero.poster)}" alt="">` : ''}
@@ -179,13 +206,13 @@ function renderOne(a) {
     <div class="ar-panel" data-panel="home">
       ${a.line ? `<p class="ar-line first">${esc(loc(a, 'line'))}</p>` : ''}
       ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(loc(a.quote, 'src') || '')}</cite></blockquote>` : ''}
+      ${nowSec(a.enter)}
       <section class="ar-sec"><div class="ar-sh"><h2>NOW</h2></div>
         <div class="ar-now" id="ar-now">
           <button class="ar-now-c" id="ar-now-post" data-go-tab="feed"><small>${tx('feedNow')}</small><b id="ar-now-letter">${tx('loading')}</b><span id="ar-now-lounge">${tx('seeFeed')}</span></button>
           ${nV ? `<button class="ar-now-c" data-go-tab="media"><small>${tx('tMedia')}</small><b>${esc(loc(vids[0], 'title'))}</b><span>${tx('nVid', nV)}</span></button>` : ''}
           ${nW ? `<button class="ar-now-c img" data-go-tab="works"><img src="${esc(works[0].img)}" alt="" loading="lazy"><small>${tx('tWorks')}</small><b>${esc(loc(works[0], 'title'))}</b><span>${tx('nPc', nW)}</span></button>` : ''}
         </div></section>
-      ${shows ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('works')}</h2></div>${shows}</section>` : ''}
       ${story.length ? `<section class="ar-sec ar-story"><div class="ar-sh"><h2>${tx('story')}</h2></div>${story.map((p) => `<p>${esc(p)}</p>`).join('')}</section>` : ''}
       ${bio.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('bio')}</h2></div><ul class="ar-bio">${bio.map((b) => `<li>${esc(b)}</li>`).join('')}</ul></section>` : ''}
       ${press.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('press')}</h2></div><div class="ar-press">${press.map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener"><b>${esc(loc(p, 'title'))}</b><span>${esc(loc(p, 'src') || '')}${kr()} ↗</span></a>`).join('')}</div></section>` : ''}
@@ -317,6 +344,8 @@ function lightbox(i) {
 
 document.addEventListener('click', (e) => {
   let b;
+  if (e.target.closest('[data-earth-x]') || e.target.id === 'eth-ov') { closeEarth(); return; }
+  if ((b = e.target.closest('[data-earth]'))) { const x = earthById(b.dataset.earth); if (x) openEarth(x); return; }
   if ((b = e.target.closest('[data-cell]'))) { e.preventDefault(); openCell(b.dataset.cell); return; }
   if (e.target.closest('[data-leave]')) { e.preventDefault(); leave(); return; }
   if (e.target.closest('[data-all]')) { e.preventDefault(); stopVideos(); if (FROM_TAB && IN_FRAME) leave(); else location.href = L('artist.html'); return; }
@@ -338,4 +367,4 @@ document.addEventListener('click', (e) => {
     const n = (window.__works || []).length; if (n > 1) lightbox((Number(lb.dataset.i) + 1) % n); // 그림을 누르면 다음 작품
   }
 });
-addEventListener('keydown', (e) => { const lb = $('#ar-lb'); if (e.key === 'Escape' && lb) lb.hidden = true; });
+addEventListener('keydown', (e) => { const lb = $('#ar-lb'); if (e.key === 'Escape') { if (lb) lb.hidden = true; closeEarth(); } });

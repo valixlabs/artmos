@@ -1,0 +1,63 @@
+/* 지구에 착륙한 전시(오프라인) — 앱·작가 페이지 공용, 흑백 */
+.eth-art { position: relative; display: block; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: #0d0d0d; border: 1px solid rgba(255,255,255,.14); }
+.eth-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.eth-art > i { position: absolute; left: -30%; right: -30%; top: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 0, #4a4a4a, #141414 46%); border-top: 1px solid rgba(255,255,255,.6); }
+.eth-art > b { position: absolute; left: 12px; right: 12px; top: 40px; font-size: 14px; line-height: 1.35; color: #fff; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.eth-art > em { position: absolute; left: 8px; top: 8px; padding: 4px 8px; border-radius: 999px; background: #fff; color: #000; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1.2; }
+.eth-art > em.soon, .eth-art > em.ended { background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); }
+.eth-card { flex: none; width: 44vw; max-width: 180px; padding: 0; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.eth-card > b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 10px 0 4px; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.eth-card > small { display: block; font-size: 12.5px; line-height: 1.5; color: #a8a8a8; }
+.eth-rows { display: grid; gap: 10px; }
+.eth-rows[hidden] { display: none; }
+.tv-home .eth-rows, .tv-home .eth-lead { margin-left: var(--g); margin-right: var(--g); }
+.eth-lead { margin-top: 0; margin-bottom: 16px; font-size: 14px; line-height: 1.6; color: #a8a8a8; }
+.eth-row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; background: #000; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+.eth-row .eth-art { flex: none; width: 84px; }
+.eth-row .eth-art > b { display: none; }
+.eth-row .eth-art > em { left: 5px; top: 5px; font-size: 10px; padding: 3px 6px; }
+.eth-rt { flex: 1; min-width: 0; }
+.eth-rt b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 700; line-height: 1.35; }
+.eth-rt small { display: block; font-size: 13px; line-height: 1.5; color: #a8a8a8; }
+.eth-row > i { font-style: normal; font-size: 22px; color: #8a8a8a; }
+.eth-rows + .ar-works { margin-top: 10px; }
+.eth-kind { display: block; margin-top: 8px; font-size: 12px; color: #a8a8a8; }
+
+.eth-dt { padding: 4px 24px 0; color: #fff; text-align: left; }
+.eth-dh { display: flex; gap: 16px; align-items: flex-end; }
+.eth-dh .eth-art { flex: none; width: 116px; }
+.eth-dh .eth-art > b { display: none; }
+.eth-dh h3 { margin: 0; font-size: 22px; font-weight: 800; line-height: 1.3; }
+.eth-dh p { margin: 6px 0 0; font-size: 14px; color: #bdbdbd; }
+.eth-dt dl { margin: 22px 0 0; border-top: 1px solid rgba(255,255,255,.14); }
+.eth-dt dl > div { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 15px; line-height: 1.5; }
+.eth-dt dt { flex: none; width: 76px; color: #8f8f8f; }
+.eth-dt dd { margin: 0; min-width: 0; }
+.eth-dt dd small { display: block; font-size: 13px; color: #a8a8a8; }
+.eth-note { margin: 16px 0 0; font-size: 15px; line-height: 1.65; color: #d0d0d0; }
+.eth-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.eth-b { flex: 1 1 40%; min-height: 48px; display: flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4); background: transparent; color: #fff; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.eth-b:first-child { background: #fff; color: #000; border-color: #fff; }
+.eth-b.on:first-child { background: #2a2a2a; color: #fff; }
+.eth-pre h4 { margin: 28px 0 10px; font-size: 15px; font-weight: 700; color: #fff; }
+.eth-pre button { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin-top: 8px; padding: 12px 16px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; background: transparent; color: #fff; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.eth-pre span { flex: none; font-size: 13px; color: #bdbdbd; }
+.eth-check { margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: #8f8f8f; }
+:is(.eth-dt, .eth-card, .eth-row, .eth-lead) { word-break: keep-all; overflow-wrap: anywhere; }
+html:lang(ja) :is(.eth-dt, .eth-card, .eth-row, .eth-lead), html:lang(zh) :is(.eth-dt, .eth-card, .eth-row, .eth-lead) { word-break: normal; line-break: strict; }
+
+/* 작가 페이지에서 여는 상세 */
+.eth-ov { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(0,0,0,.72); }
+.eth-ov[hidden] { display: none; }
+.eth-ov > div { position: relative; width: 100%; max-width: 560px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain; padding: 56px 0 calc(env(safe-area-inset-bottom, 0px) + 28px); background: #151515; border-radius: 20px 20px 0 0; }
+.eth-x { position: absolute; right: 14px; top: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #242424; color: #fff; font-size: 20px; cursor: pointer; }
+@media (min-width: 700px) { .eth-ov { align-items: center; } .eth-ov > div { border-radius: 20px; } }
+
+/* 줄: 왼쪽 여백 지키기 · 글 길이가 달라도 위에서 맞추기 */
+.tv-home .tv-row { scroll-padding: 0 var(--g); }
+.eth-card { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; }
+.eth-art > em { white-space: nowrap; }
+.vx .eth-b { font-weight: 700; }
+.eth-strip { display: flex; gap: 10px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 4px; scrollbar-width: none; }
+.eth-strip::-webkit-scrollbar { display: none; }
+.eth-strip #ar-earth:not([hidden]) { display: contents; }

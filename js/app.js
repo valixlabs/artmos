@@ -19,6 +19,7 @@ import * as SHOP from './app-shop.js?v=25';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=3';
 import { web, IN_SHELL } from './web-base.js?v=1';
+import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=1';
 const motionQuery = createMotionPreference();
 let nativeActive = true;
 
@@ -480,11 +481,12 @@ const screens = {
     return `<div class="tv-home ap">${head}
       <p class="ap-lead">${t('전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.')}</p>
       <div class="ap-orbit">${list.map((a, i) => `<button data-aplanet="${esc(a.id)}" style="--i:${i}"><span class="ap-pl${aPortrait(a.id) && aPortrait(a.id).face ? ' face' : ''}">${aPortrait(a.id) && aPortrait(a.id).face ? `<img src="${esc(aPortrait(a.id).face)}" decoding="async" alt="">` : `<img data-pl="${esc(planetKey(a.last))}" src="${planetSrc(a.last)}" decoding="async" alt="">`}</span><b>${esc(al(a, 'name'))}</b></button>`).join('')}</div>
+      ${nowShowsHTML(list)}
       <div class="chips ap-sort">${Object.entries(S).map(([k, v]) => `<button data-asort="${k}" class="${artistSort === k ? 'on' : ''}">${t(v)}</button>`).join('')}</div>
       <div class="ap-list">${list.map((a) => { const th = artOf(a.last).thumb, pt = aPortrait(a.id), nv = (a.videos || []).length, nw = (a.works || []).length;
         return `<button class="ap-card${pt ? ' has-pt' : ''}" data-aplanet="${esc(a.id)}">${th ? `<img class="ap-bg" src="${esc(th)}" loading="lazy" decoding="async" alt="">` : ''}${pt ? `<img class="ap-pt" style="${pt.st}" src="${esc(pt.src)}" loading="lazy" decoding="async" alt="">` : ''}
           <span class="ap-in"><small>${esc(al(a, 'role') || t('작가'))}</small><b>${esc(al(a, 'name'))}</b>${asub(a) ? `<i>${esc(asub(a))}</i>` : ''}<p>${esc(al(a, 'line') || '')}</p>
-          <span class="ap-meta">${a.open.map((c) => `<em>${esc(name(c))}</em>`).join('')}${nv ? `<em>${t('영상')} ${nv}</em>` : ''}${nw ? `<em>${t('작품')} ${nw}</em>` : ''}</span></span></button>`; }).join('')}</div>
+          <span class="ap-meta">${earthList(a.id).map((e) => `<em class="eth-chip">${ew('earth')} · ${esc(eloc(e, 'title'))}</em>`).join('')}${a.open.map((c) => `<em>${esc(name(c))}</em>`).join('')}${nv ? `<em>${t('영상')} ${nv}</em>` : ''}${nw ? `<em>${t('작품')} ${nw}</em>` : ''}</span></span></button>`; }).join('')}</div>
       ${docs.length ? `<section class="tv-sec">${rowH(t('작가 다큐 모아 보기'))}<div class="tv-row">${docs.map(ytCard).join('')}</div></section>` : ''}
       <p class="ap-note">${t('영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.')}</p></div>`;
   },
@@ -527,6 +529,7 @@ const screens = {
         <div class="stat2"><div>${t('다녀온 행성')}<b>${seen.length || '-'}</b></div><div>${t('머문 시간')}<b>${total ? fmtTime(total) : '-'}</b></div></div></section>
       <section class="sec"><div class="sec-h"><h2 class="h20">${t('좋아요한 행성')}</h2></div>
         ${lk.length ? `<div class="hscroll mini">${lk.map((c) => `<button data-detail="${esc(c.id)}"><img data-pl="${esc(planetKey(c))}" src="${planetSrc(c)}" decoding="async" alt=""><span>${esc(name(c))}</span></button>`).join('')}</div>` : `<p class="empty">${t('아직 좋아요한 행성이 없어요.')}</p>`}</section>
+      ${wantList().length ? `<section class="sec"><div class="sec-h"><h2 class="h20">${ew('mine')}</h2></div><div class="eth-rows" style="margin-top:16px">${wantList().map(earthRow).join('')}</div></section>` : ''}
       <section class="sec"><div class="sec-h"><h2 class="h20">${t('최근 본 전시')}</h2></div>
         ${seen.length ? `<div class="list">${seen.map(([id, x]) => { const c = cells.find((y) => y.id === id); return `<button class="row" data-detail="${esc(id)}">${poster(c)}<div><b>${esc(name(c))}</b><span>${new Date(x.last).toLocaleDateString(lang)}</span></div><span class="v">${fmtTime(x.time || 0)}</span></button>`; }).join('')}</div>` : `<p class="empty">${t('아직 다녀온 행성이 없어요.')}</p>`}</section>
       ${AU.accountHTML(AU.cachedUser())}
@@ -553,7 +556,7 @@ const HT = {
 };
 const ht = (k) => (HT[lang] && HT[lang][k]) || t(k);
 let homeCat = 'home';
-const HOME_CATS = [['home', '홈'], ['all', '전시'], ['video', '영상'], ['read', '기사']];
+const HOME_CATS = [['home', '홈'], ['all', '전시'], ['earth', '지구'], ['video', '영상'], ['read', '기사']];
 function allLinks() {
   const out = [], seen = new Set(), keys = Object.keys(ISSUES).sort().reverse();
   for (const k of (keys.length ? keys : [thisMonth()])) for (const c of cells) for (const l of linksFor(c, k)) if (!seen.has(l.url)) { seen.add(l.url); out.push({ ...l, c }); }
@@ -570,14 +573,31 @@ const tvPoster = (c, extra = '') => `<span class="tv-poster${isOpen(c) ? '' : ' 
 const rowH = (title, more) => `<div class="tv-rh"><h2>${esc(title)}</h2>${more ? `<button ${more}>${esc(ht('더보기'))}</button>` : ''}</div>`;
 const ytCard = (l) => { const id = ytId(l.url); return `<button class="tv-yt" data-yt="${id}" data-ytt="${esc(l.title)}"><span class="tv-yt-th"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" decoding="async"><i></i></span><b>${esc(l.title)}</b><small>${esc(l.source || '')}</small></button>`; };
 const rdCard = (l) => `<a class="tv-rd" href="${esc(l.url)}" target="_blank" rel="noopener"><span><b>${esc(l.title)}</b><small>${esc(l.source || '')}${l.c ? ' · ' + esc(name(l.c)) : ''}</small></span><i>↗</i></a>`;
+// 지구에 착륙한 전시(오프라인, 2026-12-15 소유자): 보여 줄 전시가 없으면 분류·줄 모두 숨김
+function earthSheet(e) {
+  const names = (ARTISTS || []).filter((a) => e.artists.includes(a.id));
+  const ids = e.cells.length ? e.cells : names.flatMap((a) => a.cells || []);
+  const open = cells.filter((c) => isOpen(c) && ids.includes(c.id)).map((c) => ({ id: c.id, title: name(c) }));
+  sheet.open(earthDetail(e, { artists: names.map((a) => al(a, 'name')).join(' · '), cells: open, open: 'data-open', want: true }), 'earth');
+}
+// 아티스트 플래닛 맨 위: 작가들의 지금 진행 중인 전시 — 오프라인 먼저, 그다음 들어갈 수 있는 온라인 전시
+function nowShowsHTML(list) {
+  const ids = new Set(list.map((a) => a.id)), off = earthNow().filter((e) => e.artists.some((id) => ids.has(id)));
+  const on = [...new Set(list.flatMap((a) => a.open))];
+  if (!off.length && !on.length) return '';
+  return `<section class="tv-sec eth-now">${rowH(ew('nowShows'))}<div class="tv-row">${off.map(earthCard).join('')}${on.map((c) => `<button class="eth-card" data-detail="${esc(c.id)}"><span class="eth-art">${artOf(c).thumb ? `<img src="${esc(artOf(c).thumb)}" alt="" loading="lazy" decoding="async">` : `<img data-pl="${esc(planetKey(c))}" src="${planetSrc(c)}" alt="" decoding="async">`}<em class="soon">${ew('online')}</em></span><b>${esc(name(c))}</b><small>${esc(c.artist || '')}</small></button>`).join('')}</div></section>`;
+}
 function homeHTML() {
+  const earth = earthList();
+  if (homeCat === 'earth' && !earth.length) homeCat = 'home';
   const top = `<header class="tv-top"><b class="tv-logo nb-brand-word">ARTMOS</b><div class="icons"><button data-search aria-label="${t('전시 검색')}">${searchIcon}</button>${bell()}</div></header>
-    <nav class="tv-cats" aria-label="${esc(ht('홈'))}">${HOME_CATS.map(([id, k]) => `<button data-cat="${id}" class="${homeCat === id ? 'on' : ''}" aria-pressed="${homeCat === id}">${esc(ht(k))}</button>`).join('')}</nav>`;
+    <nav class="tv-cats" aria-label="${esc(ht('홈'))}">${HOME_CATS.filter(([id]) => id !== 'earth' || earth.length).map(([id, k]) => `<button data-cat="${id}" class="${homeCat === id ? 'on' : ''}" aria-pressed="${homeCat === id}">${esc(id === 'earth' ? ew('earth') : ht(k))}</button>`).join('')}</nav>`;
   const k = viewMonth || thisMonth(), picks = picksFor(k), open = cells.filter(isOpen);
   if (homeCat === 'all') {
     const list = [...open.slice().reverse(), ...cells.filter((c) => !isOpen(c))];
     return `<div class="tv-home">${top}<section class="tv-sec">${rowH(ht('모든 전시'))}<div class="tv-grid">${list.map((c) => `<button class="tv-card" data-detail="${esc(c.id)}">${tvPoster(c)}</button>`).join('')}</div></section></div>`;
   }
+  if (homeCat === 'earth') return `<div class="tv-home">${top}<section class="tv-sec">${rowH(ew('row'))}<p class="eth-lead">${ew('lead')}</p><div class="eth-rows">${earth.map(earthRow).join('')}</div></section></div>`;
   const L = allLinks(), yt = L.filter((l) => l.type === 'youtube' && ytId(l.url)), rd = L.filter((l) => !(l.type === 'youtube' && ytId(l.url)));
   if (homeCat === 'video') return `<div class="tv-home">${top}<section class="tv-sec">${rowH(ht('함께 보기'))}${yt.length ? `<div class="tv-vgrid">${yt.map(ytCard).join('')}</div>` : `<p class="empty">${ht('아직 영상이 없어요.')}</p>`}</section></div>`;
   if (homeCat === 'read') return `<div class="tv-home">${top}<section class="tv-sec">${rowH(ht('함께 읽기'))}${rd.length ? `<div class="tv-rlist">${rd.map(rdCard).join('')}</div>` : `<p class="empty">${ht('아직 기사가 없어요.')}</p>`}</section></div>`;
@@ -599,6 +619,7 @@ function homeHTML() {
       </button>`; }).join('')}</div>
       ${heroList.length > 1 ? `<div class="tv-dots">${heroList.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</section>
     ${rank.length ? `<section class="tv-sec">${rowH(ht('지금 열린 행성 TOP') + ' ' + rank.length)}<div class="tv-row tv-rank">${rank.map((c, i) => `<button class="tv-rk" data-detail="${esc(c.id)}"><em>${i + 1}</em>${tvPoster(c)}</button>`).join('')}</div></section>` : ''}
+    ${earth.length ? `<section class="tv-sec">${rowH(ew('row'), 'data-cat="earth"')}<div class="tv-row">${earth.slice(0, 10).map(earthCard).join('')}</div></section>` : ''}
     ${seen.length ? `<section class="tv-sec">${rowH((p && p.nick ? p.nick : '') + ht('님이 보던 전시'), 'data-recent')}<div class="tv-row">${seen.map(([c, x]) => { const pr = Math.max(.04, Math.min(1, (x.time || 0) / (readMin(c) * 60))); return `<button class="tv-card tv-cont" data-open="${esc(c.id)}">${tvPoster(c, `<span class="tv-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="tv-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>`)}<span class="tv-cap">${fmtTime(x.time || 0)}</span></button>`; }).join('')}</div></section>` : ''}
     ${yt.length ? `<section class="tv-sec">${rowH(ht('함께 보기'), 'data-cat="video"')}<div class="tv-row">${yt.slice(0, 10).map(ytCard).join('')}</div></section>` : ''}
     ${rd.length ? `<section class="tv-sec">${rowH(ht('함께 읽기'), 'data-cat="read"')}<div class="tv-rlist">${rd.slice(0, 4).map(rdCard).join('')}</div></section>` : ''}
@@ -720,6 +741,15 @@ function onAction(e) {
   if ((b = q('[data-land]'))) { const c = byId(b.dataset.land); sheet.close({ restoreFocus: false }); openExhibit(c); return true; }
   if ((b = q('[data-open]'))) { const c = byId(b.dataset.open); if (c && isOpen(c)) { if (sheet.isOpen) sheet.close({ restoreFocus: false }); openExhibit(c); } return true; }
   if ((b = q('[data-detail]'))) { const c = byId(b.dataset.detail); if (c) detailSheet(c); return true; }
+  if ((b = q('[data-earth]'))) { // 작가 이름·온라인 전시를 이으려면 작가 목록이 필요
+    const e2 = earthById(b.dataset.earth), rev = sheet.revision; if (!e2) return true;
+    if (ARTISTS) earthSheet(e2); else loadArtists().catch(() => {}).then(() => { if (sheet.revision === rev && viewer.hidden) earthSheet(e2); });
+    return true;
+  }
+  if ((b = q('[data-earth-want]'))) {
+    const on = toggleWant(b.dataset.earthWant); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = ew(on ? 'wanted' : 'want');
+    if (tab === 'my') go('my', true); return true;
+  }
   if ((b = q('[data-like]'))) {
     toggleLike(b.dataset.like); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
     if (tab === 'my') go('my', true); return true;
@@ -1273,6 +1303,8 @@ const landing = createAppLanding({
   onFinished: syncRuntime,
   onRetry() { if (current) { flushWatchTime(); landing.start(current); loadExhibitFrame(current); syncRuntime(); } },
 });
+
+loadEarth().then((l) => { if (l.length && !view.hidden && viewer.hidden && !sheet.isOpen && tab !== 'shop') go(tab, true); }); // 늦게 오면 보고 있는 화면만 다시 그림
 
 /* ---------- 시작: 기기 캐시 → 로컬 데이터 → 뒤에서 CMS 갱신 ---------- */
 const DKEY = `valix-data3-${lang}`;
