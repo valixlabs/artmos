@@ -77,16 +77,16 @@
   "kim-baneul": {
    "src": "assets/artists/kim-baneul/portrait.webp",
    "face_src": "assets/artists/kim-baneul/portrait-face.webp",
-   "w": 1010,
-   "h": 1073,
+   "w": 1115,
+   "h": 1280,
    "face": {
-    "x": 0.553,
-    "y": 0.2028,
-    "r": 0.1663
+    "x": 0.5299,
+    "y": 0.3044,
+    "r": 0.2573
    },
    "credit": "",
    "framed": 1,
-   "v": 1797326747
+   "v": 1797326901
   }
  }
 }
