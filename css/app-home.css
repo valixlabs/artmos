@@ -229,13 +229,13 @@
 .vx .vx-mic-blocked .mb-go { background: #fff; color: #000; }
 .vx .vx-mic-blocked .mb-sub { background: transparent; color: #aaa; font-weight: 500; padding: 9px; }
 
-/* 피드 탭(2026-12-15): 웹 feed.html을 아래 탭 메뉴 바로 위까지 */
-.vx-feed { position: fixed; inset: 0 0 var(--tabs-h, 64px); z-index: 9; background: #000; }
-.vx-feed iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity .25s; }
-.vx-feed.ready iframe { opacity: 1; }
-.vx-feed > p { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; font-size: 14px; color: rgba(255,255,255,.6); }
-.vx-feed.late > p { z-index: 1; }
-.vx-feed.ready > p { display: none; }
-.vx-feed > p button { padding: 10px 18px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; }
+/* 클럽 탭(2026-12-17): 웹 club.html을 아래 탭 메뉴 바로 위까지 */
+.vx-club { position: fixed; inset: 0 0 var(--tabs-h, 64px); z-index: 9; background: #000; }
+.vx-club iframe { position: relative; width: 100%; height: 100%; border: 0; display: block; opacity: 0; transition: opacity .25s; }
+.vx-club.ready iframe { opacity: 1; }
+.vx-club > p { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center; font-size: 14px; color: rgba(255,255,255,.6); }
+.vx-club.late > p { z-index: 1; }
+.vx-club.ready > p { display: none; }
+.vx-club > p button { padding: 10px 18px; border-radius: 999px; background: #fff; color: #000; font-weight: 700; }
 .vx .vx-tabs .pill button span { white-space: nowrap; }
 @media (max-width: 350px) { html:lang(ja) .vx .vx-tabs .pill button span { font-size: 9.5px; } }

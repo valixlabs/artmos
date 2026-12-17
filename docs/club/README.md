@@ -1,6 +1,6 @@
 # 오프라인 클럽
 
-작가 페이지의 '클럽' 탭. 화면 `js/club.js`, 내용 `data/clubs.json`, 서버 `docs/club/schema.sql`. 지금은 결제 없이 신청(대기 명단)만 받아요.
+앱 맨 아래 '클럽' 탭(`club.html`, 모든 작가)과 작가 페이지의 '클럽' 탭. 화면 `js/club.js`·`js/clubs.js`, 내용 `data/clubs.json`, 서버 `docs/club/schema.sql`. 지금은 결제 없이 신청(대기 명단)만 받아요.
 
 ## 처음 한 번
 1. Supabase → SQL Editor에 `schema.sql` 전체를 붙여 넣고 Run. (그 전에는 신청 버튼이 '신청은 곧 열려요'로 보임)

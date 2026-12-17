@@ -334,3 +334,7 @@ i.cl-face, i.cl-hf { display: grid; place-items: center; font-style: normal; fon
 .cl-err { margin: 0; font-size: 14px; font-weight: 700; } .cl-err:empty { display: none; }
 .cl-sheet .tk-login { margin-bottom: 28px; }
 .cl-sec .tk-soon { text-wrap: balance; }
+.cl-by { display: block; font-style: normal; font-size: 13px; color: rgba(255,255,255,.62); }
+.cb-sec { margin-top: 34px; }
+.cb-sec h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
+.cb-sec .fd-who { display: flex; gap: 14px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 8px; scrollbar-width: none; }

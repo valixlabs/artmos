@@ -2,6 +2,7 @@
 // 목록 카드 → 상세(소개·클럽장·함께 볼 전시·일정·장소·시즌 선물·환불 안내) → 참여 신청(대기 명단)·1회 체험·찜.
 // 클럽 내용: data/clubs.json(적는 법 docs/club/README.md) · 신청·찜: Supabase docs/club/schema.sql. 지금은 결제 없음.
 // 시험: ?clubtest=1 — 견본 클럽(sample)을 보여 주고, 신청·찜은 이 화면에서만 흉내(저장 안 함).
+// 모아 보기(club.html, 앱 하단 '클럽' 탭): mountClub({ all: true, list: [{ id, name, face, line, cells }] })
 import { makeClient } from './talk.js?v=10';
 
 const IN_FRAME = window !== window.top;
@@ -12,6 +13,8 @@ let LANG = 'ko';
 const W = {
   loading: ['불러오는 중…', 'Loading…', '加载中…', '読み込み中…'],
   lead: ['{a} 작가와 직접 만나는 오프라인 모임이에요.', 'Meet {a} in person at an offline gathering.', '与 {a} 面对面的线下聚会。', '{a} さんと直接会えるオフラインの集まりです。'],
+  leadAll: ['작가가 클럽장이 되어 직접 만나는 오프라인 모임이에요.', 'Offline gatherings hosted by the artists themselves.', '由艺术家亲自主持的线下聚会。', 'アーティスト本人がホストを務めるオフラインの集まりです。'],
+  emptyAll: ['첫 클럽을 준비하고 있어요', 'The first club is on its way', '首个俱乐部正在筹备中', '最初のクラブを準備しています'],
   emptyT: ['{a} 작가의 클럽을 준비하고 있어요', '{a}’s club is on its way', '{a} 的俱乐部正在筹备中', '{a} さんのクラブを準備しています'],
   emptyP: ['작가가 클럽장이 되어, 같은 사람들과 만나 전시와 작품 이야기를 나누는 오프라인 모임이에요. 일정과 장소가 정해지면 여기에서 신청할 수 있어요.', 'An offline gathering hosted by the artist, where a small group meets to talk about exhibitions and works. Once dates and a venue are set, you can apply here.', '由艺术家主持的线下聚会，与同一群人一起聊展览与作品。日期和地点确定后，可在此报名。', 'アーティストがホストとなり、同じメンバーで展示や作品について語り合うオフラインの集まりです。日程と会場が決まったら、ここから申し込めます。'],
   errT: ['클럽을 불러오지 못했어요.', 'Couldn’t load clubs.', '俱乐部加载失败。', 'クラブを読み込めませんでした。'], retry: ['다시 시도', 'Try again', '重试', 'もう一度'],
@@ -49,13 +52,14 @@ const missing = (e) => e && (['42P01', '42703', 'PGRST205', 'PGRST202'].includes
 
 function clean(c, artist) {
   if (!c || !/^[a-z0-9-]{1,60}$/.test(String(c.id || '')) || !c.title) return null;
-  if (c.sample ? !TEST : c.artist !== artist.id) return null;
+  if (c.sample ? !TEST : artist.all ? !artist.list.some((a) => a.id === c.artist) : c.artist !== artist.id) return null;
   if (!['open', 'full'].includes(c.status)) return null; // draft·ended는 안 보임
   const dates = (c.dates || []).filter((d) => d && !Number.isNaN(Date.parse(d.at)));
   if (!c.venue || !dates.length || !(Number(c.price_krw) > 0)) return null; // 장소·일정·가격이 정해진 것만
-  return { ...c, dates, map: link(c.map), cells: (c.sample ? artist.cells : c.cells) || [] };
+  return { ...c, dates, map: link(c.map), cells: (c.sample ? (artist.all ? artist.list[0] : artist).cells : c.cells) || [] };
 }
 
+export const clubLead = () => w('leadAll');
 export function clubHTML(lang) {
   if (lang) LANG = lang;
   return `<section class="ar-sec cl-sec" id="cl-body"><p class="tk-wait">${w('loading')}</p></section>`;
@@ -66,7 +70,9 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   if (lang) LANG = lang;
   const box = document.getElementById('cl-body'); if (!box) return;
   const S = { clubs: [], sb: null, uid: null, email: '', off: false, likes: {}, liked: new Set(), mine: {}, busy: false, cur: null, form: '' };
-  const pic = (cls) => (face ? `<img class="${cls}" src="${esc(face)}" alt="${esc(name)}" loading="lazy">` : `<i class="${cls}">${esc(String(name || '?').trim().slice(0, 1))}</i>`);
+  const many = !!artist.all, one = { name, face, line };
+  const hostOf = (c) => (many ? artist.list.find((a) => a.id === c.artist) || artist.list[0] : one); // 견본은 첫 작가로
+  const pic = (cls, h) => (h.face ? `<img class="${cls}" src="${esc(h.face)}" alt="${esc(h.name)}" loading="lazy">` : `<i class="${cls}">${esc(String(h.name || '?').trim().slice(0, 1))}</i>`);
   const likeN = (c) => S.likes[c.id] || 0;
   const likeBtn = (c) => { const on = S.liked.has(c.id); return `<button class="cl-like${on ? ' on' : ''}" data-cl-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${w('like')}">${on ? '♥' : '♡'}</button>`; };
   const seasonP = (c) => `${w('season', { n: c.dates.length })} ${won(c.price_krw)}`;
@@ -74,9 +80,9 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
 
   function draw() {
     box.innerHTML = S.err ? `<div class="tk-soon"><b>${w('errT')}</b><p><button class="tk-go" data-cl-retry>${w('retry')}</button></p></div>`
-      : !S.clubs.length ? `<div class="tk-soon"><b>${esc(w('emptyT', { a: name }))}</b><p>${w('emptyP')}</p></div>`
-      : `<p class="cl-lead">${esc(w('lead', { a: name }))}</p>${S.clubs.map((c) => `<article class="cl-card">
-          <button class="cl-open" data-cl-open="${esc(c.id)}">${pic('cl-face')}<span class="cl-in">${badge(c)}<b>${esc(loc(c, 'title'))}</b><span>${esc(loc(c, 'line') || '')}</span>
+      : !S.clubs.length ? `<div class="tk-soon"><b>${esc(many ? w('emptyAll') : w('emptyT', { a: name }))}</b><p>${w('emptyP')}</p></div>`
+      : `${many ? '' : `<p class="cl-lead">${esc(w('lead', { a: name }))}</p>`}${S.clubs.map((c) => `<article class="cl-card">
+          <button class="cl-open" data-cl-open="${esc(c.id)}">${pic('cl-face', hostOf(c))}<span class="cl-in">${badge(c)}${many ? `<i class="cl-by">${esc(hostOf(c).name)}</i>` : ''}<b>${esc(loc(c, 'title'))}</b><span>${esc(loc(c, 'line') || '')}</span>
             <strong>${esc(seasonP(c))}</strong><small>${esc(loc(c, 'venue'))}<br>${esc(dateText(c.dates[0].at))}</small></span></button>
           <p class="cl-foot"><span>${likeN(c) ? w('likes', { n: likeN(c) }) : ''}</span>${likeBtn(c)}</p></article>`).join('')}`;
     drawSheet();
@@ -117,7 +123,7 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
     el.innerHTML = `${x}${badge(c)}<h3>${esc(loc(c, 'title'))}</h3><p class="cl-sub">${esc(loc(c, 'line') || '')}</p>
       <p class="cl-foot"><span>${likeN(c) ? w('likes', { n: likeN(c) }) : ''}</span>${likeBtn(c)}</p>
       ${about.length ? sec('about', about.map((p) => `<p>${esc(p)}</p>`).join('')) : ''}
-      ${sec('host', `<div class="cl-host">${pic('cl-hf')}<p><b>${esc(name)}</b><br>${esc(line || '')}</p></div>`)}
+      ${sec('host', `<div class="cl-host">${pic('cl-hf', hostOf(c))}<p><b>${esc(hostOf(c).name)}</b><br>${esc(hostOf(c).line || '')}</p></div>`)}
       ${shows.length ? sec('shows', shows.map((s) => `<button class="cl-show" data-cl-cell="${esc(s.id)}">${s.poster ? `<img src="${esc(s.poster)}" alt="" loading="lazy">` : ''}<b>${esc(s.title)}</b><i>→</i></button>`).join('')) : ''}
       ${sec('when', `<ol class="cl-dates">${c.dates.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(dateText(d.at))}</b>${d.title ? `<br>${esc(loc(d, 'title'))}` : ''}</p></li>`).join('')}</ol>`)}
       ${sec('where', `<p><b>${esc(loc(c, 'venue'))}</b>${c.address ? `<br>${esc(loc(c, 'address'))}` : ''}${c.map ? `<br><a href="${esc(c.map)}" target="_blank" rel="noopener">${w('map')} ↗</a>` : ''}</p>`)}
@@ -195,4 +201,5 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
     draw(); if (S.clubs.length) { await server(); if (!S.form) draw(); }
   }
   start();
+  return { refresh() { if (S.clubs.length && !S.busy && !S.form) server().then(draw); } };
 }
