@@ -1,0 +1,27 @@
+# 오프라인 클럽
+
+작가 페이지의 '클럽' 탭. 화면 `js/club.js`, 내용 `data/clubs.json`, 서버 `docs/club/schema.sql`. 지금은 결제 없이 신청(대기 명단)만 받아요.
+
+## 처음 한 번
+1. Supabase → SQL Editor에 `schema.sql` 전체를 붙여 넣고 Run. (그 전에는 신청 버튼이 '신청은 곧 열려요'로 보임)
+2. 신청 명단: `admin.html` → 클럽 신청 (운영자 + 2단계 인증).
+3. 메일 알림(선택): Resend 같은 메일 발송 계정이 필요. Edge Function `club-notify`를 `notify.ts`로 배포(Verify JWT 끔) → Secrets 3개 → Database → Webhooks에서 `club_applications` INSERT에 연결, 헤더 `Authorization: Bearer <CLUB_HOOK_SECRET>`.
+
+## 클럽 올리기 — `data/clubs.json`의 `clubs`에 한 덩어리
+| 칸 | 내용 |
+|---|---|
+| `id` | 영문 소문자·숫자·`-` (신청 기록과 이어지니 나중에 바꾸지 않기) |
+| `artist` | 작가 id (`data/artists.json`) |
+| `status` | `open` 모집 중 · `full` 마감 · `draft`/`ended` 안 보임 |
+| `title` `line` `about`(문단 목록) | 이름·한 줄 소개·소개 |
+| `cells` | 함께 볼 전시 id 목록 |
+| `venue` `address` `map`(https) | 거점 |
+| `dates` | `[{ "at": "2027-03-06T14:00:00+09:00", "title": "첫 만남" }]` — 개수가 곧 '정규 n회' |
+| `price_krw` `trial_krw` `seats` | 정규·1회 체험 가격(체험이 없으면 비움)·정원 |
+| `gift` `refund` | 시즌 선물·환불 안내(비우면 '결제 안내 때 먼저 알려 드려요') |
+| `i18n` | `{ "en": {…}, "zh": {…}, "ja": {…} }` — 위 글 칸의 번역, `dates` 안에도 |
+
+장소·일정·가격이 하나라도 비면 화면에 나오지 않아요. 견본 보기: `artist.html?id=jin-kim&clubtest=1` (신청·찜은 저장 안 됨).
+
+## 결제를 열기 전에
+환불 기준(첫 모임 며칠 전까지 전액 등) 확정 → `refund`와 `refund.html`에 넣기, 토스 계약.

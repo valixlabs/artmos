@@ -2,7 +2,7 @@
 // 서버 표: docs/talk/schema.sql, 설명: docs/talk/README.md
 // · 글: 작가 역할을 받은 회원(artist_members)만. 작가도 일반 ARTMOS 로그인 그대로 — 자기 작가 페이지 피드에 글쓰기 칸이 보임.
 // · 댓글: 로그인한 회원(항해명·약관 동의). 댓글에 답글 한 단계. 작가 댓글은 ARTIST 표시.
-// · 하트·공유(글 주소 artist.html?id=…#post-번호)·신고(3명이면 자동 숨김)·내 글/댓글 지우기, 작가는 자기 페이지 댓글도 지울 수 있음.
+// · 하트·공유(글 주소 feed.html#post-번호 — 예전 artist.html?id=…#post-번호는 artist.js가 여기로 보냄)·신고(3명이면 자동 숨김)·내 글/댓글 지우기, 작가는 자기 페이지 댓글도 지울 수 있음.
 // 로그인: 웹은 같은 출처의 Supabase 로그인을 그대로 씀. 앱 안(전시 틀)은 앱이 로그인 토큰만 건네줌
 //         ('artmos:need-token' → 'artmos:token') — 새로 고침 토큰은 넘기지 않아 앱 로그인이 꼬이지 않음.
 // 모아 보는 피드(2026-12-15, feed.html): mountTalk({ all: true, list: [{ id, name, face }] }) — 모든 작가의 글을 한 줄로. 같은 표를 쓰므로 댓글·하트가 작가 페이지와 그대로 이어짐.
@@ -87,22 +87,22 @@ function askToken() {
     try { parent.postMessage({ type: 'artmos:need-token' }, '*'); } catch (er) { clearTimeout(t); res(null); }
   });
 }
-const subOf = (tok) => { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || null; } catch (e) { return null; } };
+const claim = (tok, k) => { try { return JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))[k] || null; } catch (e) { return null; } };
 
 let lib = null;
 export async function supabaseLib() { lib = lib || await import('https://esm.sh/@supabase/supabase-js@2'); return lib; }
-async function makeClient() {
-  if (!A.supabaseUrl || !A.supabaseAnonKey) return { sb: null, uid: null };
+export async function makeClient() {
+  if (!A.supabaseUrl || !A.supabaseAnonKey) return { sb: null, uid: null, email: '' };
   await supabaseLib();
   const tok = await askToken();
   if (tok) {
     const sb = lib.createClient(A.supabaseUrl, A.supabaseAnonKey, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'artmos-talk' }, global: { headers: { Authorization: `Bearer ${tok}` } } });
-    return { sb, uid: subOf(tok) };
+    return { sb, uid: claim(tok, 'sub'), email: claim(tok, 'email') || '' };
   }
   // 웹: 같은 출처에 저장된 로그인. 틀 안이면 새로 고침은 바깥(앱 화면)에 맡김
   const sb = lib.createClient(A.supabaseUrl, A.supabaseAnonKey, { auth: { persistSession: true, autoRefreshToken: !IN_FRAME, detectSessionInUrl: false } });
-  let uid = null; try { const { data } = await sb.auth.getSession(); uid = (data && data.session && data.session.user.id) || null; } catch (e) {}
-  return { sb, uid };
+  let uid = null, email = ''; try { const { data } = await sb.auth.getSession(); const u = data && data.session && data.session.user; uid = (u && u.id) || null; email = (u && u.email) || ''; } catch (e) {}
+  return { sb, uid, email };
 }
 
 // 사진 줄이기(긴 변 1600px JPEG) — 휴대폰 원본(5~10MB)을 그대로 올리지 않게
@@ -138,7 +138,7 @@ export function mountTalk(artist, { toast = () => {}, onData = () => {}, lang, n
   const writable = () => (many ? artist.list.filter((a) => canRun(a.id)) : []);
   const toId = () => { if (!many) return artist.id; const L = writable(); return (L.find((a) => a.id === S.to) || L[0] || {}).id; };
   const asAdmin = () => (many ? !S.mine.has(toId()) : S.asAdmin);
-  const linkOf = pageUrl || ((id) => { const u = new URL('artist.html', location.href); const p = S.posts.find((x) => x.id === id); u.searchParams.set('id', many ? p.artist_id : artist.id); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
+  const linkOf = pageUrl || ((id) => { const u = new URL('feed.html', location.href); if (LANG !== 'ko') u.searchParams.set('lang', LANG); u.hash = 'post-' + id; return u.href; });
   const loginBtn = () => `<div class="tk-login"><p>${w('loginP')}</p><button data-tk-login>${w('login')}</button></div>`;
   // 작가 얼굴(누끼 데이터 data/portraits.json)이 있으면 작가 글·댓글에 얼굴, 없으면 첫 글자
   const avatar = (n, art, me, aid) => me && faceOf(aid) ? `<i class="tk-av art pic"><img src="${esc(faceOf(aid))}" alt="" loading="lazy"></i>` : `<i class="tk-av${art ? ' art' : ''}">${esc(String(n || '?').trim().slice(0, 1))}</i>`;

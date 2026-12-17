@@ -1,7 +1,7 @@
 // ARTMOS 피드 — 모든 작가의 글을 한곳에서 보고 댓글·하트로 이야기하는 화면(2026-12-15 소유자: SNS처럼 소통하는 탭, 작가 탭의 피드와 연결).
-// 글·댓글은 작가 페이지 피드와 같은 표(talk.js) → 여기서 단 댓글이 작가 페이지에도 그대로 보임.
-// 열리는 곳: ① 앱 '피드' 탭(app.js #feedpane, ?tab=1) ② 작가 페이지 피드의 '모든 작가 피드 보기' ③ 웹 주소 feed.html
-import { talkHTML, mountTalk } from './talk.js?v=9';
+// 글·댓글 화면과 서버는 talk.js.
+// 열리는 곳: ① 앱 '피드' 탭(app.js #feedpane, ?tab=1) ② 웹 주소 feed.html(공유된 글 #post-번호 포함). 작가 페이지의 피드 탭은 2026-12-17 '클럽'으로 바뀜
+import { talkHTML, mountTalk } from './talk.js?v=10';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);
@@ -41,7 +41,7 @@ function openArtist(id) {
   if (IN_TAB) { tell({ type: 'artmos:open-artist', id }); return; }
   const u = new URL('artist.html', location.href); u.searchParams.set('id', id); if (lang !== 'ko') u.searchParams.set('lang', lang);
   if (q.get('app')) u.searchParams.set('app', '1');
-  u.hash = 'feed'; location.href = u.href;
+  location.href = u.href;
 }
 
 let LIST = [], talk = null, sel = '*';

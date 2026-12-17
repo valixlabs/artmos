@@ -1,5 +1,5 @@
 // ARTMOS 운영 페이지 (admin.html) — 운영자(public.admins)만
-// 1) 작가 권한 주기·빼기(이메일 + 작가 고르기)  2) 피드 관리(신고·숨김 글/댓글 보기, 숨기기·되살리기·지우기)
+// 1) 작가 권한 주기·빼기(이메일 + 작가 고르기)  2) 피드 관리(신고·숨김 글/댓글 보기, 숨기기·되살리기·지우기)  3) 클럽 신청 명단(docs/club/schema.sql)
 // 서버 규칙: docs/admin/schema.sql — 모든 기능은 서버 함수 안에서 운영자인지 다시 확인함.
 // 로그인은 웹의 일반 ARTMOS 로그인(같은 출처 세션)을 그대로 쓰고, 없으면 여기서 이메일·카카오·구글로 로그인.
 import { CONFIG } from './config.js?v=39';
@@ -109,7 +109,7 @@ function loginView(msg) {
 function shell(s) {
   main.innerHTML = `<section class="ad-head"><p class="ad-kick">ARTMOS · ADMIN</p><h1>운영</h1>
       <p class="ad-me">${esc(s.user.email || '')} <button data-logout>로그아웃</button></p></section>
-    <nav class="ar-tabs ad-tabs"><button data-adtab="artists">작가 권한</button><button data-adtab="feed">피드 관리</button></nav>
+    <nav class="ar-tabs ad-tabs"><button data-adtab="artists">작가 권한</button><button data-adtab="feed">피드 관리</button><button data-adtab="club">클럽 신청</button></nav>
     <div id="ad-body"></div>`;
   tab(S.tab);
 }
@@ -117,7 +117,7 @@ function shell(s) {
 function tab(k) {
   S.tab = k;
   document.querySelectorAll('[data-adtab]').forEach((b) => b.classList.toggle('on', b.dataset.adtab === k));
-  if (k === 'artists') loadMembers(); else loadFeed();
+  if (k === 'artists') loadMembers(); else if (k === 'club') loadClubs(); else loadFeed();
 }
 
 const mfaLost = (e) => { if (/ARTMOS_MFA_REQUIRED/.test(String((e && e.message) || ''))) { route(); return true; } return false; };
@@ -131,7 +131,7 @@ async function loadMembers() {
   const opts = ARTISTS.map((a) => `<option value="${esc(a.id)}" data-name="${esc(a.name)}">${esc(a.name)} · ${esc(a.id)}</option>`).join('');
   box.innerHTML = `<section class="ad-card">
       <h2>작가 권한 주기</h2>
-      <p class="ad-note">작가가 먼저 ARTMOS에 가입(항해명까지)해 있어야 해요. 권한을 주면 그 계정이 자기 작가 페이지 피드에 글을 쓸 수 있어요.</p>
+      <p class="ad-note">작가가 먼저 ARTMOS에 가입(항해명까지)해 있어야 해요. 권한을 주면 그 계정이 피드에 작가로 글을 쓸 수 있어요.</p>
       <form id="ad-grant" class="ad-grid">
         <label>가입한 이메일<input type="email" id="g-email" required placeholder="artist@example.com"></label>
         <label>작가<select id="g-artist" required><option value="">고르기</option>${opts}</select></label>
@@ -141,7 +141,7 @@ async function loadMembers() {
     <section class="ad-card"><h2>지금 작가 권한 <small>${S.members.length}</small></h2>
       ${S.members.length ? `<ul class="ad-list">${S.members.map((m) => `<li>
         <div><b>${esc(m.display_name || artistName(m.artist_id))}</b> <small>${esc(m.artist_id)}</small><br><span>${esc(m.email || '(지운 계정)')}</span></div>
-        <a href="artist.html?id=${encodeURIComponent(m.artist_id)}#feed" target="_blank" rel="noopener">페이지 ↗</a>
+        <a href="artist.html?id=${encodeURIComponent(m.artist_id)}" target="_blank" rel="noopener">페이지 ↗</a>
         <button data-revoke="${esc(m.artist_id)}|${esc(m.user_id)}">빼기</button></li>`).join('')}</ul>` : '<p class="ad-note">아직 없어요.</p>'}
     </section>`;
   $('#g-artist').addEventListener('change', (e) => { const o = e.target.selectedOptions[0]; const n = $('#g-name'); if (o && !n.value) n.value = o.dataset.name || ''; });
@@ -164,10 +164,23 @@ async function loadFeed() {
         ${r.reports ? `<strong>신고 ${r.reports}</strong>` : ''}${r.hidden ? '<strong>숨김</strong>' : ''}</p>
       <p class="ad-body">${esc(r.body === '·' ? '(사진만)' : r.body)}</p>
       ${(r.images || []).length ? `<div class="ad-imgs">${r.images.map((u) => `<img src="${esc(u)}" alt="" loading="lazy">`).join('')}</div>` : ''}
-      <p class="ad-act"><a href="artist.html?id=${encodeURIComponent(r.artist_id)}#post-${r.post_id}" target="_blank" rel="noopener">보기 ↗</a>
+      <p class="ad-act"><a href="feed.html#post-${r.post_id}" target="_blank" rel="noopener">보기 ↗</a>
         <button data-hide="${r.kind}|${r.id}|${r.hidden ? 0 : 1}">${r.hidden ? '되살리기' : '숨기기'}</button>
         <button class="del" data-del="${r.kind}|${r.id}">지우기</button></p>
     </article>`).join('') : `<p class="ad-note">${S.only ? '신고되거나 숨긴 글·댓글이 없어요.' : '아직 글이 없어요.'}</p>`}`;
+}
+
+async function loadClubs() {
+  const box = $('#ad-body'); box.innerHTML = '<p class="ad-wait">불러오는 중…</p>';
+  const [{ data, error }, C] = await Promise.all([sb.rpc('admin_club_list'), fetch('data/clubs.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => ({}))]);
+  if (S.tab !== 'club') return;
+  if (error) { if (mfaLost(error)) return; box.innerHTML = `<p class="ad-wait">${/could not find the function|schema cache/i.test(error.message || '') ? '서버 클럽 규칙(docs/club/schema.sql)이 아직 없어요.' : esc(errText(error))}</p>`; return; }
+  const by = {}; (data || []).forEach((r) => { (by[r.club_id] = by[r.club_id] || []).push(r); });
+  const title = (id) => { const c = (C.clubs || []).find((x) => x.id === id); return c ? c.title : id; };
+  box.innerHTML = Object.keys(by).length ? Object.entries(by).map(([id, L]) => `<section class="ad-card"><h2>${esc(title(id))} <small>${L.length}</small></h2>
+      <p class="ad-note">정규 ${L.filter((r) => r.kind === 'season').length} · 1회 체험 ${L.filter((r) => r.kind === 'trial').length} · 먼저 신청한 순서</p>
+      <ul class="ad-list">${L.map((r) => `<li><div><b>${esc(r.nick || '')}</b> <small>${r.kind === 'trial' ? '1회 체험' : '정규'} · ${when(r.created_at)} · ${esc(r.lang || 'ko')}</small><br><span>${esc(r.email)}</span></div></li>`).join('')}</ul></section>`).join('')
+    : '<p class="ad-note">아직 클럽 신청이 없어요.</p>';
 }
 
 main.addEventListener('click', async (e) => {

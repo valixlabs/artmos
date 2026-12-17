@@ -1,0 +1,108 @@
+{
+ "_note": "오프라인 클럽(작가 페이지 '클럽' 탭). 적는 법 docs/club/README.md. sample은 ?clubtest=1일 때만 보임.",
+ "clubs": [
+  {
+   "id": "sample-club",
+   "sample": true,
+   "artist": "*",
+   "status": "open",
+   "title": "작가의 작업실 이야기 (견본)",
+   "line": "전시를 함께 보고, 작가에게 직접 듣는 세 번의 만남",
+   "about": [
+    "화면 확인용 견본이에요. 실제 모임이 아니에요.",
+    "한 달에 한 번 만나 전시를 함께 보고, 작품이 만들어진 이야기를 나눠요."
+   ],
+   "cells": [
+    "g001"
+   ],
+   "venue": "거점 카페 (견본)",
+   "address": "주소는 정해지면 넣어요",
+   "dates": [
+    {
+     "at": "2027-03-06T14:00:00+09:00",
+     "title": "첫 만남, 전시 함께 보기",
+     "i18n": {
+      "en": {
+       "title": "First meeting: seeing the exhibition"
+      },
+      "zh": {
+       "title": "初次见面，一起看展"
+      },
+      "ja": {
+       "title": "はじめまして、一緒に展示を見る"
+      }
+     }
+    },
+    {
+     "at": "2027-04-03T14:00:00+09:00",
+     "title": "작품이 만들어진 이야기",
+     "i18n": {
+      "en": {
+       "title": "How the works were made"
+      },
+      "zh": {
+       "title": "作品诞生的故事"
+      },
+      "ja": {
+       "title": "作品が生まれた話"
+      }
+     }
+    },
+    {
+     "at": "2027-05-01T14:00:00+09:00",
+     "title": "나의 이야기 나누기",
+     "i18n": {
+      "en": {
+       "title": "Sharing our own stories"
+      },
+      "zh": {
+       "title": "分享我的故事"
+      },
+      "ja": {
+       "title": "自分の話を分かち合う"
+      }
+     }
+    }
+   ],
+   "price_krw": 290000,
+   "trial_krw": 40000,
+   "seats": 15,
+   "gift": "작가 프린트 1점",
+   "i18n": {
+    "en": {
+     "title": "Stories from the studio (sample)",
+     "line": "Three gatherings to see an exhibition and hear from the artist",
+     "about": [
+      "This is a sample for checking the screen, not a real gathering.",
+      "We meet once a month to see an exhibition and talk about how the works were made."
+     ],
+     "venue": "Partner café (sample)",
+     "address": "Address to be added",
+     "gift": "One artist print"
+    },
+    "zh": {
+     "title": "工作室的故事（样例）",
+     "line": "一起看展、听艺术家亲自讲述的三次相聚",
+     "about": [
+      "这是用于确认画面的样例，并非真实聚会。",
+      "每月一次，一起看展，聊聊作品诞生的故事。"
+     ],
+     "venue": "合作咖啡馆（样例）",
+     "address": "地址确定后填写",
+     "gift": "艺术家版画 1 幅"
+    },
+    "ja": {
+     "title": "アトリエの話（見本）",
+     "line": "一緒に展示を見て、アーティストから直接聞く3回の集まり",
+     "about": [
+      "画面確認用の見本です。実際の集まりではありません。",
+      "月に一度集まり、展示を見て、作品が生まれた話を分かち合います。"
+     ],
+     "venue": "拠点カフェ（見本）",
+     "address": "住所は決まり次第入れます",
+     "gift": "アーティストプリント1点"
+    }
+   }
+  }
+ ]
+}

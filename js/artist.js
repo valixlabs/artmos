@@ -5,7 +5,7 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { talkHTML, mountTalk } from './talk.js?v=9';
+import { clubHTML, mountClub } from './club.js?v=1';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=3';
 
@@ -46,19 +46,15 @@ const T = {
   note: { ko: '영상·기사는 각 매체의 것으로, 그곳으로 연결돼요.', en: 'Films and articles belong to their publishers.', zh: '影像与报道版权归各媒体所有。', ja: '映像・記事は各媒体のものです。' },
   inKo: { ko: '', en: 'in Korean', zh: '韩语', ja: '韓国語' },
   tHome: { ko: '홈', en: 'Home', zh: '首页', ja: 'ホーム' },
-  tFeed: { ko: '피드', en: 'Feed', zh: '动态', ja: 'フィード' },
+  tClub: { ko: '클럽', en: 'Club', zh: '俱乐部', ja: 'クラブ' },
+  clubNow: { ko: '오프라인 클럽', en: 'Offline club', zh: '线下俱乐部', ja: 'オフラインクラブ' },
   tMedia: { ko: '미디어', en: 'Media', zh: '媒体', ja: 'メディア' },
   tWorks: { ko: '작품', en: 'Works', zh: '作品', ja: '作品' },
   join: { ko: '+ 함께하기', en: '+ Join', zh: '+ 加入', ja: '+ 参加する' },
   joined: { ko: '✓ 함께하는 중', en: '✓ Joined', zh: '✓ 已加入', ja: '✓ 参加中' },
   joinedT: { ko: '{n} 작가와 함께해요', en: 'You joined {n}', zh: '已加入 {n}', ja: '{n} に参加しました' },
   leftT: { ko: '함께하기를 그만뒀어요', en: 'You left', zh: '已退出', ja: '参加をやめました' },
-  letter: { ko: '작가 레터', en: 'Artist letter', zh: '艺术家来信', ja: 'アーティストレター' },
-  lounge: { ko: '라운지', en: 'Lounge', zh: '休息室', ja: 'ラウンジ' },
   loading: { ko: '불러오는 중…', en: 'Loading…', zh: '加载中…', ja: '読み込み中…' },
-  seeFeed: { ko: '피드에서 보기 →', en: 'Open in Feed →', zh: '在动态中查看 →', ja: 'フィードで見る →' },
-  talkWith: { ko: '함께 이야기하기 →', en: 'Join the talk →', zh: '一起聊聊 →', ja: '一緒に話す →' },
-  fansTalk: { ko: '팬들의 이야기', en: 'Stories from fans', zh: '粉丝们的故事', ja: 'ファンの話' },
   nVid: { ko: '영상 {n}개 →', en: '{n} films →', zh: '{n} 个影像 →', ja: '映像 {n}本 →' },
   nPc: { ko: '{n}점 보기 →', en: 'See {n} works →', zh: '查看 {n} 件 →', ja: '{n}点を見る →' },
   noVid: { ko: '아직 올라온 영상이 없어요.', en: 'No films yet.', zh: '还没有影像。', ja: 'まだ映像はありません。' },
@@ -67,15 +63,6 @@ const T = {
   ask: { ko: '가격 문의', en: 'Price on request', zh: '价格咨询', ja: '価格はお問い合わせ' },
   sold: { ko: '소장됨', en: 'Collected', zh: '已被收藏', ja: 'コレクション済み' },
   collect: { ko: '{n} 작품 소장하기', en: 'Collect works by {n}', zh: '收藏 {n} 的作品', ja: '{n} の作品をコレクション' },
-  talkSoon: { ko: '작가 톡은 곧 열려요', en: 'Artist Talk opens soon', zh: '艺术家对话即将开放', ja: 'アーティストトークはまもなく' },
-  loungeSoon: { ko: '라운지도 함께 열려요', en: 'The lounge opens with it', zh: '休息室也将一起开放', ja: 'ラウンジも一緒にオープン' },
-  firstLetter: { ko: '첫 레터를 기다리고 있어요', en: 'Waiting for the first letter', zh: '正在等待第一封来信', ja: '最初のレターを待っています' },
-  firstPost: { ko: '첫 글을 기다리고 있어요', en: 'Waiting for the first post', zh: '正在等待第一条帖子', ja: '最初の投稿を待っています' },
-  you: { ko: '당신', en: 'you', zh: '你', ja: 'あなた' },
-  feedNow: { ko: '작가 피드', en: 'Artist feed', zh: '艺术家动态', ja: 'アーティストフィード' },
-  feedSoon: { ko: '작가가 직접 글을 올리는 곳이에요', en: 'Where the artist posts directly', zh: '艺术家亲自发帖的地方', ja: 'アーティスト本人が投稿する場所です' },
-  allFeed: { ko: '모든 작가 피드 보기', en: 'See all artists’ posts', zh: '查看所有艺术家动态', ja: 'すべてのフィードを見る' },
-  photoPost: { ko: '사진을 올렸어요', en: 'Shared photos', zh: '分享了图片', ja: '写真を投稿しました' },
 };
 const tx = (k, n) => (T[k][lang] || T[k].ko).replace('{n}', n);
 const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
@@ -177,10 +164,10 @@ function renderList() {
 }
 
 /* ---------- 작가 한 명 ---------- */
-// 작가 한 명 — 위버스 아티스트 홈처럼: 첫 화면(포스터·이름·함께하기) → 탭(홈·피드·미디어·작품), 탭은 주소 #feed 처럼 남음
+// 작가 한 명 — 위버스 아티스트 홈처럼: 첫 화면(포스터·이름·함께하기) → 탭(홈·클럽·미디어·작품), 탭은 주소 #club 처럼 남음
 const FOLLOW_KEY = 'valix-artist-follow';
 const follows = () => { try { return JSON.parse(localStorage.getItem(FOLLOW_KEY)) || []; } catch (e) { return []; } };
-const TABS = [['home', 'tHome'], ['feed', 'tFeed'], ['media', 'tMedia'], ['works', 'tWorks']];
+const TABS = [['home', 'tHome'], ['club', 'tClub'], ['media', 'tMedia'], ['works', 'tWorks']];
 let ART = null, SHOP = [];
 
 function renderOne(a) {
@@ -210,7 +197,7 @@ function renderOne(a) {
       ${nowSec(a.enter)}
       <section class="ar-sec"><div class="ar-sh"><h2>NOW</h2></div>
         <div class="ar-now" id="ar-now">
-          <button class="ar-now-c" id="ar-now-post" data-go-tab="feed"><small>${tx('feedNow')}</small><b id="ar-now-letter">${tx('loading')}</b><span id="ar-now-lounge">${tx('seeFeed')}</span></button>
+          <button class="ar-now-c" data-go-tab="club"><small>${tx('clubNow')}</small><b id="ar-now-club">${tx('loading')}</b><span id="ar-now-sub"></span></button>
           ${nV ? `<button class="ar-now-c" data-go-tab="media"><small>${tx('tMedia')}</small><b>${esc(loc(vids[0], 'title'))}</b><span>${tx('nVid', nV)}</span></button>` : ''}
           ${nW ? `<button class="ar-now-c img" data-go-tab="works"><img src="${esc(works[0].img)}" alt="" loading="lazy"><small>${tx('tWorks')}</small><b>${esc(loc(works[0], 'title'))}</b><span>${tx('nPc', nW)}</span></button>` : ''}
         </div></section>
@@ -222,7 +209,7 @@ function renderOne(a) {
       ${nV || press.length ? `<p class="ar-src">${tx('note')}</p>` : ''}
     </div>
 
-    <div class="ar-panel" data-panel="feed" hidden><a class="ar-allfeed" href="${L('feed.html' + (IN_FRAME ? '?app=1' : ''))}">${tx('allFeed')} →</a>${talkHTML(lang)}</div>
+    <div class="ar-panel" data-panel="club" hidden>${clubHTML(lang)}</div>
 
     <div class="ar-panel" data-panel="media" hidden>
       ${nV ? `${docs.length ? `<section class="ar-sec"><div class="ar-sh"><h2>${tx('doc')}</h2><span>${docs.length}</span></div>${vidList(docs)}</section>` : ''}
@@ -245,7 +232,8 @@ function renderOne(a) {
     </div>
     <div class="ar-lb" id="ar-lb" hidden><button class="ar-lb-x" data-lb-x aria-label="Close">✕</button><img alt=""><p></p><small class="ar-lb-d"></small></div>`;
   mountVideos($('#ar-main'));
-  mountTalk(a, { toast, onData: nowFill, lang, name: loc(a, 'name'), face: pt && pt.face_src });
+  mountClub(a, { toast, onData: nowFill, lang, name: loc(a, 'name'), face: pt && pt.face_src, line: loc(a, 'line'), openCell,
+    cellOf: (id) => { const c = [...new Set(ARTISTS.flatMap((x) => x.enter))].find((x) => x.id === id); return c ? { id, title: cT(c, 'title'), poster: thumb(c) } : null; } });
   // 인물 누끼: 들어올 때 살짝 떠오르고, 스크롤하면 그림보다 조금 늦게 움직여 깊이감
   const ptEl = document.getElementById('ar-hero-pt');
   if (ptEl) {
@@ -262,24 +250,11 @@ function renderOne(a) {
   loadShop(a);
 }
 
-// 홈 NOW 카드에 작가의 최신 글 한 줄(+ 사진 한 장)
-function nowFill(d) {
-  const L = $('#ar-now-letter'), G = $('#ar-now-lounge'), C = $('#ar-now-post'); if (!L) return;
-  if (d.off) { L.textContent = tx('talkSoon'); G.textContent = tx('feedSoon'); return; }
-  const p = d.posts && d.posts[0];
-  if (!p) { L.textContent = tx('firstPost'); G.textContent = tx('seeFeed'); return; }
-  const body = p.body && p.body !== '·' ? String(p.body) : '';
-  L.textContent = body.length > 70 ? body.slice(0, 70) + '…' : (body || tx('photoPost'));
-  G.textContent = `💬 ${p.comments || 0} · ♥ ${p.hearts || 0} · ${tx('seeFeed')}`;
-  C.dataset.post = p.id;
-  const img = p.images && p.images[0];
-  let im = C.querySelector('img');
-  if (img) { if (!im) { im = document.createElement('img'); im.alt = ''; C.prepend(im); C.classList.add('img'); } im.src = img; }
-  else if (im) { im.remove(); C.classList.remove('img'); }
-}
+// 홈 NOW 카드에 클럽 이름(없으면 '클럽 준비 중')
+function nowFill(d) { $('#ar-now-club').textContent = d.title; $('#ar-now-sub').textContent = d.sub; }
 
 function showTab(k, push = true) {
-  if (/^post-\d+$/.test(k)) { k = 'feed'; push = false; } // 공유된 글 주소(#post-번호)는 피드로
+  if (/^post-\d+$/.test(k)) { location.replace(L('feed.html' + (IN_FRAME ? '?app=1' : '')) + '#' + k); return; } // 예전에 공유된 글 주소는 피드 화면으로
   if (!TABS.some(([x]) => x === k)) k = 'home';
   document.querySelectorAll('.ar-tabs [data-tab]').forEach((b) => { const on = b.dataset.tab === k; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   document.querySelectorAll('.ar-panel').forEach((p) => { p.hidden = p.dataset.panel !== k; });
@@ -352,7 +327,7 @@ document.addEventListener('click', (e) => {
   if (e.target.closest('[data-all]')) { e.preventDefault(); stopVideos(); if (FROM_TAB && IN_FRAME) leave(); else location.href = L('artist.html'); return; }
   if ((b = e.target.closest('[data-sort]'))) { SORT = b.dataset.sort; try { localStorage.setItem('valix-artist-sort', SORT); } catch (er) {} renderList(); return; }
   if ((b = e.target.closest('[data-tab]'))) { showTab(b.dataset.tab); return; }
-  if ((b = e.target.closest('[data-go-tab]'))) { showTab(b.dataset.goTab); if (b.dataset.post) { const el = document.getElementById('post-' + b.dataset.post); if (el) el.scrollIntoView({ block: 'start' }); } return; }
+  if ((b = e.target.closest('[data-go-tab]'))) { showTab(b.dataset.goTab); return; }
   if ((b = e.target.closest('[data-collect]'))) { goCollect(b.dataset.collect); return; }
   if (e.target.closest('[data-join]') && ART) {
     const f = follows(), on = f.includes(ART.id), nf = on ? f.filter((x) => x !== ART.id) : f.concat(ART.id);
