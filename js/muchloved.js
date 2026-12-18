@@ -233,6 +233,7 @@ function wearMaterial(d) {
     sh.uniforms.uPress = { value: d.press };
     sh.uniforms.uPull = { value: d.pull };
     sh.uniforms.uGlow = d.glow;
+    sh.uniforms.uFresh = { value: d.freshTex };
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; uniform vec4 uPull; varying vec2 vWUv; varying float vDent;')
       .replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>
@@ -240,14 +241,14 @@ function wearMaterial(d) {
         vec3 wv = texture2D(uWear, uv).rgb; float flat_ = wv.b;
         vec2 dd = (uv - uPress.xy) * vec2(uPress.w, 1.0);
         float dent = uPress.z * exp(-dot(dd, dd) / 0.012);
-        vDent = dent + flat_ * 0.6;
+        vDent = dent + flat_ * ${d.mode === 'tap' ? '0.0' : '0.6'};
         transformed -= normalize(objectNormal) * (flat_ * 0.22 + dent * 0.45 - smoothstep(0.35, 0.7, wv.g) * 0.07);
         vec2 pd = (uv - uPull.xy) * vec2(uPress.w, 1.0); transformed.xy += uPull.zw * exp(-dot(pd, pd) / 0.02);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
         roughnessFactor = mix(roughnessFactor, 0.3, clamp(texture2D(uWear, vWUv).b * 1.6, 0.0, 1.0));`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uWear; uniform float uGlow; varying vec2 vWUv; varying float vDent;
+        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; varying vec2 vWUv; varying float vDent;
         float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
@@ -257,22 +258,26 @@ function wearMaterial(d) {
         // 결 무늬는 해진 자국이 있는 곳에만(만지지 않은 곳에 얼룩이 생기지 않게)
         float tear = min(wr.g, 0.72) + ((n1 - 0.5) * 0.25 + (n2 - 0.5) * 0.2) * smoothstep(0.02, 0.12, wr.g);
         // 손때: 문지른 만큼 어둡고 누렇게, 결을 따라 얼룩지게
-        float dirt = clamp(wr.r * (0.7 + n2 * 0.6) * 1.3, 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.34, 0.26), dirt);
+        float dirt = clamp(wr.r * (0.7 + n2 * 0.6) * 1.9, 0.0, 1.0);
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.3, 0.22, 0.15), dirt);
         // 해진 곳: 가장자리는 실밥처럼 어둡고, 안쪽은 비어져 나온 솜
         float rim = smoothstep(0.22, 0.34, tear) * (1.0 - smoothstep(0.34, 0.42, tear));
         float fluff = smoothstep(0.36, 0.5, tear);
         diffuseColor.rgb *= 1.0 - rim * 0.45;
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.94, 0.89) * (0.78 + n1 * 0.25), fluff);
         // 눌린 자리: 오목하게 그늘
-        diffuseColor.rgb *= 1.0 - clamp(vDent, 0.0, 1.0) * 0.6;
+        diffuseColor.rgb *= 1.0 - clamp(vDent, 0.0, 1.0) * 0.85;
+        ${d.mode === 'tap' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.45 + 0.06, vec3(1.0)), smoothstep(0.08, 0.45, wr.b));' : ''} // 두드린 자리: 닳아서 밝고 반들반들
         // 다 채우면: 남긴 자국이 금빛으로(닳은 자리 = 사랑받은 자리)
         float gW = clamp(max(dirt, max(rim + fluff * 0.6, clamp(vDent, 0.0, 1.0))) * 1.2, 0.0, 1.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.8, 0.45) * (0.75 + n1 * 0.35), uGlow * gW * 0.42);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * uGlow * (gW * 0.32 + 0.08) * (0.6 + 0.4 * n1);`);
+        totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * uGlow * (gW * 0.32 + 0.08) * (0.6 + 0.4 * n1);
+        // 방금 손길이 닿은 자리: 1~2초 따뜻하게 빛남(무엇이 바뀌었는지 바로 보이게)
+        float fr = texture2D(uFresh, vWUv).r;
+        totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.6;`);
   };
-  m.customProgramCacheKey = () => 'wear8';
+  m.customProgramCacheKey = () => 'wear9' + (d.mode === 'tap' ? 'p' : '');
   return m;
 }
 
@@ -295,7 +300,7 @@ function dropDoll(id) {
       m.dispose();
     });
   });
-  [d.col, d.dep, d.nor, d.wearTex].forEach((t) => t && t.dispose());
+  [d.col, d.dep, d.nor, d.wearTex, d.freshTex].forEach((t) => t && t.dispose());
   for (const u of [...texCache.keys()]) if (u.includes(`r/${id}_`)) texCache.delete(u);
   KEEP.set(id, { ...Object.fromEntries(KEEP_F.map((k) => [k, d[k]])), glow: { value: d.glow.value }, wc: d.wc, id, mode: d.mode });
   dolls.delete(id); making.delete(id);
@@ -303,7 +308,7 @@ function dropDoll(id) {
 // 그림 올리기·셰이더 준비를 화면에 들어오기 전 쉬는 틈에(들어오는 순간 멈칫하지 않게)
 const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 60));
 function prewarm(d) {
-  const ts = [d.col, d.dep, d.nor, d.wearTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
+  const ts = [d.col, d.dep, d.nor, d.wearTex, d.freshTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
   let i = 0; const step = () => { if (!dolls.has(d.id)) return; if (i < ts.length) { try { ts[i] && renderer.initTexture(ts[i]); } catch (e) {} i++; idle(step); return; }
     try { const v = d.g.visible; d.g.visible = true; renderer.compile(scene, camera); d.g.visible = v; } catch (e) {} };
   idle(step);
@@ -324,6 +329,8 @@ function makeDoll(id) {
     const wc = document.createElement('canvas'); wc.width = 256; wc.height = Math.round(256 / asp);
     const wx = wc.getContext('2d', { willReadFrequently: true }); wx.fillStyle = '#000'; wx.fillRect(0, 0, wc.width, wc.height);
     const wearTex = new THREE.CanvasTexture(wc);
+    const fc = document.createElement('canvas'); fc.width = 128; fc.height = Math.round(128 / asp); const fx = fc.getContext('2d'); fx.fillStyle = '#000'; fx.fillRect(0, 0, fc.width, fc.height);
+    const freshTex = new THREE.CanvasTexture(fc);
     // 인형 모양(알파) — 투명한 곳 거르기·자국 비율·씨앗
     const mc = document.createElement('canvas'); mc.width = 64; mc.height = Math.round(64 / asp);
     const mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(col.image, 0, 0, mc.width, mc.height);
@@ -331,7 +338,7 @@ function makeDoll(id) {
     const grid = new Uint8Array(mc.width * mc.height);
     for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) if (md[(y * mc.width + x) * 4 + 3] > 200) { inside.push([(x + 0.5) / mc.width, 1 - (y + 0.5) / mc.height]); grid[y * mc.width + x] = 1; }
     const isIn = (u, v) => { const x = Math.floor(u * mc.width), y = Math.floor((1 - v) * mc.height); return x >= 0 && y >= 0 && x < mc.width && y < mc.height && grid[y * mc.width + x] === 1; };
-    const d = { id, mode: MODE[id], col, dep, nor, asp, dz, bz, wc, wx, wearTex, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
+    const d = { id, mode: MODE[id], col, dep, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(asp, 1, 200, Math.max(64, Math.round(200 / asp))), wearMaterial(d));
     mesh.castShadow = true;
     mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: col, alphaTest: 0.5, displacementMap: dep, displacementScale: d.dz });
@@ -475,6 +482,19 @@ function stamp(d, u, v, r, ch, a) {
   const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
   c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
   d.wearTex.needsUpdate = true; d.touched = true; d.dirty = true;
+  glowAt(d, u, v, r);
+}
+// 방금 닿은 자리를 빛으로(2026-12-18 소유자: 체험이 뚜렷하게 티가 안 남) — 자국이 은은해도 어디가 바뀌는지 바로 보이게
+function glowAt(d, u, v, r, a = 0.55) {
+  if (!d.fx) return; const s = d.fc.width / d.wc.width, x = u * d.fc.width, y = (1 - v) * d.fc.height, R = Math.max(6, r * s * 1.6);
+  const c = d.fx; c.globalCompositeOperation = 'lighter';
+  const gr = c.createRadialGradient(x, y, 0, x, y, R); gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 6.3); c.fill(); c.globalCompositeOperation = 'source-over';
+  d.freshTex.needsUpdate = true; d.freshT = performance.now();
+}
+function fadeFresh(d, now) {
+  if (!d.fx || now - d.freshT > 2600) return;
+  d.fx.fillStyle = 'rgba(0,0,0,0.075)'; d.fx.fillRect(0, 0, d.fc.width, d.fc.height); d.freshTex.needsUpdate = true;
 }
 function resetDoll(d) { Object.assign(d, { n: 0, m: 0, note: '', rollT: 0, hugT: 0, done: false, doneAt: 0, found: false, outT: 0 }); d.glow.value = 0; undone(d); d.wx.globalCompositeOperation = 'source-over'; d.wx.fillStyle = '#000'; d.wx.fillRect(0, 0, d.wc.width, d.wc.height); d.wearTex.needsUpdate = true; d.seeds = []; d.dirty = true; d.stats = { dirt: 0, tear: 0, flat: 0 }; }
 function measure(d) {
@@ -744,6 +764,14 @@ function frame() {
     } else if (d.glow.value) d.glow.value *= 0.9;
     if (d.mode === 'shake' && d.wob) { sp.rotation.z += d.wob * 0.45; sp.position.x += d.wob * 0.12; }
     if (d.mode === 'hug') sp.scale.set(1 + 0.07 * d.hug, 1 - 0.09 * d.hug, 1 - 0.25 * d.hug);
+    { const nw = performance.now(), busy = nw - d.freshT < 1400 || (press && press.d === d) || d.press.z > 0.2 || (d.hug || 0) > 0.15 || Math.abs(d.pull.z) + Math.abs(d.pull.w) > 0.02 || (d.flatOn ? 1 : 0);
+      const dF = Math.min(100, nw - (d.lastF || nw)); d.lastF = nw;
+      d.eng += ((busy ? 1 : 0) - d.eng) * Math.min(1, dF / (busy ? 220 : 900)); sp.scale.multiplyScalar(1 + 0.1 * d.eng); sp.position.z += 0.1 * d.eng;
+      // 누르는 동안·안는 동안·당기는 동안에도 그 자리가 은은히 빛남
+      if (d.press.z > 0.2) glowAt(d, d.press.x, d.press.y, 16, 0.05 * d.press.z);
+      if (d.mode === 'hug' && (d.hug || 0) > 0.2) glowAt(d, 0.5, 0.55, 34, 0.035 * d.hug);
+      if (Math.abs(d.pull.z) + Math.abs(d.pull.w) > 0.03) glowAt(d, d.pull.x, d.pull.y, 18, 0.05);
+      fadeFresh(d, nw); }
     if (d.mode === 'pull') { sp.position.y += -(1 - d.out) * 0.2 + d.out * 0.24; sp.position.z += d.out * 0.3; }
     if (d.mode === 'cover') { sp.position.y -= d.cover * 0.05; sp.rotation.z += d.slept ? Math.sin(t * 0.9) * 0.012 : 0; } // 덮어 주면 살짝 파묻히고, 잠들면 숨 쉬듯
     if (!(press && press.d === d)) { d.pull.z *= 0.86; d.pull.w *= 0.86; }
