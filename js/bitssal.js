@@ -369,9 +369,10 @@ const hud = { clock: document.querySelector('.hud-clock'), count: document.query
 const labelsEl = document.getElementById('labels');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SPR = new Map(); // 쌀알 그림 미리 그려 두기 (색·크기별)
+let DPR_M = 1.5; // 휴대폰 캔버스 배율 — 계속 느리면 1로 내림(2026-12-18 소유자: 끊김)
 let W = 0, H = 0, DPR = Math.min(devicePixelRatio, 2), CX = 0, CY = 0, R = 0, mobile = false;
 function resize() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio, W < 820 ? 1.5 : 2); SPR.clear(); // 휴대폰은 1.5배로 (쌀알은 작아서 차이가 거의 없고 훨씬 가벼움)
+  W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio, W < 820 ? DPR_M : 2); SPR.clear(); // 휴대폰은 1.5배로 (쌀알은 작아서 차이가 거의 없고 훨씬 가벼움)
   cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0);
   mobile = W < 820; CX = mobile ? W / 2 : W * 0.64; CY = mobile ? H * 0.38 : H * 0.5; /* 휴대폰: 아래쪽은 체험 안내 자리 */ R = Math.min(mobile ? W * 0.42 : W * 0.3, H * 0.36);
 }
@@ -972,8 +973,18 @@ function frame(now) {
   requestAnimationFrame(frame); // 먼저 다음 프레임을 예약 → 한 프레임에서 오류가 나도 화면이 멈추지 않음
   try { draw(now); } catch (e) { if (frameErr++ < 3) console.warn('[빛쌀] frame', e); }
 }
+// 2026-12-18 소유자(끊김): 휴대폰에서 아무것도 안 할 때는 30fps로(움직임은 시간 기준이라 빠르기는 같음), 계속 느리면 캔버스 배율을 낮춤
+let lastInput = 0, skipN = 0, slowAcc = 0, slowN = 0, slowAt = 0;
+['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'wheel', 'keydown'].forEach((ev) => addEventListener(ev, () => { lastInput = performance.now(); }, { passive: true, capture: true }));
 function draw(now) {
   if (state.videoOn || !lb.hidden) { last = now; return; } // 영상·라이트박스 보는 동안 쉼
+  if (mobile) {
+    const fd = now - last;
+    if (fd < 200) { slowAcc += fd; slowN++; }
+    if (slowN >= 45) { const avg = slowAcc / slowN; slowAcc = 0; slowN = 0; if (avg > 26 && DPR_M > 1 && now - slowAt > 3000) { slowAt = now; DPR_M = 1; resize(); } }
+    const busy = SCR > 0.02 || now - lastInput < 2500 || (sensor.on && sensor.shake > 0.05);
+    if (!busy && (skipN++ & 1)) return; // 한 프레임 건너뜀(last는 그대로 → 다음 프레임 dt에 합쳐짐)
+  }
   const dt = Math.min(0.05, (now - last) / 1000); last = now; const t = now / 1000;
   FR = dt * 60; // 60fps 한 프레임 = 1 (120Hz 화면·느린 프레임에서도 같은 빠르기)
   { const sy = scrollY, v = Math.abs(sy - lastSY) / Math.max(dt, 0.008); lastSY = sy; scrollV += (v - scrollV) * Math.min(1, dt * 8); SCR = Math.min(1, scrollV / (innerHeight * 1.5)); } // 스크롤 빠르기(0~1): 1.5화면/초면 최대

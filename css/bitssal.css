@@ -472,3 +472,6 @@ html body.bs-page .lb-x { top: max(10px, var(--sat)); }
 
 /* 일본어·중국어는 띄어쓰기가 없어 keep-all이면 줄이 안 바뀌고 화면 밖으로 넘침(2026-11-18) → 글자 단위로 줄바꿈 */
 html:lang(ja) body *, html:lang(zh-Hans) body *, html:lang(zh) body * { word-break: normal !important; line-break: strict; overflow-wrap: anywhere; }
+
+/* 2026-12-18 소유자(끊김): 760px 이하에서 남아 있던 블러(소리 켜기 화면)까지 끔 — 매 프레임 다시 그리는 캔버스 위 블러는 아이폰에서 버벅임 */
+@media (max-width: 819px) { .snd-gate, .rec { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .snd-gate { background: radial-gradient(circle at 50% 45%, rgba(20,18,14,.78), rgba(0,0,0,.95)); } }

@@ -278,13 +278,45 @@ function wearMaterial(d) {
 
 // 인형 (가까워지면 한 번 만들어 둠, 자국은 페이지를 떠날 때까지 남음)
 const dolls = new Map(); // id → doll (만들어진 것)
+// 2026-12-18 소유자(끊김·꺼짐): 멀리 지나간 인형은 GPU에서 내리고(그림·모양), 남긴 자국·기록만 KEEP에 둠 → 다시 가까워지면 되살림
+const KEEP = new Map(), wantNear = new Set();
+const KEEP_F = ['n', 'm', 'note', 'done', 'doneAt', 'found', 'seeds', 'stats', 'hugT', 'rollT', 'cover', 'coverT', 'touched', 'outT'];
+const dollOf = (id) => dolls.get(id) || KEEP.get(id);
+function dropDoll(id) {
+  const d = dolls.get(id); if (!d) return;
+  if (active && active.d === d) return; // 지금 보는 인형은 그대로
+  scene.remove(d.g);
+  const keepM = new Set([FR.mat, FR.inner, CUSH]), keepT = new Set([KNIT, BLA, _pool].filter(Boolean));
+  d.g.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    [].concat(o.material || [], o.customDepthMaterial || []).forEach((m) => {
+      if (!m || keepM.has(m)) return;
+      for (const k of ['map', 'normalMap', 'displacementMap', 'emissiveMap', 'alphaMap', 'bumpMap', 'roughnessMap']) { const t = m[k]; if (t && !keepT.has(t)) t.dispose(); }
+      m.dispose();
+    });
+  });
+  [d.col, d.dep, d.nor, d.wearTex].forEach((t) => t && t.dispose());
+  for (const u of [...texCache.keys()]) if (u.includes(`r/${id}_`)) texCache.delete(u);
+  KEEP.set(id, { ...Object.fromEntries(KEEP_F.map((k) => [k, d[k]])), glow: { value: d.glow.value }, wc: d.wc, id, mode: d.mode });
+  dolls.delete(id); making.delete(id);
+}
+// 그림 올리기·셰이더 준비를 화면에 들어오기 전 쉬는 틈에(들어오는 순간 멈칫하지 않게)
+const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 60));
+function prewarm(d) {
+  const ts = [d.col, d.dep, d.nor, d.wearTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
+  let i = 0; const step = () => { if (!dolls.has(d.id)) return; if (i < ts.length) { try { ts[i] && renderer.initTexture(ts[i]); } catch (e) {} i++; idle(step); return; }
+    try { const v = d.g.visible; d.g.visible = true; renderer.compile(scene, camera); d.g.visible = v; } catch (e) {} };
+  idle(step);
+}
 const making = new Map(); // id → Promise
 let _th = null;
 const thick = () => _th || (_th = fetch(A + 'r/depth.json?v=4').then((r) => r.json()).catch(() => ({})));
 function makeDoll(id) {
   if (making.has(id)) return making.get(id);
   const p = (async () => {
-    const [col, dep, nor, TH] = await Promise.all([tex(A + `r/${id}_color.webp?v=2`, 1), tex(A + `r/${id}_depth.png?v=5`), tex(A + `r/${id}_normal.webp?v=6`), thick()]);
+    // 휴대폰은 긴 변 768px 그림(2026-12-18 소유자: 끊김·꺼짐 — 1000×1500 그림 10점이 메모리를 채웠음)
+    const SM = IS_MOBILE ? '-m' : '', [col, dep, nor, TH] = await Promise.all([tex(A + `r/${id}_color${SM}.webp?v=2`, 1), tex(A + `r/${id}_depth.png?v=5`), tex(A + `r/${id}_normal${SM}.webp?v=6`), thick()]);
+    if (!wantNear.has(id)) { making.delete(id); return null; } // 받는 사이 멀어졌으면 만들지 않음
     if (!col) return null;
     const asp = col.image.width / col.image.height;
     // 인형마다 실제 두께(둥근 단면, tools/muchloved-relief/relief2.py) — 없으면 예전 값
@@ -310,7 +342,11 @@ function makeDoll(id) {
     g.add(box);
     Object.assign(d, { mesh, back, spin, box, g, w: asp, h: 1 });
     if (d.mode === 'cover') { d.cover = 0; d.coverT = 0; d.blanket = makeBlanket(asp); g.add(d.blanket); }
+    // 예전에 내려 둔 인형이면 남긴 자국·기록을 그대로 되살림
+    const old = KEEP.get(id);
+    if (old) { for (const k of KEEP_F) if (k in old) d[k] = old[k]; d.glow.value = old.glow.value; wx.drawImage(old.wc, 0, 0, wc.width, wc.height); wearTex.needsUpdate = true; KEEP.delete(id); }
     dolls.set(id, d);
+    prewarm(d);
     return d;
   })();
   making.set(id, p); return p;
@@ -565,8 +601,10 @@ function undone(d) {
 
 // 인형 장면: 붙박이 칸(.stk)을 따라 3D가 함께 오르내림
 const dsecs = [...document.querySelectorAll('.dsec')];
-const near = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) makeDoll(e.target.dataset.doll); }), { rootMargin: '150% 0px' });
-dsecs.forEach((s) => near.observe(s));
+const near = new IntersectionObserver((es) => es.forEach((e) => { const id = e.target.dataset.doll; if (e.isIntersecting) { wantNear.add(id); makeDoll(id); } }), { rootMargin: '150% 0px' });
+// 화면에서 네 화면 넘게 멀어진 인형은 내림(돌아오면 위 near가 다시 만듦)
+const far = new IntersectionObserver((es) => es.forEach((e) => { const id = e.target.dataset.doll; if (!e.isIntersecting) { wantNear.delete(id); dropDoll(id); } }), { rootMargin: '400% 0px' });
+dsecs.forEach((s) => { near.observe(s); far.observe(s); });
 let active = null; // 지금 만질 수 있는 인형 장면 { s, d }
 function layout() { const H = innerHeight, Wd = innerWidth; renderer.setSize(Wd, H, false); camera.aspect = Wd / H; camera.updateProjectionMatrix(); }
 addEventListener('resize', layout); layout();
@@ -1110,8 +1148,8 @@ addEventListener('touchend', (e) => { if (palm && e.touches.length === 0) { palm
 // ════════════════ 5 남긴 자국 + 나의 인형 ════════════════
 new IntersectionObserver((es) => {
   if (!es[0].isIntersecting) return; const rows = [];
-  for (const id of [...WALL, ...SOFA]) { const d = dolls.get(id); if (!d || !d.note) continue; rows.push(`<li><b>${W[id][0]}</b><span>${d.note}</span></li>`); }
-  const nd = [...dolls.values()].filter((d) => d.done).length;
+  for (const id of [...WALL, ...SOFA]) { const d = dollOf(id); if (!d || !d.note) continue; rows.push(`<li><b>${W[id][0]}</b><span>${d.note}</span></li>`); }
+  const nd = [...dolls.values(), ...KEEP.values()].filter((d) => d.done).length;
   $('#marks').innerHTML = rows.length ? `<ul>${rows.join('')}</ul>${nd ? `<p class="marks-done">${t('다 채운 인형 {n} / {m}', { n: nd, m: WALL.length + SOFA.length })}</p>` : ''}<p class="sc-lead">${t('당신의 손이 지나간 자리예요. 인형들은 이렇게 사랑받아 왔어요.')}</p>` : `<p class="sc-lead">${t('아직 만진 인형이 없어요. 위로 올라가 한 번 만져 보세요.')}</p>`;
 }, { threshold: 0.1 }).observe($('#s5'));
 (() => {
@@ -1169,4 +1207,4 @@ document.title = `MUCH LOVED — ${ARTIST} | ARTMOS`;
 { const dm = document.querySelector('meta[name=description]'); if (dm) dm.content = t('닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.'); }
 langSwitcher($('.ml-top'), { before: sb, cls: 'ml-lang' });
 $('.ml-sleep-h').textContent = t('들어 올리면 깨어나요');
-if (location.hash === '#debug') window.__ml = { sensor, dolls, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
+if (location.hash === '#debug') window.__ml = { sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
