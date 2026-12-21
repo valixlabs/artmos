@@ -1,7 +1,7 @@
 # 콘텐츠 관리 (ARTMOS STUDIO 앱에서) — 2026-12-21
 
 운영자가 ARTMOS STUDIO 앱에서 전시를 직접 관리해요. 고친 내용은 Supabase `public.site_content`에 들어가고,
-웹·앱은 `js/live-content.js`로 받아 파일(`data/*.json`·시트) 위에 덮어써요. **앱을 다시 낼 필요 없음**(ARTMOS 앱 1.1 빌드 49부터 — 그 전 빌드는 파일만 읽음).
+웹·앱은 `js/live-content.js`로 받아 파일(`data/*.json`·시트) 위에 덮어써요. **앱을 다시 낼 필요 없음**(ARTMOS 앱 1.1 빌드 51부터 — 그 전 빌드는 파일만 읽음).
 
 | 무엇 | 서버 칸 | 덮어쓰는 파일 |
 |---|---|---|
