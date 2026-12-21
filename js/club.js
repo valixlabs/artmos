@@ -50,6 +50,7 @@ const loc = (o, k) => { const t = LANG !== 'ko' && o && o.i18n && o.i18n[LANG]; 
 const won = (n) => (LANG === 'ko' ? Number(n).toLocaleString('ko-KR') + '원' : '₩' + Number(n).toLocaleString('en-US'));
 // 일정은 늘 한국 시각으로
 const dateText = (at) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-GB', zh: 'zh-CN', ja: 'ja-JP' }[LANG], { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(at));
+const img = (u) => (/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(String(u || '')) ? String(u) : ''); // 우리 저장소 그림만
 const link = (u) => (/^https:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
 const ERR = { ARTMOS_NEED_PROFILE: 'needProfile', ARTMOS_BAD_EMAIL: 'badEmail', ARTMOS_TOO_MANY: 'tooMany' };
 const missing = (e) => e && (['42P01', '42703', 'PGRST205', 'PGRST202'].includes(e.code) || /does not exist|schema cache/i.test(e.message || ''));
@@ -61,7 +62,7 @@ function clean(c, artist) {
   const dates = (c.dates || []).filter((d) => d && !Number.isNaN(Date.parse(d.at)));
   const ext = link(c.apply_url); // 작가가 직접 운영하는 클럽: 신청은 작가 신청폼으로, 일정·가격은 비어도 됨
   if (!c.venue || (!ext && (!dates.length || !(Number(c.price_krw) > 0)))) return null; // 장소·일정·가격이 정해진 것만
-  return { ...c, ext, dates, map: link(c.map), cells: (c.sample ? (artist.all ? artist.list[0] : artist).cells : c.cells) || [] };
+  return { ...c, ext, poster: img(c.poster), logo: img(c.logo), dates, map: link(c.map), cells: (c.sample ? (artist.all ? artist.list[0] : artist).cells : c.cells) || [] };
 }
 
 export const clubLead = () => w('leadAll');
@@ -86,7 +87,7 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   function draw() {
     box.innerHTML = S.err ? `<div class="tk-soon"><b>${w('errT')}</b><p><button class="tk-go" data-cl-retry>${w('retry')}</button></p></div>`
       : !S.clubs.length ? `<div class="tk-soon"><b>${esc(many ? w('emptyAll') : w('emptyT', { a: name }))}</b><p>${w('emptyP')}</p></div>`
-      : `${many ? '' : `<p class="cl-lead">${esc(w('lead', { a: name }))}</p>`}${S.clubs.map((c) => `<article class="cl-card">
+      : `${many ? '' : `<p class="cl-lead">${esc(w('lead', { a: name }))}</p>`}${S.clubs.map((c) => `<article class="cl-card">${c.poster ? `<button class="cl-pos" data-cl-open="${esc(c.id)}" aria-label="${esc(loc(c, 'title'))}"><img src="${esc(c.poster)}" alt="" loading="lazy">${c.logo ? `<img class="cl-logo" src="${esc(c.logo)}" alt="">` : ''}</button>` : ''}
           <button class="cl-open" data-cl-open="${esc(c.id)}">${pic('cl-face', hostOf(c))}<span class="cl-in">${badge(c)}${many ? `<i class="cl-by">${esc(hostOf(c).name)}</i>` : ''}<b>${esc(loc(c, 'title'))}</b><span>${esc(loc(c, 'line') || '')}</span>
             <strong>${esc(seasonP(c))}</strong><small>${esc(loc(c, 'venue'))}${c.dates.length ? `<br>${esc(dateText(c.dates[0].at))}` : ''}</small></span></button>
           <p class="cl-foot"><span>${likeN(c) ? w('likes', { n: likeN(c) }) : ''}</span>${likeBtn(c)}</p></article>`).join('')}`;
@@ -126,7 +127,7 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
     if (S.form) { el.innerHTML = x + formHTML(c); return; }
     const about = [].concat(loc(c, 'about') || []), shows = c.cells.map(cellOf).filter(Boolean), gift = loc(c, 'gift');
     const sec = (k, inner) => `<section><h4>${w(k)}</h4>${inner}</section>`;
-    el.innerHTML = `${x}${badge(c)}<h3>${esc(loc(c, 'title'))}</h3><p class="cl-sub">${esc(loc(c, 'line') || '')}</p>
+    el.innerHTML = `${x}${c.poster ? `<div class="cl-hero"><img src="${esc(c.poster)}" alt="">${c.logo ? `<img class="cl-logo" src="${esc(c.logo)}" alt="">` : ''}</div>` : ''}${badge(c)}<h3>${esc(loc(c, 'title'))}</h3><p class="cl-sub">${esc(loc(c, 'line') || '')}</p>
       <p class="cl-foot"><span>${likeN(c) ? w('likes', { n: likeN(c) }) : ''}</span>${likeBtn(c)}</p>
       ${about.length ? sec('about', about.map((p) => `<p>${esc(p)}</p>`).join('')) : ''}
       ${sec('host', `<div class="cl-host">${pic('cl-hf', hostOf(c))}<p><b>${esc(hostOf(c).name)}</b><br>${esc(hostOf(c).line || '')}</p></div>`)}

@@ -338,3 +338,11 @@ i.cl-face, i.cl-hf { display: grid; place-items: center; font-style: normal; fon
 .cb-sec { margin-top: 34px; }
 .cb-sec h2 { margin: 0 0 14px; font-size: 18px; font-weight: 800; }
 .cb-sec .fd-who { display: flex; gap: 14px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 8px; scrollbar-width: none; }
+/* 클럽 포스터·로고(있을 때) */
+.cl-pos { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0; background: #000; cursor: pointer; overflow: hidden; }
+.cl-pos > img:first-child, .cl-hero > img:first-child { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block; }
+.cl-pos::after, .cl-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 45%, rgba(0,0,0,.72)); pointer-events: none; }
+.cl-logo { position: absolute; left: 16px; bottom: 14px; z-index: 1; width: 42%; max-width: 200px; height: auto; filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+.cl-hero { position: relative; margin: -58px -22px 18px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 20px 20px 0 0; }
+.cl-hero .cl-logo { left: 22px; bottom: 18px; width: 46%; max-width: 240px; }
+.cl-sheet .cl-x { z-index: 2; }
