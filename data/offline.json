@@ -2,23 +2,46 @@
   "_설명": "오프라인 전시. 앱을 다시 내지 않아도 여기만 고치면 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드에 바로 나옴. 끝난 전시는 저절로 빠지고, 하나도 없으면 '오프라인 전시' 분류와 줄이 숨음. 적는 법 docs/earth/README.md",
   "exhibitions": [
     {
-      "id": "prep-1",
-      "status": "prep",
-      "title": "첫 번째 오프라인 행성",
-      "note": "ARTMOS 작가의 작품을 눈앞에서 만날 새로운 행성을 개척하고 있어요.",
-      "artists": [],
+      "id": "adieu-2026",
+      "title": "빈집 프로젝트 〈Adieu! 2026〉",
+      "artists": [
+        "kim-baneul"
+      ],
+      "cells": [
+        "c007"
+      ],
+      "venue": "빈집 (대구 남산동)",
+      "address": "대구 중구 남산동 676-12",
+      "start": "2026-12-16",
+      "end": "2026-12-26",
+      "hours": "13:00–18:00 · 수~토요일 (일·월·화 쉼)",
+      "fee": "무료",
+      "poster": "assets/posters/offline-adieu-2026.webp",
+      "note": "한 해를 보내며 건네는 인사, Adieu! 김바늘 작가를 비롯한 작가 26명이 대구 남산동의 빈집에 모이는 그룹전이에요. 기획: 커뮤니티와 예술",
       "i18n": {
         "en": {
-          "title": "The first offline planet",
-          "note": "We are settling a new planet where you can meet ARTMOS artists’ works face to face."
+          "title": "Empty House Project “Adieu! 2026”",
+          "venue": "Empty House (Namsan-dong, Daegu)",
+          "address": "676-12 Namsan-dong, Jung-gu, Daegu",
+          "hours": "13:00–18:00 · Wed–Sat (closed Sun–Tue)",
+          "fee": "Free",
+          "note": "A farewell to the year — Adieu! Twenty-six artists, including Kim Baneul, gather in an empty house in Namsan-dong, Daegu. Organized by Community & Art."
         },
         "zh": {
-          "title": "第一颗线下行星",
-          "note": "我们正在开拓一颗新行星，让你亲眼见到 ARTMOS 艺术家的作品。"
+          "title": "空屋计划《Adieu! 2026》",
+          "venue": "空屋（大邱 南山洞）",
+          "address": "大邱 中区 南山洞 676-12",
+          "hours": "13:00–18:00 · 周三至周六（周日至周二休息）",
+          "fee": "免费",
+          "note": "向这一年道别——Adieu！包括 Kim Baneul 在内的 26 位艺术家齐聚大邱南山洞的一座空屋。策划：社区与艺术"
         },
         "ja": {
-          "title": "最初のオフライン惑星",
-          "note": "ARTMOSのアーティストの作品に目の前で出会える、新しい惑星を開拓しています。"
+          "title": "空き家プロジェクト《Adieu! 2026》",
+          "venue": "空き家（大邱・南山洞）",
+          "address": "大邱 中区 南山洞 676-12",
+          "hours": "13:00–18:00 · 水〜土曜日（日・月・火休み）",
+          "fee": "無料",
+          "note": "一年に別れを告げる挨拶、Adieu! キム・バヌルをはじめ26人の作家が、大邱・南山洞の空き家に集うグループ展です。企画：コミュニティと芸術"
         }
       }
     },
@@ -44,5 +67,5 @@
       }
     }
   ],
-  "_준비중": "prep-1·prep-2는 자리 카드(2026-12-15 소유자: 준비 중을 '행성 개척 중'으로). 실제 전시가 정해지면 그 칸을 바꾸고 status를 지울 것."
+  "_준비중": "prep-2는 자리 카드(2026-12-15 소유자: 준비 중을 '행성 개척 중'으로). prep-1 자리는 2026-12-21 빈집 프로젝트 Adieu! 2026(김바늘 참여, 무료)으로 바꿈. 실제 전시가 정해지면 그 칸을 바꾸고 status를 지울 것."
 }
