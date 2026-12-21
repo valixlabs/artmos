@@ -39,6 +39,9 @@ const W = {
   badEmail: ['이메일 주소를 확인해 주세요.', 'Please check your email address.', '请检查邮箱地址。', 'メールアドレスをご確認ください。'], needAgree: ['동의에 체크해 주세요.', 'Please tick the consent box.', '请勾选同意。', '同意にチェックしてください。'],
   tooMany: ['신청이 너무 많아요. 이전 신청을 취소한 뒤 다시 해 주세요.', 'Too many applications. Cancel an earlier one first.', '报名过多，请先取消之前的报名。', '申し込みが多すぎます。以前の申し込みを取り消してください。'],
   fail: ['보내지 못했어요. 잠시 뒤 다시 해 주세요.', 'Couldn’t send. Please try again shortly.', '发送失败，请稍后再试。', '送信できませんでした。しばらくしてからお試しください。'],
+  ext: ['작가가 직접 운영하는 클럽', 'Run by the artist', '艺术家亲自运营', 'アーティスト本人が運営'], extApply: ['신청폼으로 신청하기 ↗', 'Apply on the form ↗', '前往报名表 ↗', '申し込みフォームへ ↗'],
+  extInfo: ['일정·비용·인원은 신청폼에서 안내해요', 'Dates, fees and seats are on the application form', '日程、费用和名额请见报名表', '日程・費用・定員は申し込みフォームでご案内しています'],
+  extNote: ['신청과 결제는 작가 쪽 신청폼에서 받아요. ARTMOS는 소개만 하고 신청 정보를 받지 않아요.', 'Applications and payment are handled on the artist’s own form. ARTMOS only introduces the club and does not receive your application.', '报名与付款通过艺术家的报名表进行。ARTMOS 仅作介绍，不接收报名信息。', '申し込みとお支払いはアーティスト側のフォームで受け付けます。ARTMOSは紹介のみで、申し込み情報は受け取りません。'],
   close: ['닫기', 'Close', '关闭', '閉じる'], back: ['뒤로', 'Back', '返回', '戻る'], see: ['클럽 보기 →', 'See the club →', '查看俱乐部 →', 'クラブを見る →'], nowSoon: ['클럽 준비 중', 'Club coming soon', '俱乐部筹备中', 'クラブ準備中'],
 };
 const w = (k, o) => { let v = W[k][LI[LANG]] || W[k][0]; if (o) v = v.replace(/\{(a|n)\}/g, (_, x) => o[x] ?? ''); return v; };
@@ -55,8 +58,9 @@ function clean(c, artist) {
   if (c.sample ? !TEST : artist.all ? !artist.list.some((a) => a.id === c.artist) : c.artist !== artist.id) return null;
   if (!['open', 'full'].includes(c.status)) return null; // draft·ended는 안 보임
   const dates = (c.dates || []).filter((d) => d && !Number.isNaN(Date.parse(d.at)));
-  if (!c.venue || !dates.length || !(Number(c.price_krw) > 0)) return null; // 장소·일정·가격이 정해진 것만
-  return { ...c, dates, map: link(c.map), cells: (c.sample ? (artist.all ? artist.list[0] : artist).cells : c.cells) || [] };
+  const ext = link(c.apply_url); // 작가가 직접 운영하는 클럽: 신청은 작가 신청폼으로, 일정·가격은 비어도 됨
+  if (!c.venue || (!ext && (!dates.length || !(Number(c.price_krw) > 0)))) return null; // 장소·일정·가격이 정해진 것만
+  return { ...c, ext, dates, map: link(c.map), cells: (c.sample ? (artist.all ? artist.list[0] : artist).cells : c.cells) || [] };
 }
 
 export const clubLead = () => w('leadAll');
@@ -75,15 +79,15 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   const pic = (cls, h) => (h.face ? `<img class="${cls}" src="${esc(h.face)}" alt="${esc(h.name)}" loading="lazy">` : `<i class="${cls}">${esc(String(h.name || '?').trim().slice(0, 1))}</i>`);
   const likeN = (c) => S.likes[c.id] || 0;
   const likeBtn = (c) => { const on = S.liked.has(c.id); return `<button class="cl-like${on ? ' on' : ''}" data-cl-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${w('like')}">${on ? '♥' : '♡'}</button>`; };
-  const seasonP = (c) => `${w('season', { n: c.dates.length })} ${won(c.price_krw)}`;
-  const badge = (c) => `${c.sample ? `<em class="cl-bd">${w('sample')}</em>` : ''}${c.status === 'full' ? `<em class="cl-bd">${w('full')}</em>` : ''}`;
+  const seasonP = (c) => (c.ext && !(c.dates.length && Number(c.price_krw) > 0) ? w('extInfo') : `${w('season', { n: c.dates.length })} ${won(c.price_krw)}`);
+  const badge = (c) => `${c.ext ? `<em class="cl-bd">${w('ext')}</em>` : ''}${c.sample ? `<em class="cl-bd">${w('sample')}</em>` : ''}${c.status === 'full' ? `<em class="cl-bd">${w('full')}</em>` : ''}`;
 
   function draw() {
     box.innerHTML = S.err ? `<div class="tk-soon"><b>${w('errT')}</b><p><button class="tk-go" data-cl-retry>${w('retry')}</button></p></div>`
       : !S.clubs.length ? `<div class="tk-soon"><b>${esc(many ? w('emptyAll') : w('emptyT', { a: name }))}</b><p>${w('emptyP')}</p></div>`
       : `${many ? '' : `<p class="cl-lead">${esc(w('lead', { a: name }))}</p>`}${S.clubs.map((c) => `<article class="cl-card">
           <button class="cl-open" data-cl-open="${esc(c.id)}">${pic('cl-face', hostOf(c))}<span class="cl-in">${badge(c)}${many ? `<i class="cl-by">${esc(hostOf(c).name)}</i>` : ''}<b>${esc(loc(c, 'title'))}</b><span>${esc(loc(c, 'line') || '')}</span>
-            <strong>${esc(seasonP(c))}</strong><small>${esc(loc(c, 'venue'))}<br>${esc(dateText(c.dates[0].at))}</small></span></button>
+            <strong>${esc(seasonP(c))}</strong><small>${esc(loc(c, 'venue'))}${c.dates.length ? `<br>${esc(dateText(c.dates[0].at))}` : ''}</small></span></button>
           <p class="cl-foot"><span>${likeN(c) ? w('likes', { n: likeN(c) }) : ''}</span>${likeBtn(c)}</p></article>`).join('')}`;
     drawSheet();
   }
@@ -99,6 +103,7 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   function close() { const o = sheet(); if (o.hidden) return; o.hidden = true; S.cur = null; document.documentElement.style.overflow = ''; const b = back && back.dataset && back.dataset.clOpen && box.querySelector(`[data-cl-open="${back.dataset.clOpen}"]`); if (b) b.focus({ preventScroll: true }); }
 
   function actions(c) {
+    if (c.ext) return c.status === 'full' ? `<button class="ar-btn" disabled>${w('full')}</button>` : `<a class="ar-btn" href="${esc(c.ext)}" target="_blank" rel="noopener">${w('extApply')}</a><p class="cl-np">${w('extNote')}</p>`;
     const my = S.mine[c.id];
     if (my) return `<div class="cl-done"><b>✓ ${w(my === 'trial' ? 'doneTrial' : 'doneSeason')}</b><button data-cl-cancel>${w('cancel')}</button></div>`;
     if (c.status === 'full') return `<button class="ar-btn" disabled>${w('full')}</button>`;
@@ -125,11 +130,11 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
       ${about.length ? sec('about', about.map((p) => `<p>${esc(p)}</p>`).join('')) : ''}
       ${sec('host', `<div class="cl-host">${pic('cl-hf', hostOf(c))}<p><b>${esc(hostOf(c).name)}</b><br>${esc(hostOf(c).line || '')}</p></div>`)}
       ${shows.length ? sec('shows', shows.map((s) => `<button class="cl-show" data-cl-cell="${esc(s.id)}">${s.poster ? `<img src="${esc(s.poster)}" alt="" loading="lazy">` : ''}<b>${esc(s.title)}</b><i>→</i></button>`).join('')) : ''}
-      ${sec('when', `<ol class="cl-dates">${c.dates.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(dateText(d.at))}</b>${d.title ? `<br>${esc(loc(d, 'title'))}` : ''}</p></li>`).join('')}</ol>`)}
+      ${!c.dates.length ? sec('when', `<p>${w('extInfo')}</p>`) : sec('when', `<ol class="cl-dates">${c.dates.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(dateText(d.at))}</b>${d.title ? `<br>${esc(loc(d, 'title'))}` : ''}</p></li>`).join('')}</ol>`)}
       ${sec('where', `<p><b>${esc(loc(c, 'venue'))}</b>${c.address ? `<br>${esc(loc(c, 'address'))}` : ''}${c.map ? `<br><a href="${esc(c.map)}" target="_blank" rel="noopener">${w('map')} ↗</a>` : ''}</p>`)}
       ${gift ? sec('gift', `<p>${esc(gift)}</p>`) : ''}
-      ${sec('price', `<p>${esc(seasonP(c))}${Number(c.trial_krw) > 0 ? `<br>${w('trial')} ${won(c.trial_krw)}` : ''}${c.seats ? `<br>${w('seats', { n: Number(c.seats) })}` : ''}</p>`)}
-      ${sec('refund', `<p>${esc(loc(c, 'refund') || w('refundP'))}</p>`)}
+      ${c.ext && !(Number(c.price_krw) > 0) ? '' : sec('price', `<p>${esc(seasonP(c))}${Number(c.trial_krw) > 0 ? `<br>${w('trial')} ${won(c.trial_krw)}` : ''}${c.seats ? `<br>${w('seats', { n: Number(c.seats) })}` : ''}</p>`)}
+      ${c.ext && !loc(c, 'refund') ? '' : sec('refund', `<p>${esc(loc(c, 'refund') || w('refundP'))}</p>`)}
       <div class="cl-acts">${actions(c)}</div>`;
   }
 

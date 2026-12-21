@@ -1,6 +1,6 @@
 // ARTMOS 클럽 모아 보기 (club.html) — 앱 하단 '클럽' 탭(app.js #clubpane, ?tab=1)과 웹 주소. 2026-12-17 소유자: 하단 피드 탭을 클럽으로.
 // 카드·상세·신청은 작가 페이지 클럽과 같은 club.js. 아래 작가 줄은 작가 페이지 클럽 탭으로.
-import { clubHTML, clubLead, mountClub } from './club.js?v=2';
+import { clubHTML, clubLead, mountClub } from './club.js?v=3';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);

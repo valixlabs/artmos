@@ -103,6 +103,51 @@
      "gift": "アーティストプリント1点"
     }
    }
+  },
+  {
+   "id": "occ-family-4",
+   "artist": "kwon-jian",
+   "status": "open",
+   "title": "OCC FAMILY 4기",
+   "line": "권지안 작가가 호스트하는 핑거페인팅 & 아트 다이얼로그 정규 세션",
+   "about": [
+    "Odd Canvas Club(OCC)은 자신의 감정과 감각을 캔버스에 표현하며 나를 찾아가는 비공개 미술 클럽이에요.",
+    "그림을 가르치거나 배우는 곳이 아니라, 표현을 막는 마음속 검열을 함께 허무는 자리예요. 손가락으로 물감을 만지고, 눈을 감고 기억을 그려요."
+   ],
+   "cells": [],
+   "venue": "OCC 청담 아틀리에",
+   "address": "",
+   "dates": [],
+   "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSd3jsIz3ETiGYyHyRs7GY0-bdkVwLwdaRv4EiCbQcjR1kTaPA/viewform",
+   "i18n": {
+    "en": {
+     "title": "OCC FAMILY, 4th cohort",
+     "line": "A regular finger-painting & art-dialogue session hosted by Kwon Jian",
+     "about": [
+      "Odd Canvas Club (OCC) is a private art club where you find yourself by putting your feelings and senses on canvas.",
+      "It isn’t a place to teach or learn painting, but to take down, together, the inner censor that holds expression back. You touch paint with your fingers and draw memories with your eyes closed."
+     ],
+     "venue": "OCC Cheongdam Atelier"
+    },
+    "zh": {
+     "title": "OCC FAMILY 第4期",
+     "line": "由 Kwon Jian 主持的手指画与艺术对话常规课程",
+     "about": [
+      "Odd Canvas Club（OCC）是一个私密的艺术俱乐部，在画布上表达自己的情感与感官，从而找到自己。",
+      "这里不是教画或学画的地方，而是一起拆掉阻碍表达的内心审查。用手指触摸颜料，闭上眼睛画下记忆。"
+     ],
+     "venue": "OCC 清潭工作室"
+    },
+    "ja": {
+     "title": "OCC FAMILY 第4期",
+     "line": "Kwon Jian がホストを務めるフィンガーペインティング&アートダイアログの定期セッション",
+     "about": [
+      "Odd Canvas Club（OCC）は、自分の感情や感覚をキャンバスに表しながら自分を見つけていく非公開のアートクラブです。",
+      "絵を教えたり習ったりする場ではなく、表現を妨げる心の中の検閲を一緒に取り払う場です。指で絵の具に触れ、目を閉じて記憶を描きます。"
+     ],
+     "venue": "OCC 清潭アトリエ"
+    }
+   }
   }
  ]
 }
