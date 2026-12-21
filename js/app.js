@@ -19,6 +19,7 @@ import * as SHOP from './app-shop.js?v=26';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=3';
 import { web, IN_SHELL } from './web-base.js?v=1';
+import { loadLive, mergeClubs } from './live-content.js?v=1';
 import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=5';
 const motionQuery = createMotionPreference();
 let nativeActive = true;
@@ -574,6 +575,28 @@ const POSTERS = {
 };
 const artOf = (c) => { const d = POSTERS[c.id] || {}; return { poster: web(c.poster || d.poster || ''), thumb: web(c.poster || d.thumb || d.poster || ''), logo: web(c.logo || d.logo || ''), by: d.by || c.artist || '' }; }; // 포스터는 웹에서(앱 틀 안에서도)
 const tvPoster = (c, extra = '') => `<span class="tv-poster${isOpen(c) ? '' : ' soon'}${artOf(c).thumb ? ' has-art' : ''}">${artOf(c).thumb ? `<img class="tv-art" src="${esc(artOf(c).thumb)}" loading="lazy" decoding="async" alt="" draggable="false">` : `<img data-pl="${esc(planetKey(c))}" src="${planetSrc(c)}" decoding="async" alt="" draggable="false">`}${isNewCell(c) ? '<em class="tv-new">NEW</em>' : !isOpen(c) ? `<em class="tv-new soon">${esc(ht('공개 예정'))}</em>` : ''}<span class="tv-pt"><small>${esc(c.code || '')}</small><b>${esc(name(c))}</b></span>${extra}</span>`;
+/* ---------- 홈의 클럽 줄(2026-12-17 소유자: 홈에도 클럽이 보이게) — 카드를 누르면 클럽 탭에서 그 클럽을 엶 ---------- */
+let CLUBS = [];
+const CW = {
+  row: { ko: '오프라인 클럽', en: 'Offline clubs', zh: '线下俱乐部', ja: 'オフラインクラブ' },
+  lead: { ko: '작가가 클럽장이 되어 직접 만나는 모임', en: 'Gatherings hosted by the artists', zh: '由艺术家亲自主持的聚会', ja: 'アーティストがホストを務める集まり' },
+  club: { ko: '클럽', en: 'Club', zh: '俱乐部', ja: 'クラブ' }, full: { ko: '모집 마감', en: 'Full', zh: '名额已满', ja: '募集終了' },
+  apply: { ko: '신청 받는 중', en: 'Open for applications', zh: '正在报名', ja: '受付中' },
+};
+const cw = (k) => CW[k][lang] || CW[k].ko;
+const cloc = (o, k) => { const x = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return x && x[k] != null ? x[k] : (o ? o[k] : ''); };
+const okImg = (u) => (/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(String(u || '')) ? String(u) : '');
+function loadClubs() { // 클럽 탭(club.js)과 같은 규칙: 모집 중·마감만, 장소가 있고 신청폼이 있거나 일정·가격이 정해진 것
+  return Promise.all([fetch(web('data/clubs.json'), { cache: 'no-cache' }).then((r) => r.json()), loadLive()]).then(([d, L]) => {
+    CLUBS = mergeClubs(d.clubs || [], L).filter((c) => c && !c.sample && /^[a-z0-9-]{1,60}$/.test(String(c.id || '')) && c.title && ['open', 'full'].includes(c.status) && c.venue
+      && (/^https:\/\//.test(String(c.apply_url || '')) || ((c.dates || []).some((x) => x && !Number.isNaN(Date.parse(x.at))) && Number(c.price_krw) > 0)));
+    return CLUBS;
+  }).catch(() => CLUBS);
+}
+const clubNext = (c) => { const n = (c.dates || []).map((x) => Date.parse(x && x.at)).filter((x) => x > Date.now()).sort((a, b) => a - b)[0]; return n ? new Intl.DateTimeFormat(lang, { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', weekday: 'short' }).format(n) : ''; };
+const clubCard = (c) => { const p = okImg(c.poster); return `<button class="eth-card" data-club-go="${esc(c.id)}"><span class="eth-art">${p ? `<img src="${esc(web(p))}" alt="" loading="lazy" decoding="async">` : `<i aria-hidden="true"></i><b>${esc(cloc(c, 'title'))}</b>`}<em>${cw('club')}</em></span><b>${esc(cloc(c, 'title'))}</b><small>${esc(cloc(c, 'venue'))}</small><small><strong>${cw(c.status === 'full' ? 'full' : 'apply')}</strong></small>${clubNext(c) ? `<small>${esc(clubNext(c))}</small>` : ''}</button>`; };
+let clubWant = ''; // 클럽 탭이 준비되면 열 클럽
+
 const rowH = (title, more) => `<div class="tv-rh"><h2>${esc(title)}</h2>${more ? `<button ${more}>${esc(ht('더보기'))}</button>` : ''}</div>`;
 const ytCard = (l) => { const id = ytId(l.url); return `<button class="tv-yt" data-yt="${id}" data-ytt="${esc(l.title)}"><span class="tv-yt-th"><img loading="lazy" src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" decoding="async"><i></i></span><b>${esc(l.title)}</b><small>${esc(l.source || '')}</small></button>`; };
 const rdCard = (l) => `<a class="tv-rd" href="${esc(l.url)}" target="_blank" rel="noopener"><span><b>${esc(l.title)}</b><small>${esc(l.source || '')}${l.c ? ' · ' + esc(name(l.c)) : ''}</small></span><i>↗</i></a>`;
@@ -624,6 +647,7 @@ function homeHTML() {
       ${heroList.length > 1 ? `<div class="tv-dots">${heroList.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</section>
     ${rank.length ? `<section class="tv-sec">${rowH(ht('지금 열린 행성 TOP') + ' ' + rank.length)}<div class="tv-row tv-rank">${rank.map((c, i) => `<button class="tv-rk" data-detail="${esc(c.id)}"><em>${i + 1}</em>${tvPoster(c)}</button>`).join('')}</div></section>` : ''}
     ${earth.length ? `<section class="tv-sec">${rowH(ew('row'), 'data-cat="earth"')}<div class="tv-row">${earth.slice(0, 10).map(earthCard).join('')}</div></section>` : ''}
+    ${CLUBS.length ? `<section class="tv-sec">${rowH(cw('row'), 'data-club-go=""')}<p class="eth-lead">${esc(cw('lead'))}</p><div class="tv-row">${CLUBS.slice(0, 10).map(clubCard).join('')}</div></section>` : ''}
     ${seen.length ? `<section class="tv-sec">${rowH((p && p.nick ? p.nick : '') + ht('님이 보던 전시'), 'data-recent')}<div class="tv-row">${seen.map(([c, x]) => { const pr = Math.max(.04, Math.min(1, (x.time || 0) / (readMin(c) * 60))); return `<button class="tv-card tv-cont" data-open="${esc(c.id)}">${tvPoster(c, `<span class="tv-play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span><span class="tv-prog"><i style="width:${Math.round(pr * 100)}%"></i></span>`)}<span class="tv-cap">${fmtTime(x.time || 0)}</span></button>`; }).join('')}</div></section>` : ''}
     ${soon.length ? `<section class="tv-sec">${rowH(ht('곧 착륙할 행성'), 'data-all')}<div class="tv-row">${soon.map((c) => `<button class="tv-card" data-detail="${esc(c.id)}">${tvPoster(c)}</button>`).join('')}</div></section>` : ''}
     <p class="tv-foot">ARTMOS · BY VALIX LAB</p>
@@ -707,7 +731,7 @@ clubWait.addEventListener('click', (e) => { if (e.target.closest('[data-club-ret
 AU.onAuth?.((u) => { clubUser = (u && u.id) || null; if (tab === 'club' && !view.hidden && clubFor !== null && clubFor !== (clubUser || '')) loadClub(); });
 addEventListener('message', (e) => {
   const d = e.data; if (e.source !== clubFrame.contentWindow || e.origin !== clubOrigin() || !d) return;
-  if (d.type === 'artmos:club-ready') { clearTimeout(clubTimer); clubPane.classList.add('ready'); tellClub('safe', { top: safeTop() }); }
+  if (d.type === 'artmos:club-ready') { clearTimeout(clubTimer); clubPane.classList.add('ready'); tellClub('safe', { top: safeTop() }); if (clubWant) { tellClub('open', { id: clubWant }); clubWant = ''; } }
   else if (d.type === 'artmos:need-token') AU.accessToken().then((token) => { try { clubFrame.contentWindow.postMessage({ type: 'artmos:token', token }, clubOrigin()); } catch (er) {} });
   else if (d.type === 'artmos:open-artist' && typeof d.id === 'string' && /^[\w-]{1,60}$/.test(d.id)) openArtist(d.id, '#club');
   else if (d.type === 'artmos:open-exhibit' && typeof d.id === 'string') { const c = cellById(d.id); if (c && isOpen(c)) openExhibit(c); }
@@ -777,6 +801,7 @@ function onAction(e) {
   if ((b = q('[data-land]'))) { const c = byId(b.dataset.land); sheet.close({ restoreFocus: false }); openExhibit(c); return true; }
   if ((b = q('[data-open]'))) { const c = byId(b.dataset.open); if (c && isOpen(c)) { if (sheet.isOpen) sheet.close({ restoreFocus: false }); openExhibit(c); } return true; }
   if ((b = q('[data-detail]'))) { const c = byId(b.dataset.detail); if (c) detailSheet(c); return true; }
+  if ((b = q('[data-club-go]'))) { clubWant = b.dataset.clubGo; go('club'); if (clubWant && clubPane.classList.contains('ready')) { tellClub('open', { id: clubWant }); clubWant = ''; } return true; }
   if ((b = q('[data-earth]'))) { // 작가 이름·온라인 전시를 이으려면 작가 목록이 필요
     const e2 = earthById(b.dataset.earth), rev = sheet.revision; if (!e2) return true;
     if (ARTISTS) earthSheet(e2); else loadArtists().catch(() => {}).then(() => { if (sheet.revision === rev && viewer.hidden) earthSheet(e2); });
@@ -1340,6 +1365,7 @@ const landing = createAppLanding({
   onRetry() { if (current) { flushWatchTime(); landing.start(current); loadExhibitFrame(current); syncRuntime(); } },
 });
 
+loadClubs().then((l) => { if (l.length && tab === 'home' && !view.hidden && viewer.hidden && !sheet.isOpen) go('home', true); });
 loadEarth().then((l) => { if (l.length && !view.hidden && viewer.hidden && !sheet.isOpen && tab !== 'shop') go(tab, true); }); // 늦게 오면 보고 있는 화면만 다시 그림
 
 /* ---------- 시작: 기기 캐시 → 로컬 데이터 → 뒤에서 CMS 갱신 ---------- */

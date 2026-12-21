@@ -213,5 +213,5 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
     draw(); if (S.clubs.length) { await server(); if (!S.form) draw(); }
   }
   start();
-  return { refresh() { if (S.clubs.length && !S.busy && !S.form) server().then(draw); } };
+  return { open(id) { if (!S.clubs.some((c) => c.id === id)) return false; open(id); return true; }, refresh() { if (S.clubs.length && !S.busy && !S.form) server().then(draw); } };
 }
