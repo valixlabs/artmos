@@ -1,6 +1,7 @@
 // ARTMOS 클럽 모아 보기 (club.html) — 앱 하단 '클럽' 탭(app.js #clubpane, ?tab=1)과 웹 주소. 2026-12-17 소유자: 하단 피드 탭을 클럽으로.
 // 카드·상세·신청은 작가 페이지 클럽과 같은 club.js. 아래 작가 줄은 작가 페이지 클럽 탭으로.
-import { clubHTML, clubLead, mountClub } from './club.js?v=3';
+import { clubHTML, clubLead, mountClub } from './club.js?v=4';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);
@@ -41,9 +42,9 @@ function openArtist(id) {
 let club = null;
 const getJSON = (u, o) => fetch(u, o).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
 function boot() {
-  Promise.all([getJSON('data/artists.json?v=3', { cache: 'no-cache' }), getJSON('data/cells.json'), getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({})), loadPortraits(), lang === 'ko' ? {} : getJSON('data/i18n.json').catch(() => ({}))]).then(([A, C, R, P, I]) => {
+  Promise.all([getJSON('data/artists.json?v=3', { cache: 'no-cache' }), getJSON('data/cells.json'), Promise.all([getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({})), loadLive()]).then(([r, L]) => mergeRemote(r, L)), loadPortraits(), lang === 'ko' ? {} : getJSON('data/i18n.json').catch(() => ({}))]).then(([A, C, R, P, I]) => {
     // 작가 목록(artist.js)과 같은 규칙: 열린 전시가 있고 이야기나 약력이 있는 작가만. 앱이면 앱에서 여는 전시만 '함께 볼 전시'로
-    const closed = new Set(R.closed || []), cells = (C.cells || []).filter((c) => !closed.has(c.id) && c.status !== 'closed'), ids = new Set(cells.map((c) => c.id));
+    const closed = new Set(R.closed || []), cells = mergeCells(C.cells || [], lang).filter((c) => !closed.has(c.id) && c.status !== 'hidden' && c.status !== 'closed'), ids = new Set(cells.map((c) => c.id));
     const appOpen = IN_FRAME && q.get('app') && Array.isArray(R.appOpen) ? new Set(R.appOpen) : null;
     const list = (A.artists || []).filter((a) => (a.cells || []).some((id) => ids.has(id)) && ((a.story && a.story.length) || (a.bio && a.bio.length)))
       .map((a) => { const p = portraitOf(P, a.id); return { id: a.id, name: loc(a, 'name'), line: loc(a, 'line'), face: p && p.face_src, cells: a.cells || [] }; });

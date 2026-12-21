@@ -1,7 +1,7 @@
 // ARTMOS 웹 홈 (2026-12-11 소유자: 웹은 판매 플랫폼 중심 — Artsy 뼈대 + 무신사식 둘러보기, 인터랙티브 사이니지, 미디어 아티스트 영상).
 // 체험형 전시는 앱에서. 전시 페이지 파일은 앱이 웹 주소로 불러오므로 지우지 않음(메뉴에서만 뺌). 예전 행성 홈은 atlas.html.
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { loadLocalData, isClosed, esc } from './data.js?v=39';
+import { loadLocalData, isClosed, esc } from './data.js?v=40';
 import { videoHTML, mountVideos } from './video.js?v=4';
 import { bizHTML } from './biz.js?v=3';
 import { qrSVG } from './qr.js?v=1';

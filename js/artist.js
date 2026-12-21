@@ -5,9 +5,10 @@
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { clubHTML, mountClub } from './club.js?v=3';
+import { clubHTML, mountClub } from './club.js?v=4';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
-import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=3';
+import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=5';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -86,15 +87,15 @@ const getJSON = (u, opt) => fetch(u, opt).then((r) => { if (!r.ok) throw new Err
 Promise.all([
   getJSON('data/artists.json?v=3'),
   getJSON('data/cells.json'),
-  getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({ closed: [] })),
+  Promise.all([getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({ closed: [] })), loadLive()]).then(([r, L]) => mergeRemote(r, L)),
   lang === 'ko' ? Promise.resolve({}) : getJSON('data/i18n.json').catch(() => ({})),
   loadPortraits(),
 ]).then(([A, C, R, I, P]) => {
   PT = P || {};
   CI = (I && I.cells) || {};
-  CELLS = C.cells || [];
+  CELLS = mergeCells(C.cells || [], lang); // 서버에서 고친 전시 정보
   const closed = new Set(R.closed || []);
-  const cells = CELLS.filter((c) => !closed.has(c.id) && c.status !== 'closed');
+  const cells = CELLS.filter((c) => !closed.has(c.id) && c.status !== 'closed' && c.status !== 'hidden');
   const byId = Object.fromEntries(cells.map((c) => [c.id, c]));
   // 앱 안이면 remote.json appOpen 밖의 전시는 '들어가기' 목록에서 뺌(작가 페이지·피드는 그대로, 2026-12-06 소유자)
   const inApp = IN_FRAME && (() => { try { return sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search); } catch (e) { return false; } })();

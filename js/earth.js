@@ -2,6 +2,7 @@
 // 데이터: 웹 data/offline.json + cells 시트의 'offline' 탭(있으면 우선). 적는 법 docs/earth/README.md
 import { web } from './web-base.js?v=1';
 import { CONFIG } from './config.js?v=39';
+import { loadLive } from './live-content.js?v=1';
 
 const W = {
   offline: { ko: '오프라인', en: 'Offline', zh: '线下', ja: 'オフライン' },
@@ -78,8 +79,10 @@ export function loadEarth() {
   if (!pending) pending = Promise.all([
     getText(web('data/offline.json'), 4000).then((t) => JSON.parse(t).exhibitions || []).catch(() => []),
     fromSheet().catch(() => []),
-  ]).then(([j, s]) => {
-    const m = new Map(); [...(TEST ? samples() : []), ...j, ...s].forEach((r) => { const e = r && clean(r); if (e) m.set(e.id, e); else if (r && (r.offline_id || r.id)) m.delete(String(r.offline_id || r.id)); });
+    // 2026-12-21: ARTMOS STUDIO에서 올린 오프라인 전시(서버 site_content offline/<id>)가 가장 우선. deleted면 그 id를 숨김
+    loadLive().then((L) => Object.entries(L.offline || {}).map(([id, d]) => (d.deleted ? { id } : { ...d, id }))).catch(() => []),
+  ]).then(([j, s, l]) => {
+    const m = new Map(); [...(TEST ? samples() : []), ...j, ...s, ...l].forEach((r) => { const e = r && clean(r); if (e) m.set(e.id, e); else if (r && (r.offline_id || r.id)) m.delete(String(r.offline_id || r.id)); });
     ALL = [...m.values()]; return ALL;
   });
   return pending;

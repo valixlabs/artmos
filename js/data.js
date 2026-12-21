@@ -1,6 +1,7 @@
 import { CONFIG } from './config.js?v=39';
 import { lang, tr } from './i18n.js?v=7';
 import { web, IN_SHELL } from './web-base.js?v=1';
+import { loadLive, liveNow, mergeRemote, mergeCells } from './live-content.js?v=1';
 
 // 응답 본문을 읽는 동안에도 제한 시간을 유지 (느린 연결에서 시작이 멈추지 않게)
 async function fetchBody(url, type, timeout, label = 'data') {
@@ -105,8 +106,14 @@ const readRemote = () => { try { return JSON.parse(localStorage.getItem('artmos-
 export let REMOTE = readRemote() || {};
 let remotePromise;
 export function loadRemote() {
-  if (!remotePromise) remotePromise = fetchBody(web('data/remote.json?t=' + Date.now()), 'json', 4000, 'remote').then((r) => {
-    REMOTE = r || {}; try { localStorage.setItem('artmos-remote', JSON.stringify(REMOTE)); } catch (e) {} return REMOTE;
+  // 2026-12-21: ARTMOS STUDIO에서 고친 열기·닫기(서버 site_content settings/remote)가 파일보다 우선
+  if (!remotePromise) remotePromise = Promise.all([
+    fetchBody(web('data/remote.json?t=' + Date.now()), 'json', 4000, 'remote').catch(() => null),
+    // 서버가 느려도 시작을 오래 막지 않음: 지난번 값이 있으면 1.2초, 없으면 2.5초까지만 기다림(늦게 온 값은 다음 실행부터)
+    Promise.race([loadLive(), new Promise((ok) => setTimeout(() => ok(liveNow()), liveNow().at ? 1200 : 2500))]),
+  ]).then(([r, L]) => {
+    const base = r || (readRemote() || {});
+    REMOTE = mergeRemote(base, L); try { localStorage.setItem('artmos-remote', JSON.stringify(REMOTE)); } catch (e) {} return REMOTE;
   }).catch(() => REMOTE);
   return remotePromise;
 }
@@ -121,7 +128,7 @@ export const isClosed = (id) => webClosed(id) || appOff(id);
 // 메모된 원본에 제목·그룹 역참조가 섞이지 않도록 행을 복사한 뒤 공통 처리
 async function prepareData(cellRows, blockRows, source, translations) {
   await loadRemote();
-  let cells = cellRows.map((c) => ({ ...c }))
+  let cells = mergeCells(cellRows, lang).map((c) => ({ ...c })) // 서버에서 고친 전시 정보(제목·소개·포스터·상태)
     .filter((c) => c.id && c.status !== 'hidden' && !webClosed(c.id))
     .sort((a, b) => Number(a.order) - Number(b.order));
   let blocks = blockRows.map((b) => ({ ...b }))

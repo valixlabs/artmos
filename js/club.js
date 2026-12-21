@@ -4,6 +4,7 @@
 // 시험: ?clubtest=1 — 견본 클럽(sample)을 보여 주고, 신청·찜은 이 화면에서만 흉내(저장 안 함).
 // 모아 보기(club.html, 앱 하단 '클럽' 탭): mountClub({ all: true, list: [{ id, name, face, line, cells }] })
 import { makeClient } from './talk.js?v=10';
+import { loadLive, mergeClubs } from './live-content.js?v=1';
 
 const IN_FRAME = window !== window.top;
 const TEST = /[?&]clubtest=1(?:&|$)/.test(location.search);
@@ -199,7 +200,8 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   async function start() {
     try {
       const r = await fetch('data/clubs.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
-      S.clubs = ((await r.json()).clubs || []).map((c) => clean(c, artist)).filter(Boolean); S.err = false;
+      const L = await loadLive(); // 2026-12-21: ARTMOS STUDIO에서 올린 클럽(서버 site_content club/<id>)이 같은 id의 파일 것을 바꿈
+      S.clubs = mergeClubs((await r.json()).clubs || [], L).map((c) => clean(c, artist)).filter(Boolean); S.err = false;
     } catch (e) { S.err = true; }
     const c = S.clubs[0];
     onData({ title: c ? loc(c, 'title') : w('nowSoon'), sub: c ? w('see') : '' });

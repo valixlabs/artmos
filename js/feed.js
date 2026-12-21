@@ -2,6 +2,7 @@
 // 글·댓글 화면과 서버는 talk.js.
 // 열리는 곳: ① 앱 '피드' 탭(app.js #feedpane, ?tab=1) ② 웹 주소 feed.html(공유된 글 #post-번호 포함). 작가 페이지의 피드 탭은 2026-12-17 '클럽'으로 바뀜
 import { talkHTML, mountTalk } from './talk.js?v=10';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);
@@ -65,9 +66,9 @@ function choose(k) {
 
 const getJSON = (u, o) => fetch(u, o).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
 function boot() {
-  Promise.all([getJSON('data/artists.json?v=3', { cache: 'no-cache' }), getJSON('data/cells.json'), getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({})), loadPortraits()]).then(([A, C, R, P]) => {
+  Promise.all([getJSON('data/artists.json?v=3', { cache: 'no-cache' }), getJSON('data/cells.json'), Promise.all([getJSON('data/remote.json', { cache: 'no-cache' }).catch(() => ({})), loadLive()]).then(([r, L]) => mergeRemote(r, L)), loadPortraits()]).then(([A, C, R, P]) => {
     // 작가 목록(artist.js)과 같은 규칙: 열린 전시가 있고 이야기나 약력이 있는 작가만
-    const closed = new Set(R.closed || []), open = new Set((C.cells || []).filter((c) => !closed.has(c.id) && c.status !== 'closed').map((c) => c.id));
+    const closed = new Set(R.closed || []), open = new Set(mergeCells(C.cells || []).filter((c) => !closed.has(c.id) && c.status !== 'hidden' && c.status !== 'closed').map((c) => c.id));
     LIST = (A.artists || []).filter((a) => (a.cells || []).some((id) => open.has(id)) && ((a.story && a.story.length) || (a.bio && a.bio.length)))
       .map((a) => { const p = portraitOf(P, a.id); return { id: a.id, name: loc(a, 'name'), face: p && p.face_src, links: a.links || [] }; });
     $('#ar-main').innerHTML = `<header class="fd-h" id="fd-top"><h1>${tx('feed')}</h1><p>${tx('lead')}</p></header>

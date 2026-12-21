@@ -1,4 +1,4 @@
-// 전시 끝 '작가 이야기' 카드. 전시 페이지에 <script type="module" src="js/artist-card.js?v=1" data-cell="c008"></script> 한 줄만 넣으면
+// 전시 끝 '작가 이야기' 카드. 전시 페이지에 <script type="module" src="js/artist-card.js?v=9" data-cell="c008"></script> 한 줄만 넣으면
 // 마지막 '전시 행성 나가기' 버튼 바로 위에 이 전시를 만든 작가 카드가 붙음(작가는 data/artists.json의 cells로 찾음).
 // 카드를 누르면 artist.html?id=…&from=셀ID (같은 틀 안에서 열리니 앱·웹 모두 그대로 동작).
 const me = document.currentScript || document.querySelector('script[data-cell][src*="artist-card"]');
@@ -57,7 +57,7 @@ function mount(list) {
 
 // 작가 얼굴(누끼) — data/portraits.json, 없으면 글자 카드 그대로
 let PT = null;
-if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=3').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
+if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=5').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
   PT = (p && p.artists) || {};
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);
