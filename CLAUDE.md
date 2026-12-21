@@ -220,3 +220,9 @@
 - **빛쌀 끊김**: 휴대폰에서 프레임이 느리면 캔버스 해상도를 1.5→1로(`DPR_M`), 2.5초 넘게 손대지 않고 스크롤도 없으면 한 프레임씩 건너뜀, 휴대폰은 흐림 효과(backdrop-filter) 뺌. 가장 긴 멈춤 시간 합 9.7초 → 6초.
 - **앱 튕김(껍데기)**: 네이티브 마이크(`MicPlugin.swift`)가 오디오 장치가 바뀔 때(이어폰·블루투스·전화) 옛 형식으로 탭을 걸어 앱이 꺼질 수 있었음 → 형식을 기기에 맡기고(`format: nil`), 장치가 바뀌면 엔진을 멈췄다가 다시 엶(`AVAudioEngineConfigurationChange`). 새 앱 빌드부터.
 - **MUCH LOVED 체험이 티 나게**: ① 손길·폰 동작이 닿은 자리가 1~2초 따뜻하게 빛남(인형마다 작은 캔버스 `freshTex`·`glowAt`, 셰이더 `uFresh`, 꾹 누르기·안기·당기기는 하는 동안 계속) ② 체험하는 동안 인형이 10% 커지며 살짝 앞으로(`d.eng`) ③ 손때 더 진하게, 눌림 그늘 0.6→0.85, PEANUT(액자) 두드린 자리는 어두워지지 않고 밝고 반들반들(셰이더 캐시 키 `wear9p`). JAKE 먼지도 손때라 같이 진해짐.
+
+## ARTMOS STUDIO에서 콘텐츠 관리 (2026-12-21 소유자: 스튜디오에서 직접 전시를 관리, 운영자만, 스튜디오 전시 공개는 특허 출원 뒤)
+- 서버 `public.site_content`(kind settings·cell·offline·club / id / data jsonb) — 누구나 읽기, 쓰기는 `admin_content_put`·`admin_content_delete`(운영자 + 2단계 인증 `admin_guard`, 받을 칸·그림 주소·https 링크를 서버가 검사), 기록 `site_content_log`·`admin_content_log`. SQL `docs/content/schema.sql`(**소유자가 SQL Editor에서 실행해야 열림**), 설명 `docs/content/README.md`.
+- 웹·앱은 `js/live-content.js`(`loadLive`·`mergeRemote`·`mergeCells`·`mergeClubs`)로 받아 파일 위에 덮어씀: `data.js` loadRemote(remote.json의 closed·appOpen — 서버를 최대 1.2초, 처음엔 2.5초까지만 기다림)·prepareData(전시 제목·부제·작가·기간·소개·상태·포스터·로고, i18n.en 등), `earth.js`(오프라인, `deleted`면 숨김), `club.js`(클럽), `artist.js`·`clubs.js`·`feed.js`(닫힌 전시). 표가 없거나 서버가 안 되면 예전처럼 파일만. 받은 값은 기기 `artmos-live`.
+- **그래서 앞으로 열기·닫기·전시 정보는 서버 값이 파일보다 우선** — 파일(remote.json 등)을 고쳐도 서버에 같은 칸이 있으면 안 바뀜. 스튜디오 '파일 값으로 되돌리기'로 서버 값을 지우면 다시 파일.
+- 관리 화면은 비공개 저장소 `valixlabs/valixlab`의 `studio` 브랜치 `studio-app/web/admin.html`(ARTMOS STUDIO 앱 첫 화면 '관리'). 포스터 사진은 공개 보관함 `content`, 스튜디오 초안은 비공개 보관함 `studio` + `studio_drafts`(운영자만) — **ARTMOS에 공개하는 기능은 특허 출원 전이라 없음**.
