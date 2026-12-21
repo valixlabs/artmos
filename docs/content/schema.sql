@@ -50,9 +50,9 @@ begin
     allowed := array['title', 'subtitle', 'artist', 'period', 'summary', 'status', 'poster', 'logo', 'order', 'i18n'];
     if p_data ? 'status' and p_data->>'status' not in ('open', 'soon', 'hidden') then raise exception 'ARTMOS_BAD_STATUS'; end if;
   elsif p_kind = 'offline' then
-    allowed := array['status', 'title', 'artists', 'cells', 'venue', 'address', 'start', 'end', 'hours', 'fee', 'url', 'ticket', 'poster', 'note', 'i18n', 'deleted', 'order'];
+    allowed := array['status', 'title', 'artists', 'cells', 'venue', 'address', 'start', 'end', 'hours', 'fee', 'url', 'ticket', 'map', 'poster', 'note', 'i18n', 'deleted', 'order'];
   elsif p_kind = 'club' then
-    allowed := array['status', 'artist', 'title', 'line', 'about', 'cells', 'venue', 'address', 'dates', 'price_krw', 'trial_krw', 'seats', 'gift', 'i18n', 'deleted', 'order'];
+    allowed := array['status', 'artist', 'title', 'line', 'about', 'cells', 'venue', 'address', 'dates', 'price_krw', 'trial_krw', 'seats', 'gift', 'apply_url', 'map', 'i18n', 'deleted', 'order'];
   else raise exception 'ARTMOS_BAD_KIND'; end if;
   for k in select jsonb_object_keys(p_data) loop
     if not k = any(allowed) then raise exception 'ARTMOS_BAD_FIELD %', k; end if;
@@ -61,7 +61,7 @@ begin
   for k in select unnest(array['poster', 'logo']) loop
     if p_data ? k and coalesce(p_data->>k, '') <> '' and p_data->>k !~ '^(assets/[A-Za-z0-9._/-]+|https://[^\s"''<>]+)$' then raise exception 'ARTMOS_BAD_IMAGE'; end if;
   end loop;
-  for k in select unnest(array['url', 'ticket']) loop
+  for k in select unnest(array['url', 'ticket', 'map', 'apply_url']) loop
     if p_data ? k and coalesce(p_data->>k, '') <> '' and p_data->>k !~ '^https://[^\s"''<>]+$' then raise exception 'ARTMOS_BAD_LINK'; end if;
   end loop;
 end $$;
