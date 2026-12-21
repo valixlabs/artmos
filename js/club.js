@@ -42,6 +42,8 @@ const W = {
   fail: ['보내지 못했어요. 잠시 뒤 다시 해 주세요.', 'Couldn’t send. Please try again shortly.', '发送失败，请稍后再试。', '送信できませんでした。しばらくしてからお試しください。'],
   ext: ['작가가 직접 운영하는 클럽', 'Run by the artist', '艺术家亲自运营', 'アーティスト本人が運営'], extApply: ['신청폼으로 신청하기 ↗', 'Apply on the form ↗', '前往报名表 ↗', '申し込みフォームへ ↗'],
   extInfo: ['일정·비용·인원은 신청폼에서 안내해요', 'Dates, fees and seats are on the application form', '日程、费用和名额请见报名表', '日程・費用・定員は申し込みフォームでご案内しています'],
+  extInfo2: ['날짜·비용은 신청폼에서 안내해요', 'Dates and fees are on the application form', '日期和费用请见报名表', '日程・費用は申し込みフォームでご案内しています'],
+  curr: ['커리큘럼', 'Curriculum', '课程', 'カリキュラム'],
   extNote: ['신청과 결제는 작가 쪽 신청폼에서 받아요. ARTMOS는 소개만 하고 신청 정보를 받지 않아요.', 'Applications and payment are handled on the artist’s own form. ARTMOS only introduces the club and does not receive your application.', '报名与付款通过艺术家的报名表进行。ARTMOS 仅作介绍，不接收报名信息。', '申し込みとお支払いはアーティスト側のフォームで受け付けます。ARTMOSは紹介のみで、申し込み情報は受け取りません。'],
   close: ['닫기', 'Close', '关闭', '閉じる'], back: ['뒤로', 'Back', '返回', '戻る'], see: ['클럽 보기 →', 'See the club →', '查看俱乐部 →', 'クラブを見る →'], nowSoon: ['클럽 준비 중', 'Club coming soon', '俱乐部筹备中', 'クラブ準備中'],
 };
@@ -81,7 +83,8 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   const pic = (cls, h) => (h.face ? `<img class="${cls}" src="${esc(h.face)}" alt="${esc(h.name)}" loading="lazy">` : `<i class="${cls}">${esc(String(h.name || '?').trim().slice(0, 1))}</i>`);
   const likeN = (c) => S.likes[c.id] || 0;
   const likeBtn = (c) => { const on = S.liked.has(c.id); return `<button class="cl-like${on ? ' on' : ''}" data-cl-like="${esc(c.id)}" aria-pressed="${on}" aria-label="${w('like')}">${on ? '♥' : '♡'}</button>`; };
-  const seasonP = (c) => (c.ext && !(c.dates.length && Number(c.price_krw) > 0) ? w('extInfo') : `${w('season', { n: c.dates.length })} ${won(c.price_krw)}`);
+  const nSes = (c) => c.dates.length || (c.sessions || []).length;
+  const seasonP = (c) => (c.ext && !(c.dates.length && Number(c.price_krw) > 0) ? ((c.sessions || []).length ? `${w('season', { n: nSes(c) })} · ${w('extInfo2')}` : w('extInfo')) : `${w('season', { n: c.dates.length })} ${won(c.price_krw)}`);
   const badge = (c) => `${c.ext ? `<em class="cl-bd">${w('ext')}</em>` : ''}${c.sample ? `<em class="cl-bd">${w('sample')}</em>` : ''}${c.status === 'full' ? `<em class="cl-bd">${w('full')}</em>` : ''}`;
 
   function draw() {
@@ -105,7 +108,7 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
   function close() { const o = sheet(); if (o.hidden) return; o.hidden = true; S.cur = null; document.documentElement.style.overflow = ''; const b = back && back.dataset && back.dataset.clOpen && box.querySelector(`[data-cl-open="${back.dataset.clOpen}"]`); if (b) b.focus({ preventScroll: true }); }
 
   function actions(c) {
-    if (c.ext) return c.status === 'full' ? `<button class="ar-btn" disabled>${w('full')}</button>` : `<a class="ar-btn" href="${esc(c.ext)}" target="_blank" rel="noopener">${w('extApply')}</a><p class="cl-np">${w('extNote')}</p>`;
+    if (c.ext) return c.status === 'full' ? `<button class="ar-btn" disabled>${w('full')}</button>` : `<a class="ar-btn" href="${esc(c.ext)}" target="_blank" rel="noopener">${w('extApply')}</a>${loc(c, 'apply_note') ? `<p class="cl-np">${esc(loc(c, 'apply_note'))}</p>` : ''}<p class="cl-np">${w('extNote')}</p>`;
     const my = S.mine[c.id];
     if (my) return `<div class="cl-done"><b>✓ ${w(my === 'trial' ? 'doneTrial' : 'doneSeason')}</b><button data-cl-cancel>${w('cancel')}</button></div>`;
     if (c.status === 'full') return `<button class="ar-btn" disabled>${w('full')}</button>`;
@@ -132,7 +135,8 @@ export function mountClub(artist, { toast = () => {}, onData = () => {}, lang, n
       ${about.length ? sec('about', about.map((p) => `<p>${esc(p)}</p>`).join('')) : ''}
       ${sec('host', `<div class="cl-host">${pic('cl-hf', hostOf(c))}<p><b>${esc(hostOf(c).name)}</b><br>${esc(hostOf(c).line || '')}</p></div>`)}
       ${shows.length ? sec('shows', shows.map((s) => `<button class="cl-show" data-cl-cell="${esc(s.id)}">${s.poster ? `<img src="${esc(s.poster)}" alt="" loading="lazy">` : ''}<b>${esc(s.title)}</b><i>→</i></button>`).join('')) : ''}
-      ${!c.dates.length ? sec('when', `<p>${w('extInfo')}</p>`) : sec('when', `<ol class="cl-dates">${c.dates.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(dateText(d.at))}</b>${d.title ? `<br>${esc(loc(d, 'title'))}` : ''}</p></li>`).join('')}</ol>`)}
+      ${!c.dates.length && (c.sessions || []).length ? sec('curr', `<ol class="cl-dates">${c.sessions.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(loc(d, 'title'))}</b>${loc(d, 'sub') ? `<br>${esc(loc(d, 'sub'))}` : ''}</p></li>`).join('')}</ol><p>${w('extInfo2')}</p>`)
+        : !c.dates.length ? sec('when', `<p>${w('extInfo')}</p>`) : sec('when', `<ol class="cl-dates">${c.dates.map((d, i) => `<li><i>${i + 1}</i><p><b>${esc(dateText(d.at))}</b>${d.title ? `<br>${esc(loc(d, 'title'))}` : ''}</p></li>`).join('')}</ol>`)}
       ${sec('where', `<p><b>${esc(loc(c, 'venue'))}</b>${c.address ? `<br>${esc(loc(c, 'address'))}` : ''}${c.map ? `<br><a href="${esc(c.map)}" target="_blank" rel="noopener">${w('map')} ↗</a>` : ''}</p>`)}
       ${gift ? sec('gift', `<p>${esc(gift)}</p>`) : ''}
       ${c.ext && !(Number(c.price_krw) > 0) ? '' : sec('price', `<p>${esc(seasonP(c))}${Number(c.trial_krw) > 0 ? `<br>${w('trial')} ${won(c.trial_krw)}` : ''}${c.seats ? `<br>${w('seats', { n: Number(c.seats) })}` : ''}</p>`)}

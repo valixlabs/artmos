@@ -109,10 +109,12 @@
    "artist": "kwon-jian",
    "status": "open",
    "title": "OCC FAMILY 4기",
-   "line": "권지안 작가가 호스트하는 핑거페인팅 & 아트 다이얼로그 정규 세션",
+   "line": "권지안(솔비) 작가가 호스트하는 핑거페인팅 & 아트 다이얼로그 정규 세션",
    "about": [
     "Odd Canvas Club(OCC)은 자신의 감정과 감각을 캔버스에 표현하며 나를 찾아가는 비공개 미술 클럽이에요.",
-    "그림을 가르치거나 배우는 곳이 아니라, 표현을 막는 마음속 검열을 함께 허무는 자리예요. 손가락으로 물감을 만지고, 눈을 감고 기억을 그려요."
+    "그림을 가르치거나 배우는 곳이 아니라, 표현을 막는 마음속 검열을 함께 허무는 자리예요. 손가락으로 물감을 만지고, 눈을 감고 기억을 그려요.",
+    "패밀리 멤버 위주로 모두 5번 만나요. 체험반은 패밀리 모임 때 한 번 함께할 수 있어요.",
+    "Art Host: 권지안(솔비) 작가"
    ],
    "cells": [],
    "venue": "OCC 청담 아틀리에",
@@ -122,34 +124,136 @@
    "i18n": {
     "en": {
      "title": "OCC FAMILY, 4th cohort",
-     "line": "A regular finger-painting & art-dialogue session hosted by Kwon Jian",
+     "line": "A regular finger-painting & art-dialogue session hosted by Kwon Jian (Solbi)",
      "about": [
       "Odd Canvas Club (OCC) is a private art club where you find yourself by putting your feelings and senses on canvas.",
-      "It isn’t a place to teach or learn painting, but to take down, together, the inner censor that holds expression back. You touch paint with your fingers and draw memories with your eyes closed."
+      "It isn’t a place to teach or learn painting, but to take down, together, the inner censor that holds expression back. You touch paint with your fingers and draw memories with your eyes closed.",
+      "The club is mainly for family members and meets five times in total. Trial participants can join one family session.",
+      "Art Host: Kwon Jian (Solbi)"
      ],
-     "venue": "OCC Cheongdam Atelier"
+     "venue": "OCC Cheongdam Atelier",
+     "apply_note": "Fill in the application form and you’ll receive a participation form by Instagram DM or text message. The one-time trial is also applied for on the form."
     },
     "zh": {
      "title": "OCC FAMILY 第4期",
-     "line": "由 Kwon Jian 主持的手指画与艺术对话常规课程",
+     "line": "由 Kwon Jian（Solbi）主持的手指画与艺术对话常规课程",
      "about": [
       "Odd Canvas Club（OCC）是一个私密的艺术俱乐部，在画布上表达自己的情感与感官，从而找到自己。",
-      "这里不是教画或学画的地方，而是一起拆掉阻碍表达的内心审查。用手指触摸颜料，闭上眼睛画下记忆。"
+      "这里不是教画或学画的地方，而是一起拆掉阻碍表达的内心审查。用手指触摸颜料，闭上眼睛画下记忆。",
+      "以家庭成员为主，共聚会 5 次。体验班可在家庭聚会时参加一次。",
+      "Art Host：Kwon Jian（Solbi）"
      ],
-     "venue": "OCC 清潭工作室"
+     "venue": "OCC 清潭工作室",
+     "apply_note": "填写报名表后，将通过 Instagram 私信或短信发送参加申请书。单次体验也在报名表中申请。"
     },
     "ja": {
      "title": "OCC FAMILY 第4期",
-     "line": "Kwon Jian がホストを務めるフィンガーペインティング&アートダイアログの定期セッション",
+     "line": "Kwon Jian（Solbi）がホストを務めるフィンガーペインティング&アートダイアログの定期セッション",
      "about": [
       "Odd Canvas Club（OCC）は、自分の感情や感覚をキャンバスに表しながら自分を見つけていく非公開のアートクラブです。",
-      "絵を教えたり習ったりする場ではなく、表現を妨げる心の中の検閲を一緒に取り払う場です。指で絵の具に触れ、目を閉じて記憶を描きます。"
+      "絵を教えたり習ったりする場ではなく、表現を妨げる心の中の検閲を一緒に取り払う場です。指で絵の具に触れ、目を閉じて記憶を描きます。",
+      "ファミリーメンバー中心に全5回集まります。体験クラスはファミリーの集まりに1回参加できます。",
+      "Art Host：Kwon Jian（Solbi）"
      ],
-     "venue": "OCC 清潭アトリエ"
+     "venue": "OCC 清潭アトリエ",
+     "apply_note": "申し込みフォームに記入すると、DMまたはショートメッセージで参加申込書をお送りします。1回体験も申し込みフォームから申し込めます。"
     }
    },
    "logo": "assets/clubs/occ-logo.webp",
-   "poster": "assets/clubs/occ-poster.webp"
+   "poster": "assets/clubs/occ-poster.webp",
+   "sessions": [
+    {
+     "title": "감각",
+     "sub": "보고 느끼는 연습",
+     "i18n": {
+      "en": {
+       "title": "Senses",
+       "sub": "Practising seeing and feeling"
+      },
+      "zh": {
+       "title": "感官",
+       "sub": "练习观看与感受"
+      },
+      "ja": {
+       "title": "感覚",
+       "sub": "見て感じる練習"
+      }
+     }
+    },
+    {
+     "title": "관계",
+     "sub": "타인의 시선으로 나를 바라보기",
+     "i18n": {
+      "en": {
+       "title": "Relationships",
+       "sub": "Seeing yourself through others’ eyes"
+      },
+      "zh": {
+       "title": "关系",
+       "sub": "用他人的目光看自己"
+      },
+      "ja": {
+       "title": "関係",
+       "sub": "他人の視線で自分を見つめる"
+      }
+     }
+    },
+    {
+     "title": "감정",
+     "sub": "감정의 리듬",
+     "i18n": {
+      "en": {
+       "title": "Emotions",
+       "sub": "The rhythm of feelings"
+      },
+      "zh": {
+       "title": "情感",
+       "sub": "情感的节奏"
+      },
+      "ja": {
+       "title": "感情",
+       "sub": "感情のリズム"
+      }
+     }
+    },
+    {
+     "title": "연결",
+     "sub": "누군가에게 선물하는 그림",
+     "i18n": {
+      "en": {
+       "title": "Connection",
+       "sub": "A painting as a gift for someone"
+      },
+      "zh": {
+       "title": "连接",
+       "sub": "送给某人的一幅画"
+      },
+      "ja": {
+       "title": "つながり",
+       "sub": "誰かに贈る絵"
+      }
+     }
+    },
+    {
+     "title": "무의식",
+     "sub": "인생 마지막 단 하나의 캔버스에 남기고 싶은 것",
+     "i18n": {
+      "en": {
+       "title": "The unconscious",
+       "sub": "What you’d leave on the one last canvas of your life"
+      },
+      "zh": {
+       "title": "无意识",
+       "sub": "想留在人生最后一张画布上的东西"
+      },
+      "ja": {
+       "title": "無意識",
+       "sub": "人生最後のたった一枚のキャンバスに残したいもの"
+      }
+     }
+    }
+   ],
+   "apply_note": "신청폼을 작성하면 DM 또는 문자로 참가 신청서를 보내 드려요. 체험반(1회)도 신청폼에서 신청해요."
   }
  ]
 }
