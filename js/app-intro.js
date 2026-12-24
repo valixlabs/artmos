@@ -1,23 +1,24 @@
-// 앱 첫 화면 인트로: 우주로 들어가기 → 작은 ART COSMOS가 ARTMOS로 (앱을 켤 때마다 한 번)
-// 1) 시작: 검은 화면에 글자만(2026-12-03 소유자: 꾹 누르기·로딩 링·별 터널 빼고 넷플릭스처럼 자연스럽게). 누를 것 없이 바로 연출.
-//    글자 묶음 전체가 처음부터 끝까지 아주 천천히 다가오고(.zoom), 끝나면 앞으로 스며들듯 커지며 사라짐(.cam).
-//    소리는 기기가 허락하면 바로, 막히면 화면을 한 번 만질 때 풀림(만져도 건너뛰지는 않음).
-// 2) 다 차면: 'ART COSMOS'가 작게 나타남 → COS가 흩어지고 MOS가 붙어 ARTMOS → 빛·북·종 화음, 로고가 커짐 → 카피 → 자동으로 앱.
-//    연출이 시작된 뒤에는 눌러서 건너뛸 수 없음(소유자 요청: 꼭 끝까지 봄).
-// 가볍게: 별 터널은 한 캔버스에 색·밝기별로 묶어 한 번에 긋고(상태 변경 최소화), 느린 기기는 별 수·해상도를 자동으로 낮춤.
-//        글자 연출은 transform/opacity만 씀(blur·글자 그림자 애니메이션 없음, 위치 이동도 top 대신 transform). 소리 잔향은 짧게·가볍게 만듦.
-// 모션 줄이기: 다가오기·스며들기 없이 글자만. 소리 끄기(xpace-sound=off): 소리만 없음.
+// 앱 첫 화면 인트로: 어둠에서 빛이 터지며 → ARTMOS (앱을 켤 때마다 한 번)
+// 2026-12-21 소유자: 'ART COSMOS' 장면을 없애고 바로 ARTMOS, 소리는 더 낮은 음으로, 우주 효과를 더 → 앞의 은하 장면도 빼고 터지는 부분만, 구분되어 보이지 않게 자연스럽게.
+// 1) 누를 것 없이 바로 시작. 빛 한 점이 부풀어 터지고, 같은 움직임 안에서 별이 뒤로 흐르고 성운이 드러나고 ARTMOS가 퍼져 나옴 → 카피 → 저절로 앱.
+//    장면을 나누지 않음: 모든 값이 시간에 따라 끊김 없이 변하고(if로 갈리는 곳 없음), 로고는 처음부터 마지막 자리에 있고 빛도 그 자리에서 터짐.
+//    건너뛸 수 없음(소유자: 꼭 끝까지 봄).
+// 2) 그림: WebGL 한 캔버스(라이브러리 없음). 별·은하 먼지는 위치를 모두 그래픽 칩이 시간으로 계산하고, 성운 무늬는 처음 한 번만 만들어 둠.
+//    느린 기기는 해상도를 저절로 낮춤. WebGL이 안 되면 검은 화면에 글자만. 색은 흰색·회색·검정만.
+// 3) 소리: assets/intro/opening.mp3 한 개 — earshot(MIT)으로 만든 소리를 낮은 A 조로 섞음(tools/intro-sound). 가장 밝은 때가 T.hit과 같아야 함.
+//    기기가 막으면 화면을 한 번 만질 때 지금 장면에 맞는 자리부터 이어서 남.
+// 모션 줄이기: 멈춘 별하늘에 글자만. 소리 끄기(xpace-sound=off): 소리만 없음.
 (() => {
   const L = (() => { // 앱(i18n.js)과 같은 순서: 주소 ?lang= → 지난번 선택 → 기기 언어 → 한국어
     const ok = (l) => ['ko', 'en', 'zh', 'ja'].includes(l);
     try { const q = new URLSearchParams(location.search).get('lang'); if (ok(q)) return q; const s = localStorage.getItem('xpace-lang'); if (ok(s)) return s; } catch (e) {}
     const n = (navigator.language || 'ko').slice(0, 2).toLowerCase(); return ok(n) ? n : 'ko';
   })();
-  const COPY = { // [카피, 꾹 누르기 안내]
-    ko: ['세상의 예술을 가까이 만나는 공간', '준비가 됐다면 꾹 누르세요'],
-    en: ['A space to meet the world’s art up close', 'If you’re ready, press and hold'],
-    zh: ['近距离遇见世界艺术的空间', '准备好了，就请长按'],
-    ja: ['世界のアートに、もっと近くで出会える場所', '準備ができたら、長押ししてください'],
+  const COPY = {
+    ko: ['세상의 예술을 가까이 만나는 공간'],
+    en: ['A space to meet the world’s art up close'],
+    zh: ['近距离遇见世界艺术的空间'],
+    ja: ['世界のアートに、もっと近くで出会える場所'],
   };
   const C = COPY[L] || COPY.ko;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || (() => { try { return localStorage.getItem('valix-motion') === 'reduce'; } catch (e) { return false; } })();
@@ -32,271 +33,215 @@
     let last = 0; try { last = +localStorage.getItem(KEY) || 0; } catch (e) {}
     return !!last && Date.now() - last >= 0 && Date.now() - last < DAY;
   })();
-  const T = { art: 300, cosmos: 650, scatter: 1850, join: 1900, hit: 2600, copy: 3200, end: 3950 }; // ms (링이 다 찬 순간부터)
-  const WAIT = 350, TAIL = 1000; // 글꼴을 기다리는 짧은 틈 / 연출 끝난 뒤 머무는 시간(ms)
+  const T = { hit: 420, letters: 330, copy: 1750, end: 3500 }; // ms (연출이 시작된 순간부터)
+  const WAIT = 200, WAIT_MAX = 800, TAIL = 1000; // 소리·글꼴을 기다리는 짧은 틈(길어도 0.8초) / 연출 끝난 뒤 머무는 시간(ms)
 
   const css = `
   .ai{position:fixed;inset:0;z-index:80;background:#000;overflow:hidden;color:#fff;font-family:Pretendard,-apple-system,'Apple SD Gothic Neo',sans-serif;transition:opacity .7s ease;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;cursor:default;-webkit-tap-highlight-color:transparent;outline:none}
   .ai.out{opacity:0;pointer-events:none}
-  .ai canvas{display:none}
+  .ai canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transition:transform .9s cubic-bezier(.55,0,.8,.4)}
+  .ai.out canvas{transform:scale(1.35)}
   .ai .cam,.ai .zoom{position:absolute;inset:0;pointer-events:none}
   .ai .cam{transition:transform .9s cubic-bezier(.55,0,.8,.4),opacity .8s ease-in}
-  .ai.run .zoom{animation:aiPush 5.6s cubic-bezier(.25,.1,.3,1) both}
+  .ai.run .zoom{animation:aiPush 5.4s cubic-bezier(.25,.1,.3,1) both}
   .ai.out .cam{transform:scale(1.18);opacity:0}
   @keyframes aiPush{from{transform:scale(.94)}to{transform:scale(1.06)}}
-  .ai.rm .zoom{animation:none}.ai.rm .cam{transition:opacity .7s}.ai.rm.out .cam{transform:none}
+  .ai.rm.out canvas{transform:none}.ai.rm .zoom{animation:none}.ai.rm .cam{transition:opacity .7s}.ai.rm.out .cam{transform:none}
   @font-face{font-family:'ARTMOS Michroma';src:url('assets/fonts/michroma-latin-400.woff2') format('woff2');font-display:block}
-  .ai .stage{position:absolute;left:0;right:0;top:calc(50% - 70px);width:100%;height:140px;display:flex;align-items:center;justify-content:center;transition:transform 1s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+  .ai .stage{position:absolute;left:0;right:0;top:calc(50% - 170px);width:100%;height:140px;display:flex;align-items:center;justify-content:center;pointer-events:none}
   .ai:not(.run) .stage{visibility:hidden}
-  .ai.copyon .stage{transform:translateY(-100px)}
   .ai .word{position:relative;display:flex;align-items:center;font-family:'ARTMOS Michroma','Michroma',sans-serif;font-weight:400;font-size:calc(clamp(22px,7vw,56px) * 1.35);letter-spacing:.18em;white-space:nowrap;-webkit-text-stroke:.055em currentColor}
-  .ai .live{transform:scale(.4296);transition:transform 1.3s cubic-bezier(.3,.7,.2,1)}
-  .ai .live.mid{transform:scale(.7407)}
+  .ai .live{transform:scale(.88);transition:transform 3s cubic-bezier(.16,.8,.24,1)}
   .ai .live.big{transform:scale(1)}
-  .ai .word.ghost{position:absolute;visibility:hidden}
-  .ai .ch{display:inline-block;opacity:0;transform:translateY(16px);transition:transform .95s cubic-bezier(.65,0,.2,1),opacity .6s}
+  .ai .ch{display:inline-block;opacity:0;transform:translateX(var(--dx,0)) scale(.9);transition:transform 2.4s cubic-bezier(.16,.8,.24,1),opacity 1.3s cubic-bezier(.4,0,.5,1)}
   .ai .ch.on{opacity:1;transform:none}
-  .ai .gap{display:inline-block;width:.9em}
-  .ai .ch.dust{opacity:0!important;transition:transform 1s cubic-bezier(.2,.7,.2,1),opacity .9s}
-  .ai.run .ch,.ai.run .live,.ai.run .stage,.ai.run .flash,.ai.run .copy{will-change:transform,opacity}
-  .ai .flash{position:absolute;left:50%;top:50%;width:340px;height:340px;margin:-170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.45) 0%,rgba(255,255,255,.12) 26%,rgba(255,255,255,0) 62%);opacity:0;pointer-events:none}
-  .ai .flash.on{animation:aiFlash 1.2s ease-out forwards}
-  .ai .copy{position:absolute;left:0;right:0;top:calc(50% - 16px);text-align:center;padding:0 28px;opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;pointer-events:none}
+  .ai.run .ch,.ai.run .live,.ai.run .copy{will-change:transform,opacity}
+  .ai .copy{position:absolute;left:0;right:0;top:calc(50% - 16px);text-align:center;padding:0 28px;opacity:0;transform:translateY(8px);transition:opacity 1.5s ease,transform 1.5s cubic-bezier(.2,.7,.2,1);pointer-events:none}
   .ai.copyon .copy{opacity:1;transform:none}
   .ai .copy b{display:block;font-weight:400;font-size:clamp(17px,4.8vw,22px);line-height:1.5;color:#e9e9ee;letter-spacing:.02em}
-  .ai .hint{position:absolute;left:0;right:0;top:calc(50% + 86px);text-align:center;padding:0 24px;opacity:1;transition:opacity .35s;pointer-events:none}
-  .ai .hint span{display:inline-block;font-size:clamp(13px,3.7vw,15px);letter-spacing:.16em;color:#fff;opacity:0;animation:aiHint 1s .5s ease-out forwards,aiBreath 3.2s 1.6s ease-in-out infinite}
-  .ai.press .hint,.ai.run .hint{opacity:0}
+  .ai.run:not(.brief) .by{animation:aiBy 1.8s .5s ease both}
+  @keyframes aiBy{from{opacity:0}}
+  .ai:not(.run) .by{visibility:hidden}
   .ai .by{position:absolute;left:0;right:0;text-align:center;bottom:calc(env(safe-area-inset-bottom,0px) + 30px);font-size:11px;letter-spacing:.3em;color:#fff;opacity:.85;pointer-events:none}
-  .ai.brief .live,.ai.brief .stage{transition:none}
+  .ai.brief .live{transition:none}
+  .ai.brief .stage{top:calc(50% - 70px)}
   .ai.brief .ch{transform:none;transition:opacity .55s}
   .ai.brief canvas,.ai.brief .copy{display:none}
-  .ai.rm .live,.ai.rm .stage{transition:none}
-  .ai.rm .hint span{animation:none;opacity:.85}
-  @keyframes aiHint{to{opacity:.85}}
-  @keyframes aiBreath{0%,100%{opacity:.85}50%{opacity:.45}}
-  @keyframes aiFlash{0%{opacity:0;transform:scale(.2)}16%{opacity:1;transform:scale(.7)}to{opacity:0;transform:scale(1.9)}}`;
+  .ai.rm .live{transition:none}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const el = document.createElement('div'); el.className = 'ai' + (reduce ? ' rm' : '') + (brief ? ' brief' : ''); el.dataset.phase = 'idle';
-  if (brief) el.setAttribute('aria-label', 'ARTMOS'); else el.setAttribute('aria-label', 'ARTMOS');
-  const span = (t, cls = '') => `<span class="ch ${cls}" data-c="${t}">${t}</span>`;
+  el.setAttribute('aria-label', 'ARTMOS');
   el.innerHTML = `<canvas></canvas>
     <div class="cam"><div class="zoom">
-    <div class="stage">
-      <div class="word ghost" aria-hidden="true">${[...'ARTMOS'].map((t) => span(t, 'on')).join('')}</div>
-      <div class="word live" aria-hidden="true">
-        <span class="art">${[...'ART'].map((t, i) => span(t, 'k k' + i)).join('')}</span><span class="gap"></span>
-        <span class="cos">${span('C', 'x')}${span('O', 'x')}${span('S', 'x')}${span('M', 'k k3')}${span('O', 'k k4')}${span('S', 'k k5')}</span>
-      </div>
-      <span class="flash"></span>
-    </div>
+    <div class="stage"><div class="word live" aria-hidden="true">${[...'ARTMOS'].map((t, i) => `<span class="ch" style="--dx:${((2.5 - i) * 0.22).toFixed(2)}em">${t}</span>`).join('')}</div></div>
     <div class="copy"><b>${C[0]}</b></div>
     </div></div>
     <p class="by">ARTMOS · BY VALIX LAB</p>`;
   document.body.appendChild(el);
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
-  try { document.fonts.load("40px 'ARTMOS Michroma'").catch(() => {}); } catch (e) {} // 꾹 누르는 동안 미리 받아 둠
+  let fontOK = false; try { document.fonts.load("40px 'ARTMOS Michroma'").catch(() => {}).then(() => { fontOK = true; }); } catch (e) { fontOK = true; }
 
-  // ---------- 화면: 한 캔버스(불투명)에 별 터널 + 중앙 빛/링 ----------
-  const cv = $('canvas'), cx = cv.getContext('2d', { alpha: false });
-  let dpr = Math.min(devicePixelRatio || 1, 1.5), W = 0, H = 0;
-  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cx.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  size(); const onResize = () => size(); addEventListener('resize', onResize); visualViewport?.addEventListener('resize', onResize);
-  // 화면 크기가 늦게 정해지거나(글꼴·CSS 늦게 도착, 주소창 접힘) resize가 안 오는 브라우저가 있어, 매 프레임 크기가 달라졌는지 보고 다시 맞춤 — 안 하면 별·링이 찌그러져 보임
-  const spr = document.createElement('canvas'); spr.width = spr.height = 128; // 번지는 빛 그림 한 장(여러 번 재사용)
-  { const g = spr.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.55)'); gr.addColorStop(.6, 'rgba(255,255,255,.12)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
-  const NS_MAX = 220, NB = 6, COL = ['255,255,255', '255,255,255'];
-  let ns = NS_MAX; const S = [];
-  const star = (z) => ({ a: Math.random() * 6.283, d: 0.05 + Math.pow(Math.random(), 0.7) * 0.95, z, c: Math.random() < 0.75 ? 0 : 1 });
-  for (let i = 0; i < NS_MAX; i++) S.push(star(0.05 + Math.random() * 0.95));
-  const SS = []; for (let c = 0; c < 2; c++) for (let k = 0; k < NB; k++) SS.push(`rgba(${COL[c]},${((k + 1) / NB * 0.62).toFixed(3)})`);
-  const buf = Array.from({ length: 2 * NB }, () => new Float32Array(NS_MAX * 4)), cnt = new Int32Array(2 * NB);
-  const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+  // ---------- 화면: 성운 → 별 → 먼지 → 작은 빛·행성 ----------
+  const cv = $('canvas'); let dpr = Math.min(devicePixelRatio || 1, 1.5), W = 0, H = 0;
+  const NS = 420, ND = 1100;
+  const space = brief ? null : (() => { try { return makeSpace(); } catch (e) { return null; } })();
+  if (!space) cv.style.display = 'none';
+  function makeSpace() {
+    const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+    if (!gl) return null;
+    const prog = (vs, fs) => {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(([t, src]) => { const o = gl.createShader(t); gl.shaderSource(o, 'precision highp float;\n' + src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); });
+      gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+      return { p, u };
+    };
+    const QUAD = 'attribute vec4 a; varying vec2 v; void main(){ v = a.xy; gl_Position = vec4(a.xy, 0., 1.); }';
+    const DOT = 'varying float al; void main(){ float d = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - d); gl_FragColor = vec4(vec3(1.), 1.) * al * k * k * 1.6; }';
+    // 성운 무늬(이어 붙여도 자국 없는 구름) — 한 번만 그려 둠
+    const cloud = prog(QUAD, `varying vec2 v;
+      float h(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
+      float n(vec2 p, float w){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 j = mod(i + 1., w); i = mod(i, w);
+        return mix(mix(h(i), h(vec2(j.x, i.y)), f.x), mix(h(vec2(i.x, j.y)), h(j), f.x), f.y); }
+      float fb(vec2 p, float w){ float s = 0., a = .5; for (int i = 0; i < 6; i++) { s += a * n(p, w); p *= 2.; w *= 2.; a *= .52; } return s; }
+      void main(){ vec2 p = v * .5 + .5; vec2 q = vec2(fb(p * 4., 4.), fb(p * 4. + 7., 4.));
+        float c = fb(p * 4. + q * 3., 4.); float r = 1. - abs(2. * fb(p * 5. + q * 2., 5.) - 1.);
+        gl_FragColor = vec4(smoothstep(.38, .82, c), pow(r, 5.), smoothstep(.3, .7, q.x), 1.); }`);
+    // 성운을 화면에: 두 겹이 서로 다른 빠르기로 돌며 다가옴
+    const neb = prog(QUAD, `varying vec2 v; uniform sampler2D tx; uniform vec2 asp; uniform float t, amt, R0, cy;
+      mat2 R(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
+      void main(){ vec2 p = v * asp - vec2(0., cy); float r = length(p);
+        vec3 a = texture2D(tx, R(t * .035 + .4) * p * (.34 - t * .008) + .5).rgb;
+        vec3 b = texture2D(tx, R(-t * .02 + .8) * p * (.6 - t * .016) + .2).rgb;
+        float c = a.r * a.r * (.35 + .9 * b.g) + a.g * b.r * .55; c *= .35 + .65 * a.b;
+        float shape = exp(-r * r / (R0 * R0)) * (.5 + .5 * exp(-r * r * .6)); // 빛이 퍼지는 만큼 드러남
+        c *= shape * amt; gl_FragColor = vec4(vec3(c), 1.); }`);
+    // 별: 앞으로 지나감. 점으로 한 번, 빠를 때는 꼬리(선)로 한 번 더. a = 방향, 거리, 깊이, 꼬리 쪽인지
+    const STAR = `attribute vec4 a; uniform vec2 asp; uniform float D, L, line, px, fade, t, cy; varying float al;
+      void main(){ float z = fract(a.z - D) * .97 + .03; float zz = min(1.15, z + a.w * L);
+        float r = a.y * .16 / zz; vec2 p = vec2(cos(a.x + t * .012), sin(a.x + t * .012)) * r + vec2(0., cy);
+        float near = 1. - z; float tw = .75 + .25 * sin(t * (2. + a.y * 5.) + a.x * 40.);
+        al = smoothstep(0., .25, near) * (.25 + .75 * near) * fade * tw;
+        if (line > .5) al *= (1. - a.w) * min(1., L * 7.) * .2;
+        gl_Position = vec4(p / asp, 0., 1.); gl_PointSize = (1.4 + 2.2 * near * near * (.4 + a.y)) * px; }`;
+    const star = prog(STAR, DOT), streak = prog(STAR, 'varying float al; void main(){ gl_FragColor = vec4(al); }');
+    // 먼지: 가운데 한 점에서 사방으로 부드럽게 퍼짐(b = 퍼진 정도, al은 천천히 가라앉음). a = 거리, 난수 셋
+    const dust = prog(`attribute vec4 a; uniform vec2 asp; uniform float t, b, px, glow, cy; varying float al;
+      void main(){ float ph = a.y * 6.2832 + t * .1, c = a.z * 2. - 1., s = sqrt(1. - c * c), k = a.w;
+        vec3 p = vec3(cos(ph) * s, c, sin(ph) * s) * ((.12 + 2.1 * a.x * a.x) * b + .04 * t * a.x);
+        float w = 1. / max(.25, 1.9 + p.z); al = (.3 + .7 * k) * glow * min(1.4, w * 1.6) * smoothstep(.02, .55, length(p.xy));
+        gl_Position = vec4((p.xy * w * 1.55 + vec2(0., cy)) / asp, 0., 1.); gl_PointSize = (1.1 + 1.9 * k * k) * (w * 1.7) * px; }`, DOT);
+    // 앞쪽 빛: 작은 빛 한 점(f)만 + 아래 행성 가장자리는 가늘고 어둡게(뒤의 별을 가림)
+    // 소유자(2026-12-21): '신이 온 것 같은 느낌'을 줄임 → 후광 고리·가로 빛줄기·로고 뒤 큰 빛·해돋이 같은 빛을 쓰지 않음. 밝기는 성운 안쪽에서 번지게.
+    const glow = prog(QUAD, `varying vec2 v; uniform vec2 asp; uniform float f, rise, cy;
+      void main(){ vec2 p = v * asp, o = p - vec2(0., cy); float r = length(o);
+        float c = f * (.5 * exp(-r * r * 130.) + .2 * exp(-r * 7.));
+        c = 1. - exp(-c * 1.35); float al = 0.;
+        float RR = 2.5; vec2 q = p - vec2(0., -asp.y - RR + mix(.1, .3, rise)); float d = length(q) - RR;
+        float sun = .3 + .2 * exp(-pow((p.x + .35) * 1.2, 2.));
+        float inn = smoothstep(.004, -.004, d); al = inn * step(.001, rise);
+        float rim = (d > 0. ? exp(-d * 40.) * .4 + exp(-d * 160.) * .5 : exp(d * 60.) * .4) * sun * rise;
+        c = c * (1. - al * .8) + rim; gl_FragColor = vec4(vec3(c), al); }`);
+    const buf = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
+    const R = Math.random, sp = [], sl = [], dd = [];
+    for (let i = 0; i < NS; i++) { const an = R() * 6.283, d = .06 + Math.pow(R(), .6) * 1.5, z = R(); sp.push(an, d, z, 0); sl.push(an, d, z, 0, an, d, z, 1); }
+    for (let i = 0; i < ND; i++) dd.push(R(), R(), R(), R());
+    const bq = buf([-1, -1, 0, 0, 3, -1, 0, 0, -1, 3, 0, 0]), bs = buf(sp), bl = buf(sl), bd = buf(dd);
+    gl.enableVertexAttribArray(0);
+    const use = (o, b, set, mode, n) => { gl.useProgram(o.p); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); for (const k in set) { const l = o.u[k], x = set[k]; if (l) Array.isArray(x) ? gl.uniform2f(l, x[0], x[1]) : gl.uniform1f(l, x); } gl.drawArrays(mode, 0, n); };
+    const TX = 512, tex = gl.createTexture(), fb = gl.createFramebuffer();
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TX, TX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    gl.viewport(0, 0, TX, TX); use(cloud, bq, {}, gl.TRIANGLES, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    const cl = (x) => Math.max(0, Math.min(1, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
+    return {
+      draw(t) { // t: 연출이 시작된 뒤 흐른 초 — 그림은 이 값만으로 정해짐
+        const m = Math.min(W, H) / 2, asp = [W / 2 / m, H / 2 / m], cy = 100 / m, px = dpr * Math.max(.9, Math.min(1.5, m / 195)), h = T.hit / 1000;
+        const puff = (k) => { const x = t / k; return x * Math.exp(1 - x); }; // 0에서 부드럽게 올라 k초에 1, 그 뒤 천천히 잦아듦
+        const out = (k) => 1 - (1 + k * t) * Math.exp(-k * t); // 부드럽게 출발해 부드럽게 멈춤(0→1)
+        const f = puff(h), v = .025 + .42 * puff(h * 1.4), kv = 1 / (h * 1.4), D = .025 * t + .42 * Math.E / kv * out(kv), L = v * .2, seen = sm(t / .5);
+        gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND);
+        use(neb, bq, { asp, cy, t: t + 1, amt: .5 + .55 * f, R0: .05 + 3.2 * out(1.5) }, gl.TRIANGLES, 3);
+        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
+        const line = sm((L - .012) / .04); // 꼬리는 빨라지면 나타났다가 느려지며 스르르 사라짐
+        if (line > .01) use(streak, bl, { asp, cy, D, L, line: 1, px, fade: seen * line, t }, gl.LINES, NS * 2);
+        use(star, bs, { asp, cy, D, L, line: 0, px, fade: seen * .7, t }, gl.POINTS, NS);
+        use(dust, bd, { asp, cy, t, b: out(2.2), glow: .38 * puff(.7) + .08 * sm((t - .8) / 1.5), px }, gl.POINTS, ND);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        use(glow, bq, { asp, cy, f, rise: sm((t - .9) / 2.4) }, gl.TRIANGLES, 3);
+      },
+      free() { try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) {} },
+    };
+  }
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr)); };
 
-  // ---------- 소리: 공용 출력 + 꾹 누르는 동안 차오르는 화음 + 합쳐지는 순간 북·종 ----------
-  let ac = null, out = null, nb = null, drone = null;
-  // 잔향·바람 소리 재료(잡음)는 대기 중 쉬는 틈에 조금씩 미리 만들어 둠 → 꾹 누르는 순간 끊기지 않음 (48kHz 기준 길이, 다른 샘플레이트여도 질감 차이 없음)
-  const IR_N = 168000, NZ_N = 96000, TOTAL = IR_N * 2 + NZ_N, irL = new Float32Array(IR_N), irR = new Float32Array(IR_N), nz = new Float32Array(NZ_N);
-  let gen = 0;
-  function genTo(lim) {
-    lim = Math.min(lim, TOTAL);
-    for (; gen < lim; gen++) {
-      if (gen < IR_N) { const x = 1 - gen / IR_N; irL[gen] = (Math.random() * 2 - 1) * x * x * x; }
-      else if (gen < IR_N * 2) { const i = gen - IR_N, x = 1 - i / IR_N; irR[i] = (Math.random() * 2 - 1) * x * x * x; }
-      else nz[gen - IR_N * 2] = Math.random() * 2 - 1;
-    }
+  // ---------- 소리: 만들어 둔 한 줄을 장면에 맞춰 냄 ----------
+  let ac = null, abuf = null, playing = false, sndReady = !soundOn || brief, sBase = 0;
+  function play() { // 소리가 준비되고 기기가 허락한 순간, 지금 장면에 맞는 자리부터
+    if (playing || !abuf || !ac || ac.state !== 'running' || phase !== 'run' || closing) return;
+    const at = sBase + Math.max(0, (performance.now() - tRun) / 1000); if (at > abuf.duration - 0.4) return;
+    playing = true;
+    try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = abuf; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.75, ac.currentTime + 0.04); s.connect(g); g.connect(ac.destination); s.start(0, at); } catch (e) {}
   }
-  if (soundOn && !brief) { const step = () => { if (closing) return; if (gen >= TOTAL) { setTimeout(() => { if (phase === 'idle') audioBuild(); }, 150); return; } genTo(gen + 14000); if (window.requestIdleCallback) requestIdleCallback(step, { timeout: 250 }); else setTimeout(step, 40); }; setTimeout(step, 300); }
-  function audioBuild() { // 소리 장치(잔향·압축기)를 만들어 둠. 대기 중에 미리 해 두면(멈춰 있는 상태) 터치 순간에 끊기지 않음
-    if (!soundOn || ac) return;
-    try {
-      {
-        ac = new (window.AudioContext || window.webkitAudioContext)();
-        out = ac.createGain(); out.gain.value = 0.85;
-        const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 5; comp.attack.value = 0.003;
-        genTo(TOTAL); // 아직 못 만든 재료가 있으면 마저(보통은 이미 끝나 있음)
-        const ir = ac.createBuffer(2, IR_N, ac.sampleRate); ir.copyToChannel(irL, 0); ir.copyToChannel(irR, 1); // 큰 홀 잔향
-        const verb = ac.createConvolver(); verb.buffer = ir; const wet = ac.createGain(); wet.gain.value = 0.6;
-        out.connect(comp); comp.connect(ac.destination); out.connect(verb); verb.connect(wet); wet.connect(comp);
-        nb = ac.createBuffer(1, NZ_N, ac.sampleRate); nb.copyToChannel(nz, 0);
-      }
-    } catch (e) { ac = null; }
-  }
-  function audioInit() { // 첫 터치 안에서 소리를 풀어 줌(브라우저는 터치 없이는 소리를 못 켬)
-    if (!soundOn) return;
-    audioBuild(); if (!ac) return;
-    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
-    try { if (ac.state === 'suspended') ac.resume(); } catch (e) {}
-  }
-  function droneStart() { // 꾹 누르는 동안: 낮은 화음 + 바람 소리가 누른 만큼 열림
-    if (!ac || drone) return;
-    try {
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.9; lp.frequency.value = 140;
-      const g = ac.createGain(); g.gain.value = 0.0001; lp.connect(g); g.connect(out);
-      const oscs = [65.41, 98, 130.81].flatMap((f) => [-5, 5].map((det) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(); return o; }));
-      const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
-      const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.value = 400;
-      const ng = ac.createGain(); ng.gain.value = 0.0001; src.connect(bp); bp.connect(ng); ng.connect(out); src.start();
-      drone = { lp, g, bp, ng, oscs, src };
-    } catch (e) { drone = null; }
-  }
-  function droneSet(e) {
-    if (!drone) return; const t = ac.currentTime;
-    drone.g.gain.setTargetAtTime(0.0001 + 0.1 * e, t, 0.08); drone.lp.frequency.setTargetAtTime(140 + 1700 * e * e, t, 0.1);
-    drone.bp.frequency.setTargetAtTime(300 + 4200 * e, t, 0.1); drone.ng.gain.setTargetAtTime(0.0001 + 0.09 * e * e, t, 0.1);
-  }
-  function droneStop(fade = 0.12) {
-    if (!drone) return; const d = drone; drone = null;
-    try { const t = ac.currentTime; d.g.gain.setTargetAtTime(0.0001, t, fade); d.ng.gain.setTargetAtTime(0.0001, t, fade); const end = t + fade * 8; d.oscs.forEach((o) => o.stop(end)); d.src.stop(end); } catch (e) {}
-  }
-  function sound(at = 0) { // 합쳐지는 순간까지 차오르는 화음 → 북 + 종 화음 + 큰 홀 잔향
+  function wake() { // 자동재생이 막힌 기기는 화면을 만질 때 풀림
     if (!ac) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try { if (ac.state !== 'running') ac.resume().then(play, () => {}); } catch (e) {}
+    play();
+  }
+  if (!sndReady) {
     try {
-      const s0 = ac.currentTime + 0.05 - at, hit = s0 + T.hit / 1000;
-      const env = (g, a, peak, hold, rel) => { g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(peak, a + hold); g.gain.exponentialRampToValueAtTime(0.0001, a + hold + rel); };
-      // 1) 차오르는 화음(낮은 금관·현 느낌): C2-G2-C3-E3, 톱니파 두 겹을 살짝 어긋나게 + 열리는 필터
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 1.2;
-      lp.frequency.setValueAtTime(220, s0); lp.frequency.exponentialRampToValueAtTime(1800, hit); lp.frequency.exponentialRampToValueAtTime(500, hit + 2.5);
-      const pad = ac.createGain(); pad.gain.setValueAtTime(0.0001, s0); pad.gain.exponentialRampToValueAtTime(0.11, hit - 0.05); pad.gain.exponentialRampToValueAtTime(0.06, hit + 0.4); pad.gain.exponentialRampToValueAtTime(0.0001, hit + 3.2);
-      lp.connect(pad); pad.connect(out);
-      [65.41, 98, 130.81, 164.81].forEach((f) => [-6, 6].forEach((det) => { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = det; o.connect(lp); o.start(s0); o.stop(hit + 3.4); }));
-      // 2) 공기가 빨려 들어가는 소리(합쳐지기 직전)
-      const air = ac.createBufferSource(); air.buffer = nb; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.5;
-      bp.frequency.setValueAtTime(300, hit - 1.2); bp.frequency.exponentialRampToValueAtTime(5000, hit - 0.02);
-      const ag = ac.createGain(); env(ag, hit - 1.2, 0.14, 1.15, 0.12); air.connect(bp); bp.connect(ag); ag.connect(out); air.start(hit - 1.2); air.stop(hit + 0.3);
-      // 3) 합쳐지는 순간: 깊은 북(팀파니) + 서브 저음
-      const boom = ac.createOscillator(); boom.type = 'sine'; boom.frequency.setValueAtTime(110, hit); boom.frequency.exponentialRampToValueAtTime(42, hit + 0.6);
-      const bg = ac.createGain(); env(bg, hit, 0.55, 0.008, 1.6); boom.connect(bg); bg.connect(out); boom.start(hit); boom.stop(hit + 1.8);
-      const thump = ac.createBufferSource(); thump.buffer = nb; const tl = ac.createBiquadFilter(); tl.type = 'lowpass'; tl.frequency.value = 900;
-      const tg = ac.createGain(); env(tg, hit, 0.25, 0.004, 0.25); thump.connect(tl); tl.connect(tg); tg.connect(out); thump.start(hit); thump.stop(hit + 0.4);
-      // 4) 종 화음 C4-G4-E5-B5-D6 (배음 섞은 종소리, 조금씩 늦게 퍼짐)
-      [[261.63, 0.13], [392, 0.1], [659.25, 0.085], [987.77, 0.05], [1174.66, 0.035]].forEach(([f, g], k) => [1, 2.76, 5.4].forEach((m, j) => {
-        const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * m * (1 + (k % 2 ? 0.0015 : -0.001));
-        const gg = ac.createGain(); env(gg, hit + 0.02 + k * 0.05, g / (j + 1) / (j ? 2.5 : 1), 0.01, j ? 1.3 : 3.6);
-        o.connect(gg); gg.connect(out); o.start(hit + k * 0.05); o.stop(hit + 4.2);
-      }));
-      // 5) 위성이 고리를 도는 반짝임
-      const sh = ac.createOscillator(); sh.type = 'triangle'; sh.frequency.setValueAtTime(2093, hit + 0.2); sh.frequency.exponentialRampToValueAtTime(4186, hit + 1.6);
-      const shg = ac.createGain(); env(shg, hit + 0.2, 0.018, 0.4, 1.1); sh.connect(shg); shg.connect(out); sh.start(hit + 0.2); sh.stop(hit + 1.8);
-    } catch (e) {}
+      ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => play();
+      fetch(new URL('../assets/intro/opening.mp3', import.meta.url)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+        .then((d) => new Promise((ok, no) => ac.decodeAudioData(d, ok, no))).then((b) => { abuf = b; play(); }).catch(() => {}).then(() => { sndReady = true; });
+    } catch (e) { ac = null; sndReady = true; }
   }
 
-  // ---------- 진행: 대기 → 꾹 누르기 → 연출(run) → 앱 ----------
-  let phase = 'idle', pressed = false, p = 0, raf = 0, lt = 0, t0 = 0, tRun = 0, ev = [], evI = 0, closing = false, spCur = 0.07, lastDrone = 0, qN = 0, qAcc = 0;
-  const setPhase = (v) => { phase = v; el.dataset.phase = v; };
-  const unlock = () => audioInit(); // 소리가 막혀 있던 기기: 만지면 소리만 풀림(건너뛰기 없음)
-  el.addEventListener('pointerdown', (e) => { e.preventDefault(); unlock(); });
+  // ---------- 진행: 대기(아주 짧게) → 연출(run) → 앱 ----------
+  let phase = 'idle', raf = 0, lt = 0, t0 = 0, tRun = 0, ev = [], evI = 0, closing = false, qN = 0, qAcc = 0;
+  const setPhase = (v) => { phase = v; el.dataset.phase = v; }; setPhase('idle');
+  el.addEventListener('pointerdown', (e) => { e.preventDefault(); wake(); }); // 소리만 풀림(건너뛰기 없음)
+  el.addEventListener('pointerup', wake); el.addEventListener('touchend', wake); // 손을 뗄 때만 소리를 허락하는 기기
   el.addEventListener('contextmenu', (e) => e.preventDefault());
-  const onHide = () => {}; // (예전 꾹 누르기 정리용 — 지금은 할 일 없음)
-  addEventListener('blur', onHide); document.addEventListener('visibilitychange', onHide);
 
   function finish() {
     if (closing) return; closing = true; el.classList.add('out');
     setTimeout(() => {
-      cancelAnimationFrame(raf); el.remove(); st.remove(); removeEventListener('resize', onResize); visualViewport?.removeEventListener('resize', onResize); removeEventListener('blur', onHide); document.removeEventListener('visibilitychange', onHide); droneStop();
+      cancelAnimationFrame(raf); space?.free(); el.remove(); st.remove();
       if (ac && ac.state !== 'closed') setTimeout(() => ac.close().catch(() => {}), 4000);
     }, 720);
   }
-  function commit(now) { // 링이 다 참 → 연출 시작
+  function commit(now) { // 연출 시작
     try { localStorage.setItem(KEY, String(Date.now())); } catch (e) {}
-    setPhase('run'); el.classList.add('run'); tRun = now; pressed = false; p = 1;
-    try { navigator.vibrate && navigator.vibrate(25); } catch (e) {}
-    droneStop(0.25);
-    const live = $('.live'), E = (ms, fn) => ev.push([ms, fn]);
+    setPhase('run'); el.classList.add('run'); tRun = now;
+    const live = $('.live'), ch = $$('.live .ch'), E = (ms, fn) => ev.push([ms, fn]);
     if (reduce) {
-      sound(T.hit / 1000 - 0.45);
-      E(80, () => { $$('.live .k').forEach((c) => c.classList.add('on')); $$('.live .x').forEach((c) => c.remove()); $('.live .gap').remove(); live.classList.add('big'); el.classList.add('copyon'); });
+      sBase = T.hit / 1000;
+      E(80, () => { ch.forEach((c) => c.classList.add('on')); live.classList.add('big'); el.classList.add('copyon'); });
       E(2300, finish);
     } else {
-      sound(0);
-      $$('.art .ch').forEach((c, i) => E(T.art + i * 110, () => c.classList.add('on')));
-      $$('.cos .ch').forEach((c, i) => E(T.cosmos + i * 70, () => c.classList.add('on')));
-      E(T.scatter, () => $$('.cos .x').forEach((c, i) => { c.classList.add('dust'); c.style.transform = `translate(${(i - 1) * 40}px,${-54 - i * 16}px) scale(.4)`; })); // COS가 흩어짐
-      E(T.join, () => { // 남은 글자를 ARTMOS 자리로(ghost 단어의 글자 위치, 크기 변환과 무관한 레이아웃 값) + 작던 글씨가 자라남
-        const ghost = $$('.ghost .ch'), liveCh = [0, 1, 2, 3, 4, 5].map((i) => $('.live .k' + i)), gw = $('.ghost');
-        const mid = (c, w) => c.offsetLeft + c.offsetWidth / 2 - w.offsetWidth / 2;
-        liveCh.forEach((c, i) => { c.style.transform = `translate(${mid(ghost[i], gw) - mid(c, live)}px,0)`; });
-        live.classList.add('mid');
-      });
-      E(T.hit - 40, () => { $('.flash').classList.add('on'); live.classList.add('big'); });
+      E(T.letters, () => live.classList.add('big')); E(T.hit, () => { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} });
+      ch.forEach((c, i) => E(T.letters + Math.abs(i - 2.5) * 70, () => c.classList.add('on'))); // 가운데 글자부터 빛에서 퍼져 나옴
       E(T.copy, () => el.classList.add('copyon'));
       E(T.end + TAIL, finish);
     }
-    ev.sort((a, b) => a[0] - b[0]);
+    ev.sort((a, b) => a[0] - b[0]); wake();
   }
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (cv.clientWidth !== W || cv.clientHeight !== H) size();
-    if (!t0) t0 = now; const dt = Math.min(0.05, (now - (lt || now)) / 1000); lt = now;
-    if (qN < 70) { qN++; if (qN > 20) qAcc += dt; if (qN === 70 && qAcc / 50 > 0.026 && ns > 110) { ns = 110; if (dpr > 1) { dpr = 1; size(); } } } // 느린 기기: 별 수·해상도 자동으로 낮춤
-    let e = 0;
-    if (phase === 'idle') {
-      if (now - t0 >= WAIT && !document.hidden) { audioInit(); commit(now); } // 기다릴 것 없이 바로 글자 연출
-    }
-    const tr = phase === 'run' ? now - tRun : 0;
-    if (phase === 'run') while (evI < ev.length && tr >= ev[evI][0]) ev[evI++][1]();
-    let target; // 별 터널 속도
-    if (phase === 'idle') target = 0.07 + 0.95 * e * e;
-    else { const u = Math.min(1, tr / T.hit); target = tr < T.hit ? 1 + 0.4 * u * u : 0.45 + 0.95 * (1 - Math.min(1, (tr - T.hit) / 1400)); }
-    spCur += (target - spCur) * Math.min(1, dt * 8);
-
-    cx.fillStyle = '#000'; cx.fillRect(0, 0, W, H);
-    const mx = W / 2, my = H / 2, M = Math.max(W, H), Rf = M * 0.1;
-    if (false) { // 별 터널은 뺌(2026-12-03, 글자만)
-      const fade = Math.min(1, (now - t0) / 700), swirl = (now - t0) * 0.00015; cnt.fill(0);
-      for (let i = 0; i < ns; i++) {
-        const s = S[i]; s.z -= spCur * dt * (0.6 + s.d * 0.6);
-        const rad = s.d * Rf / s.z;
-        if (s.z < 0.03 || rad > M * 0.8) { Object.assign(s, star(1)); continue; }
-        const pz = Math.min(1.2, s.z + spCur * dt * 2.2), prad = s.d * Rf / pz, ang = s.a + swirl, ca = Math.cos(ang), sa = Math.sin(ang) * 0.82;
-        const al = Math.min(1, (1 - s.z) * 1.25 + 0.08) * fade * Math.min(1, rad / 110); if (al <= 0.01) continue;
-        const bi = s.c * NB + Math.min(NB - 1, (al * NB) | 0), b = buf[bi], n = cnt[bi]++ * 4;
-        b[n] = mx + ca * prad; b[n + 1] = my + sa * prad; b[n + 2] = mx + ca * rad; b[n + 3] = my + sa * rad;
-      }
-      cx.lineCap = 'round';
-      for (let bi = 0; bi < 2 * NB; bi++) { // 색·밝기별로 묶어서 한 번에 긋기
-        const n = cnt[bi]; if (!n) continue; const b = buf[bi];
-        cx.strokeStyle = SS[bi]; cx.lineWidth = 0.6 + ((bi % NB) + 1) / NB * 1.1; cx.beginPath();
-        for (let k = 0; k < n * 4; k += 4) { cx.moveTo(b[k], b[k + 1]); cx.lineTo(b[k + 2], b[k + 3]); }
-        cx.stroke();
-      }
-    }
-    if (false) { // 가운데 빛 + 링(로딩 링은 뺌, 2026-12-03)
-      const r = 9 + 2 * Math.sin(now / 650) + 30 * e, R = r * 2.4;
-      cx.globalAlpha = Math.min(1, 0.55 + 0.45 * e); cx.drawImage(spr, mx - R, my - R, 2 * R, 2 * R);
-      cx.globalAlpha = 1; cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(mx, my, 2.2 + 2.5 * e, 0, 6.283); cx.fill();
-      cx.lineWidth = 1.5; cx.strokeStyle = 'rgba(255,255,255,.16)'; cx.beginPath(); cx.arc(mx, my, 46, 0, 6.283); cx.stroke();
-      if (p > 0.004) { cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,255,255,.95)'; cx.beginPath(); cx.arc(mx, my, 46, -1.5708, -1.5708 + p * 6.283); cx.stroke(); }
-    } else if (false) { // 합쳐지기 시작: 빛이 번짐
-      const u = tr / 650, R = 50 + 320 * easeOut(u); cx.globalAlpha = (1 - u) * 0.85; cx.drawImage(spr, mx - R, my - R, 2 * R, 2 * R); cx.globalAlpha = 1;
-    }
+    if (cv.clientWidth !== W || cv.clientHeight !== H) size(); // 화면 크기가 늦게 정해지는 기기가 있어 매번 확인
+    if (!t0) t0 = now; const dt = Math.min(0.1, (now - (lt || now)) / 1000); lt = now;
+    if (phase === 'idle') { const w = now - t0; if (!document.hidden && w >= WAIT && ((sndReady && fontOK) || w >= WAIT_MAX)) commit(now); else return; }
+    if (dpr > 1 && ++qN > 8) { qAcc += dt; if (qN === 32) { if (qAcc / 24 > 0.024) { dpr = 1; size(); } qN = 8; qAcc = 0; } } // 느린 기기: 해상도를 낮춤
+    const tr = now - tRun;
+    while (evI < ev.length && tr >= ev[evI][0]) ev[evI++][1]();
+    if (space) { if (!reduce) space.draw(tr / 1000); else if (!frame.still || frame.still !== W + 'x' + H) { frame.still = W + 'x' + H; space.draw(4); } }
   }
   if (brief) { // 평소: 검은 화면에 ARTMOS가 잠깐 떴다가 바로 앱으로 (누를 것 없음)
-    setPhase('run'); el.classList.add('run'); p = 1;
-    $$('.live .x').forEach((x) => x.remove()); $('.live .gap')?.remove();
-    $('.live').classList.add('big');
+    setPhase('run'); el.classList.add('run'); $('.live').classList.add('big');
     requestAnimationFrame(() => requestAnimationFrame(() => $$('.live .ch').forEach((x) => x.classList.add('on'))));
     setTimeout(finish, 1000);
   } else raf = requestAnimationFrame(frame);

@@ -1,0 +1,41 @@
+{
+ "sounds": [
+  {
+   "name": "drone",
+   "want": "a dark low synthesizer drone",
+   "sound": "drone/dark",
+   "dur": 8
+  },
+  {
+   "name": "boom",
+   "want": "a wide low impact, tam-tam over bass drum",
+   "sound": "boom/wide"
+  },
+  {
+   "name": "sub",
+   "want": "a deep low boom sinking away",
+   "sound": "fall/sub"
+  },
+  {
+   "name": "suck",
+   "want": "a deep low whoosh, a heavy swell of air",
+   "sound": "whoosh/deep"
+  },
+  {
+   "name": "gong",
+   "want": "a gong scraped, a dark metallic swell",
+   "sound": "swell/gong"
+  },
+  {
+   "name": "warm",
+   "want": "a warm synthesizer pad chord",
+   "sound": "pad/warm",
+   "dur": 6
+  },
+  {
+   "name": "bloom",
+   "want": "a slowly rolled open major chord ringing in a hall",
+   "sound": "logo/bloom"
+  }
+ ]
+}
