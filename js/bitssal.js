@@ -2,10 +2,10 @@
 // 사실 서술 출처: 진실·화해를위한과거사정리위원회 「대구10월사건 관련 민간인 희생 사건」(jinsil.go.kr/KoreanWar/30.do),
 //                「경산 코발트광산 사건」(jinsil.go.kr/KoreanWar/36.do)
 import { sound } from './bitssal-sound.js?v=7';
-import { lang, tr, langSwitcher } from './i18n.js?v=8';
+import { lang, tr, langSwitcher } from './i18n.js?v=9';
 import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=2';
 import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=14';
-import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=13';
+import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=14';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
 import * as MB from './membership.js?v=19';
@@ -36,7 +36,7 @@ const RICE = [255, 248, 230], DIM = [92, 86, 76], RED = [200, 56, 47], WARM = [2
 const PH = ['15d1sLu91hipfxO8ddm25u4n7qco7alsc','1MY-CUpUsRSLZhghj0w4i4Hs9bEIZyedL','1ngIx4QLpCHLUA4gwIs5opQ3-g_Uvly5F','1TmD4uyMaMPUqZ5cmIoXWmJeug_JH4n-r','1b4IlSDkHVz2AL_8yG5RsFD62BuCJUcxB','1BHTfhpn-EvynJodo8UQmRpupzAh210pR','1eCURrQmRTLJ-FGiTsDyi0gMN497RFX6P','1YffnDcS7W363-XxsYjjfisna8hSVAn-u','1W0tIK-Gyjw_SCmZQllLGlt2v1ApChOTQ','12FADaTqwJsGPUoeIyqiBeXA-f6rMaZZ7'];
 const VD = { main: '1IskIt7_532XzkI-EFmp4HIVoULe07rLm', acc: '1IhotvWTDYgaouAzXPX6IeqXgYHuP4oK-', dark: '1LVBEhxrpaSxzqn0ySEGwjK_WLLLcJ6uZ', light: '1sOsHOO04lWBDgpbmUepU-k42aVMKaksF', doc: '1Ri0vh-D6Hi3DG4noeNJVElIxuYVJLzZi',
   p1: '1eUCOhBt45uu0yZlK_c6Vz0jqUCBbeiBr', p2: '1dMtHJBziALi63Wsqe0ZXONfMbJuNlzjD', p3: '1seN9QKF6RN7IsgijglWuXJYn1K-QFpRh', p4: '1lt1-A70xBVklii3ASgWHdZsjNP_c1xo8', p5: '1mHd8BkmPC2keoUjIaxlUcn2Jc024PxXg', p6: '1GI-K6Pog-J2UPQ9Ns4r07qOTaStNG8Kw' };
-const WORK = tr('진시영 · 김동선, 《빛쌀》, 2026');
+const WORK = tr('진시영, 《빛쌀》, 2026');
 const img = (id, w = 1400) => `https://lh3.googleusercontent.com/d/${id}=w${w}`;
 const thumb = (id) => `https://drive.google.com/thumbnail?id=${id}&sz=w1000`;
 const photo = (k, cap) => ({ kind: 'photo', id: PH[k], cap: cap || tr('작품 사진 — {w}', { w: WORK }) });
@@ -56,7 +56,7 @@ const CREDITS = `<footer class="bs-credits"><div>
   <p>${NOTE}</p>
   <p>${tr('역사 서술: ')}${SRC1}(jinsil.go.kr/KoreanWar/30.do), ${SRC2}(jinsil.go.kr/KoreanWar/36.do)</p>
   <p>${tr('밥상·약도·광산 통로 장면은 이해를 돕기 위한 일러스트이며 실제 장소나 인물을 재현하지 않습니다. ‘전시 문안’으로 표시된 문장은 창작 문안으로, 희생자나 유족의 실제 발언이 아닙니다.')}</p>
-  <p>${tr('작품: 진시영 · 김동선, 《빛쌀》, 2026 · 기획: ARTMOS (VALIX LAB)')}</p>
+  <p>${tr('작품: 진시영, 《빛쌀》, 2026 · 기획: ARTMOS (VALIX LAB)')}</p>
   <a class="bs-back" href="./">${({ en: '← Leave this exhibition planet', zh: '← 离开展览行星', ja: '← 展示の惑星を出る' })[lang] || '← 전시 행성 나가기'}</a></div></footer>`;
 
 // ---------------- DOM 구성 ----------------
@@ -222,7 +222,7 @@ function autoSound() {
   if (sndUserOff) return;
   sound.tryAuto().then((ok) => {
     if (ok) { GEST.forEach((ev) => removeEventListener(ev, firstGesture)); sndUI(); return; }
-    closeGate = sndGate(tr('A-003 · 진시영 · 김동선').replace('A-003', NUM), tr('빛쌀 — 80년의 기억'), (withSound) => {
+    closeGate = sndGate(tr('A-003 · 진시영').replace('A-003', NUM), tr('빛쌀 — 80년의 기억'), (withSound) => {
       GEST.forEach((ev) => removeEventListener(ev, firstGesture));
       sensor.enable();
       if (withSound) { sound.start().then(sndUI); narr.unlock(); }

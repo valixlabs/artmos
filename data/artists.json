@@ -1326,15 +1326,15 @@
     },
     {
       "id": "jin-kim",
-      "name": "진시영 · 김동선",
-      "en": "JIN SIYOUNG · KIM DONGSUN",
-      "role": "《빛쌀》 공동 작업",
-      "line": "쌀 한 톨에 빛을 비춰, 한 사람의 삶과 기억을 읽는 두 작가.",
+      "name": "진시영",
+      "en": "JIN SIYOUNG",
+      "role": "미디어아티스트",
+      "line": "쌀 한 톨에 빛을 비춰, 한 사람의 삶과 기억을 읽는 작가.",
       "story": [
         "《빛쌀》은 유리 오브제 위에 영상을 비추는 작업입니다. 쌀 한 톨을 한 사람의 삶으로 읽습니다.",
         "진시영은 빛을 다루는 미디어아티스트입니다. 광주에서 태어나 회화를 공부했고, LED와 영상으로 인공의 빛과 자연의 빛을 그려 왔습니다. 5·18 40주년 미디어파사드처럼 광주의 기억을 빛으로 옮기는 작업도 해 왔습니다.",
         "작업노트에 따르면, 아래의 둥근 유리그릇은 떨어지는 쌀알을 받아 내는 동시에 희생자와 유족의 눈물을 담습니다.",
-        "대구에서 살기 위해 요구했던 쌀이, 광주에서는 서로를 살리려고 나누는 음식이 되었다고 두 작가는 적었습니다."
+        "대구에서 살기 위해 요구했던 쌀이, 광주에서는 서로를 살리려고 나누는 음식이 되었다고 작가는 적었습니다."
       ],
       "bio": [
         "진시영 — 1971 광주 출생",
@@ -1348,10 +1348,9 @@
         "진시영 — 시온미디어 대표, 융복합 레지던스 ‘뉴폼스’ 운영"
       ],
       "check": [
-        "김동선 작가 약력은 아직 없음 — 검색되는 유리조형 작가 김동선(유리섬박물관 관장, 국민대 대학원 유리조형 석사)이 같은 분인지 확인 후 넣을 것",
-        "로마자 표기(Jin Siyoung · Kim Dongsun) 확인 — 진시영은 다른 곳에서 Siyon Jin으로도 씀"
+        "로마자 표기(Jin Siyoung) 확인 — 진시영은 다른 곳에서 Siyon Jin으로도 씀"
       ],
-      "source": "진시영 · 김동선, 《빛쌀》 작업노트 · Korean Artist Project, 광주미술 우리시대의작가들, 언론 보도",
+      "source": "진시영, 《빛쌀》 작업노트 · Korean Artist Project, 광주미술 우리시대의작가들, 언론 보도",
       "cells": [
         "c005"
       ],
@@ -1586,14 +1585,14 @@
       ],
       "i18n": {
         "en": {
-          "name": "Jin Siyoung · Kim Dongsun",
-          "role": "Co-creators of 《Bitssal》",
-          "line": "Two artists who shine light on a single grain of rice to read one person’s life and memory.",
+          "name": "Jin Siyoung",
+          "role": "Media artist",
+          "line": "An artist who shines light on a single grain of rice to read one person’s life and memory.",
           "story": [
             "《Bitssal》 projects video onto glass objects. It reads a single grain of rice as one person’s life.",
             "Jin Siyoung is a media artist who works with light. Born in Gwangju, he studied painting and has drawn artificial and natural light with LEDs and video. He has also carried Gwangju’s memories into light, as in the media façade for the 40th anniversary of the May 18 Democratic Uprising.",
-            "According to the artists’ notes, the round glass bowl below catches the falling grains of rice while also holding the tears of the victims and their families.",
-            "The two artists wrote that the rice demanded in Daegu in order to live became, in Gwangju, food shared to keep one another alive."
+            "According to the artist’s notes, the round glass bowl below catches the falling grains of rice while also holding the tears of the victims and their families.",
+            "The artist wrote that the rice demanded in Daegu in order to live became, in Gwangju, food shared to keep one another alive."
           ],
           "bio": [
             "Jin Siyoung — Born 1971, Gwangju",
@@ -1606,17 +1605,17 @@
             "Jin Siyoung — 2017 〈Docu-Report & Media Art: Jin Siyoung〉, Bitgoeul Art Space (Gwangju)",
             "Jin Siyoung — CEO of Sion Media; runs the convergence residency ‘New Forms’"
           ],
-          "source": "Jin Siyoung · Kim Dongsun, 《Bitssal》 working notes · Korean Artist Project, Gwangju art archives, press reports"
+          "source": "Jin Siyoung, 《Bitssal》 working notes · Korean Artist Project, Gwangju art archives, press reports"
         },
         "zh": {
-          "name": "Jin Siyoung · Kim Dongsun",
-          "role": "《光之米》共同创作",
-          "line": "用光照亮一粒米，读出一个人的生命与记忆的两位艺术家。",
+          "name": "Jin Siyoung",
+          "role": "媒体艺术家",
+          "line": "用光照亮一粒米，读出一个人的生命与记忆的艺术家。",
           "story": [
             "《光之米》是在玻璃物件上投射影像的作品。它把一粒米读作一个人的生命。",
             "Jin Siyoung 是用光创作的媒体艺术家。他生于光州，学习绘画，用 LED 和影像描绘人造之光与自然之光。他也曾把光州的记忆化为光，例如五一八民主化运动 40 周年的媒体立面作品。",
             "据创作笔记，下方圆形的玻璃碗既接住落下的米粒，也盛着牺牲者与遗属的眼泪。",
-            "两位艺术家写道：在大邱为活下去而要求的米，在光州成了为彼此活下去而分享的食物。"
+            "艺术家写道：在大邱为活下去而要求的米，在光州成了为彼此活下去而分享的食物。"
           ],
           "bio": [
             "Jin Siyoung — 1971 年生于光州",
@@ -1629,17 +1628,17 @@
             "Jin Siyoung — 2017〈纪实报道与媒体艺术：Jin Siyoung 展〉，光州 Bitgoeul Art Space",
             "Jin Siyoung — Sion Media 代表，运营跨界驻留项目“New Forms”"
           ],
-          "source": "Jin Siyoung · Kim Dongsun《光之米》创作笔记 · Korean Artist Project、光州美术资料、媒体报道"
+          "source": "Jin Siyoung《光之米》创作笔记 · Korean Artist Project、光州美术资料、媒体报道"
         },
         "ja": {
-          "name": "Jin Siyoung・Kim Dongsun",
-          "role": "《光の米》共同制作",
-          "line": "一粒の米に光を当て、ひとりの人生と記憶を読み取るふたりの作家。",
+          "name": "Jin Siyoung",
+          "role": "メディアアーティスト",
+          "line": "一粒の米に光を当て、ひとりの人生と記憶を読み取る作家。",
           "story": [
             "《光の米》は、ガラスのオブジェの上に映像を映す作品です。一粒の米を、ひとりの人生として読み取ります。",
             "Jin Siyoung は光を扱うメディアアーティストです。光州に生まれて絵画を学び、LED と映像で人工の光と自然の光を描いてきました。5・18民主化運動40周年のメディアファサードのように、光州の記憶を光に移す作品もつくってきました。",
             "作業ノートによれば、下の丸いガラスの器は、落ちてくる米粒を受け止めると同時に、犠牲者と遺族の涙を湛えています。",
-            "大邱で生きるために求めた米が、光州では互いを生かすために分け合う食べ物になった、とふたりの作家は記しました。"
+            "大邱で生きるために求めた米が、光州では互いを生かすために分け合う食べ物になった、と作家は記しました。"
           ],
           "bio": [
             "Jin Siyoung — 1971年 光州生まれ",
@@ -1652,7 +1651,7 @@
             "Jin Siyoung — 2017〈ドキュルポ＆メディアアート Jin Siyoung 展〉、ピッコウル・アートスペース（光州）",
             "Jin Siyoung — シオンメディア代表、融合レジデンス「New Forms」運営"
           ],
-          "source": "Jin Siyoung・Kim Dongsun《光の米》作業ノート · Korean Artist Project、光州美術資料、報道"
+          "source": "Jin Siyoung《光の米》作業ノート · Korean Artist Project、光州美術資料、報道"
         }
       }
     },

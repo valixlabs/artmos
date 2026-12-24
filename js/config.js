@@ -25,7 +25,7 @@ export const CONFIG = {
   //      entitlement = RevenueCat에서 만든 멤버십 권한 이름. 상품 id는 membership.js PRODUCTS(artmos.pass.day / artmos.member.monthly / artmos.member.yearly)와 스토어에 똑같이.
   //      paywall.enabled가 false면 결제는 안 켜짐(시험: ?paytest=store). 설명 docs/paid/README.md
   iap: { iosKey: '', androidKey: '', entitlement: 'members' },
-  paywall: { enabled: false, paid: ['c005'], previewBlocks: 3 }, // 유료 지정: c005 빛쌀(진시영·김동선, 작가 계약 완료). enabled가 false면 아무것도 잠기지 않음
+  paywall: { enabled: false, paid: ['c005'], previewBlocks: 3 }, // 유료 지정: c005 빛쌀(진시영, 작가 계약 완료). enabled가 false면 아무것도 잠기지 않음
   // 온라인 아트 판매(앱 '컬렉트' 탭) — 작품은 data/artworks.json, 또는 cells 시트에 'artworks' 탭을 만들면 그게 우선
   // inquiryEmail: 구매 문의를 받을 메일 주소(비어 있으면 '문의 창구 준비 중'), showSamples: 예시 작품 보이기(실제 작품이 생기면 false)
   // 실물 작품은 애플·구글 인앱결제 대상이 아님(실물 상품) → 나중에 토스페이먼츠 등 일반 결제 연결 가능. 지금은 문의 방식만.
