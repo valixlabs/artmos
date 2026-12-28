@@ -9,6 +9,8 @@ try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
 lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
 const T = {
   kick: { ko: '이 전시를 만든 작가', en: 'The artist behind this exhibition', zh: '本次展览的艺术家', ja: 'この展示のアーティスト' },
+  // data-inspired: 작가 작품 없이 작업 방식에서 출발한 ARTMOS 기획 전시(c012)
+  from: { ko: '이 전시의 바탕이 된 작가', en: 'The artist whose practice inspired this exhibition', zh: '启发本次展览的艺术家', ja: 'この展示の着想のもとになった作家' },
   more: { ko: '작가 이야기 보기', en: 'Read the artist’s story', zh: '阅读艺术家的故事', ja: 'アーティストの物語を読む' },
 };
 const tx = (k) => T[k][lang] || T[k].ko;
@@ -36,7 +38,7 @@ html:lang(ja) .am-artist,html:lang(zh) .am-artist{word-break:normal;line-break:s
 function cardHTML(a) {
   const href = `artist.html?id=${encodeURIComponent(a.id)}&from=${encodeURIComponent(CELL)}${lang !== 'ko' ? '&lang=' + lang : ''}`;
   const pt = PT && PT[a.id] && PT[a.id].face_src ? PT[a.id] : null;
-  return `<aside class="am-artist${pt ? ' has-face' : ''}">${pt ? `<img class="am-face" src="${esc(pt.face_src)}${pt.v ? '?v=' + pt.v : ''}" alt="" loading="lazy">` : ''}<small>${tx('kick')}</small><b>${esc(loc(a, 'name'))}</b>${sub(a) ? `<i>${esc(sub(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p>${EARTH ? EARTH.earthReal(a.id).slice(0, 2).map((e) => `<a class="am-earth" href="${href}&earth=${encodeURIComponent(e.id)}"><small>${esc(EARTH.ew('real'))}</small><b>${esc(EARTH.eloc(e, 'title'))}</b>${esc(EARTH.eloc(e, 'venue'))} · ${esc(EARTH.earthDates(e))}\u00a0→</a>`).join('') : ''}<a href="${href}">${tx('more')} →</a></aside>`;
+  return `<aside class="am-artist${pt ? ' has-face' : ''}">${pt ? `<img class="am-face" src="${esc(pt.face_src)}${pt.v ? '?v=' + pt.v : ''}" alt="" loading="lazy">` : ''}<small>${tx(me && me.dataset.inspired != null ? 'from' : 'kick')}</small><b>${esc(loc(a, 'name'))}</b>${sub(a) ? `<i>${esc(sub(a))}</i>` : ''}<p>${esc(loc(a, 'line') || '')}</p>${EARTH ? EARTH.earthReal(a.id).slice(0, 2).map((e) => `<a class="am-earth" href="${href}&earth=${encodeURIComponent(e.id)}"><small>${esc(EARTH.ew('real'))}</small><b>${esc(EARTH.eloc(e, 'title'))}</b>${esc(EARTH.eloc(e, 'venue'))} · ${esc(EARTH.earthDates(e))}\u00a0→</a>`).join('') : ''}<a href="${href}">${tx('more')} →</a></aside>`;
 }
 
 function mount(list) {

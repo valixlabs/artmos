@@ -2345,6 +2345,202 @@
           "source": "Kim Baneul 2026 ポートフォリオ（作家提供）"
         }
       }
+    },
+    {
+      "id": "lee-husin",
+      "name": "이후신",
+      "en": "HUSIN LEE",
+      "role": "화가",
+      "line": "떠오르는 것을 고치지 않고 그대로 그리는 유화 작가.",
+      "story": [
+        "이후신은 유화를 그리는 작가입니다. 웅크리거나 뒤엉킨 몸, 구름처럼 겹치는 곡선이 화면에 자주 나옵니다. 작가는 감정의 모양이 그런 곡선에 가깝다고 느낍니다.",
+        "처음에는 삶의 의미 같은 철학적인 질문에서 얻은 깨달음을 그림으로 전하려 했습니다. 그러다 누구나 하는 고민을 특별한 지혜처럼 가르치려는 태도에 한계를 느꼈고, 자기만 할 수 있는 이야기로 무의식을 택했습니다.",
+        "작가는 날마다 여러 장을 스케치하며 머릿속에 떠다니는 것을 바로 꺼내는 연습을 합니다. 첫 스케치는 되도록 고치지 않습니다. 평소의 고민, 지나친 순간, 읽은 책이 저절로 그림에 묻어납니다.",
+        "완성까지의 과정도 작품의 이야기라고 여겨 붓 자국을 또렷하게 남깁니다. 앞으로는 평면을 넘어 조형도 공부해 보고 싶다고 말합니다.",
+        "ARTMOS 전시 《머릿속 구경》은 이 작업 방식에서 출발해 ARTMOS가 만든 3D 전시입니다. 이 화면의 배경 그림과 전시 속 그림은 ARTMOS가 만든 것이며 작가의 작품이 아닙니다."
+      ],
+      "bio": [
+        "1993년생",
+        "2025 3인전 〈FOCUS 2026: Emotive Waves〉, PBG 한남(서울)",
+        "2025 개인전 〈The Festival of The Absurd 무의미의 축제〉, 파티클(서울)",
+        "2025 키아프 서울, 갤러리위",
+        "2024 개인전 〈MADEMOISELLE X〉, 갤러리 느와(서울)",
+        "2024 닥터마틴 협업",
+        "2023 언베니쉬 협업",
+        "2022 울산국제아트페어, 아시아호텔아트페어(AHAF), 홍콩 K11 MUSEA",
+        "2021 서울아트쇼, 코엑스"
+      ],
+      "check": [
+        "이야기·약력은 공개된 인터뷰·언론 보도에서 정리 — 작가 확인 필요",
+        "로마자 표기 확인 필요(Husin Lee / Lee Hu Sin)",
+        "2025-09 기사에 갤러리위 전속으로 나옴 — 갤러리 동의 필요한지 확인",
+        "전시에 작가 작품 사진은 아직 없음(원본 요청 중)"
+      ],
+      "source": "프린트베이커리 인터뷰(2025), 송지오 갤러리 느와, 언론 보도",
+      "cells": [
+        "c012"
+      ],
+      "links": [
+        {
+          "label": "인스타그램",
+          "url": "https://www.instagram.com/nexxtgod/",
+          "i18n": {
+            "en": {
+              "label": "Instagram"
+            },
+            "zh": {
+              "label": "Instagram"
+            },
+            "ja": {
+              "label": "Instagram"
+            }
+          }
+        },
+        {
+          "label": "송지오 갤러리 느와 〈MADEMOISELLE X〉",
+          "url": "https://songzio.com/product/galerie-noir-songzio-september-2024artist-husin-lee-solo-exhibition/2808/",
+          "i18n": {
+            "en": {
+              "label": "Songzio Galerie Noir, “MADEMOISELLE X”"
+            },
+            "zh": {
+              "label": "Songzio Galerie Noir “MADEMOISELLE X”"
+            },
+            "ja": {
+              "label": "Songzio Galerie Noir「MADEMOISELLE X」"
+            }
+          }
+        }
+      ],
+      "articles": [
+        {
+          "title": "보이는 색 너머, 내면의 감각 — FOCUS 2026 3인 작가 인터뷰",
+          "src": "프린트베이커리",
+          "url": "https://printbakery.com/bake/detail.html?product_no=14687&cate_no=254&display_group=1",
+          "i18n": {
+            "en": {
+              "title": "Beyond visible colour: interviews with the three FOCUS 2026 artists",
+              "src": "Print Bakery"
+            },
+            "zh": {
+              "title": "可见色彩之外：FOCUS 2026 三位艺术家访谈",
+              "src": "Print Bakery"
+            },
+            "ja": {
+              "title": "見える色の向こう：FOCUS 2026 作家3人インタビュー",
+              "src": "Print Bakery"
+            }
+          }
+        },
+        {
+          "title": "파티클서 이후신 작가 개인전 〈무의미의 축제〉 개최",
+          "src": "스포츠경향",
+          "url": "https://sports.khan.co.kr/article/202511080116013",
+          "i18n": {
+            "en": {
+              "title": "Husin Lee solo exhibition “The Festival of The Absurd” opens at Particle",
+              "src": "Sports Kyunghyang"
+            },
+            "zh": {
+              "title": "Husin Lee 个展“The Festival of The Absurd”在 Particle 开幕",
+              "src": "Sports Kyunghyang"
+            },
+            "ja": {
+              "title": "Husin Lee 個展「The Festival of The Absurd」Particle で開催",
+              "src": "Sports Kyunghyang"
+            }
+          }
+        }
+      ],
+      "quote": {
+        "text": "그림을 선과 면이 아닌 흐름으로 보면 좋겠다고 생각했습니다.",
+        "src": "프린트베이커리 인터뷰",
+        "i18n": {
+          "en": {
+            "text": "I hoped people would see the paintings as flow, not as line and plane.",
+            "src": "Print Bakery interview"
+          },
+          "zh": {
+            "text": "我希望人们把画看作流动，而不是线与面。",
+            "src": "Print Bakery 访谈"
+          },
+          "ja": {
+            "text": "絵を線や面ではなく、流れとして見てもらえたらと思いました。",
+            "src": "Print Bakery インタビュー"
+          }
+        }
+      },
+      "i18n": {
+        "en": {
+          "name": "Husin Lee",
+          "role": "Painter",
+          "line": "An oil painter who leaves what comes to mind uncorrected.",
+          "story": [
+            "Husin Lee paints in oil. Crouching or tangled bodies and curves that overlap like clouds appear often in his pictures. To him, the shape of emotion is close to such curves.",
+            "At first he tried to pass on what he had learned from philosophical questions such as the meaning of life. He came to feel the limits of presenting everyone’s worries as special wisdom, and chose the unconscious as a story only he could tell.",
+            "Every day he makes several sketches, practising how to bring out at once whatever drifts through his mind. He tries not to correct the first sketch. Everyday worries, passing moments and books he has read find their own way in.",
+            "He sees the process as part of the work’s story and leaves his brushstrokes clearly visible. He says he would like to study sculpture next.",
+            "The ARTMOS exhibition A Look Inside My Head is a 3D exhibition made by ARTMOS from this way of working. The background image here and the paintings in the exhibition were made by ARTMOS and are not works by the artist."
+          ],
+          "bio": [
+            "Born 1993",
+            "2025 Three-person exhibition “FOCUS 2026: Emotive Waves”, PBG Hannam, Seoul",
+            "2025 Solo exhibition “The Festival of The Absurd”, Particle, Seoul",
+            "2025 Kiaf Seoul, Gallery We",
+            "2024 Solo exhibition “MADEMOISELLE X”, Galerie Noir, Seoul",
+            "2024 Collaboration with Dr. Martens",
+            "2023 Collaboration with UNVANISH",
+            "2022 Ulsan International Art Fair; Asia Hotel Art Fair (AHAF); K11 MUSEA, Hong Kong",
+            "2021 Seoul Art Show, COEX"
+          ]
+        },
+        "zh": {
+          "name": "Husin Lee",
+          "role": "画家",
+          "line": "把浮现的东西不加修改地画下来的油画家。",
+          "story": [
+            "Husin Lee 创作油画。蜷缩或缠绕的身体、像云一样重叠的曲线常出现在画面中。他觉得情绪的形状接近这样的曲线。",
+            "起初，他想用画传达自己从人生意义等哲学问题中得到的领悟。后来他感到，把人人都有的烦恼当作特别的智慧来讲述有其局限，于是选择了只有自己能讲的故事：无意识。",
+            "他每天画好几张草图，练习把脑中漂浮的东西立刻拿出来。最初的草图他尽量不改。平日的烦恼、擦肩而过的瞬间、读过的书会自然地留在画里。",
+            "他认为完成的过程也是作品的故事，因此让笔触清晰可见。他说今后也想学习立体造型。",
+            "ARTMOS 展览《逛逛脑海》是 ARTMOS 从这种创作方式出发制作的3D展览。此处的背景图与展览中的画由 ARTMOS 制作，并非艺术家的作品。"
+          ],
+          "bio": [
+            "1993年生",
+            "2025 三人展“FOCUS 2026: Emotive Waves”，PBG 汉南（首尔）",
+            "2025 个展“The Festival of The Absurd”，Particle（首尔）",
+            "2025 Kiaf Seoul，Gallery We",
+            "2024 个展“MADEMOISELLE X”，Galerie Noir（首尔）",
+            "2024 与 Dr. Martens 合作",
+            "2023 与 UNVANISH 合作",
+            "2022 蔚山国际艺术博览会、亚洲酒店艺术博览会（AHAF）、香港 K11 MUSEA",
+            "2021 首尔艺术秀，COEX"
+          ]
+        },
+        "ja": {
+          "name": "Husin Lee",
+          "role": "画家",
+          "line": "浮かんだものを直さず、そのまま描く油彩画家。",
+          "story": [
+            "Husin Lee は油彩を描く作家です。うずくまったり絡み合ったりする体、雲のように重なる曲線が画面によく現れます。感情の形はそうした曲線に近いと感じています。",
+            "はじめは、人生の意味のような哲学的な問いから得た気づきを絵で伝えようとしました。やがて、誰もが抱く悩みを特別な知恵のように語る態度に限界を感じ、自分だけが語れる話として無意識を選びました。",
+            "毎日何枚もスケッチをし、頭に漂うものをすぐに出す練習をしています。最初のスケッチはなるべく直しません。日々の悩み、通り過ぎた瞬間、読んだ本が自然と絵ににじみます。",
+            "完成までの過程も作品の物語と考え、筆跡をはっきり残します。これからは立体造形も学んでみたいと話しています。",
+            "ARTMOS の展示『頭のなか見物』は、この制作の仕方から ARTMOS が作った3D展示です。この画面の背景と展示の絵は ARTMOS が作ったもので、作家の作品ではありません。"
+          ],
+          "bio": [
+            "1993年生まれ",
+            "2025 3人展「FOCUS 2026: Emotive Waves」PBG 漢南（ソウル）",
+            "2025 個展「The Festival of The Absurd」Particle（ソウル）",
+            "2025 Kiaf Seoul、Gallery We",
+            "2024 個展「MADEMOISELLE X」Galerie Noir（ソウル）",
+            "2024 Dr. Martens とのコラボレーション",
+            "2023 UNVANISH とのコラボレーション",
+            "2022 蔚山国際アートフェア、アジアホテルアートフェア（AHAF）、香港 K11 MUSEA",
+            "2021 ソウルアートショー、COEX"
+          ]
+        }
+      }
     }
   ]
 }

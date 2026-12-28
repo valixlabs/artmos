@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <style>/* 앱처럼: 두 번 탭 확대·길게 눌러 뜨는 메뉴(공유·사진 저장)·글자 선택·눌림 회색 빛·당김 출렁임 막기 (휴대폰만, 입력칸은 그대로) */
+    html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    @media (hover: none) {
+      html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
+      html, body, body * { -webkit-touch-callout: none !important; -webkit-user-select: none !important; user-select: none !important; }
+      img, svg, a, video, canvas { -webkit-user-drag: none; }
+      input, textarea, select, [contenteditable], [contenteditable] * { -webkit-touch-callout: default !important; -webkit-user-select: text !important; user-select: text !important; }
+    }
+  </style>
+  <script>matchMedia('(hover: none)').matches && addEventListener('contextmenu', function (e) { var t = e.target; if (!(t.closest && t.closest('input, textarea, select, [contenteditable]'))) e.preventDefault(); }, true);</script>
+  <title>머릿속 구경 — 이후신 | ARTMOS</title>
+  <meta name="description" content="그림이 조각으로 나뉘어 공중에 서요. 한 번에 긋고, 모으고, 비추고, 그림 안으로 걸어 들어가는 일곱 개의 방. 이후신 작가의 작업에서 출발한 3D 온라인 전시." />
+  <meta property="og:image" content="https://valixlabs.github.io/artmos/assets/posters/c012-poster.webp" />
+  <link rel="icon" href="assets/artmos-mark.svg" />
+  <link rel="modulepreload" href="js/vendor/three.module.js" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" media="print" onload="this.media='all'" />
+  <link rel="stylesheet" href="css/husin.css?v=1" />
+</head>
+<body>
+<canvas id="c" aria-hidden="true"></canvas>
+<div id="top"><a id="brand" class="hu-exit" href="./">ARTMOS</a><button id="sv" hidden>SVG 복사</button><button id="vt" hidden aria-pressed="false"></button><label class="b" id="ph-l" for="ph">작품 사진 넣기<input type="file" id="ph" accept="image/*" multiple></label></div>
+<div id="ui"><div id="in"><div aria-live="polite"><h1 id="t" data-t="title">머릿속 구경</h1><p id="d" data-t="open">전시장을 여는 중이에요.</p></div>
+<div class="row"><button id="pv" data-t="prev" hidden>이전</button><button class="m" id="nx" data-t="enter">들어가기</button><span id="dots"></span></div>
+<div id="lang"></div><small id="n" data-t="note"></small></div></div>
+<section id="about" role="dialog" aria-modal="true" aria-labelledby="ab-t" hidden><div>
+  <button id="back" data-t="back">전시로 돌아가기</button>
+  <h2 id="ab-t" data-t="title">머릿속 구경</h2><p data-t="by"></p>
+  <p data-t="c1"></p><p data-t="c2"></p>
+  <div class="row" data-artist-slot><button class="m" id="again" data-t="again">처음부터 다시</button><a class="btn hu-exit" href="./" data-t="exit">전시 행성 나가기</a></div>
+  <p class="s" style="margin-top:26px" data-t="line1"></p><p class="s" data-t="c3"></p>
+</div></section>
+<script type="module" src="js/husin.js?v=1"></script>
+<script type="module" src="js/artist-card.js?v=10" data-cell="c012" data-inspired></script>
+</body></html>

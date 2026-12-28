@@ -215,6 +215,29 @@
     "period": "",
     "summary": "写真のひとかけらから始まります。下へスクロールすると一歩ずつ遠ざかり、かけらは花に、花はクリムトの絵に、絵はTVロボット《Nam June SHO》に、そして光の聖堂《SHOni Gaudí》になります。食卓と窓を抜けると、ひとつの世界が広がります。途切れることなく続く、見えるものすべてに触れられる SHO Jang の旅。"
    }
+  },
+  "c012": {
+   "en": {
+    "title": "A Look Inside My Head",
+    "subtitle": "Seven rooms that begin with a single line",
+    "artist": "Husin Lee",
+    "period": "",
+    "summary": "Paintings come apart and stand in the air. Draw one line you cannot undo, gather scattered pieces, move the light, and walk into a painting. ARTMOS made this 3D exhibition from the way Husin Lee works: he tries not to correct his first sketch. The paintings here now were made by ARTMOS; the artist’s works will be hung as soon as they are ready."
+   },
+   "zh": {
+    "title": "逛逛脑海",
+    "subtitle": "从一笔画出的线开始的七个房间",
+    "artist": "Husin Lee",
+    "period": "",
+    "summary": "画分成一块块，立在空中。画一条不能修改的线，把散落的碎片聚拢，移动光，走进画里。Husin Lee 尽量不修改最初的草图，ARTMOS 从他的创作方式出发制作了这个3D展览。目前展出的画由 ARTMOS 制作，艺术家的作品准备好后会挂上。"
+   },
+   "ja": {
+    "title": "頭のなか見物",
+    "subtitle": "一気に引いた線から始まる七つの部屋",
+    "artist": "Husin Lee",
+    "period": "",
+    "summary": "絵がかけらに分かれ、空中に立ちます。直せない一本の線を引き、散らばったかけらを集め、光を動かし、絵のなかへ歩いてみてください。最初のスケッチをなるべく直さない Husin Lee の制作の仕方から、ARTMOS が作った3D展示です。いま掛かっている絵は ARTMOS が作ったもので、作家の作品は準備ができ次第掛けます。"
+   }
   }
  },
  "blocks": {

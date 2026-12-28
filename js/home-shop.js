@@ -83,6 +83,7 @@ const T = {
 // 기획전(포스터가 있는 전시) — 순서가 첫 화면 넘김 순서. shop = 작품 데이터의 작가 id, artist = data/artists.json id
 const EX = [
   { id: 'c011', artist: 'jang-seunghyo', shop: 'a-jangsh' },
+  { id: 'c012', artist: 'lee-husin' },
   { id: 'c010', artist: 'kwon-jian', shop: 'a-kwonjian' },
   { id: 'c008', artist: 'kim-gyuzin' },
   { id: 'c007', artist: 'kim-baneul' },
