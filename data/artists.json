@@ -1,5 +1,5 @@
 {
-  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src). 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py. 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py.",
+  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src). 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py. 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py. 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py.",
   "artists": [
     {
       "id": "kim-gyuzin",
@@ -1156,12 +1156,15 @@
       "role": "설치미술가",
       "line": "나무와 기계를 한 몸으로 엮는 작가.",
       "story": [
-        "신예진은 어린 시절 바라본 커다란 자연의 기억에서 출발합니다. 작가에게 자연은 멈춰 있지 않고 끊임없이 움직이는, 다 알 수 없는 생명들의 세계입니다.",
+        "신예진에게 어린 시절의 자연은 가장 강렬한 자극이었습니다. 너무 커서 무섭기도 했지만 그보다 궁금증이 컸고, 색과 움직임이 선명하게 남았습니다.",
+        "더 오래 들여다보고 싶어 개구리를 주머니에 넣고 얼른 숨긴 적도 있습니다. 그 아이의 눈으로 본 자연 — 멈춰 있지 않고 끊임없이 움직이는, 다 알 수 없는 생명들의 세계가 작업의 출발점입니다.",
         "작품 속 나무는 기계를 씹어 삼킨 듯도 하고, 가두어 버린 듯도 합니다. 그 기계들은 모두 쓰임이 다해 멈춘 부품입니다. 작가는 물과 땅을 이어 준다는 맹그로브 나무를 주로 씁니다.",
         "인간 사회에서 밀려난 자연이 산업 문명을 받아들여 다시 살아나는 모습 — 작가는 결핍된 둘을 섞어 공존과 상생, 새로운 탄생을 만들고자 합니다.",
         "ARTMOS 전시 《자연선택》은 이 생각에서 출발해 ARTMOS가 새로 만든 3D 기획 전시입니다. (작가와 협의 중)"
       ],
       "bio": [
+        "국립창원대학교 미술학과 졸업",
+        "성신여자대학교 대학원 조소 석사, 박사 과정",
         "2025–2026 개인전 〈기이한 하나, 익숙한 둘〉, 조명박물관(양주) — 제14회 필룩스 라이트아트 공모 선정",
         "2024 6회 개인전 〈열 명의 나무 가운데 한 아이가 있어요〉, 봉산문화회관 유리상자-아트스타(대구)",
         "2022 개인전 〈비결정론적인 비주기의 흐름〉, 지웅파인아트",
@@ -1169,8 +1172,7 @@
         "2인전 〈자연과 공생, 쉼, 명상을 그리다〉(신예진·박진흥), 마음운동장"
       ],
       "check": [
-        "작가 계약 전 — 이야기·약력 모두 작가 확인 필요",
-        "학력은 못 찾음 — 작가에게 받기"
+        "작가 계약 전 — 이야기·약력 모두 작가 확인 필요"
       ],
       "source": "작가 웹사이트, 전시 기관·언론 보도",
       "cells": [
@@ -1278,12 +1280,15 @@
           "role": "Installation artist",
           "line": "An artist who binds trees and machines into a single body.",
           "story": [
-            "Shin Yejin starts from memories of the vast nature she saw as a child. For her, nature never stands still — it is a world of countless lives, always moving, never fully knowable.",
+            "For Shin Yejin, the nature of her childhood was the most intense stimulus of all. It was so big it was a little frightening, but her curiosity was bigger, and its colours and movement stayed vivid.",
+            "Wanting to watch it longer, she once slipped a frog into her pocket and quickly hid it. Nature seen through that child’s eyes — never still, always moving, a world of countless lives never fully knowable — is where her work begins.",
             "In her work, trees seem to chew up and swallow machines, or to lock them inside. Every one of those machines is a part that has stopped after its use ran out. She works mainly with mangrove wood, a tree said to connect water and land.",
             "Nature pushed out by human society takes in industrial civilisation and comes back to life — by mixing two things that each lack something, she seeks coexistence, mutual flourishing and a new birth.",
             "The ARTMOS exhibition 《Natural Selection》 grew from this idea: a 3D exhibition newly created by ARTMOS. (In discussion with the artist)"
           ],
           "bio": [
+            "BA in Fine Arts, Changwon National University",
+            "MFA in Sculpture, PhD coursework, Sungshin Women’s University",
             "2025–2026 Solo exhibition 〈A Strange One, A Familiar Two〉, Lighting Museum (Yangju) — selected for the 14th Philux Light Art open call",
             "2024 6th solo exhibition 〈Among Ten Trees There Is One Child〉, Bongsan Cultural Center Glass Box–Art Star (Daegu)",
             "2022 Solo exhibition 〈Non-deterministic Aperiodic Flow〉, Jiwoong Fine Art",
@@ -1297,12 +1302,15 @@
           "role": "装置艺术家",
           "line": "把树木与机器编织成一个身体的艺术家。",
           "story": [
-            "Shin Yejin 从童年时望见的广阔自然的记忆出发。对她来说，自然从不静止，而是不断运动、无法完全了解的生命世界。",
+            "对 Shin Yejin 来说，童年的自然是最强烈的刺激。它大得让人有些害怕，但好奇心更大，色彩与运动都鲜明地留在心里。",
+            "为了看得更久，她曾把一只青蛙放进口袋里，赶紧藏起来。用那个孩子的眼睛看到的自然——从不静止、不断运动、无法完全了解的生命世界——正是她创作的起点。",
             "作品中的树木，仿佛把机器嚼碎吞下，又仿佛把它们关在里面。那些机器都是用尽了用途、停止运转的零件。她主要使用据说连接水与陆地的红树林木材。",
             "被人类社会挤出去的自然，接纳工业文明而重获新生——她把各自有所缺失的两者混在一起，想要创造共存、共生与新的诞生。",
             "ARTMOS 展览《自然选择》由此出发，是 ARTMOS 新创作的 3D 策划展。（正在与艺术家协商）"
           ],
           "bio": [
+            "国立昌原大学 美术系 毕业",
+            "诚信女子大学 研究生院 雕塑硕士、博士在读",
             "2025–2026 个展〈奇异的一，熟悉的二〉，照明博物馆（杨州）——入选第 14 届 Philux 光艺术公募",
             "2024 第 6 次个展〈十棵树中有一个孩子〉，凤山文化会馆 玻璃箱—艺术之星（大邱）",
             "2022 个展〈非决定论的非周期之流〉，Jiwoong Fine Art",
@@ -1316,12 +1324,15 @@
           "role": "インスタレーション作家",
           "line": "木と機械をひとつの体に編み上げる作家。",
           "story": [
-            "Shin Yejin は、幼いころに見上げた大きな自然の記憶から出発します。作家にとって自然は止まっておらず、絶えず動き続ける、すべては知りえない生命の世界です。",
+            "Shin Yejin にとって、幼いころの自然はいちばん強い刺激でした。大きすぎて少しこわくもあったけれど、それより好奇心が大きく、色と動きが鮮やかに残りました。",
+            "もっと長く見ていたくて、カエルをポケットに入れてさっと隠したこともあります。その子どもの目で見た自然 — 止まらず絶えず動き続ける、すべては知りえない生命の世界 — が作品の出発点です。",
             "作品の中の木は、機械をかみ砕いて飲み込んだようにも、閉じ込めてしまったようにも見えます。その機械はどれも役目を終えて止まった部品です。作家は水と陸をつなぐといわれるマングローブの木を主に使います。",
             "人間社会から追いやられた自然が、産業文明を受け入れてふたたび生き返る姿 — 作家は欠けたもの同士を混ぜ合わせ、共存と共生、新しい誕生をつくろうとします。",
             "ARTMOS の展示《自然選択》はこの考えから出発し、ARTMOS が新たにつくった 3D 企画展です。（作家と協議中）"
           ],
           "bio": [
+            "国立昌原大学校 美術学科 卒業",
+            "誠信女子大学校 大学院 彫塑修士、博士課程在籍",
             "2025–2026 個展〈奇妙なひとつ、見慣れたふたつ〉、照明博物館（楊州）— 第14回フィルックス・ライトアート公募選定",
             "2024 第6回個展〈十本の木の中にひとりの子どもがいます〉、鳳山文化会館 ガラスの箱—アートスター（大邱）",
             "2022 個展〈非決定論的な非周期の流れ〉、Jiwoong Fine Art",
