@@ -9,9 +9,10 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=14';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=9';
+import { t, ARTIST } from './muchloved-i18n.js?v=10';
 import { snd } from './muchloved-sound.js?v=3';
 import { autoQuality } from './perf.js?v=2';
+import { makePhoto } from './muchloved-photo.js?v=1';
 import { makeCoach } from './coach.js?v=5';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -145,6 +146,7 @@ ${FLOOR.map(floorSec).join('')}
   <p class="sc-head">${t('5 · 나의 인형')}</p>
   <h2 class="sc-title">${t('당신이 남긴 자국')}</h2>
   <div class="marks" id="marks"></div>
+  <div id="gift"></div>
   <h2 class="sc-title" style="margin-top:34px">${t('당신의 인형 이름은<br>무엇이었나요?')}</h2>
   <div class="my">
     <input id="myname" maxlength="12" placeholder="${t('이름 (12자까지)')}" autocomplete="off" enterkeyhint="done">
@@ -221,7 +223,7 @@ const loader = new THREE.TextureLoader();
 const texCache = new Map();
 function tex(u, color) {
   if (!texCache.has(u)) texCache.set(u, new Promise((r) => loader.load(u, (t) => { if (color) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; } r(t); }, undefined, () => r(null))));
-  return texCache.get(u);
+  const pr = texCache.get(u); pr.then((t) => { if (!t && texCache.get(u) === pr) texCache.delete(u); }); return pr; // 못 받은 그림은 다음에 다시
 }
 const DEPTH = 0.36, BACK = 0.3, FRONT_K = 1.25, BACK_K = 1.1, MAX = THREE.MathUtils.degToRad(22), TURN = THREE.MathUtils.degToRad(42);
 
@@ -244,17 +246,18 @@ function follow(m, d, key) { // 뒷면·그림자도 앞면과 같이 움직이�
 }
 function wearMaterial(d) {
   // 레진(2026-12-04 소유자: 더 사실적인 레진 질감): 물감 칠한 레진 위 얇은 투명 코팅 — 바탕은 반무광, 코팅은 은은한 광택
-  const m = new THREE.MeshPhysicalMaterial({ map: d.col, displacementMap: d.dep, normalMap: d.nor, normalScale: new THREE.Vector2(1.15, 1.15), displacementScale: d.dz, alphaTest: 0.5, roughness: 0.62, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, side: THREE.DoubleSide });
+  const m = new THREE.MeshPhysicalMaterial({ map: d.col, normalMap: d.nor, normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.62, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55 });
   m.onBeforeCompile = (sh) => {
+    sh.uniforms.uBack = { value: d.bak };
     sh.uniforms.uWear = { value: d.wearTex };
     sh.uniforms.uPress = { value: d.press };
     bodyUni(sh, d);
     sh.uniforms.uGlow = d.glow;
     sh.uniforms.uFresh = { value: d.freshTex };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; varying vec2 vWUv; varying float vDent;' + BODY)
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; varying vec2 vWUv; varying float vDent; varying vec4 vSd;' + BODY)
       .replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>
-        vWUv = uv;
+        vWUv = uv; vSd = vec4(position, normal.z);
         vec3 wv = texture2D(uWear, uv).rgb; float flat_ = wv.b;
         vec2 dd = (uv - uPress.xy) * vec2(uPress.w, 1.0);
         float dent = uPress.z * exp(-dot(dd, dd) / 0.012);
@@ -262,12 +265,12 @@ function wearMaterial(d) {
         // 눌린 만큼 솜이 옆으로 밀려 둘레가 살짝 부풂
         float ring = uPress.z * exp(-(length(dd) - 0.19) * (length(dd) - 0.19) / 0.006);
         float z0 = transformed.z;
-        transformed -= normalize(objectNormal) * (flat_ * ${d.mode === 'tap' ? '0.015' : '0.16'} + dent * 0.3 - ring * 0.035 - smoothstep(0.35, 0.7, wv.g) * 0.08);
+        transformed.z -= smoothstep(0.0, 0.05, z0) * (flat_ * ${d.mode === 'tap' ? '0.015' : '0.16'} + dent * 0.3 - ring * 0.035 - smoothstep(0.35, 0.7, wv.g) * 0.08);
         transformed.z = max(transformed.z, z0 * 0.25); // 깊이 눌러도 뒷면을 뚫지 않게
         transformed = bodyMove(uv, transformed);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; uniform vec4 uPress; uniform vec4 uPull; varying vec2 vWUv; varying float vDent;
+        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; uniform vec4 uPress; uniform vec4 uPull; uniform sampler2D uBack; varying vec2 vWUv; varying float vDent; varying vec4 vSd;
         float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
@@ -283,6 +286,9 @@ function wearMaterial(d) {
           return h;
         }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
+        // 옆선: 사진이 늘어나 줄줄이 번지지 않게 뒷면과 같은 천 색으로 이어짐
+        float side = 1.0 - smoothstep(0.06, 0.42, vSd.w);
+        diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uBack, vWUv).rgb * (0.9 + 0.2 * vn(vSd.zy * 170.0)), side);
         vec3 wr = texture2D(uWear, vWUv).rgb;
         float n1 = vn(vWUv * 90.0), n2 = vn(vWUv * 23.0);
         // 결 무늬는 해진 자국이 있는 곳에만(만지지 않은 곳에 얼룩이 생기지 않게)
@@ -311,17 +317,20 @@ function wearMaterial(d) {
         roughnessFactor = mix(roughnessFactor, ${d.mode === 'tap' ? '0.14' : '0.4'}, clamp(wr.b * 1.8, 0.0, 1.0));
         roughnessFactor = mix(roughnessFactor, 1.0, fluff);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        normal = normalize(mix(normal, nonPerturbedNormal, side));
+        #ifdef USE_NORMALMAP_TANGENTSPACE
         if (abs(uPress.z) > 0.01 || abs(uPull.z) + abs(uPull.w) > 0.004 || wr.b + wr.g > 0.02) {
           const float E = 0.004; float h0 = hgt(vWUv);
           vec3 g3 = tbn[0] * (hgt(vWUv + vec2(E / uPress.w, 0.0)) - h0) / E + tbn[1] * (hgt(vWUv + vec2(0.0, E)) - h0) / E;
-          normal = normalize(normal - g3); clearcoatNormal = normalize(clearcoatNormal - g3 * 0.8);
+          normal = normalize(normal - g3 * (1.0 - side)); clearcoatNormal = normalize(clearcoatNormal - g3 * 0.8);
         }
+        #endif
         totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * uGlow * (gW * 0.32 + 0.08) * (0.6 + 0.4 * n1);
         // 방금 손길이 닿은 자리: 1~2초 따뜻하게 빛남(무엇이 바뀌었는지 바로 보이게)
         float fr = texture2D(uFresh, vWUv).r;
         totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.22;`);
   };
-  m.customProgramCacheKey = () => 'wear12' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
+  m.customProgramCacheKey = () => 'wear13' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
   return m;
 }
 
@@ -347,6 +356,7 @@ function physics(d, sp, y0, now) {
   d.lag.set(q(0, 0.5, 1.2), q(1, 0.5), q(2, 0.6, 1.3)); d.drift.set(q(3, 0.07, 0.6), q(4, 0.07, 0.35));
 }
 // 인형 (가까워지면 한 번 만들어 둠, 자국은 페이지를 떠날 때까지 남음)
+let photo = null; const PH_OFF = new URLSearchParams(location.search).has('kids'); // 아이들 앱에서는 카메라 선물을 보이지 않음
 const dolls = new Map(); // id → doll (만들어진 것)
 // 2026-12-18 소유자(끊김·꺼짐): 멀리 지나간 인형은 GPU에서 내리고(그림·모양), 남긴 자국·기록만 KEEP에 둠 → 다시 가까워지면 되살림
 const KEEP = new Map(), wantNear = new Set();
@@ -354,7 +364,7 @@ const KEEP_F = ['n', 'm', 'note', 'done', 'doneAt', 'found', 'seeds', 'stats', '
 const dollOf = (id) => dolls.get(id) || KEEP.get(id);
 function dropDoll(id) {
   const d = dolls.get(id); if (!d) return;
-  if (active && active.d === d) return; // 지금 보는 인형은 그대로
+  if ((active && active.d === d) || (photo && photo.on && photo.id === id)) return; // 지금 보는 인형·함께 사진 찍는 인형은 그대로
   scene.remove(d.g);
   const keepM = new Set([FR.mat, FR.inner, CUSH]), keepT = new Set([KNIT, BLA, _pool].filter(Boolean));
   d.g.traverse((o) => {
@@ -365,15 +375,15 @@ function dropDoll(id) {
       m.dispose();
     });
   });
-  [d.col, d.dep, d.nor, d.wearTex, d.freshTex].forEach((t) => t && t.dispose());
-  for (const u of [...texCache.keys()]) if (u.includes(`r/${id}_`)) texCache.delete(u);
+  [d.col, d.bak, d.nor, d.wearTex, d.freshTex].forEach((t) => t && t.dispose());
+  for (const u of [...texCache.keys()]) if (u.includes(`m/${id}_`)) texCache.delete(u);
   KEEP.set(id, { ...Object.fromEntries(KEEP_F.map((k) => [k, d[k]])), glow: { value: d.glow.value }, wc: d.wc, id, mode: d.mode });
   dolls.delete(id); making.delete(id);
 }
 // 그림 올리기·셰이더 준비를 화면에 들어오기 전 쉬는 틈에(들어오는 순간 멈칫하지 않게)
 const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 60));
 function prewarm(d) {
-  const ts = [d.col, d.dep, d.nor, d.wearTex, d.freshTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
+  const ts = [d.col, d.bak, d.nor, d.wearTex, d.freshTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
   let i = 0; const step = () => { if (!dolls.has(d.id)) return; if (i < ts.length) { try { ts[i] && renderer.initTexture(ts[i]); } catch (e) {} i++; idle(step); return; }
     try { const v = d.g.visible; d.g.visible = true; renderer.compile(scene, camera); d.g.visible = v; } catch (e) {} };
   idle(step);
@@ -384,35 +394,33 @@ const thick = () => _th || (_th = fetch(A + 'r/depth.json?v=4').then((r) => r.js
 function makeDoll(id) {
   if (making.has(id)) return making.get(id);
   const p = (async () => {
-    // 휴대폰은 긴 변 768px 그림(2026-12-18 소유자: 끊김·꺼짐 — 1000×1500 그림 10점이 메모리를 채웠음)
-    const SM = IS_MOBILE ? '-m' : '', [col, dep, nor, TH] = await Promise.all([tex(A + `r/${id}_color${SM}.webp?v=2`, 1), tex(A + `r/${id}_depth.png?v=5`), tex(A + `r/${id}_normal${SM}.webp?v=6`), thick()]);
+    // 한 몸 그물(tools/muchloved-relief/mesh.py) + 휴대폰은 작은 그림
+    const SM = IS_MOBILE ? '-m' : '', [col, nor, bak, sk, TH] = await Promise.all([tex(A + `m/${id}_c${SM}.webp?v=1`, 1), tex(A + `m/${id}_n${SM}.webp?v=1`), tex(A + `m/${id}_b.webp?v=1`, 1), skin(id), thick()]);
     if (!wantNear.has(id)) { making.delete(id); return null; } // 받는 사이 멀어졌으면 만들지 않음
-    if (!col) return null;
-    const asp = col.image.width / col.image.height;
-    // 인형마다 실제 두께(둥근 단면, tools/muchloved-relief/relief2.py) — 없으면 예전 값
+    if (!col || !sk) { making.delete(id); setTimeout(() => wantNear.has(id) && makeDoll(id), 1500); return null; } // 인터넷이 끊겨 못 받았으면 잠시 뒤 다시(예전엔 다시 받지 않아 인형이 끝내 안 떴음)
+    const asp = sk.W / sk.H;
+    // 인형마다 실제 두께 — 없으면 예전 값
     const th = TH[id] || 0.18, dz = th * FRONT_K, bz = th * BACK_K;
     const wc = document.createElement('canvas'); wc.width = 256; wc.height = Math.round(256 / asp);
     const wx = wc.getContext('2d', { willReadFrequently: true }); wx.fillStyle = '#000'; wx.fillRect(0, 0, wc.width, wc.height);
     const wearTex = new THREE.CanvasTexture(wc);
     const fc = document.createElement('canvas'); fc.width = 128; fc.height = Math.round(128 / asp); const fx = fc.getContext('2d'); fx.fillStyle = '#000'; fx.fillRect(0, 0, fc.width, fc.height);
     const freshTex = new THREE.CanvasTexture(fc);
-    // 인형 모양(알파) — 투명한 곳 거르기·자국 비율·씨앗
-    const mc = document.createElement('canvas'); mc.width = 64; mc.height = Math.round(64 / asp);
-    const mx = mc.getContext('2d', { willReadFrequently: true }); mx.drawImage(col.image, 0, 0, mc.width, mc.height);
-    const md = mx.getImageData(0, 0, mc.width, mc.height).data; const inside = [];
-    const grid = new Uint8Array(mc.width * mc.height);
-    for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) if (md[(y * mc.width + x) * 4 + 3] > 200) { inside.push([(x + 0.5) / mc.width, 1 - (y + 0.5) / mc.height]); grid[y * mc.width + x] = 1; }
+    // 인형 모양 지도 — 빈 곳 거르기·자국 비율·씨앗
+    const mc = { width: sk.mw, height: sk.mh }, grid = sk.mask, inside = [];
+    for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) if (grid[y * mc.width + x]) inside.push([(x + 0.5) / mc.width, 1 - (y + 0.5) / mc.height]);
     const isIn = (u, v) => { const x = Math.floor(u * mc.width), y = Math.floor((1 - v) * mc.height); return x >= 0 && y >= 0 && x < mc.width && y < mc.height && grid[y * mc.width + x] === 1; };
-    const d = { id, mode: MODE[id], col, dep, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), ph: newPh(), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
-    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(asp, 1, 200, Math.max(64, Math.round(200 / asp))), wearMaterial(d));
+    const d = { id, mode: MODE[id], col, bak, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), ph: newPh(), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
+    const mesh = new THREE.Mesh(skinGeo(sk, dz, 0), wearMaterial(d));
     mesh.castShadow = true;
-    mesh.customDepthMaterial = follow(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: col, alphaTest: 0.5, displacementMap: dep, displacementScale: d.dz }), d, 'fd');
-    const back = backMesh(col, dep, asp, d.bz); follow(back.material, d, 'b'); follow(back.customDepthMaterial, d, 'bd');
-    const spin = new THREE.Group(); spin.add(mesh, back);
+    mesh.customDepthMaterial = follow(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), d, 'fd');
+    const back = new THREE.Mesh(skinGeo(sk, bz, 1), backMat(bak, d)); back.castShadow = true; back.customDepthMaterial = mesh.customDepthMaterial;
+    const hit = new THREE.Mesh(new THREE.PlaneGeometry(asp, 1), back.material); hit.visible = false; // 인형 둘레까지 넉넉히 잡는 보이지 않는 판
+    const spin = new THREE.Group(); spin.add(mesh, back, hit);
     const g = new THREE.Group(); g.add(spin); g.visible = false; scene.add(g);
     const box = SOFA.includes(id) ? sofaCatcher(asp, MODE[id] === 'pull') : frameBox(asp);
     g.add(box);
-    Object.assign(d, { mesh, back, spin, box, g, w: asp, h: 1 });
+    Object.assign(d, { mesh, back, hit, spin, box, g, w: asp, h: 1 });
     if (d.mode === 'cover') { d.cover = 0; d.coverT = 0; d.blanket = makeBlanket(asp); g.add(d.blanket); }
     // 예전에 내려 둔 인형이면 남긴 자국·기록을 그대로 되살림
     const old = KEEP.get(id);
@@ -466,32 +474,30 @@ function blanketStep(d, now) { // 인형 몸을 감싸듯 휘고, 위 가장자�
   }
   pos.needsUpdate = true; b.geometry.computeVertexNormals();
 }
-// 뒷면: 앞면 사진을 흐리게(얼굴·무늬가 사라진 천 뒷모습) + 깊이를 뒤로 → 앞면과 가장자리에서 만나 닫힌 몸통
-function backMesh(col, dep, asp, bz) {
-  const im = col.image, w = 512, h = Math.round(512 / asp);
-  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-  x.filter = `blur(${Math.round(w * 0.012)}px) saturate(0.9) brightness(0.9)`; x.drawImage(im, 0, 0, w, h); x.filter = 'none';
-  x.globalCompositeOperation = 'destination-in'; x.drawImage(im, 0, 0, w, h); // 원래 테두리(알파)는 그대로
-  const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace;
-  // 깊이를 꼭짓점에 직접 옮김(빛·그림자가 실제 굴곡을 따르게)
-  const sx = 200, sy = Math.max(64, Math.round(200 / asp));
-  const geo = new THREE.PlaneGeometry(asp, 1, sx, sy);
-  // 앞면(displacementMap, GPU 선형 보간)과 똑같이 읽어야 테두리에서 앞뒤가 꼭 맞음 → 원본 크기에서 선형 보간
-  const DW = dep.image.width, DH = dep.image.height;
-  const dc = document.createElement('canvas'); dc.width = DW; dc.height = DH; const dx = dc.getContext('2d', { willReadFrequently: true });
-  dx.drawImage(dep.image, 0, 0); const dd = dx.getImageData(0, 0, DW, DH).data;
-  const at = (x, y) => dd[(Math.min(DH - 1, Math.max(0, y)) * DW + Math.min(DW - 1, Math.max(0, x))) * 4] / 255;
-  const pos = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) {
-    const fx = uv.getX(i) * DW - 0.5, fy = (1 - uv.getY(i)) * DH - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
-    const z = (at(x0, y0) * (1 - ax) + at(x0 + 1, y0) * ax) * (1 - ay) + (at(x0, y0 + 1) * (1 - ax) + at(x0 + 1, y0 + 1) * ax) * ay;
-    pos.setZ(i, -z * bz);
-  }
-  geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ map: bt, alphaTest: 0.5, roughness: 0.7, clearcoat: 0.4, clearcoatRoughness: 0.35, specularIntensity: 0.4, envMapIntensity: 0.45, side: THREE.DoubleSide }));
-  m.castShadow = true;
-  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: bt, alphaTest: 0.5 });
-  return m;
+// 한 몸 그물(2026-12-28 소유자: 봉제가 찢어져 보임): 앞면·뒷면이 테두리 점을 똑같이 써서 어느 각도에서도 갈라지지 않음
+const skins = new Map();
+function skin(id) {
+  if (!skins.has(id)) skins.set(id, fetch(A + `m/${id}.bin?v=1`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => {
+    const [nv, nt, mw, mh, W, H] = new Uint32Array(b, 0, 6); let o = 24; const P = new Uint16Array(b, o, nv * 3); o += nv * 6; const T = new Uint16Array(b, o, nt * 3); o += nt * 6;
+    const nA = new Int8Array(b, o, nv * 3); o += nv * 3; const nB = new Int8Array(b, o, nv * 3); o += nv * 3; return { nv, nt, mw, mh, W, H, P, T, nA, nB, mask: new Uint8Array(b, o, mw * mh) };
+  }).catch(() => { skins.delete(id); return null; }));
+  return skins.get(id);
+}
+function skinGeo(k, z, back) {
+  const pos = new Float32Array(k.nv * 3), uv = new Float32Array(k.nv * 2), nor = new Float32Array(k.nv * 3), src = back ? k.nB : k.nA, asp = k.W / k.H, sg = back ? -z : z;
+  for (let i = 0; i < k.nv; i++) { const u = k.P[i * 3] / 65535, v = k.P[i * 3 + 1] / 65535; uv[i * 2] = u; uv[i * 2 + 1] = v; pos[i * 3] = (u - 0.5) * asp; pos[i * 3 + 1] = v - 0.5; pos[i * 3 + 2] = k.P[i * 3 + 2] / 65535 * sg; for (let a = 0; a < 3; a++) nor[i * 3 + a] = src[i * 3 + a] / 127; }
+  let idx = k.T; if (back) { idx = new Uint16Array(k.T.length); for (let i = 0; i < idx.length; i += 3) { idx[i] = k.T[i]; idx[i + 1] = k.T[i + 2]; idx[i + 2] = k.T[i + 1]; } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+}
+function backMat(bak, d) {
+  const m = new THREE.MeshPhysicalMaterial({ map: bak, roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55 });
+  if (d) follow(m, d, 'b'); const f0 = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => { if (d) f0(sh, r);
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLP; float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.9 + 0.1 * vn(vLP.zy * 170.0) + 0.1 * vn(vLP.xy * 170.0);'); };
+  m.customProgramCacheKey = () => 'back2' + (d ? 'd' : ''); return m;
 }
 // 액자 상자: 깊은 나무 틀 + 안쪽 판(그림자가 드리움). 인형 크기 1을 기준으로
 const FR = { mat: new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.7 }), inner: new THREE.MeshStandardMaterial({ color: 0x3a3936, roughness: 1 }) };
@@ -707,11 +713,14 @@ const DONE_LINE = {
   pull: '잃어버린 줄 알았던 것을 찾았어요',
   cover: '이불을 덮어 주던 손이, 오늘 밤에도 거기 있었어요',
 };
+const friends = () => { try { return JSON.parse(store.get('valix-muchloved-friends')) || []; } catch (e) { return []; } };
 function complete(d, s) {
   if (d.done) return; d.done = true; d.doneAt = performance.now(); d.touched = true;
   s.classList.add('done'); const v = $('.d-verb', s);
   if (!v._orig) v._orig = v.innerHTML;
   v.innerHTML = `<b>${t('다 채웠어요')}</b><span>${t(DONE_LINE[d.mode])}</span>`;
+  store.set('valix-muchloved-friends', JSON.stringify([...new Set([...friends(), d.id])]));
+  if (photo && !$('.d-photo', s)) { const b = document.createElement('button'); b.className = 'btn d-photo'; b.textContent = t('이 인형과 사진 찍기'); b.onclick = () => photo.open(d.id); $('.d-bot', s).appendChild(b); }
   sparkle(d, 90); beat([20, 80, 20, 80, 20]); snd.fx('chime', [72, 76, 79, 84, 88], 0.2); sensor.vibrate([30, 60, 30, 60, 90]);
 }
 function undone(d) {
@@ -726,6 +735,9 @@ const near = new IntersectionObserver((es) => es.forEach((e) => { const id = e.t
 // 화면에서 네 화면 넘게 멀어진 인형은 내림(돌아오면 위 near가 다시 만듦)
 const far = new IntersectionObserver((es) => es.forEach((e) => { const id = e.target.dataset.doll; if (!e.isIntersecting) { wantNear.delete(id); dropDoll(id); } }), { rootMargin: '400% 0px' });
 dsecs.forEach((s) => { near.observe(s); far.observe(s); });
+// 쉬는 틈에 인형 파일을 차례로 미리 받아 둠 → 내려가면 바로 뜸(2026-12-28 소유자: 바로 안 뜸)
+(async () => { await new Promise((r) => (document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }))); const SM = IS_MOBILE ? '-m' : '';
+  for (const s of dsecs) { const id = s.dataset.doll; await Promise.all([skin(id), ...[`c${SM}`, `n${SM}`, 'b'].map((k) => fetch(A + `m/${id}_${k}.webp?v=1`).then((r) => r.blob()).catch(() => 0))]); } })();
 let active = null; // 지금 만질 수 있는 인형 장면 { s, d }
 function layout() { const H = innerHeight, Wd = innerWidth; renderer.setSize(Wd, H, false); camera.aspect = Wd / H; camera.updateProjectionMatrix(); }
 addEventListener('resize', layout); layout();
@@ -738,6 +750,7 @@ let anyOn = false, lastActive = null;
 // 2026-12-04 소유자: 처음의 아빠 품도 3D로. 모직 섶 두 장이 실제로 바깥 앞으로 열리고, 안쪽엔 셔츠·넥타이·윤기 있는 안감,
 // 품 안의 SNOW는 인형과 같은 입체(사진+깊이). 시간이 흐르면 코트는 사라지고 SNOW는 지금의 실제 모습으로.
 const C0 = { o: 0, age: 0, vis: 0, taken: false, fin: false };
+let wasPhoto = false;
 const coat3 = (() => {
   const mats = [];
   const keep = (m) => { m.userData.base = m.color.clone(); mats.push(m); return m; };
@@ -790,18 +803,20 @@ const coat3 = (() => {
   const L = panel(-1), R = panel(1);
   g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
   // 품 안의 SNOW(인형과 같은 입체)
-  const toyM = new THREE.MeshPhysicalMaterial({ alphaTest: 0.5, roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, emissive: new THREE.Color(0xffc890), emissiveIntensity: 0, side: THREE.DoubleSide });
+  const toyM = new THREE.MeshPhysicalMaterial({ roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, emissive: new THREE.Color(0xffc890), emissiveIntensity: 0 });
   const toy = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 120, 160), toyM); toy.visible = false; toy.castShadow = true; g.add(toy);
-  Promise.all([tex(A + 'r/snow_color.webp?v=2', 1), tex(A + 'r/snow_depth.png?v=5'), tex(A + 'r/snow_normal.webp?v=6')]).then(([c, dp, n]) => {
-    if (!c) return; const asp = c.image.width / c.image.height; toy.geometry = new THREE.PlaneGeometry(asp, 1, 120, 160);
-    Object.assign(toyM, { map: c, emissiveMap: c, displacementMap: dp, normalMap: n, displacementScale: 0.2 }); toyM.needsUpdate = true; toy.userData.ok = true;
-    toy.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: c, alphaTest: 0.5 });
-  });
+  const toyB = { m: null }, SMt = IS_MOBILE ? '-m' : '';
+  (function load(k) { Promise.all([tex(A + `m/snow_c${SMt}.webp?v=1`, 1), tex(A + `m/snow_n${SMt}.webp?v=1`), tex(A + 'm/snow_b.webp?v=1', 1), skin('snow')]).then(([c, n, bk, sk]) => {
+    if (!c || !sk) { if (k < 6) setTimeout(() => load(k + 1), 1500); return; }
+    toy.geometry = skinGeo(sk, 0.2, 0); Object.assign(toyM, { map: c, emissiveMap: c, normalMap: n }); toyM.needsUpdate = true;
+    toyB.m = backMat(bk); toyB.m.emissive = toyM.emissive; toyB.m.emissiveMap = bk; const b = new THREE.Mesh(skinGeo(sk, 0.18, 1), toyB.m); b.castShadow = true; toy.add(b); toy.userData.ok = true;
+  }); })(0);
   // 품 안의 따뜻한 빛 + 현관 불빛
   const warm = new THREE.PointLight(0xffb36b, 0, 0, 0); g.add(warm);
   const hall = new THREE.SpotLight(0xffe6c4, 0, 0, 0.5, 0.6, 1.4); hall.castShadow = true; hall.shadow.mapSize.set(1024, 1024); hall.shadow.bias = -0.0005; scene.add(hall, hall.target);
   let vis = 0;
   return {
+    hide() { g.visible = hall.visible = false; },
     step(t, VW) {
       const el = document.getElementById('coat'); const r = el && el.getBoundingClientRect(), H = innerHeight;
       const on = !!r && r.bottom > 0 && r.top < H && r.height > 10; g.visible = on; hall.visible = on; if (!on) return false;
@@ -821,7 +836,7 @@ const coat3 = (() => {
       const th = 0.42 + k * 0.2; toy.scale.setScalar(th); toy.position.set(0, 0.36 + k * 0.1, 0.0 + ease * 0.08 + k * 0.3);
       toy.rotation.set(0, Math.sin(t * 0.6) * 0.12 * (1 - a) + ry * 0.6, 0);
       // 기억 속 새것(밝고 따뜻하게 빛남) → 지금의 실제 모습
-      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.32 * mem * ease;
+      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.32 * mem * ease; if (toyB.m) { toyB.m.color.copy(toyM.color); toyB.m.emissiveIntensity = toyM.emissiveIntensity; }
       warm.position.set(0, 0.3, 0.55); warm.intensity = 1.1 * ease * (1 - a * 0.6) * vis;
       hall.position.set(cx + sc * 0.35, cy + sc * 1.6, sc * 2.2); hall.target.position.set(cx, cy - sc * 0.1, 0); hall.target.updateMatrixWorld();
       hall.intensity = 7 * vis; hall.shadow.camera.near = 0.2 * sc; hall.shadow.camera.far = 6 * sc;
@@ -829,8 +844,26 @@ const coat3 = (() => {
     },
   };
 })();
+// 인형과 함께 사진: 카메라 위에 지금 고른 인형만(내가 남긴 자국 그대로) 그림
+const UP = { jake: -2.56, peanut: 1.45 }; // 누워 있던 인형은 세워서
+function photoFrame() {
+  const d = photo.d, now = performance.now(), VW = VH * camera.aspect, S = photo.stage; for (const [, k] of dolls) k.g.visible = false; coat3.hide();
+  pts.visible = gPts.visible = mPts.visible = false;
+  if (d) {
+    if (!d.ctr) { let a = 1, b = 0, c = 1, e = 0; for (const [u, v] of d.inside) { a = Math.min(a, u); b = Math.max(b, u); c = Math.min(c, v); e = Math.max(e, v); } d.ctr = [((a + b) / 2 - 0.5) * d.asp, (c + e) / 2 - 0.5, Math.max(e - c, (b - a) * d.asp)]; }
+    const tl = sensor.on ? clamp(sensor.tiltX, -1, 1) : 0, sc = photo.s * VH / d.ctr[2], rz = photo.r + (UP[d.id] || 0), t = now / 1000, c = Math.cos(rz), n = Math.sin(rz);
+    d.g.visible = true; d.box.visible = false; if (d.blanket) d.blanket.visible = false; d.g.scale.setScalar(sc); d.g.rotation.set(0, 0, 0);
+    d.g.position.set(((S.x + photo.x * S.w) / innerWidth - 0.5) * VW, (0.5 - photo.y) * VH, 0);
+    const sp = d.spin; sp.scale.set(1, 1, 1); sp.position.set(-(d.ctr[0] * c - d.ctr[1] * n), -(d.ctr[0] * n + d.ctr[1] * c), 0); sp.rotation.set(0, -0.22 + tl * 0.5 + Math.sin(t * 0.9) * 0.08, rz); physics(d, sp, photo.y * 2, now);
+    d.press.z *= 0.8; const P = d.g.position; spot.position.set(P.x + sc * 0.7, P.y + sc * 1.9, sc * 2.4); spot.target.position.set(P.x, P.y, 0); spot.target.updateMatrixWorld(); spot.color.setHex(0xfff6ea); spot.intensity = 13; spot.shadow.camera.near = 0.3 * sc; spot.shadow.camera.far = 6 * sc; key.intensity = 0.5;
+  }
+  const f = photo.wantShot; if (f && d) { photo.wantShot = null; const pr = renderer.getPixelRatio(); renderer.setPixelRatio(Math.min(3, 1080 / S.w)); renderer.setSize(innerWidth, innerHeight, false); renderer.render(scene, camera); f(cv); renderer.setPixelRatio(pr); renderer.setSize(innerWidth, innerHeight, false); }
+  renderer.render(scene, camera);
+}
 function frame() {
   requestAnimationFrame(frame);
+  if (photo && photo.on) { wasPhoto = true; photoFrame(); return; }
+  if (wasPhoto) { wasPhoto = false; pts.visible = gPts.visible = true; for (const [, k] of dolls) { k.box.visible = true; k.spin.rotation.set(0, 0, 0); } }
   const H = innerHeight, t = clock.getElapsedTime(), VW = VH * camera.aspect;
   let show = false; active = null;
   if (sensor.on) { tx = clamp(-sensor.tiltY, -1, 1) * MAX * 0.8; ty = clamp(sensor.tiltX, -1, 1) * MAX; }
@@ -877,7 +910,7 @@ function frame() {
     if (d.mode === 'cover') { sp.position.y -= d.cover * 0.05; sp.rotation.z += d.slept ? Math.sin(t * 0.9) * 0.012 : 0; } // 덮어 주면 살짝 파묻히고, 잠들면 숨 쉬듯
     physics(d, sp, d.g.position.y / hT, performance.now());
     s.style.setProperty('--p', clamp(-r.top / Math.max(1, r.height - H), 0, 1).toFixed(3));
-    if (r.top <= 2 && r.bottom >= H - 2) active = { s, d };
+    if (r.top <= H * 0.22 && r.bottom >= H * 0.78 && (!active || Math.abs(r.top + r.bottom - H) < Math.abs(active.k))) active = { s, d, k: r.top + r.bottom - H };
   }
   key.position.set(1.2 - ry * 6, 1.6 + rx * 5, 3);
   // 스포트라이트: 화면 가운데에 가장 가까운 인형 위 앞에서
@@ -906,8 +939,8 @@ function hitDoll(x, y, loose) {
   if (!active) return null; const d = active.d;
   d.g.updateMatrixWorld();
   ndc.set(x / innerWidth * 2 - 1, -(y / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
-  const h = ray.intersectObject(d.mesh)[0]; if (!h) return null;
-  const { x: u, y: v } = h.uv; if (!loose && !d.isIn(u, v)) return null; // 투명한 곳은 빼기
+  const h = ray.intersectObject(d.mesh)[0] || (loose && ray.intersectObject(d.hit)[0]); if (!h) return null;
+  const { x: u, y: v } = h.uv; 
   return { d, u, v };
 }
 const pxToLocal = (px, d) => px * (VH / innerHeight) / d.g.scale.y; // 화면 px → 인형 크기 단위
@@ -1276,9 +1309,13 @@ addEventListener('touchstart', (e) => {
 addEventListener('touchend', (e) => { if (palm && e.touches.length === 0) { palm = false; wake(); } }, { passive: true });
 
 // ════════════════ 5 남긴 자국 + 나의 인형 ════════════════
+if (!PH_OFF) photo = makePhoto({ t, artist: ARTIST, mobile: IS_MOBILE, snd, names: Object.fromEntries([...WALL, ...SOFA].map((k) => [k, W[k][0]])), order: [...WALL, ...SOFA], isDone: (id) => friends().includes(id),
+  load: async (id) => { wantNear.add(id); for (let i = 0; i < 5; i++) { const d = dolls.get(id) || await makeDoll(id); if (d) return d; await new Promise((r) => setTimeout(r, 800)); } return null; },
+  release: (id) => { const s = dsecs.find((x) => x.dataset.doll === id), r = s && s.getBoundingClientRect(); if (!r || r.top > innerHeight * 4 || r.bottom < -innerHeight * 4) { wantNear.delete(id); dropDoll(id); } } });
 new IntersectionObserver((es) => {
   if (!es[0].isIntersecting) return; const rows = [];
   for (const id of [...WALL, ...SOFA]) { const d = dollOf(id); if (!d || !d.note) continue; rows.push(`<li><b>${W[id][0]}</b><span>${d.note}</span></li>`); }
+  if (photo) { const gi = $('#gift'); gi.innerHTML = `<h2 class="sc-title" style="margin-top:34px">${t('선물 · 인형과 함께 사진 한 장')}</h2><p class="sc-lead">${t('인형의 체험을 다 채울 때마다 함께 찍을 수 있는 친구가 늘어나요.')}</p>${photo.friends()}<p class="hint" style="font-size:12px;color:#999">${t('사진은 이 기기 안에서만 만들어지고, 어디에도 보내지 않아요.')}</p>`; gi.onclick = (e) => { const b = e.target.closest('.ph-f'); if (b && !b.disabled) photo.open(b.dataset.id); }; }
   const nd = [...dolls.values(), ...KEEP.values()].filter((d) => d.done).length;
   $('#marks').innerHTML = rows.length ? `<ul>${rows.join('')}</ul>${nd ? `<p class="marks-done">${t('다 채운 인형 {n} / {m}', { n: nd, m: WALL.length + SOFA.length })}</p>` : ''}<p class="sc-lead">${t('당신의 손이 지나간 자리예요. 인형들은 이렇게 사랑받아 왔어요.')}</p>` : `<p class="sc-lead">${t('아직 만진 인형이 없어요. 위로 올라가 한 번 만져 보세요.')}</p>`;
 }, { threshold: 0.1 }).observe($('#s5'));
@@ -1337,4 +1374,4 @@ document.title = `MUCH LOVED — ${ARTIST} | ARTMOS`;
 { const dm = document.querySelector('meta[name=description]'); if (dm) dm.content = t('닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.'); }
 langSwitcher($('.ml-top'), { before: sb, cls: 'ml-lang' });
 $('.ml-sleep-h').textContent = t('들어 올리면 깨어나요');
-if (location.hash === '#debug') window.__ml = { sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, tapAt, puff, kick, renderer, get gust() { return gust; }, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
+if (location.hash === '#debug') window.__ml = { photo, complete, dsecs, sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, tapAt, puff, kick, renderer, get gust() { return gust; }, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
