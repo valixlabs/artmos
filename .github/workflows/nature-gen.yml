@@ -13,13 +13,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        scene: [grass, storm, frog, sea, fireflies]
+        scene: [wing, pond]
         o: [p, l]
+        seed: [11, 42]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
-      - run: bash tools/nature/gen.sh ${{ matrix.scene }} ${{ matrix.o }}
+      - run: SEEDS=${{ matrix.seed }} bash tools/nature/gen.sh ${{ matrix.scene }} ${{ matrix.o }}
       - name: 올리기
         if: always()
         run: |
