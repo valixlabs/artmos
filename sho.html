@@ -17,7 +17,7 @@
   <meta name="description" content="장승효(SHO JANG) 작가의 미디어아트를 3D로 잇는 온라인 전시. TV의 몸, 빛의 신전, 꽃의 신경망을 지나 하나의 유기체로." />
   <link rel="icon" href="assets/artmos-mark.svg" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="css/sho.css?v=5" />
+  <link rel="stylesheet" href="css/sho.css?v=6" />
 </head>
 <body>
 <canvas id="sho-gl" aria-hidden="true"></canvas>
@@ -26,7 +26,7 @@
   <div class="k" data-t>ARTMOS · 장승효 SHO JANG</div>
   <h1 class="sho-logo"><span class="big">SHO</span><span class="sub">Super Hyper Connected Organism</span></h1>
   <div class="tag" data-t>삶이 곧 예술이 되는 세계</div>
-  <p data-t>모든 것은 이어져 있어요.<br>여덟 개의 장에서 여덟 번의 연결을 완성해 하나의 유기체를 깨워 주세요.<br>화면 아래에 지금 할 일이, 위에 연결 지도가 보여요.<br>작품을 길게 누르면 화면 가득 펼쳐져요 · 소리를 켜고 들어와 주세요.</p>
+  <p data-t>이미지 조각을 이어 하나의 세계를 짓는 작가, 장승효.<br>그의 질문에서 시작해 두 스승과 물감을 만나고, 사람과 사람을 잇고, 마지막에는 그가 꿈꾸는 세계를 함께 지어요.<br>열 번의 연결이 당신을 기다려요 · 소리를 켜고 들어와 주세요.</p>
   <button id="enter" data-t>들어가기</button>
   <div id="loading"></div>
   <small data-t>장승효 작가의 미디어아트 영상을 작가의 허락을 받아 웹에서 보기 좋게 짧게 줄여 3D 공간에 옮긴 전시예요. 원작 영상과 길이·화질이 달라요.</small>
@@ -42,31 +42,44 @@
 <button id="dive-x" type="button" data-t>✕ 돌아가기</button>
 
 <main id="sho">
-  <section class="ch"><div class="card"><div class="n">0 / 7</div><h2 data-t>세포 하나</h2>
-    <p data-t>모든 것은 작은 점 하나에서 시작해요. 아직 아무것과도 이어지지 않은 세포예요.</p>
+  <section class="ch" data-k="0"><div class="card"><div class="part" data-t>I · 질문</div><div class="n">1 / 10</div><h2 data-t>나는 왜 태어났을까</h2>
+    <p data-t>장승효의 예술은 이 질문에서 시작해요. 나는 왜 태어났고, 세상에 어떤 존재로 남을까. 아직 아무것과도 이어지지 않은 점 하나가 당신을 기다려요.</p>
+    <blockquote><span data-t>나는 내가 세상을 더 좋게 바꿀 수 있는 능력이 있다고 생각해 왔어. 그 꿈을 아직 버리지 않았기에 아직도 예술 작가 활동을 하는 것 같아.</span><cite data-t>장승효, 2026</cite></blockquote>
     <div class="hint" data-t>빛나는 세포를 꾹 누르고 있어 보세요</div></div></section>
-  <section class="ch"><div class="card"><div class="n">1 / 7</div><h2 data-t>TV의 몸 · 남준쇼</h2>
-    <p data-t>텔레비전이 머리가 되고, 가슴이 되고, 팔과 다리가 돼요. 백남준의 TV 로봇에 바치는 장승효의 오마주 《남준쇼》예요.</p>
-    <div class="hint" data-t>TV를 누르면 채널이 바뀌어요 · 모든 화면을 같은 채널로 맞춰 보세요<br>화면을 길게 누르면 화면 가득 크게 봐요</div></div></section>
-  <section class="ch"><div class="card"><div class="n">2 / 7</div><h2 data-t>빛의 신전 · 쇼니가우디</h2>
-    <p data-t>가우디의 사그라다 파밀리아가 장승효의 조각들로 다시 지어져요. 기둥과 아치가 끝없이 이어지는 빛의 터널이에요.</p>
-    <div class="hint" data-t>꾹 누르거나 폰을 앞으로 기울이면 앞으로 날아가요</div></div></section>
-  <section class="ch"><div class="card"><div class="n">3 / 7</div><h2 data-t>꽃의 신경망</h2>
-    <p data-t>수백 개의 조각이 모여 꽃이 되고, 꽃이 모여 만다라가 돼요. 이제 꽃과 꽃을 이어 하나의 신경망을 만들어요.</p>
-    <div class="hint" data-t>꽃 하나를 누르고, 이어 줄 다른 꽃을 눌러요 (끌어서 이어도 돼요)<br>꽃을 길게 누르면 화면 가득 크게 봐요</div></div></section>
-  <section class="ch"><div class="card"><div class="n">4 / 7</div><h2 data-t>명화의 숨</h2>
-    <p data-t>모나리자, 진주 귀걸이를 한 소녀, 클림트의 연인과 다나에. 옛 그림이 SHO의 꽃 조각 속에서 다시 숨을 쉬어요.</p>
-    <div class="hint" data-t>잠든 그림을 문지르면 깨어나요 · 길게 누르면 그림 속으로</div></div></section>
-  <section class="ch"><div class="card"><div class="n">5 / 7</div><h2 data-t>오행 · 음과 양</h2>
-    <p data-t>쇠(金)와 흙(土), 그리고 음과 양. 서로 다른 기운이 돌고 돌며 서로를 살려요.</p>
-    <div class="hint" data-t>몸을 돌리거나 옆으로 끌어 고리를 돌려 보세요 · 길게 누르면 화면 가득</div></div></section>
-  <section class="ch"><div class="card"><div class="n">6 / 7</div><h2 data-t>해와 달</h2>
-    <p data-t>달이 지면 해가 떠요. 밤과 낮은 끊기지 않고 이어져요.</p>
+  <section class="ch" data-k="6"><div class="card"><div class="part" data-t>I · 질문</div><div class="n">2 / 10</div><h2 data-t>밤을 건너는 시대</h2>
+    <p data-t>AI와 로봇이 사람의 일을 대신하는 시대. 작가는 그 끝에 올 풍요를 믿지만, 거기 닿기까지의 어두운 시간을 걱정해요. 그래도 밤은 끝이 아니라 아침으로 이어지는 길이에요.</p>
     <div class="hint" data-t>폰을 엎어 두었다가 들어 올려 보세요 · 눌러도 돼요</div></div></section>
-  <section class="ch end"><div class="card">
-    <div class="n">7 / 7</div><h2 data-t>하나의 유기체</h2>
-    <p data-t>당신이 깨운 조각들이 세포가 되어 서로 이어졌어요. 수많은 이미지가 이어져 하나로 숨 쉬는 것, 그것이 <b>SHO — Super Hyper Connected Organism</b>이에요.</p>
-    <div class="hint" data-t>끌어서 돌려 보고 · 잠든 세포를 눌러 깨워 보세요</div>
+  <section class="ch" data-k="1"><div class="card"><div class="part" data-t>II · 뿌리</div><div class="n">3 / 10</div><h2 data-t>첫 번째 스승, 백남준 · 남준쇼</h2>
+    <p data-t>백남준은 텔레비전으로 사람과 사람을 이었어요. 장승효는 그 TV 로봇에 자기 이름을 더해 《남준쇼》로 다시 불러냈어요. 오늘 그가 기술에서 만난 새 동료는 AI예요.</p>
+    <blockquote><span data-t>반드시 필요한 파트너야. 존재야. 나의 또 다른 자아라고 생각해.</span><cite data-t>AI에 대해 · 장승효, 2026</cite></blockquote>
+    <div class="hint" data-t>TV를 누르면 채널이 바뀌어요 · 모든 화면을 같은 채널로 맞춰 보세요<br>화면을 길게 누르면 화면 가득 크게 봐요</div></div></section>
+  <section class="ch" data-k="2"><div class="card"><div class="part" data-t>II · 뿌리</div><div class="n">4 / 10</div><h2 data-t>두 번째 스승, 가우디 · 쇼니가우디</h2>
+    <p data-t>가우디는 건축과 자연, 조각과 가구를 하나의 살아 있는 몸으로 지었어요. 장승효는 여기서 바라보는 예술이 아니라 들어가 사는 예술을 배웠어요. 그의 조각들로 다시 지은 신전 속으로 날아가 보세요.</p>
+    <div class="hint" data-t>꾹 누르거나 폰을 앞으로 기울이면 앞으로 날아가요</div></div></section>
+  <section class="ch" data-k="4"><div class="card"><div class="part" data-t>II · 뿌리</div><div class="n">5 / 10</div><h2 data-t>세상의 모든 이미지는 물감</h2>
+    <p data-t>장승효는 붓 대신 사진 조각으로 그려요. 모나리자도, 진주 귀걸이를 한 소녀도, 클림트의 연인과 다나에도 수많은 꽃과 보석 조각 속에서 다시 숨을 쉬어요. 가까이 가면 조각, 멀어지면 그림이에요.</p>
+    <blockquote><span data-t>제 주변의 모든 사진적 이미지들이 저에게는 물감이 되기에</span><cite data-t>일요서울 인터뷰, 2022</cite></blockquote>
+    <div class="hint" data-t>잠든 그림을 문지르면 깨어나요 · 길게 누르면 그림 속으로</div></div></section>
+  <section class="ch" data-k="5"><div class="card"><div class="part" data-t>III · 연결</div><div class="n">6 / 10</div><h2 data-t>나와 너 사이의 선</h2>
+    <p data-t>나와 너, 우리 가족과 남의 가족, 나의 나라와 다른 나라. 살기 힘들수록 선은 더 짙어져요. 작가는 그 선을 넘게 하는 것이 예술이라고 생각해요. 오행에서는 서로 다른 쇠와 흙, 음과 양이 돌며 서로를 살려요.</p>
+    <div class="hint" data-t>몸을 돌리거나 옆으로 끌어 고리를 돌려 보세요 · 길게 누르면 화면 가득</div></div></section>
+  <section class="ch" data-k="3"><div class="card"><div class="part" data-t>III · 연결</div><div class="n">7 / 10</div><h2 data-t>같은 꿈을 꾸는 사람들</h2>
+    <p data-t>꽃마다 꿈이 하나씩 적혀 있어요. 당신의 꿈을 고르고 다른 꿈과 이어 주세요. 작가에게 사랑은 감정에 머물지 않아요. 서로의 가능성을 키워 주는 일이에요.</p>
+    <blockquote><span data-t>내 꿈도 너의 꿈도 사람들의 꿈이 같은 꿈으로 모인 사람들은 서로 동반자고, 서로 힘을 내야 되고…</span><cite data-t>장승효, 2026</cite></blockquote>
+    <div class="hint" data-t>당신의 꿈이 적힌 꽃을 누르고, 이어 줄 다른 꽃을 눌러요 (끌어서 이어도 돼요)</div></div></section>
+  <section class="ch" data-k="7"><div class="card"><div class="part" data-t>III · 연결</div><div class="n">8 / 10</div><h2 data-t>창조적 생명체</h2>
+    <p data-t>SHO는 Super Hyper Connected Organism, 초연결 유기체예요. 작가는 한 명의 천재가 아니라 수많은 사람의 창조로 자라는 생명체를 꿈꿔요. 세포 하나를 깨우면 이웃한 세포가 함께 깨어나요.</p>
+    <div class="hint" data-t>끌어서 돌려 보고 · 잠든 세포를 눌러 깨워 보세요</div></div></section>
+  <section class="ch" data-k="8"><div class="card"><div class="part" data-t>IV · 세계</div><div class="n">9 / 10</div><h2 data-t>삶이 곧 예술</h2>
+    <p data-t>우리는 미술관보다 집에서 더 오래 살아요. 작가는 젓가락 하나로도 매일의 식사가 예술이 될 수 있다고 말해요. 아무 무늬 없는 하얀 방의 물건들에 작품을 입혀 보세요.</p>
+    <blockquote><span data-t>쇼는 삶이 곧 예술이라는 걸 증명하는 그런 예술 프로젝트였으면 좋겠어.</span><cite data-t>장승효, 2026</cite></blockquote>
+    <div class="hint" data-t>하얀 물건을 누르면 누른 자리부터 작품이 번져요</div></div></section>
+  <section class="ch" data-k="9"><div class="card"><div class="part" data-t>IV · 세계</div><div class="n">10 / 10</div><h2 data-t>SHO WORLD, 마지막 작품</h2>
+    <p data-t>작가가 완성하고 싶은 마지막 작품은 그림 한 점이 아니라 사람들이 함께 짓고 살아가는 하나의 세계예요. 2019년 부산 뮤지엄 다의 《완전한 세상》이 그 첫 모습이었어요. 하늘에는 비디오 아트가 흐르고 호수에는 빛이 살아 움직여요. 나머지는 당신이 채워 주세요.</p>
+    <blockquote><span data-t>그 세상이 내가 만들 최종 예술 작품이라고 할 수 있어.</span><cite data-t>장승효, 2026</cite></blockquote>
+    <div class="hint" data-t>빛나는 자리를 누르면 무언가 자라나요 · 하늘을 누르면 하늘의 작품이 바뀌어요</div></div></section>
+  <section class="ch end" data-k="9"><div class="card">
+    <div id="mine"></div>
     <div class="manifesto"><small>SHO MANIFESTO</small>
       <p data-t>삶이 곧 예술이에요.</p>
       <p data-t>우리가 입는 옷, 쓰는 물건, 살아가는 공간, 맺는 관계 — 그 모든 것이 예술이 될 수 있어요.</p>
@@ -79,10 +92,11 @@
     <a class="btn sho-exit" href="./" data-t>전시 행성 나가기</a>
     <div class="credit" data-t>작가 장승효(SHO JANG) · 작품 《남준쇼》 《쇼니가우디》와 블루캔버스 미디어아트 영상 — Art Nouveau concept 1~4(2017), Dreaming butterfly(2017), 모나리자와 조충도·진주귀걸이를 한 소녀·클림트 연인·클림트 다나에(2017), Blooming memories(2018), 오행 금·토, 음과양(2018), ART BLOSSOMS·Eye·Goldflower·The Moon Rise·The Sun Rise(2019), Time Upon Art(2021) 외<br>
     작가의 허락을 받아 영상을 짧게 줄여 3D 공간에 옮겼어요. 《남준쇼》는 백남준의 작업에 바치는 작가의 오마주예요.<br>기획·3D: ARTMOS</div>
+    <div class="credit" data-t>《하얀 방》의 물건과 SHO WORLD의 풍경은 작가의 글과 말을 읽고 ARTMOS가 그려 본 상상이에요. 실제 상품이나 확정된 설계가 아니에요.</div>
   </div></section>
 </main>
 
-<script type="module" src="js/sho.js?v=22"></script>
+<script type="module" src="js/sho.js?v=23"></script>
   <script type="module" src="js/artist-card.js?v=9" data-cell="c011"></script>
 <script type="module" src="js/kids-mode.js?v=1"></script>
 </body>

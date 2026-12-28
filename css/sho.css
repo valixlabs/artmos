@@ -13,7 +13,7 @@ body{overscroll-behavior-y:none}
 .card p{font-size:13.5px;line-height:1.72;opacity:.88;margin:0;word-break:keep-all}
 .card .hint{margin-top:10px;font-size:12px;opacity:.72}
 .ch.end{min-height:150vh;min-height:150svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-.ch.end .card{border-top:0;background:linear-gradient(rgba(0,0,0,.15),rgba(0,0,0,.82))}
+.ch.end .card{border-top:0}
 .ch.end .btn{display:block;margin:14px auto 0;max-width:240px;background:#fff;color:#000;padding:12px 20px;border-radius:24px;font-weight:700;text-decoration:none;font-size:14px}
 .ch.end .btn.ghost{background:none;color:#fff;border:1px solid rgba(255,255,255,.7);margin-top:20px}
 .credit{font-size:10.5px;opacity:.5;line-height:1.7;margin-top:18px;word-break:keep-all}
@@ -42,7 +42,7 @@ body[data-ch="7"] #bottom{opacity:.0}
 .sho-logo{margin:0 0 22px;line-height:1}
 .sho-logo .big{display:block;font-size:min(30vw,150px);font-weight:800;letter-spacing:.06em}
 .sho-logo .sub{display:block;margin-top:10px;font-size:12px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
-#intro p{font-size:13px;line-height:1.8;opacity:.85;margin:0 0 28px;max-width:320px}
+#intro p{word-break:keep-all;font-size:13px;line-height:1.8;opacity:.85;margin:0 0 28px;max-width:320px}
 #enter{background:#fff;color:#000;border:0;font-size:15px;font-weight:700;padding:14px 34px;border-radius:28px}
 #intro small{display:block;margin-top:26px;font-size:10px;opacity:.5;line-height:1.7;max-width:320px}
 #loading{font-size:12px;opacity:.7;margin-top:14px;height:16px}
@@ -135,3 +135,17 @@ body.diving #topshade{opacity:.4}
 .manifesto p:first-of-type{font-size:19px;font-weight:700;opacity:1}
 .manifesto b{display:block;margin-top:12px;letter-spacing:.2em;font-size:13px}
 .manifesto span{display:block;font-size:11px;opacity:.55;margin-top:4px}
+/* 작가의 세계로 재구성(2026-12-28): 부 이름 · 작가의 말 · 맺음 */
+body[data-ch="7"] #bottom{opacity:1}
+body.at-end #bottom,body.at-end #hand{opacity:0!important}
+#bottom,#hand{transition:opacity .4s}
+.ch{min-height:215vh;min-height:215svh}
+.card .part{font-size:12px;letter-spacing:.22em;color:#ffe2a8;margin-bottom:6px}
+.card blockquote{margin:14px 0 2px;padding:12px 4px 0;border-top:1px solid rgba(255,226,168,.4);font-size:15px;line-height:1.7;font-weight:600;word-break:keep-all}
+.card blockquote>span::before{content:"“"}.card blockquote>span::after{content:"”"}
+.card blockquote cite{display:block;margin-top:6px;font-style:normal;font-weight:400;font-size:11px;opacity:.65}
+html:lang(ja) .card blockquote,html:lang(zh) .card blockquote{word-break:normal;line-break:strict}
+#mine{font-size:14px;line-height:1.8;opacity:.95;margin-top:6px}#mine b{font-size:18px;color:#ffe2a8}
+.ch .card{background:linear-gradient(rgba(0,0,0,.76),rgba(0,0,0,.62) 75%,rgba(0,0,0,.3));padding-bottom:18px;border-radius:0 0 16px 16px}
+html:lang(ja) #intro p,html:lang(zh) #intro p{word-break:normal}
+.ch.end .card{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.82) 12%);border-radius:16px}

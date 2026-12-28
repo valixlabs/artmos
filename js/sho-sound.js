@@ -83,6 +83,14 @@ function makeBeds() {
   // 7 유기체: 합창
   { const b = g(0); route(b, 0.8); const ch7 = g(0.0); [0, 7, 12, 16, 19, 24].forEach((s, i) => { const o = osc('sawtooth', semi(s - 12)); o.detune.value = (i % 2 ? 6 : -6); const bp = filt('bandpass', 700 + i * 180, 3), og = g(0.05); o.connect(bp); bp.connect(og); og.connect(ch7); });
     lfo(0.12, 0.25, ch7.gain); ch7.connect(b); beds[7] = { b, set: (p) => { to(ch7.gain, 0.3 + 0.7 * (p.lit || 0), 1.2); } }; }
+  // 8 일상: 조용한 방 → 입힐수록 따뜻한 화음
+  { const b = g(0); route(b, 0.4); const n = noise(), nf = filt('lowpass', 240), ng = g(0.05); n.connect(nf); nf.connect(ng); ng.connect(b); const w = g(0);
+    [0, 4, 7, 14].forEach((s) => { const o = osc('triangle', semi(s)), lp = filt('lowpass', 1100), og = g(0.03); o.connect(lp); lp.connect(og); og.connect(w); lfo(0.09 + Math.random() * 0.08, 0.012, og.gain); }); w.connect(b);
+    beds[8] = { b, set: (p) => { to(w.gain, p.dressed || 0, 1); } }; }
+  // 9 SHO WORLD: 물결 + 심을수록 커지는 합창
+  { const b = g(0); route(b, 0.8); const n = noise(), nf = filt('bandpass', 520, 0.6), ng = g(0.07); n.connect(nf); nf.connect(ng); ng.connect(b); lfo(0.17, 240, nf.frequency); const w = g(0);
+    [0, 7, 12, 16, 19, 23].forEach((s, i) => { const o = osc('sawtooth', semi(s - 12)); o.detune.value = i % 2 ? 7 : -7; const bp = filt('bandpass', 620 + i * 190, 2.5), og = g(0.05); o.connect(bp); bp.connect(og); og.connect(w); }); w.connect(b);
+    beds[9] = { b, set: (p) => { to(w.gain, 0.12 + 0.88 * (p.built || 0), 1.2); } }; }
 }
 function mixBeds() { if (!ctx) return; beds.forEach((bd, k) => { if (!bd) return; const on = k === ch ? 1 : 0; to(bd.b.gain, on * (k === 0 ? 0.9 : 0.8), on ? 1.4 : 0.9); }); }
 
@@ -111,6 +119,8 @@ function onStep(s, t) {
       if (bar === 0) marimba(note((P.night ?? 1) > 0.5 ? 3 : 7), t, 0.08, 0.8); break;
     case 7: { if (s % 4 === 0) heart(t, 0.45); const n = Math.round((P.lit || 0) * 8);
       if (s % 2 === 0 && ((s >> 1) % 8) < n) marimba(note([0, 2, 4, 7, 5, 9, 8, 10][(s >> 1) % 8]), t, 0.09, 0.6); break; }
+    case 8: { const n = Math.round((P.dressed || 0) * 7); if (s % 2 === 0 && ((s >> 1) % 8) < n) marimba(note([5, 7, 9, 8, 6, 10, 7][(s >> 1) % 8] ?? 5), t, 0.08, 0.5); break; }
+    case 9: { const n = Math.round((P.built || 0) * 8); if (s % 2 === 0 && ((s >> 1) % 8) < n) marimba(note([0, 4, 2, 7, 5, 9, 7, 12][(s >> 1) % 8]), t, 0.09, 0.7); if (bar === 0 && n > 3) bell(note(10), t, 0.05, 0.9); if (s % 4 === 0 && n > 6) heart(t, 0.35); break; }
   }
 }
 function schedule() { if (!ctx) return; while (nextT < ctx.currentTime + 0.12) { onStep(step, nextT); step++; nextT += STEP; } }
@@ -144,6 +154,11 @@ export const snd = {
     else { chirp(t, 700, 180, 1.6, 0.05); [12, 7, 3, 0].forEach((s, k) => voice('sine', semi(s - 12), t + 0.3 + k * 0.14, 0.05, 0.1, 2.4, 0.8)); } },
   // 브라운관 켜짐(퍽 + 높은 지잉) / 꺼짐(빛이 점으로 줄며 내려가는 소리)
   power(on, k = 0) { if (!ctx) return; const t = ctx.currentTime + k * 0.07; if (on) { drum(t, 0.18, 70); nburst(t, 0.35, 5200, 0.8, 0.05, 0.1); chirp(t + 0.02, 9000, 12500, 0.5, 0.006); } else { chirp(t, 900, 60, 0.35, 0.03); nburst(t, 0.18, 2000, 0.6, 0.04, 0.1); } },
+  // 물건에 작품이 번지는 소리 · 심기 · 물방울 · 하늘 바뀜
+  dress(i, n) { if (!ctx) return; const t = ctx.currentTime; nburst(t, 0.9, 1400, 0.6, 0.07, 0.5); for (let k = 0; k < 4; k++) marimba(note(i + k * 2, k > 1 ? 1 : 0), t + k * 0.09, 0.13, 0.6); },
+  plant(i, n) { if (!ctx) return; const t = ctx.currentTime; drum(t, 0.4, 100); chirp(t, 180, 720, 0.7, 0.05); for (let k = 0; k < 3; k++) voice('triangle', note(i + k * 2, 1), t + 0.25 + k * 0.1, 0.01, 0.08, 1.6, 0.8); },
+  drop() { if (!ctx) return; const t = ctx.currentTime; chirp(t, 700, 1500, 0.09, 0.09); chirp(t + 0.1, 520, 1100, 0.08, 0.05); },
+  sky() { if (!ctx) return; const t = ctx.currentTime; nburst(t, 1.6, 2600, 0.5, 0.07, 0.8); [0, 7, 12, 19].forEach((s, k) => voice('sine', semi(s), t + k * 0.12, 0.2, 0.06, 2, 0.9)); },
   tap(i) { if (ctx) marimba(note(i % 10, 1), ctx.currentTime, 0.15); },
   win() { if (!ctx) return; const t = ctx.currentTime; nburst(t, 3.5, 6000, 0.3, 0.12, 0.8, 'highpass'); [0, 4, 7, 12, 16, 19, 24].forEach((s, k) => voice('triangle', semi(s), t + k * 0.07, 0.02, 0.07, 3, 0.9)); drum(t, 0.7, 130); },
   dive(on) { if (!ctx) return; const t = ctx.currentTime; chirp(t, on ? 220 : 900, on ? 1100 : 200, 0.5, 0.05); nburst(t, 0.6, on ? 1500 : 500, 0.5, 0.08, 0.5); },
