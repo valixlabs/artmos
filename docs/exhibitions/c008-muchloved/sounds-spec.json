@@ -1,0 +1,106 @@
+{
+ "sounds": [
+  {
+   "name": "rub",
+   "want": "hands rubbing soft cloth, a dry swish, a seamless loop",
+   "sound": "hands/rub",
+   "loop": true,
+   "dur": 3,
+   "peak_db": -6
+  },
+  {
+   "name": "heart",
+   "want": "a slow heartbeat, a seamless loop",
+   "sound": "heartbeat/pulse",
+   "loop": true,
+   "dur": 2,
+   "peak_db": -3
+  },
+  {
+   "name": "rustle",
+   "want": "clothing rustling as someone moves",
+   "sound": "cloth/rustle",
+   "peak_db": -5
+  },
+  {
+   "name": "flap",
+   "want": "cloth shaken once",
+   "sound": "cloth/flag",
+   "peak_db": -6
+  },
+  {
+   "name": "tear",
+   "want": "a piece of cloth torn apart",
+   "sound": "cloth/tear",
+   "peak_db": -5
+  },
+  {
+   "name": "squish",
+   "want": "someone sinking into a sofa",
+   "sound": "sofa/sit",
+   "peak_db": -4
+  },
+  {
+   "name": "soft",
+   "want": "a dull muffled thud",
+   "sound": "hurt/thud",
+   "peak_db": -4
+  },
+  {
+   "name": "land",
+   "want": "a soft low thump",
+   "sound": "land/soft",
+   "peak_db": -4
+  },
+  {
+   "name": "knock",
+   "want": "a knuckle knocking on hollow wood",
+   "sound": "knock/hollow",
+   "peak_db": -4
+  },
+  {
+   "name": "puff",
+   "want": "a short breath of air blowing out a candle",
+   "sound": "blow/puff",
+   "peak_db": -6
+  },
+  {
+   "name": "pop",
+   "want": "a soft pop",
+   "sound": "pop/mouth",
+   "peak_db": -6
+  },
+  {
+   "name": "drawer_open",
+   "want": "a wooden drawer slid open",
+   "sound": "open/drawer",
+   "peak_db": -5
+  },
+  {
+   "name": "step",
+   "want": "a footstep on an old wooden floor",
+   "sound": "step/floorboard",
+   "peak_db": -5
+  },
+  {
+   "name": "door",
+   "want": "a door opening, its handle and latch",
+   "sound": "door/opening",
+   "peak_db": -6
+  },
+  {
+   "name": "creak",
+   "want": "a wooden swing creaking, a seamless loop",
+   "sound": "swing/creak",
+   "loop": true,
+   "dur": 6,
+   "peak_db": -8
+  },
+  {
+   "name": "musicbox",
+   "want": "a music box note",
+   "sound": "note/music_box",
+   "peak_db": -3
+  }
+ ]
+}
