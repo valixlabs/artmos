@@ -162,3 +162,36 @@ body.playing #pb-help{visibility:visible}
 #coach .cr.nav .ci{width:100px}
 /* 맺음 카드는 바탕을 조금 더 어둡게 */
 .ch.end .card{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.8));border-radius:6px}
+
+/* 주머니 속 개구리 (2026-12-28): big = 풀숲·놓아주기 체험 중 아래 가운데, mini = 네 작품을 보는 동안 오른쪽 위 */
+body:not([data-ch="0"]) #meters{opacity:0}
+#pocket{position:fixed;z-index:4;background:none;border:0;padding:0;margin:0;opacity:0;pointer-events:none;touch-action:none;transition:opacity .4s,transform .45s cubic-bezier(.3,1.4,.5,1);filter:drop-shadow(0 8px 18px rgba(0,0,0,.6))}
+#pocket svg{display:block;width:100%;height:auto;overflow:visible}
+#pocket .fr{opacity:0;transform:translateY(46px);transition:transform .5s,opacity .3s}
+#pocket.full .fr{opacity:1;animation:pkPeek 5s ease-in-out infinite}
+#pocket[data-m="big"]{opacity:1;pointer-events:auto;width:min(38vw,170px);left:50%;bottom:calc(178px + env(safe-area-inset-bottom));transform:translateX(-50%)}
+#pocket[data-m="big"].near{transform:translateX(-50%) scale(1.14)}
+#pocket[data-m="mini"]{opacity:.95;pointer-events:auto;width:54px;right:14px;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 66px)}
+#pocket.bump{animation:pkBump .7s ease-in-out}
+#pocket[data-m="big"].bump{animation-name:pkBumpC}
+#pocket:focus-visible{outline:2px solid #fff;outline-offset:4px}
+@keyframes pkPeek{0%,18%{transform:translateY(34px)}30%,62%{transform:translateY(4px)}66%{transform:translateY(9px)}70%,82%{transform:translateY(3px)}94%,100%{transform:translateY(34px)}}
+@keyframes pkBump{0%,100%{transform:rotate(0)}20%{transform:rotate(-9deg) scale(1.08)}45%{transform:rotate(8deg)}70%{transform:rotate(-5deg)}}
+@keyframes pkBumpC{0%,100%{transform:translateX(-50%)}20%{transform:translateX(-50%) rotate(-7deg) scale(1.06)}45%{transform:translateX(-50%) rotate(6deg)}70%{transform:translateX(-50%) rotate(-4deg)}}
+#peek{position:fixed;inset:0;z-index:3;opacity:0;pointer-events:none;background:radial-gradient(ellipse 62% 40% at 50% 46%,rgba(4,8,16,0) 45%,rgba(4,8,16,.72) 78%,rgba(3,6,12,.97) 100%)}
+#peek.on{pointer-events:auto}
+#peek p{position:absolute;left:28px;right:28px;top:19%;margin:0;text-align:center;color:#fff;font-size:19px;line-height:1.6;font-weight:600;word-break:keep-all;text-shadow:0 2px 12px #000}
+html:lang(ja) #peek p,html:lang(zh) #peek p{word-break:normal}
+.cv .pki{width:46%;height:46%;fill:none;stroke:rgba(255,255,255,.7);stroke-width:2;align-self:end;margin-bottom:12%}
+.ci-pocket .hd{animation:cDrop 1.7s ease-in-out infinite}.ci-up .hd{animation:cUp 1.6s ease-in-out infinite}
+@keyframes cDrop{0%{transform:translateY(-20px);opacity:0}20%{opacity:1}70%,100%{transform:translateY(4px);opacity:1}}
+@keyframes cUp{0%{transform:translateY(12px);opacity:0}20%{opacity:1}75%{transform:translateY(-14px);opacity:1}100%{transform:translateY(-14px);opacity:0}}
+@media (prefers-reduced-motion: reduce){#pocket,#pocket *{animation:none!important}#pocket.full .fr{transform:translateY(4px)}}
+@media (max-height:640px){#pocket[data-m="big"]{width:104px;bottom:calc(150px + env(safe-area-inset-bottom))}}
+#peek.on~#pocket[data-m="big"]{opacity:0}
+#pocket[data-m="big"]{transition-duration:.2s,.45s}
+.ch.end .card{background:linear-gradient(rgba(0,0,0,.74),rgba(0,0,0,.88))}
+@media (min-width:900px){#pocket[data-m="mini"]{width:84px;right:24px;top:74px}}
+/* 일본어·중국어: 띄어쓰기가 없어 카드가 화면 밖으로 밀리지 않게 */
+.ch .card{min-width:0;max-width:calc(100vw - 32px);box-sizing:border-box}
+html:lang(ja) .ch .card,html:lang(zh) .ch .card,html:lang(ja) .ch .card *,html:lang(zh) .ch .card *,html:lang(ja) #intro,html:lang(zh) #intro{word-break:normal;overflow-wrap:anywhere;line-break:strict}
