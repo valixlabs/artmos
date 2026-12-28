@@ -1,0 +1,25 @@
+name: 자연 장면 깊이
+on:
+  push:
+    branches: [nature-maps]
+    paths: ['tools/nature/pick.txt','tools/nature/maps.py','.github/workflows/nature-maps.yml']
+permissions:
+  contents: write
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          git clone -q --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3 /tmp/da3 && pip install -q -e /tmp/da3 --no-deps
+          pip install -q spandrel einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict "moviepy==1.0.3" pillow_heif open3d evo e3nn pycolmap fastapi uvicorn
+          python tools/nature/maps.py ${{ matrix.i }} 5
+      - run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tools/nature/out; git commit -qm "깊이 ${{ matrix.i }}" || exit 0
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin nature-maps && git push -q origin HEAD:nature-maps && break; sleep $((RANDOM%15+3)); done
