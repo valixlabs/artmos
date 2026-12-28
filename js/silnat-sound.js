@@ -226,6 +226,12 @@ export const snd = {
     note('harp', n[(i >> 2) % n.length], .3 + v * .4); if (v > .5) note('piano', n[0] - 12, .16, .01);
   },
   look() { play('bowl', { vol: .4, rate: 1.06 }); },
+  // 희망을 붙잡았던 사람들: 한 사람씩 음이 올라가고, 마지막엔 모두 함께
+  holder(k) {
+    const N = [-12, -8, -5, -3, 0, 4, 7];
+    if (k < 7) { play('page', { vol: .2, rate: .92 + k * .02 }); note('harp', N[k], .42, .25); note('piano', N[k] - 12, .28, .3); }
+    else { play('glow', { vol: .4 }); N.forEach((n, i) => note(i % 2 ? 'celesta' : 'harp', n, .34, .2 + i * .17)); }
+  },
   pass() { play('sparkle', { vol: .45 }); },
 };
 if (location.hash === '#debug') window.__slSnd = { snd, BUF, BED, get ac() { return ac; } };

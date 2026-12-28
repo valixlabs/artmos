@@ -168,3 +168,21 @@ html.zooming, html.zooming body { overflow: hidden; }
 .intro-snd[hidden] { display: none; }
 .sl-ask .after p.len { animation-delay: .8s; font-family: 'Nanum Myeongjo', serif; font-size: 16px; color: var(--red); margin-top: 18px; }
 .sl-ask .after p.len small { font-family: Pretendard, sans-serif; font-size: 12.5px; color: var(--mute); }
+
+/* 실낱같은 희망을 붙잡았던 사람들 */
+.sl-people { width: var(--col); margin: 0 auto; padding: 16vh 0 0; }
+.ho-head { text-align: center; padding: 0 34px 4vh; }
+.ho-head p:not(.no) { margin-bottom: 4px; font-family: 'Nanum Myeongjo', serif; }
+.ho { padding: 9vh 0 3vh; }
+.ho-art canvas { display: block; width: 100%; aspect-ratio: 1000 / 720; }
+.ho-tx { max-width: 27em; margin: 0 auto; padding: 22px 38px 0; text-align: center; }
+.ho-tx p { margin: 0 0 12px; font-size: 16px; line-height: 1.85; color: var(--ink2); word-break: keep-all; }
+.ho-tx .when { margin: 0; font-size: 12.5px; letter-spacing: .06em; color: var(--mute); }
+.ho-tx .num { margin: 2px 0 0; font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: clamp(40px, 12vw, 58px); line-height: 1.25; color: var(--red); letter-spacing: -.02em; }
+.ho-tx h3 { margin: 4px 0 18px; font-family: 'Nanum Myeongjo', serif; font-weight: 800; font-size: 20px; line-height: 1.5; color: var(--ink); word-break: keep-all; }
+.ho-tx .other { margin-top: 20px; font-family: 'Nanum Myeongjo', serif; font-size: 16.5px; line-height: 1.75; color: var(--ink); }
+.ho-tx .other b { display: block; margin-bottom: 4px; font-family: Pretendard, sans-serif; font-weight: 600; font-size: 12.5px; color: var(--red); }
+.ho.last h3 { font-size: clamp(26px, 7.4vw, 36px); }
+.ho-tx .seat { margin-top: 18px; font-family: 'Nanum Myeongjo', serif; font-size: 17.5px; color: var(--red); }
+.ho-tx .note { margin-top: 30px; font-size: 12.5px; line-height: 1.75; color: var(--mute); }
+:lang(zh) .ho-tx p, :lang(ja) .ho-tx p, :lang(zh) .ho-tx h3, :lang(ja) .ho-tx h3 { word-break: normal; line-break: strict; }

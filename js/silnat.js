@@ -3,9 +3,10 @@
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
 import { curve } from './silnat-art.js?v=3';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { snd } from './silnat-sound.js?v=3';
+import { snd } from './silnat-sound.js?v=4';
 import { sensor } from './sensors.js?v=14';
 import { makeInk } from './silnat-ink.js?v=1';
+import { PT, holdersHTML, setupHolders } from './silnat-people.js?v=1';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IN_FRAME = window !== window.top;
@@ -213,7 +214,7 @@ const TEXT = {
     sndOn: '音をオン', sndOff: '音をオフ',
   },
 };
-const T = TEXT[lang] || TEXT.ko;
+const T = TEXT[lang] || TEXT.ko, TP = PT[lang] || PT.ko;
 const ARTIST = lang === 'ko' ? '김바늘' : 'Kim Baneul';
 
 // ───────── 세계(긴 종이 한 장) ─────────
@@ -328,6 +329,7 @@ function build() {
   </div>
   <div class="after" id="after" aria-live="polite"></div>
 </section>
+${holdersHTML(TP)}
 <section class="sl-works" id="works">
   <div class="card reveal"><p class="no">${T.wNo}</p><h2>${T.wH}</h2><p>${T.wSub}</p></div>
   ${[1, 2, 3, 4, 5].map((n) => `<figure class="work reveal" data-zoom="assets/silnat/work${n}.webp?v=1" tabindex="0" role="button" aria-label="Take ${n} — ${T.zoom}">
@@ -655,7 +657,7 @@ document.addEventListener('visibilitychange', () => snd.pause(document.hidden));
 
 // ───────── 화면 밖으로 나간 실 → 질문까지 (화면 위 실, 예전 방식) ─────────
 const th = $('#thread');
-let PATH = null, shown = 0, needle = null;
+let PATH = null;
 const pageBox = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
 // 마지막 장면에서 실이 화면 아래 가장자리를 지나는 x
 function exitX() {
@@ -677,22 +679,32 @@ function yarnImage(pts, x, y, w, h, L0 = 0) {
   return `<image href="${c.toDataURL()}" x="${x}" y="${y}" width="${c.width / k}" height="${c.height / k}"/>`;
 }
 const RING = (() => { const a = [[0, 0]]; for (let i = 1; i <= 40; i++) { const t = -Math.PI / 2 - i / 40 * Math.PI * 2.08; a.push([Math.cos(t) * (25 + i * .03), 25 + Math.sin(t) * (25 + i * .03)]); } return a.concat([[14, 5], [25, 13], [33, 27], [35, 44], [30, 58]]); })();
+let PATHS = [], HELD = false, HO = null;
 function buildThread() {
   if (!INK) return;
-  const W = document.documentElement.clientWidth;
+  const W = document.documentElement.clientWidth, old = PATHS;
   const sec = pageBox($('#world'));
   const x0 = Math.max(16, Math.min(W - 16, exitX()));
   const a = [x0, sec.y + sec.h];
   const tb = pageBox($('#tie')), b = [tb.x + tb.w / 2, tb.y + tb.h / 2];
   const gap = b[1] - a[1];
-  const raw = [[a[0], a[1] - 5], a, [a[0] - 10, a[1] + gap * .22], [a[0] + 24, a[1] + gap * .45], [(a[0] + b[0]) / 2 - 30, b[1] - 80], [b[0] - 30, b[1] - 18], b];
-  const pts = curve(raw, 18);
-  const len = [0], ey = [pts[0][1]];
+  th.style.height = document.documentElement.scrollHeight + 'px'; th.innerHTML = '';
+  const one = makePath(W, [[a[0], a[1] - 5], a, [a[0] - 10, a[1] + gap * .22], [a[0] + 24, a[1] + gap * .45], [(a[0] + b[0]) / 2 - 30, b[1] - 80], [b[0] - 30, b[1] - 18], b], 0, 30, 0);
+  // 둘째 실: 매듭 → 버튼 옆 → 희망을 붙잡았던 사람들 손에서 손으로 → 비워 둔 자리
+  const pb = pageBox($('#people')), eL = pb.x + 13, eR = pb.x + pb.w - 13, st = HELD ? [b[0] + 30, b[1] + 58] : b;
+  const way = HO.route(eL, eR), y1 = st[1] + 60, y2 = way[0][1] - 60, mid = [];
+  for (let i = 0, n = Math.max(2, Math.round((y2 - y1) / 190)); i <= n; i++) mid.push([eR + (i % 2 ? 3 : -3), y1 + (y2 - y1) * i / n]);
+  const two = makePath(W, [st, [(st[0] + eR) / 2, st[1] + 26], ...mid.slice(1), ...way], pb.y, 0, 1);
+  PATHS = [one, two]; PATH = one;
+  PATHS.forEach((p, i) => { if (old[i]) p.shown = Math.min(p.total, old[i].shown / old[i].total * p.total); });
+}
+// floor: 화면이 여기까지 내려오기 전엔 실이 나아가지 않음 / min: 늘 채워 두는 길이
+function makePath(W, raw, floor, min, id) {
+  const pts = curve(raw, 18), len = [0], ey = [Math.max(floor, pts[0][1])];
   for (let i = 1; i < pts.length; i++) {
     const s = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    len.push(len[i - 1] + s); ey.push(Math.max(ey[i - 1] + s * .3, pts[i][1]));
+    len.push(len[i - 1] + s); ey.push(Math.max(ey[i - 1] + s * (pts[i][1] < floor ? .02 : .3), pts[i][1]));
   }
-  PATH = { pts, len, ey, total: len[len.length - 1] };
   const chunks = [];
   for (let i = 0; i < pts.length - 1;) {
     let j = i + 1; while (j < pts.length - 1 && len[j] - len[i] < 280) j++;
@@ -700,49 +712,52 @@ function buildThread() {
     chunks.push({ L0: len[i], L1: len[j], y0: Math.min(...ys) - 40, y1: Math.max(...ys) + 40, seg });
     i = j;
   }
-  th.style.height = document.documentElement.scrollHeight + 'px';
-  th.innerHTML = chunks.map((c, k) => {
+  const box = document.createElement('div');
+  box.innerHTML = chunks.map((c, k) => {
     const d = 'M' + c.seg.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L'), Lk = c.L1 - c.L0, h = c.y1 - c.y0;
     return `<svg class="ch" style="top:${c.y0.toFixed(0)}px;height:${h.toFixed(0)}px;display:none" viewBox="0 ${c.y0.toFixed(0)} ${W} ${h.toFixed(0)}" width="${W}" height="${h.toFixed(0)}">` +
-      `<defs><mask id="rv${k}" maskUnits="userSpaceOnUse" x="0" y="${c.y0}" width="${W}" height="${h}"><path d="${d}" stroke="#fff" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${Lk.toFixed(1)} ${(Lk + 60).toFixed(1)}" stroke-dashoffset="${Lk.toFixed(1)}"/></mask></defs>` +
-      `<g>${yarnImage(c.seg, 0, c.y0, W, h, c.L0)}</g></svg>`;
-  }).join('') + `<svg id="needle" class="needle" viewBox="-32 -8 100 16" width="100" height="16" style="opacity:0"><defs><linearGradient id="ndl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f5f2"/><stop offset=".6" stop-color="#8a867f"/><stop offset="1" stop-color="#bbb7b0"/></linearGradient></defs><path d="M-7 0Q-6 -2.5 0 -2.5L24 -1.7L60 0L24 1.7L0 2.5Q-6 2.5 -7 0Z" fill="url(#ndl)" stroke="rgba(60,55,50,.45)" stroke-width=".5"/><ellipse rx="4.4" ry="1.05" fill="#4a433c"/><path d="M-9 0Q-4 -3.6 1.5 -.4" fill="none" stroke="#a51d17" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-  const svgs = th.querySelectorAll('svg.ch');
-  chunks.forEach((c, k) => { c.svg = svgs[k]; c.g = svgs[k].querySelector('g'); c.m = svgs[k].querySelector('mask path'); c.k = k; c.state = ''; });
-  PATH.chunks = chunks;
-  needle = $('#needle', th);
+      `<defs><mask id="rv${id}_${k}" maskUnits="userSpaceOnUse" x="0" y="${c.y0}" width="${W}" height="${h}"><path d="${d}" stroke="#fff" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${Lk.toFixed(1)} ${(Lk + 60).toFixed(1)}" stroke-dashoffset="${Lk.toFixed(1)}"/></mask></defs><g></g></svg>`;
+  }).join('') + `<svg class="needle" viewBox="-32 -8 100 16" width="100" height="16" style="opacity:0"><defs><linearGradient id="ndl${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f5f2"/><stop offset=".6" stop-color="#8a867f"/><stop offset="1" stop-color="#bbb7b0"/></linearGradient></defs><path d="M-7 0Q-6 -2.5 0 -2.5L24 -1.7L60 0L24 1.7L0 2.5Q-6 2.5 -7 0Z" fill="url(#ndl${id})" stroke="rgba(60,55,50,.45)" stroke-width=".5"/><ellipse rx="4.4" ry="1.05" fill="#4a433c"/><path d="M-9 0Q-4 -3.6 1.5 -.4" fill="none" stroke="#a51d17" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+  th.appendChild(box);
+  const svgs = box.querySelectorAll('svg.ch');
+  chunks.forEach((c, k) => { c.svg = svgs[k]; c.g = svgs[k].querySelector('g'); c.m = svgs[k].querySelector('mask path'); c.id = `rv${id}_${k}`; c.state = ''; });
+  return { pts, len, ey, total: len[len.length - 1], chunks, needle: box.querySelector('.needle'), shown: 0, min, W };
 }
 function domThread() {
-  if (!PATH) return false;
-  const t = scrollY + innerHeight * .66, { ey, len } = PATH;
+  if (!PATHS.length) return false;
+  let busy = false; for (const P of PATHS) busy = stepPath(P) || busy;
+  $('#ask').classList.toggle('arrived', PATH.shown >= PATH.total - 2);
+  return busy;
+}
+function stepPath(P) {
+  const t = scrollY + innerHeight * .66, { ey, len, pts, needle } = P;
   let target = 0;
   if (t > ey[0]) {
     let lo = 0, hi = ey.length - 1;
     while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ey[m] <= t) lo = m; else hi = m - 1; }
-    target = lo >= ey.length - 1 ? PATH.total : len[lo] + (len[lo + 1] - len[lo]) * Math.min(1, (t - ey[lo]) / Math.max(1, ey[lo + 1] - ey[lo]));
+    target = lo >= ey.length - 1 ? P.total : len[lo] + (len[lo + 1] - len[lo]) * Math.min(1, (t - ey[lo]) / Math.max(1, ey[lo + 1] - ey[lo]));
   }
   // 앞 구간(화면 아래 가장자리까지)은 늘 채워 둠 → 캔버스 실과 끊기지 않게
-  target = Math.max(target, 30);
-  shown += (target - shown) * (RM ? 1 : .18);
-  if (Math.abs(target - shown) < .5) shown = target;
-  const top = scrollY - 60, bot = scrollY + innerHeight + 60;
-  for (const c of PATH.chunks) {
+  target = Math.max(target, P.min);
+  P.shown += (target - P.shown) * (RM ? 1 : .18);
+  if (Math.abs(target - P.shown) < .5) P.shown = target;
+  const shown = P.shown, top = scrollY - 60, bot = scrollY + innerHeight + 60;
+  for (const c of P.chunks) {
     const vis = shown > c.L0 && c.y1 > top && c.y0 < bot;
     const st = !vis ? 'off' : shown >= c.L1 ? 'full' : 'part';
     if (st !== c.state) {
+      if (vis && !c.made) { c.made = 1; c.g.innerHTML = yarnImage(c.seg, 0, c.y0, P.W, c.y1 - c.y0, c.L0); } // 보일 때 처음 그림
       c.svg.style.display = st === 'off' ? 'none' : '';
-      if (st === 'part') c.g.setAttribute('mask', `url(#rv${c.k})`); else c.g.removeAttribute('mask');
+      if (st === 'part') c.g.setAttribute('mask', `url(#${c.id})`); else c.g.removeAttribute('mask');
       c.state = st;
     }
     if (st === 'part') c.m.setAttribute('stroke-dashoffset', String((c.L1 - c.L0) - (shown - c.L0)));
   }
-  const { pts } = PATH;
-  let lo = 0; while (lo < len.length - 1 && len[lo + 1] <= shown) lo++;
+  let lo = 0, hi = len.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (len[m] <= shown) lo = m; else hi = m - 1; }
   const p0 = pts[lo], p1 = pts[Math.min(lo + 1, pts.length - 1)], f = clamp((shown - len[lo]) / Math.max(.001, (len[lo + 1] ?? len[lo]) - len[lo]));
   const x = p0[0] + (p1[0] - p0[0]) * f, y = p0[1] + (p1[1] - p0[1]) * f, a = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]);
-  needle.style.opacity = shown > 32 && shown < PATH.total - 2 ? '1' : '0';
+  needle.style.opacity = shown > 32 && shown < P.total - 2 ? '1' : '0';
   needle.style.transform = `translate(${(x - 32).toFixed(1)}px, ${(y - 8).toFixed(1)}px) rotate(${(a * 180 / Math.PI).toFixed(1)}deg)`;
-  $('#ask').classList.toggle('arrived', shown >= PATH.total - 2);
   return Math.abs(target - shown) > .5;
 }
 
@@ -778,7 +793,7 @@ addEventListener('resize', () => {
   resize(); kick();
   const w = document.documentElement.clientWidth;
   if (w === lastW) return;
-  lastW = w; clearTimeout(rt); rt = setTimeout(() => { buildThread(); kick(); }, 150);
+  lastW = w; clearTimeout(rt); rt = setTimeout(() => { HO.resize(); buildThread(); kick(); }, 150);
 });
 
 // ───────── 가늘어지는 실 함께 잡기 ─────────
@@ -829,10 +844,10 @@ function setupAsk() {
     acts.hidden = true;
     after.innerHTML = `${T.got.map((t) => `<p>${t}</p>`).join('')}<p class="len">${T.len.replace('{n}', (R.A.t5out * .0005).toFixed(1))}</p><button type="button" class="pass" id="pass">${T.pass}</button><p class="copied" id="copied"></p>`;
     $('#pass').addEventListener('click', pass);
-    snd.grab();
+    snd.grab(); HELD = true; HO.you(TP); buildThread(); kick();
     try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
   }
-  $('#look').addEventListener('click', () => { snd.look(); $('#look').hidden = true; after.innerHTML = `<p class="soft">${T.lookR}</p>`; });
+  $('#look').addEventListener('click', () => { snd.look(); $('#look').hidden = true; after.innerHTML = `<p class="soft">${T.lookR}</p>`; buildThread(); kick(); });
 }
 async function pass() {
   snd.pass();
@@ -886,6 +901,7 @@ lastW = document.documentElement.clientWidth;
 R = buildRoute();
 if (DBG) window.__sl = { R, BEATS, go(b, p) { const s = $('#world'); scrollTo(0, s.offsetTop + (CUM[b] + p * WB[b]) / SUMW * (s.offsetHeight - innerHeight)); kick(); }, get choice() { return choice; }, choose, finishThin, state: null };
 $('#choice').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) choose(b.dataset.c); });
+HO = setupHolders({ RM, onShow: (k) => snd.holder(k) });
 setupAsk(); setupThin(); setupZoom();
 loadMore();
 $('#introSnd').addEventListener('click', tapSound);
