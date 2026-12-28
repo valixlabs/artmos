@@ -8,7 +8,7 @@ const mtof = (m) => 440 * Math.pow(2, (m - 69) / 12);
 const CHORDS = {
   gate: [53, 60, 65, 69], tired: [50, 57, 62, 65], garden: [53, 60, 64, 69], heaven: [55, 62, 67, 71],
   wind: [52, 59, 64, 67], finger: [57, 64, 67, 72], rhythm: [50, 57, 62, 66], always: [48, 55, 60, 64],
-  ordinary: [53, 57, 60, 65], letter: [55, 59, 62, 67], finale: [53, 60, 65, 69, 72], works: [53, 60, 65],
+  ordinary: [53, 57, 60, 65], letter: [55, 59, 62, 67], finale: [53, 60, 65, 69, 72], works: [53, 60, 65], yours: [53, 57, 60, 64, 67],
 };
 
 function noiseBuf(sec = 2) {
@@ -72,7 +72,7 @@ let loopLen = null, bedBus = null, duck = 1;
 const BEDS = { // 장마다 배경 섞기(0~1)
   gate: { night: 0.5 }, tired: { night: 0.55, brook: 0.25 }, tired2: { birds: 0.45, brook: 0.35 },
   wind: { wind: 0.75, birds: 0.2 }, finger: { birds: 0.35, brook: 0.3 }, rhythm: { birds: 0.22, wind: 0.2 },
-  letter: { rain: 0.32, night: 0.2 }, finale: { birds: 0.5, wind: 0.3 }, finale2: { birds: 0.55, wind: 0.3, sparkle: 0.45 }, works: { birds: 0.18 },
+  letter: { rain: 0.32, night: 0.2 }, finale: { birds: 0.5, wind: 0.3 }, finale2: { birds: 0.55, wind: 0.3, sparkle: 0.45 }, works: { birds: 0.18 }, yours: { sparkle: 0.22, night: 0.2 },
 };
 const BED_FILE = { wind: 'bed_wind', birds: 'bed_birds', brook: 'bed_brook', night: 'bed_night', sparkle: 'bed_sparkle', rain: 'bed_rain', pen: 'pen_loop' };
 function getBuf(name) {
