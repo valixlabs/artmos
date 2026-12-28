@@ -9,7 +9,7 @@
 import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=14';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=10';
+import { t, ARTIST } from './muchloved-i18n.js?v=11';
 import { snd } from './muchloved-sound.js?v=3';
 import { autoQuality } from './perf.js?v=2';
 import { makePhoto } from './muchloved-photo.js?v=1';
@@ -118,7 +118,7 @@ main.innerHTML = `
     </div>
     <div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="39"/><circle class="fg" cx="42" cy="42" r="39"/></svg></div>
     <p class="hint" id="h0"></p>
-    <div class="under"><button class="btn" id="go1" hidden>${t('들어가기')}</button></div>
+    <div class="under"><button class="btn" id="go1" hidden>${t('들어가기')}</button><button class="s0-skip" id="skip0">${t('건너뛰기')}</button></div>
   </div>
 </section>
 ${chapter(1, t('1 · 액자 속 인형들'), t('많이 사랑받은 것은 닳는다'), PC ? t('인형마다 만나는 방법이 하나씩 달라요. 마우스로 쓰다듬고, 휠로 누르고, 잡고 흔들고, 둘레를 감싸고, 키보드로 두드리고 이름을 써 보세요. ‘원래대로’를 누르면 언제든 작품의 원래 모습으로 돌아가요.') : t('인형마다 만나는 방법이 하나씩 달라요. 문지르고, 불고, 누르고, 흔들고, 껴안고, 두드리고, 잡아당겨 보세요. ‘원래대로’를 누르면 언제든 작품의 원래 모습으로 돌아가요.'))}
@@ -752,56 +752,66 @@ let anyOn = false, lastActive = null;
 const C0 = { o: 0, age: 0, vis: 0, taken: false, fin: false };
 let wasPhoto = false;
 const coat3 = (() => {
-  const mats = [];
-  const keep = (m) => { m.userData.base = m.color.clone(); mats.push(m); return m; };
-  // 헤링본 모직(그림으로 그린 천): 색 + 같은 그림을 요철로
-  const wc = document.createElement('canvas'); wc.width = wc.height = 512; const wx = wc.getContext('2d');
-  wx.fillStyle = '#2b2a28'; wx.fillRect(0, 0, 512, 512);
-  for (let col = 0; col < 32; col++) for (let r = 0; r < 64; r++) { const x0 = col * 16, y0 = r * 8, dir = col % 2 ? 1 : -1, l = 0.85 + Math.random() * 0.3;
-    wx.strokeStyle = `rgba(${Math.round(70 * l)},${Math.round(67 * l)},${Math.round(62 * l)},0.6)`; wx.lineWidth = 3; wx.beginPath(); wx.moveTo(x0 + 2, y0 + (dir > 0 ? 7 : 1)); wx.lineTo(x0 + 14, y0 + (dir > 0 ? 1 : 7)); wx.stroke(); }
-  for (let i = 0; i < 2600; i++) { const v = Math.random() * 40 + 30; wx.fillStyle = `rgba(${v},${v},${v - 4},0.35)`; wx.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 2, 1); }
-  const wool = new THREE.CanvasTexture(wc); wool.colorSpace = THREE.SRGBColorSpace; wool.wrapS = wool.wrapT = THREE.RepeatWrapping; wool.repeat.set(2.4, 2.4); wool.anisotropy = 4;
-  const woolB = new THREE.CanvasTexture(wc); woolB.wrapS = woolB.wrapT = THREE.RepeatWrapping; woolB.repeat.set(2.4, 2.4);
-  const woolM = keep(new THREE.MeshPhysicalMaterial({ map: wool, bumpMap: woolB, bumpScale: 0.004, roughness: 0.92, sheen: 0.6, sheenColor: new THREE.Color(0x8a8478), sheenRoughness: 0.7 }));
-  const lapelM = keep(new THREE.MeshPhysicalMaterial({ map: wool, bumpMap: woolB, bumpScale: 0.003, color: 0xb9b3aa, roughness: 0.85, sheen: 0.7, sheenColor: new THREE.Color(0x9a9286) }));
-  const liningM = keep(new THREE.MeshPhysicalMaterial({ color: 0x4a1712, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, sheen: 1, sheenColor: new THREE.Color(0xc0705a), side: THREE.DoubleSide }));
-  const shirtM = keep(new THREE.MeshPhysicalMaterial({ color: 0xcfcac1, roughness: 0.8, sheen: 0.4, sheenColor: new THREE.Color(0xffffff) }));
-  const tieM = keep(new THREE.MeshPhysicalMaterial({ color: 0x5a1a1c, roughness: 0.6, sheen: 1, sheenColor: new THREE.Color(0xa04040) }));
-  const hornM = keep(new THREE.MeshPhysicalMaterial({ color: 0x1b1512, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }));
-  const g = new THREE.Group(); g.visible = false; scene.add(g);
-  const W = 0.78, ext = (pts, depth, bev, mat, x0 = 0, sx = 1) => {
-    const sh = new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)));
-    const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelSegments: 3, curveSegments: 6, steps: 1 });
-    // 몸통처럼 둥글게: 가로 위치에 따라 뒤로 휨(가운데가 가장 앞)
-    const P = geo.attributes.position; for (let i = 0; i < P.count; i++) { const xw = x0 + P.getX(i); P.setZ(i, P.getZ(i) - xw * xw * 0.75); }
-    geo.computeVertexNormals(); return new THREE.Mesh(geo, mat);
-  };
-  // 안감(등판 안쪽)·셔츠·넥타이
-  const lin = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.4, 0.98, 40, 1, true, Math.PI - 0.85, 1.7), liningM); lin.position.set(0, 0.5, 0.28); g.add(lin);
-  const shirt = ext([[-0.2, 0], [0.2, 0], [0.2, 0.86], [0.1, 1.0], [-0.1, 1.0], [-0.2, 0.86]], 0.02, 0.01, shirtM); shirt.position.z = -0.03; g.add(shirt);
-  [0.36, 0.22, 0.08].forEach((y) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.006, 14), shirtM); b.rotation.x = Math.PI / 2; b.position.set(0.06, y, 0.0); g.add(b); }); // 셔츠 단추(넥타이 옆)
-  const collar = ext([[-0.13, 0.98], [0, 0.86], [0.13, 0.98], [0.11, 1.04], [0, 0.93], [-0.11, 1.04]], 0.02, 0.008, shirtM); collar.position.z = 0.01; g.add(collar);
-  const tie = ext([[-0.024, 0.93], [0.024, 0.93], [0.042, 0.5], [0, 0.44], [-0.042, 0.5]], 0.012, 0.006, tieM); tie.position.z = 0.02; g.add(tie);
-  const knot = ext([[-0.03, 0.97], [0.03, 0.97], [0.022, 0.92], [-0.022, 0.92]], 0.02, 0.008, tieM); knot.position.z = 0.025; g.add(knot);
-  // 소매·어깨
-  const sleeve = (sx) => { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.72, 6, 18), woolM); m.position.set(sx * 0.425, 0.47, -0.1); m.rotation.z = sx * 0.1; m.scale.z = 0.85; m.castShadow = true; g.add(m); };
-  sleeve(-1); sleeve(1);
-  const yoke = new THREE.Mesh(new THREE.CapsuleGeometry(0.07, 0.72, 6, 18), woolM); yoke.rotation.z = Math.PI / 2; yoke.position.set(0, 0.93, -0.12); yoke.scale.set(1, 1, 0.8); g.add(yoke);
-  // 앞섶 두 장: 바깥 가장자리를 축으로 앞쪽으로 열림
-  const panel = (sx) => {
-    const piv = new THREE.Group(); piv.position.set(sx * W / 2, 0, 0.07); g.add(piv);
-    const P = (pts) => pts.map(([x, y]) => [-sx * x, y]); // 축에서 안쪽으로
-    const X0 = sx * W / 2;
-    const body = ext(P([[0, 0], [0.43, 0], [0.43, 0.56], [0.35, 0.84], [0.28, 1.0], [0.06, 0.97], [0, 0.9]]), 0.035, 0.012, woolM, X0); piv.add(body);
-    const lapel = ext(P([[0.43, 0.56], [0.35, 0.84], [0.29, 0.99], [0.22, 0.97], [0.26, 0.86], [0.18, 0.84], [0.35, 0.6]]), 0.012, 0.008, lapelM, X0); lapel.position.z = 0.045; piv.add(lapel);
-    const flap = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.045, 0.012), woolM); flap.position.set(-sx * 0.2, 0.24, 0.05 - 0.2 * 0.2 * 0.75); flap.rotation.z = sx * 0.05; piv.add(flap);
-    if (sx > 0) [0.5, 0.33, 0.16].forEach((y) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 24), hornM); b.rotation.x = Math.PI / 2; b.position.set(-0.38, y, 0.055 - 0.01); piv.add(b); });
-    else [0.5, 0.33, 0.16].forEach((y) => { const b = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.004), hornM); b.position.set(0.38, y, 0.045); piv.add(b); }); // 단춧구멍
-    piv.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-    return piv;
-  };
-  const L = panel(-1), R = panel(1);
-  g.traverse((o) => { if (o.isMesh) o.receiveShadow = true; });
+  // 아버지의 품(2026-12-28 소유자: 크게, 실제 아빠 품처럼): 아이 눈높이에서 화면을 가득 채운 가슴 — 스웨터·목도리·모직 코트와 감싸 안은 두 팔.
+  // 두 팔로 품을 감싸 무언가를 숨기고 있다가(불룩), 누르면 팔이 느슨해지고 코트 섶이 벌어짐. 얼굴·손은 보이지 않음.
+  const mats = [], keep = (m) => { m.userData.base = m.color.clone(); mats.push(m); return m; };
+  const cvs = (n, f) => { const c = document.createElement('canvas'); c.width = c.height = n; f(c.getContext('2d'), n); return c; };
+  const txt = (c, rx, ry2, col) => { const k = new THREE.CanvasTexture(c); k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(rx, ry2); k.anisotropy = 8; if (col) k.colorSpace = THREE.SRGBColorSpace; return k; };
+  // 헤링본 모직: 굵은 실 + 잔털
+  const wool = cvs(512, (x) => { x.fillStyle = '#34312d'; x.fillRect(0, 0, 512, 512);
+    for (let c = 0; c < 16; c++) for (let r = -2; r < 66; r++) { const l = 0.8 + Math.random() * 0.4, d = c % 2 ? 1 : -1; x.strokeStyle = `rgba(${104 * l | 0},${97 * l | 0},${88 * l | 0},.75)`; x.lineWidth = 3.4; x.beginPath(); x.moveTo(c * 32 + 1, r * 8 + (d > 0 ? 16 : 0)); x.lineTo(c * 32 + 31, r * 8 + (d > 0 ? 0 : 16)); x.stroke(); }
+    for (let i = 0; i < 5200; i++) { const v = 40 + Math.random() * 120 | 0, X = Math.random() * 512, Y = Math.random() * 512, q = Math.random() * 6.3; x.strokeStyle = `rgba(${v},${v - 5},${v - 12},.28)`; x.lineWidth = 0.7; x.beginPath(); x.moveTo(X, Y); x.lineTo(X + Math.cos(q) * 6, Y + Math.sin(q) * 6); x.stroke(); } });
+  // 손뜨개: V자 코
+  const knit = cvs(512, (x) => { x.fillStyle = '#5a5550'; x.fillRect(0, 0, 512, 512);
+    for (let r = -1; r < 17; r++) for (let c = 0; c < 16; c++) for (const d of [-1, 1]) { const X = c * 32 + 16 + d * 7.5, Y = r * 32 + 16, l = 205 + Math.random() * 45 | 0; x.save(); x.translate(X, Y); x.rotate(d * 0.42); const g = x.createLinearGradient(-8, 0, 8, 0); g.addColorStop(0, '#8d877e'); g.addColorStop(0.45, `rgb(${l},${l - 4},${l - 12})`); g.addColorStop(1, '#7e786f'); x.fillStyle = g; x.beginPath(); x.ellipse(0, 0, 7.6, 21, 0, 0, 6.3); x.fill();
+      x.strokeStyle = 'rgba(70,62,54,.35)'; x.lineWidth = 1; for (let k = -2; k < 3; k++) { x.beginPath(); x.moveTo(-6, k * 7 + 4); x.lineTo(6, k * 7 - 4); x.stroke(); } x.restore(); } });
+  const mk = (c, rx, ry2, color, bump, o = {}) => keep(new THREE.MeshPhysicalMaterial({ map: txt(c, rx, ry2, 1), bumpMap: txt(c, rx, ry2), bumpScale: bump, color, roughness: 0.95, sheen: 0.5, sheenRoughness: 0.6, sheenColor: new THREE.Color(0x8d8377), envMapIntensity: 0.4, side: THREE.DoubleSide, ...o }));
+  const woolM = mk(wool, 5, 5, 0xffffff, 1.6), lapM = mk(wool, 5, 5, 0xd8d0c4, 1.6), armM = mk(wool, 1, 1, 0xffffff, 1.6);
+  const knitM = mk(knit, 2.6, 2.6, 0xc9b79c, 3, { sheenColor: new THREE.Color(0xd8c3a2) }), scarfM = mk(knit, 1, 1, 0x8d2c2b, 3, { sheenColor: new THREE.Color(0xc06a5c) });
+  const linM = keep(new THREE.MeshPhysicalMaterial({ color: 0x3a1310, roughness: 0.5, sheen: 0.25, sheenColor: new THREE.Color(0x8a4438), side: THREE.DoubleSide }));
+  const hornM = keep(new THREE.MeshPhysicalMaterial({ color: 0x2a1c14, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.2 }));
+  const g = new THREE.Group(); g.visible = false; scene.add(g); const add = (geo, m) => { const o = new THREE.Mesh(geo, m); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; g.add(o); return o; };
+  // 몸: 넓은 가슴, 어깨로 갈수록 좁고 얕게. bul = 품에 숨긴 것
+  const sm = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  const hw = (y) => 0.5 - 0.3 * sm(0.8, 1.1, y), dep = (y) => 0.27 - 0.13 * sm(0.72, 1.12, y) - 0.03 * sm(0.35, -0.3, y);
+  const S = (x, y, off, bul) => { const q = Math.min(1, Math.abs(x) / hw(y)); return dep(y) * Math.sqrt(Math.max(0, 1 - Math.pow(q, 2.5))) + off + bul * Math.exp(-(x * x) / 0.028 - (y - 0.46) * (y - 0.46) / 0.035); };
+  const grid = (nu, nv, tile = 1) => { const geo = new THREE.PlaneGeometry(1, 1, nu, nv); geo.userData = { nu, nv, tile }; return geo; };
+  const fill = (geo, f) => { const { nu, nv } = geo.userData, P = geo.attributes.position, U = geo.attributes.uv; let i = 0; for (let b = 0; b <= nv; b++) for (let a = 0; a <= nu; a++, i++) { const [x, y, z, u, v] = f(a / nu, 1 - b / nv); P.setXYZ(i, x, y, z); U.setXY(i, u === undefined ? x : u, v === undefined ? y : v); } P.needsUpdate = U.needsUpdate = true; geo.computeVertexNormals(); };
+  const Y0 = -0.55, Y1 = 1.1, yy = (v) => Y0 + (Y1 - Y0) * v;
+  // 스웨터 + 목둘레 고무뜨기
+  const swe = add(grid(44, 60), knitM); fill(swe.geometry, (u, v) => { const y = yy(v), x = (u * 2 - 1) * hw(y) * 0.98; return [x, y, S(x, y, -0.02, 0) + 0.004 * Math.sin(y * 17 + x * 9)]; });
+  // 코트 앞섶(왼·오른), 깃, 안감 띠: 벌어진 만큼 다시 그림
+  const edge = (y, o) => Math.min(hw(y) - 0.05, (0.2 * Math.pow(sm(0.5, 1.08, y), 1.2) - 0.035 * (1 - sm(0.42, 0.62, y))) + o * 0.185 * sm(-0.5, 0.25, y) * (1 - 0.55 * sm(0.7, 1.1, y)));
+  const pan = [-1, 1].map((sx) => ({ sx, body: add(grid(30, 60), woolM), lap: add(grid(8, 44), lapM), lin: add(grid(6, 50), linM) }));
+  const coatZ = (sx, x, y, u, o, bul) => S(x, y, 0.045 + (sx > 0 ? 0.014 : 0), bul) + 0.055 * o * Math.pow(u, 3) + (0.004 + 0.012 * o) * Math.sin(u * 15 + y * 5 + sx) * u * (1 - u) * 2.4 + 0.003 * Math.sin(y * 23 + x * 13);
+  function shape(o) {
+    const bul = 0.085 * (1 - o);
+    pan.forEach(({ sx, body, lap, lin }) => {
+      fill(body.geometry, (u, v) => { const y = yy(v), e = edge(y, o), x = hw(y) * 1.0 + (e - hw(y)) * u; return [sx * x, y, coatZ(sx, x, y, u, o, bul), sx * (x + (0.5 - hw(y)) * 0.4 - o * u * 0.24), y]; });
+      fill(lap.geometry, (u, v) => { const y = 0.44 + 0.64 * v, e = edge(y, o), w = 0.145 * Math.sin(Math.PI * Math.min(1, 0.06 + v * 0.62)) * (v > 0.74 && v < 0.8 ? 0.72 : 1), x = Math.min(hw(y) - 0.005, e + w * u), n = clamp((x - hw(y)) / (e - hw(y)), 0, 1); return [sx * x, y - u * 0.02, coatZ(sx, x, y, n, o, bul) + 0.012 + 0.016 * Math.sin(Math.PI * Math.min(1, u * 1.15)) * (1 - u * 0.5), sx * x * 0.8 + y * 0.6, y * 0.8 - sx * x * 0.6]; });
+      fill(lin.geometry, (u, v) => { const y = yy(v), e = edge(y, o), x = e + 0.012 - 0.042 * o * u; return [sx * x, y, coatZ(sx, e, y, 1, o, bul) - 0.02 - 0.05 * u]; });
+    });
+    btn.forEach((b, i) => { const y = 0.3 - i * 0.24, e = edge(y, o), x = e + 0.05; b.position.set(x, y, coatZ(1, x, y, 0.88, o, bul) + 0.012); });
+  }
+  const btn = [0, 1, 2].map(() => { const b = add(new THREE.CylinderGeometry(0.026, 0.028, 0.014, 28), hornM); b.rotation.x = Math.PI / 2; return b; });
+  // 두 팔: 어깨에서 내려와 앞에서 포개져 품을 받침(한쪽 끝은 다른 팔 뒤로 들어가 손이 보이지 않음)
+  const V = (a) => a.map((q) => new THREE.Vector3(...q));
+  const tube = (pts, r, m, fold, tu, tv) => { const c = new THREE.CatmullRomCurve3(V(pts)), n = 90, k = 26, geo = new THREE.TubeGeometry(c, n, 1, k), P = geo.attributes.position, U = geo.attributes.uv, q = new THREE.Vector3(); let i = 0;
+    for (let a = 0; a <= n; a++) { const s = a / n; c.getPointAt(s, q); for (let b = 0; b <= k; b++, i++) { const th = b / k * Math.PI * 2, R = r(s) * (1 + fold(s, th)); P.setXYZ(i, q.x + (P.getX(i) - q.x) * R, q.y + (P.getY(i) - q.y) * R, q.z + (P.getZ(i) - q.z) * R * 0.9); U.setXY(i, s * tu, b / k * tv); } }
+    geo.computeVertexNormals(); const o = add(geo, m); return o; };
+  const el = (s) => Math.exp(-(s - 0.42) * (s - 0.42) / 0.012), wr = (s, th) => 0.075 * el(s) * Math.sin(s * 120 + Math.sin(th * 2) * 2.2) + 0.03 * Math.sin(s * 46 + th * 2) + 0.02 * Math.sin(th * 3 + s * 17);
+  const rad = (s) => 0.135 - 0.035 * sm(0.3, 0.75, s);
+  const armR = new THREE.Group(), armL = new THREE.Group(); g.add(armR, armL);
+  armL.add(tube([[-0.36, 0.95, 0.02], [-0.52, 0.72, 0.05], [-0.59, 0.36, 0.12], [-0.46, 0.1, 0.27], [-0.14, 0.05, 0.36], [0.16, 0.08, 0.35], [0.4, 0.14, 0.24]], rad, armM, wr, 9, 4));
+  armR.add(tube([[0.36, 0.95, 0.02], [0.52, 0.72, 0.05], [0.59, 0.38, 0.14], [0.45, 0.17, 0.33], [0.12, 0.17, 0.46], [-0.2, 0.2, 0.46], [-0.5, 0.26, 0.3], [-0.6, 0.3, 0.1]], rad, armM, wr, 10, 4));
+  // 목도리: 목을 두 번 감고 한 자락이 가슴으로 내려옴
+  const sr = (k) => () => k, sf = (s, th) => 0.09 * Math.sin(th * 2 + s * 9) + 0.05 * Math.sin(s * 40 + th);
+  tube([[-0.2, 1.17, -0.05], [-0.17, 1.08, 0.1], [0, 1.02, 0.19], [0.17, 1.07, 0.11], [0.21, 1.18, -0.05]], sr(0.082), scarfM, sf, 1.6, 1.3);
+  tube([[-0.19, 1.26, -0.05], [-0.15, 1.19, 0.12], [0.02, 1.13, 0.2], [0.16, 1.2, 0.11], [0.2, 1.3, -0.05]], sr(0.085), scarfM, sf, 1.6, 1.3);
+  const tail = add(grid(12, 40), scarfM); fill(tail.geometry, (u, v) => { const y = 0.05 + 1.01 * v, x = 0.075 + (u - 0.5) * 0.13 + 0.01 * Math.sin(v * 7); return [x, y, S(x, y, 0.012, 0) + 0.018 * Math.sin(u * Math.PI) + 0.006 * Math.sin(u * 16 + v * 4), u * 0.42, v * 3.2]; });
+  shape(0); let lastO = 0;
+  // 시간이 흐를 때 품이 어둠 속으로 멀어지는 막(장난감만 앞에 남음)
+  const veil = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, depthWrite: false, toneMapped: false })); veil.position.z = 0.74; veil.visible = false; g.add(veil);
   // 품 안의 SNOW(인형과 같은 입체)
   const toyM = new THREE.MeshPhysicalMaterial({ roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, emissive: new THREE.Color(0xffc890), emissiveIntensity: 0 });
   const toy = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 120, 160), toyM); toy.visible = false; toy.castShadow = true; g.add(toy);
@@ -818,28 +828,29 @@ const coat3 = (() => {
   return {
     hide() { g.visible = hall.visible = false; },
     step(t, VW) {
-      const el = document.getElementById('coat'); const r = el && el.getBoundingClientRect(), H = innerHeight;
+      const el = document.getElementById('s0'); const r = el && el.getBoundingClientRect(), H = innerHeight;
       const on = !!r && r.bottom > 0 && r.top < H && r.height > 10; g.visible = on; hall.visible = on; if (!on) return false;
-      const sc = r.height / H * VH, cx = ((r.left + r.width / 2) / innerWidth - 0.5) * VW, cy = (0.5 - (r.top + r.height / 2) / H) * VH;
-      g.scale.setScalar(sc); g.position.set(cx, cy - sc * 0.5, 0);
+      const sc0 = clamp(VW / 0.67, VH * 0.66, VH * 0.86), cy = (0.5 - (r.top + Math.min(r.height, H) / 2) / H) * VH;
       const dt = Math.min(0.1, t - (this.t || t)); this.t = t;
-      vis += (C0.vis - vis) * Math.min(1, dt * 2.2); const a = C0.age, fadeCoat = Math.min(1, vis * 4) * (1 - a), dim = 0.25 + 0.75 * vis;
-      mats.forEach((m) => { const tr = fadeCoat < 0.995; if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; } m.opacity = fadeCoat; m.depthWrite = !tr; m.color.copy(m.userData.base).multiplyScalar(dim); }); // 어둠 속에선 어둡게, 사라질 때만 투명
-      [L, R, lin, shirt, collar, tie, knot, yoke].forEach((o) => { o.visible = fadeCoat > 0.01; }); g.children.forEach((o) => { if (o.isMesh && o.geometry.type === 'CapsuleGeometry') o.visible = fadeCoat > 0.01; });
-      const o = C0.o, ease = o < 0.5 ? 2 * o * o : 1 - Math.pow(-2 * o + 2, 2) / 2;
-      const breath = (1 - o) * Math.sin(t * (C0.o > 0 && C0.o < 1 ? 5.8 : 1.7)) * 0.012;
-      L.rotation.y = -ease * 1.75 + breath; R.rotation.y = ease * 1.75 - breath;
-      g.rotation.set(rx * 0.35, ry * 0.5 + Math.sin(t * 0.4) * 0.05 * (1 - ease), 0);
-      // SNOW: 열릴수록 앞으로, 받으면 더 크게·더 앞으로
+      vis += (C0.vis - vis) * Math.min(1, dt * 3); const a = C0.age, dim = 0.3 + 0.7 * vis, o = C0.o, ease = o * o * (3 - 2 * o);
+      mats.forEach((m) => { m.color.copy(m.userData.base).multiplyScalar(dim); });
+      if (Math.abs(ease - lastO) > 0.002) { lastO = ease; shape(ease); }
+      const take = C0.taken ? 1 : 0; toy.userData.k = (toy.userData.k || 0) + (take - (toy.userData.k || 0)) * Math.min(1, dt * 2.6); const k = toy.userData.k;
+      // 숨 쉬는 가슴, 누르는 동안은 심장 박동만큼 살짝 더. 다가와 안아 주듯 커짐
+      const br = Math.sin(t * 1.5) * 0.5 + 0.5, bt = o > 0 && o < 1 ? Math.max(0, Math.sin(t * 6)) : 0, sc = sc0 * (1 + 0.05 * ease + 0.16 * k + 0.008 * br);
+      g.scale.set(sc, sc, sc * (1 + 0.035 * br + 0.02 * bt)); g.position.set(0, cy - sc * 0.47, -0.25);
+      g.rotation.set(0.03 + rx * 0.12, ry * 0.22 + Math.sin(t * 0.35) * 0.018, 0);
+      armR.position.set(0.02 * ease, -0.05 * ease + 0.006 * br, 0.02 * ease + 0.07 * k); armR.rotation.set(0, 0.05 * ease, -0.05 * ease + 0.05 * k);
+      armL.position.set(-0.02 * ease, -0.045 * ease + 0.005 * br, 0.01 * ease + 0.06 * k); armL.rotation.set(0, -0.05 * ease, 0.05 * ease - 0.05 * k);
+      const fade = sm(0, 0.8, a) * 0.96; veil.visible = fade > 0.003; veil.material.opacity = fade;
+      // SNOW: 코트 속 두 팔 위에 앉아 있다가, 건네받으면 눈앞으로
       toy.visible = !!toy.userData.ok && (ease > 0.02 || C0.taken);
-      const take = C0.taken ? 1 : 0; toy.userData.k = (toy.userData.k || 0) + (take - (toy.userData.k || 0)) * 0.05; const k = toy.userData.k;
-      const th = 0.42 + k * 0.2; toy.scale.setScalar(th); toy.position.set(0, 0.36 + k * 0.1, 0.0 + ease * 0.08 + k * 0.3);
-      toy.rotation.set(0, Math.sin(t * 0.6) * 0.12 * (1 - a) + ry * 0.6, 0);
-      // 기억 속 새것(밝고 따뜻하게 빛남) → 지금의 실제 모습
-      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.32 * mem * ease; if (toyB.m) { toyB.m.color.copy(toyM.color); toyB.m.emissiveIntensity = toyM.emissiveIntensity; }
-      warm.position.set(0, 0.3, 0.55); warm.intensity = 1.1 * ease * (1 - a * 0.6) * vis;
-      hall.position.set(cx + sc * 0.35, cy + sc * 1.6, sc * 2.2); hall.target.position.set(cx, cy - sc * 0.1, 0); hall.target.updateMatrixWorld();
-      hall.intensity = 7 * vis; hall.shadow.camera.near = 0.2 * sc; hall.shadow.camera.far = 6 * sc;
+      const pw = VW > VH ? 1 : 0; toy.scale.setScalar(0.48 + k * 0.07 - a * (pw ? 0.25 : 0.07)); toy.position.set(0, 0.4 + k * 0.08 + a * (pw ? 0.06 : 0.1) - (1 - ease) * 0.03, 0.34 + ease * 0.01 + k * 0.52);
+      toy.rotation.set(0, Math.sin(t * 0.6) * 0.12 * (1 - a) + ry * 0.6, 0.05 * (1 - k));
+      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.26 * mem * ease; if (toyB.m) { toyB.m.color.copy(toyM.color); toyB.m.emissiveIntensity = toyM.emissiveIntensity; }
+      warm.position.set(0, 0.62, 0.62); warm.intensity = 2.6 * ease * (1 - a * 0.7) * vis;
+      hall.position.set(sc * 0.75, cy + sc * 1.25, sc * 1.9); hall.target.position.set(0, cy - sc * 0.08, 0); hall.target.updateMatrixWorld();
+      hall.intensity = 18 * vis; hall.shadow.camera.near = 0.2 * sc; hall.shadow.camera.far = 6 * sc;
       return true;
     },
   };
@@ -1164,59 +1175,54 @@ function interact() {
 
 // ════════════════ 0 퇴근길, 아버지의 품 ════════════════
 // 작가의 출발점: 어린 시절 아버지가 퇴근길에 몰래 건네주던 작은 장난감.
-// 꾹 누르기 하나로 이어짐 — 코트 품을 열고(심장 소리) → 장난감을 받아 쥐고 → 시간이 흘러 지금의 닳은 모습(실제 작품)으로.
-const CAP_OPEN = ['어린 시절, 아버지의 퇴근을 기다리던 저녁.', '현관문이 열리고, 아버지의 코트 품이 불룩합니다.', '퇴근길, 아버지는 품 안에 무언가를 숨겨 왔습니다.'].map((l) => t(l));
-const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '그날 밤, 장난감을 꼭 쥐고 잠들었습니다.', '시간이 흘러, 어른이 되었습니다.', '다시 마주한 장난감은 도장이 벗겨지고,<br>여기저기 망가져 있었습니다.', '그 흔적 속에 아련한 슬픔과<br>따뜻한 그리움이 함께 있었습니다.', '자란 나와 어린 나 사이의 거리.<br>당신에게도 그런 장난감이 있었나요?'].map((l) => t(l));
+// 한 번만 꾹(1.3초, 2026-12-28 소유자: 처음이 너무 김) — 품이 열리면 나머지는 저절로 5초: 장난감을 건네받고 → 시간이 흘러 지금의 닳은 모습(실제 작품)으로. 건너뛰기 있음.
+const CAP_OPEN = ['퇴근길, 아버지는 품 안에 무언가를 숨겨 왔습니다.'].map((l) => t(l));
+const CAP_TIME = ['아버지가 몰래 건네준, 작은 장난감.', '다시 마주한 장난감은 도장이 벗겨지고,<br>여기저기 망가져 있었습니다.', '자란 나와 어린 나 사이의 거리.<br>당신에게도 그런 장난감이 있었나요?'].map((l) => t(l));
 (() => {
-  const s0 = $('#s0'), coat = $('#coat'), cap = $('#cap'), fg = $('#s0 .fg'), h0 = $('#h0'), go = $('#go1'), toy = $('#toy'), endEl = $('#s0end');
+  const s0 = $('#s0'), coat = $('#coat'), cap = $('#cap'), fg = $('#s0 .fg'), h0 = $('#h0'), go = $('#go1'), toy = $('#toy'), endEl = $('#s0end'), skip0 = $('#skip0');
   let phase = 'wait', open = 0, time = 0, held = false, last = performance.now(), lastBeat = 0, lastRustle = 0, capKey = '', started = false, dragX = null;
   const say = (html) => { if (html === capKey) return; capKey = html; cap.classList.remove('in'); setTimeout(() => { cap.innerHTML = html; cap.classList.add('in'); }, RM ? 0 : 260); };
   const hint = (k) => { h0.textContent = k ? t(k) : ''; };
   say(CAP_OPEN[0]); hint(PC ? '아버지의 코트 품을 마우스로 꾹 누르고 있어 보세요 (스페이스바도 돼요)' : '아버지의 코트 품을 꾹 누르고 있어 보세요');
-  const arrive = () => { if (started) return; started = true; setTimeout(() => { snd.fx('step'); setTimeout(() => snd.fx('step', 0.8), 420); setTimeout(() => snd.fx('door'), 900); }, 150); coat.classList.add('here'); say(CAP_OPEN[1]); };
+  const arrive = () => { if (started) return; started = true; coat.classList.add('here'); snd.fx('rustle', 1); };
   const down = (e) => {
     if (phase === 'done' || (e.target && e.target.closest && e.target.closest('button,a,.ml-top'))) return;
     held = true; arrive(); dragX = e.clientX != null ? e.clientX : null; s0.classList.add('held');
-    if (phase === 'given') { phase = 'time'; coat.classList.add('taken'); }
   };
-  const up = () => { held = false; dragX = null; s0.classList.remove('held'); if (phase === 'open' || phase === 'wait') hint(open > 0 ? '다시 꾹 누르면 이어져요' : null); if (phase === 'time') hint('다시 꾹 누르면 이어져요'); };
+  const up = () => { held = false; dragX = null; s0.classList.remove('held'); if (phase === 'open' || phase === 'wait') hint(open > 0 ? '다시 꾹 누르면 이어져요' : null);};
   const move = (e) => { if (!held || dragX == null || phase === 'given' || phase === 'time') return; const dx = Math.abs(e.clientX - dragX); dragX = e.clientX; open = Math.min(1, open + dx / 900); };
   s0.addEventListener('pointerdown', down); s0.addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
   addEventListener('keydown', (e) => { if (e.code === 'Space' && cur === 0 && !e.repeat) { e.preventDefault(); down(e); } });
   addEventListener('keyup', (e) => { if (e.code === 'Space' && cur === 0) up(); });
   // 처음 보이면 아버지가 어둠 속에서 다가옴
   new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { coat.classList.add('near'); if (phase === 'wait') setTimeout(() => { if (phase === 'wait' && !held) coach.once('coat', PC ? ['hold:' + t('마우스로 꾹 누르기'), 'space:' + t('스페이스바 누르고 있기')] : ['hold:' + t('품을 꾹 누르고 있기')]); }, 1400); } }), { threshold: 0.3 }).observe(coat);
-  // 휴대폰: 장난감을 받은 뒤 폰을 아기 재우듯 살살 좌우로 흔들어도 시간이 흐름(2026-12-04 센서 더하기)
-  let rockX = null, rockE = 0;
-  const rocking = (dt) => { if (!IS_MOBILE || !sensor.on) return false; const x = sensor.tiltX; if (rockX == null) { rockX = x; return false; } rockE = rockE * Math.pow(0.2, dt) + Math.abs(x - rockX); rockX = x; return rockE > 0.05; };
   (function tick(now) {
     requestAnimationFrame(tick);
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (held && (phase === 'wait' || phase === 'open')) {
-      phase = 'open'; open = Math.min(1, open + dt / 2.8);
-      if (now - lastBeat > 1050) { lastBeat = now; beat([25, 110, 25]); }
+      phase = 'open'; open = Math.min(1, open + dt / 1.3);
+      if (now - lastBeat > 620) { lastBeat = now; beat([25, 110, 25]); }
       if (now - lastRustle > 380 && open > 0.04) { lastRustle = now; snd.fx('rustle', 0.5 + open * 0.5); }
       hint(open < 0.5 ? '아버지의 심장 소리가 들려요. 그대로 누르고 있어요' : '품이 열리고 있어요');
-      if (open > 0.12) say(CAP_OPEN[2]);
-      if (open >= 1) { phase = 'given'; held = false; setTimeout(() => { if (phase === 'given') coach.once('toy', PC ? ['hold:' + t('꼭 쥐고 있기')] : ['hold:' + t('꼭 쥐고 있기'), 'tilt:' + t('살살 흔들기')]); }, 1200); s0.classList.remove('held'); coat.classList.add('opened'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(PC ? '장난감을 받아 꾹 쥐고 있어 보세요' : '꼭 쥐거나(꾹), 폰을 아기 재우듯 살살 흔들어 보세요'); }
-    } else if ((held || rocking(dt)) && phase === 'time') {
-      time = Math.min(1, time + dt / 11);
-      const k = Math.min(CAP_TIME.length - 1, 1 + Math.floor(time * (CAP_TIME.length - 1)));
+      if (open >= 1) { phase = 'time'; held = false; s0.classList.remove('held'); coat.classList.add('opened', 'taken'); snd.fx('chime', [72, 76, 79, 84], 0.2, 0.15); beat([20, 80, 20]); say(CAP_TIME[0]); hint(''); }
+    } else if (phase === 'time') {
+      time = Math.min(1, time + dt / 5);
+      const k = time < 0.36 ? 0 : time < 1 ? 1 : 2;
       if (CAP_TIME[k] !== capKey) { say(CAP_TIME[k]); beat([18, 90, 18]); }
-      hint(time < 0.3 ? '그대로 꼭 쥐고 있어요' : time < 0.75 ? '시간이 흘러요' : '');
       if (time >= 1) {
-        phase = 'done'; held = false; s0.classList.remove('held'); s0.classList.add('fin'); hint(''); go.hidden = false; mark(0);
+        phase = 'done'; held = false; s0.classList.remove('held'); s0.classList.add('fin'); hint(''); go.hidden = false; skip0.hidden = true; mark(0);
         snd.fx('chime', [79, 76, 72], 0.3, 0.1);
       }
     }
     // 화면에 반영: 코트가 열림(양쪽 섶이 바깥으로 돎), 장난감은 기억 속 새것 → 지금의 닳은 모습
     coat.style.setProperty('--o', open.toFixed(3)); C0.o = open; C0.taken = phase === 'time' || phase === 'done'; C0.fin = phase === 'done';
-    C0.vis = coat.classList.contains('here') ? 1 : coat.classList.contains('near') ? 0.45 : 0.12;
-    const age = clamp((time - 0.22) / 0.5, 0, 1);
+    C0.vis = coat.classList.contains('here') ? 1 : coat.classList.contains('near') ? 0.88 : 0.2;
+    const age = clamp((time - 0.34) / 0.5, 0, 1);
     coat.style.setProperty('--age', age.toFixed(3)); C0.age = age;
-    fg.style.strokeDashoffset = 245 * (1 - (open * 0.4 + time * 0.6));
+    fg.style.strokeDashoffset = 245 * (1 - open);
   })(performance.now());
-  go.addEventListener('click', async () => { await sensor.enable(); keepAwake(); goto(document.querySelector('.chap')); });
+  const enter = async () => { await sensor.enable(); keepAwake(); goto(document.querySelector('.chap')); };
+  go.addEventListener('click', enter); skip0.addEventListener('click', enter);
   if (location.hash.includes('debug')) window.__ml0 = { get open() { return open; }, set open(v) { open = v; }, get time() { return time; }, set time(v) { time = v; }, get phase() { return phase; }, set phase(v) { phase = v; } };
 })();
 // 휴대폰: 들어가기를 안 누르고 내려온 사람도 첫 탭에 센서 켜기
