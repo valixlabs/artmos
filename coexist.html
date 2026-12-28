@@ -3,86 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <style>/* 앱처럼: 두 번 탭 확대·길게 눌러 뜨는 메뉴(공유·사진 저장)·글자 선택·눌림 회색 빛·당김 출렁임 막기 (휴대폰만, 입력칸은 그대로) */
+  <style>/* 앱처럼: 두 번 탭 확대·길게 눌러 뜨는 메뉴·글자 선택·눌림 회색 빛·당김 출렁임 막기 */
     html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     @media (hover: none) {
       html, body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; }
       html, body, body * { -webkit-touch-callout: none !important; -webkit-user-select: none !important; user-select: none !important; }
       img, svg, a, video, canvas { -webkit-user-drag: none; }
-      input, textarea, select, [contenteditable], [contenteditable] * { -webkit-touch-callout: default !important; -webkit-user-select: text !important; user-select: text !important; }
     }
   </style>
-  <script>matchMedia('(hover: none)').matches && addEventListener('contextmenu', function (e) { var t = e.target; if (!(t.closest && t.closest('input, textarea, select, [contenteditable]'))) e.preventDefault(); }, true);</script>
+  <script>matchMedia('(hover: none)').matches && addEventListener('contextmenu', function (e) { e.preventDefault(); }, true);</script>
   <title>자연선택 — 신예진 | ARTMOS</title>
-  <meta name="description" content="자연이 무섭도록 커 보였지만 더 궁금했던 아이. 주머니에 숨긴 개구리와 함께 나무와 기계가 공존하는 숲을 걷는 3D 온라인 전시." />
+  <meta name="description" content="너무 커서 무서웠고, 그래서 더 궁금했던 자연. 신예진 작가가 어릴 적 만난 자연의 자극을 손끝으로 겪는 온라인 전시." />
   <link rel="icon" href="assets/artmos-mark.svg" />
   <link rel="preload" as="image" href="assets/posters/c009-logo.webp" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="css/coexist.css?v=10" />
+  <link rel="stylesheet" href="css/nature.css?v=1" />
 </head>
 <body>
-<canvas id="co-gl" aria-hidden="true"></canvas>
+<canvas id="na-gl" aria-hidden="true"></canvas>
+<div id="top"><a id="brand" class="co-exit" href="./">ARTMOS</a><span id="ttl" data-t>자연선택</span><button id="mute" data-t>소리 끄기</button></div>
+<div id="line" aria-live="polite"></div>
+<div id="wait" data-t>다음 자연을 불러오는 중…</div>
+<div id="bar">
+  <div id="hint" aria-live="polite"></div>
+  <div id="pgw"><i id="pg"></i></div>
+  <div class="row"><button id="prev" aria-label="이전" disabled>←</button><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button id="next" data-t>다음 →</button></div>
+</div>
 <div id="intro">
-  <div class="co-bgk" aria-hidden="true"></div>
-  <div class="k">ARTMOS · A-005</div>
-  <h1 class="co-logo"><img src="assets/posters/c009-logo.webp" alt="자연선택" width="900" height="346"></h1>
-  <div class="a" data-t>신예진 작가의 어린 시절에서 출발한 3D 전시<br>새로운 공존의 시작</div>
-  <p data-t>자연은 너무 커서 무서웠어요.<br>그래도 궁금한 마음이 더 컸어요.<br>개구리를 주머니에 얼른 숨긴 아이의 눈으로<br>여섯 장면을 만나요. 소리를 켜 주세요.</p>
+  <h1><img src="assets/posters/c009-logo.webp" alt="자연선택" width="900" height="346"></h1>
+  <p class="by" data-t>신예진 작가가 어릴 적 만난 자연</p>
+  <p class="lead" data-t>너무 커서 무서웠고,<br>그래서 더 궁금했다.</p>
   <button id="enter" data-t>들어가기</button>
-  <div id="loading"></div>
-  <small data-t>신예진 작가의 어린 시절 기억과 나무·기계 작업에서 영감을 받아 ARTMOS가 만든 기획 전시예요(작가와 협의 중). 장면과 문장은 ARTMOS가 상상해 새로 만들었으며, 실제 작품·기억과 다를 수 있어요.</small>
+  <small data-t>소리를 켜고, 화면을 마음껏 만져 보세요.</small>
 </div>
-
-<div id="top" class="ui"><a id="brand" class="co-exit" href="./">ARTMOS</a><span id="ttl" data-t>자연선택</span><button id="mute" data-t>소리 끄기</button></div>
-<div id="meters" class="ui">
-  <div class="row"><span data-t>나무</span><div class="bar"><i id="mTree"></i></div></div>
-  <div class="row"><span data-t>기계</span><div class="bar"><i id="mMach"></i></div></div>
-  <div class="row"><span data-t>공존</span><div class="bar"><i id="mHarm"></i></div></div>
-</div>
-<div id="bottom" class="ui"><div id="status" data-t>풀을 옆으로 헤쳐 보세요. 안에서 뭔가 움직여요.</div></div>
-<div id="caption"><h2 data-t>새로운 공존의 시작</h2><p></p></div>
-
-<div id="peek" aria-live="polite"><p></p></div>
-<button id="pocket" data-m="" aria-label="주머니">
-  <svg viewBox="0 0 160 150" aria-hidden="true">
-    <g class="fr"><ellipse cx="80" cy="52" rx="42" ry="27" fill="#4a9f2c"/><circle cx="54" cy="31" r="16" fill="#4a9f2c"/><circle cx="106" cy="31" r="16" fill="#4a9f2c"/>
-      <circle cx="54" cy="30" r="11" fill="#e0a92c"/><circle cx="106" cy="30" r="11" fill="#e0a92c"/><ellipse cx="54" cy="30" rx="7.5" ry="4" fill="#0a0805"/><ellipse cx="106" cy="30" rx="7.5" ry="4" fill="#0a0805"/><circle cx="57" cy="26" r="2.4" fill="#fff"/><circle cx="109" cy="26" r="2.4" fill="#fff"/></g>
-    <path d="M12 46 H148 V108 L80 146 L12 108 Z" fill="#26385a"/><path d="M12 46 H148 V63 H12 Z" fill="#30466e"/>
-    <path d="M19 53 V104 L80 138 L141 104 V53 M12 63 H148 M12 67 H148" fill="none" stroke="#d99a4a" stroke-width="1.8" stroke-dasharray="5 4"/>
-    <circle cx="17" cy="51" r="3.4" fill="#c98a3a"/><circle cx="143" cy="51" r="3.4" fill="#c98a3a"/>
-  </svg></button>
-
-<div id="coach" aria-hidden="true"></div>
-<div id="playbar"><button id="pb-help" aria-label="체험 방법">?</button><div id="pb-hint"></div><div id="pb-gest"></div><div class="pb-row"><button id="pb-close" data-t>스크롤로 돌아가기</button><button id="pb-front" data-t>정면으로</button><button id="pb-next" data-t>다음 장으로 ↓</button></div></div>
-<main id="co">
-  <section class="ch"><div class="card"><div class="n">1 / 6</div><h2 data-t>풀숲의 개구리</h2>
-    <p data-t>풀은 키보다 크고, 무언가 자꾸 움직여요. 무서워서 돌아서려는데, 궁금해서 발이 떨어지지 않아요.</p>
-    <div class="hint" data-t>풀을 헤치고 · 개구리를 잡아 · 주머니에 얼른 숨겨요</div><button class="play-btn" data-t data-k="5">체험하기</button></div></section>
-  <section class="ch"><div class="card"><div class="n">2 / 6</div><h2 data-t>숨소리가 나는 나무</h2>
-    <p data-t>고개를 끝까지 젖혀야 보이는 나무예요. 몸속에 엔진을 품고 있어요. 저 소리는 어디서 나는 걸까, 한 걸음 더 다가가요.</p>
-    <div class="hint" data-t>엔진을 눌러 깨우고 · 나무를 문질러 보세요</div><button class="play-btn" data-t data-k="0">체험하기</button></div></section>
-  <section class="ch"><div class="card"><div class="n">3 / 6</div><h2 data-t>번져 가는 이끼</h2>
-    <p data-t>말라 버린 줄 알았는데, 가까이 들여다보니 살아 있어요. 손이 닿은 자리마다 노란 이끼가 번져요.</p>
-    <div class="hint" data-t>나무를 문지르면 그 자리부터 이끼가 번져요</div><button class="play-btn" data-t data-k="1">체험하기</button></div></section>
-  <section class="ch"><div class="card"><div class="n">4 / 6</div><h2 data-t>뼈일까, 톱니일까</h2>
-    <p data-t>나뭇가지 사이에 톱니와 용수철이 박혀 있어요. 이상하게 생긴 걸 만나면 이리저리 돌려 보던 그때처럼, 돌려 봐요.</p>
-    <div class="hint" data-t>조각을 옆으로 밀어 돌려 보세요</div><button class="play-btn" data-t data-k="2">체험하기</button></div></section>
-  <section class="ch"><div class="card"><div class="n">5 / 6</div><h2 data-t>무섭지만, 궁금한</h2>
-    <p data-t>가지를 다리 삼아 선 커다란 존재예요. 무섭지만 눈을 뗄 수가 없어요. 도망가는 대신 손을 대 봐요.</p>
-    <div class="hint" data-t>존재를 꾹 누르고 있으면 깨어나요</div><button class="play-btn" data-t data-k="3">체험하기</button></div></section>
-  <section class="ch"><div class="card"><div class="n">6 / 6</div><h2 data-t>놓아주기</h2>
-    <p data-t>주머니가 꿈틀거려요. 충분히 들여다봤으니 이제 돌려보낼 시간이에요.</p>
-    <div class="hint" data-t>주머니를 위로 쓸어 개구리를 놓아주세요</div><button class="play-btn" data-t data-k="6">체험하기</button></div></section>
-  <section class="ch end"><div class="card">
-    <h2 data-t>그 아이의 눈으로</h2>
-    <p data-t>무서움보다 궁금함이 컸던 아이는, 자연을 얌전한 풍경이 아니라 끊임없이 움직이는 생명으로 기억해요. 그 눈으로 다시 보면, 자연이 기계를 품은 세계도 두렵기만 한 곳은 아닐지 몰라요. 오래 들여다보는 일에서 새로운 공존이 시작돼요.</p>
-    <a class="btn co-exit" href="./" data-t>전시 행성 나가기</a>
-    <div class="credit" data-t>영감: 신예진 작가의 어린 시절 기억과 나무·기계 작업 · 화면 속 장면은 ARTMOS가 코드로 새로 만든 재해석이며 실제 작품과 달라요 · 작가와 협의 중<br>질감: Poly Haven · ambientCG (CC0) · 소리: earshot · 직접 합성</div>
-  </div></section>
-</main>
-
-<script type="module" src="js/coexist.js?v=19"></script>
-  <script type="module" src="js/artist-card.js?v=9" data-cell="c009"></script>
-<script type="module" src="js/kids-mode.js?v=2"></script>
+<section id="end"><div class="in">
+  <h2 data-t>자연은 지금도 그만큼 크다.</h2>
+  <p data-t>무서움보다 궁금함이 컸던 아이는 개구리를 주머니에 얼른 숨겼습니다. 조금이라도 더 오래 들여다보고 싶어서였습니다. 그때의 색과 움직임은 자라서 신예진의 작업이 되었습니다.</p>
+  <button id="again" data-t>처음부터 다시</button>
+  <a class="btn co-exit" href="./" data-t>전시 행성 나가기</a>
+  <div class="credit" data-t>신예진 작가의 어린 시절 기억에서 출발한 ARTMOS 기획 전시 · 작가와 협의 중<br>장면은 AI로 만든 이미지(RealVisXL)를 ARTMOS가 실시간으로 다시 조명한 상상이며, 작가의 작품이나 실제 장소가 아니에요<br>소리: earshot · 직접 합성</div>
+</div></section>
+<script type="module" src="js/nature.js?v=1"></script>
+<script type="module" src="js/artist-card.js?v=9" data-cell="c009"></script>
+<script type="module" src="js/kids-mode.js?v=3"></script>
 </body>
 </html>
