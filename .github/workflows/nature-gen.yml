@@ -1,0 +1,29 @@
+# 자연선택 장면 이미지 만들기(Z-Image-Turbo, Apache 2.0). nature-gen 가지에만 결과를 올림(사이트에는 영향 없음).
+name: 자연 장면 이미지
+on:
+  push:
+    branches: [nature-gen]
+    paths: ['tools/nature/prompts.json','tools/nature/gen.sh','.github/workflows/nature-gen.yml']
+permissions:
+  contents: write
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        scene: [grass, storm, frog, sea, fireflies]
+        o: [p, l]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: bash tools/nature/gen.sh ${{ matrix.scene }} ${{ matrix.o }}
+      - name: 올리기
+        if: always()
+        run: |
+          git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          mkdir -p tools/nature/raw; cp out/*.png tools/nature/raw/ || exit 0
+          git add tools/nature/raw; git commit -qm "장면 후보 ${{ matrix.scene }}-${{ matrix.o }}"
+          for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin nature-gen && git push -q origin HEAD:nature-gen && break; sleep $((RANDOM%15+3)); done
