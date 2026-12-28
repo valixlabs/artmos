@@ -1,4 +1,4 @@
-// MUCH LOVED 소리 — 음원 파일 없이 Web Audio로 실시간 합성 (2026-11-19)
+// MUCH LOVED 소리 — 녹음 소리(earshot) + Web Audio 합성 (2026-11-19, 2026-12-28 녹음 더함)
 // 배경음: 자장가 오르골(직접 지은 선율) + 부드러운 화음 + 방 공기. 장마다 분위기가 바뀜
 //   intro(박동만) · wall(맑은 오르골) · drawer(조금 느리게) · sofa(낮고 따뜻하게) · floor(금속 종, 태엽이 풀리듯 느려짐) · sleep(거의 고요) · end(다시 밝게)
 // 체험 소리: 천 스침·바람·실밥 찢어짐·눌림·솜·심장·톡톡·천 늘어남·실밥 끊김·소파 구름·쿠션에서 빠져나옴·뽁·대답하는 종·서랍·입김·금속·바느질
@@ -55,7 +55,24 @@ function build() {
   loops.rumble = noiseLoop('lowpass', 160, 0.7, 0.9);         // 소파 위 구름
   loops.slide = noiseLoop('lowpass', 900, 1.2, 0.5, 6);      // 나무 서랍 미끄러짐
   loops.creak = toneLoop('sawtooth', 110, 'bandpass', 900, 3, 0.18); // 천이 늘어나는 삐걱
+  loadSamples();
   loops.squeak = toneLoop('sine', 900, 'highpass', 300, 0.5, 0.06);  // 쿠션 틈에서 빠져나오는 끽끽
+}
+// ── 녹음 소리(2026-12-28 소유자: 더 실감나게): earshot(MIT) assets/muchloved/snd/, 설계도 docs/exhibitions/c008-muchloved/sounds-spec.json
+// 받는 동안이나 못 받으면 아래 합성 소리로. samp()는 [시작, 길이]만 잘라 씀
+const SND = 'assets/muchloved/snd/', BUF = {};
+function loadSamples() {
+  ['rub', 'heart', 'rustle', 'flap', 'tear', 'squish', 'soft', 'land', 'knock', 'puff', 'pop', 'drawer_open', 'step', 'door', 'creak', 'musicbox'].forEach((n) => fetch(SND + n + '.mp3?v=1').then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((a) => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).then((b) => { BUF[n] = b; if (n === 'rub') realLoop('rustle', b, 2.258, 1.5); if (n === 'creak') realLoop('creak', b, 4.595, 1.1); }).catch(() => {}));
+}
+function realLoop(k, b, len, max) { // 이어지는 소리의 원천을 녹음으로 바꿈
+  const l = loops[k]; if (!l) return; l.f.disconnect(); const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + len; s.connect(l.g); s.start(0, 0.1); l.src = s; l.max = max; l.o = null;
+}
+function samp(n, { v = 1, rate = 1, at = 0, dur = 0, t = 0, vary = 0.06, bus = sfx, lp = 0 } = {}) {
+  const b = BUF[n]; if (!b) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(), w = ctx.currentTime + t, r = rate * (1 + (Math.random() - 0.5) * 2 * vary); s.buffer = b; s.playbackRate.value = r;
+  const D = (dur || b.duration - at) / r; g.gain.setValueAtTime(0, w); g.gain.linearRampToValueAtTime(v, w + 0.006); g.gain.setValueAtTime(v, w + Math.max(0.007, D - 0.05)); g.gain.linearRampToValueAtTime(0, w + D);
+  if (lp) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; s.connect(f); f.connect(g); } else s.connect(g);
+  g.connect(bus); s.start(w, at); s.stop(w + D + 0.02); return true;
 }
 function noiseLoop(type, f, q, max, lfo = 0) {
   const s = ctx.createBufferSource(); s.buffer = noise(); s.loop = true; s.playbackRate.value = 0.7 + Math.random() * 0.3;
@@ -88,6 +105,7 @@ function burst({ t = 0, type = 'bandpass', f = 2000, q = 1, a = 0.002, d = 0.08,
 }
 // 오르골 한 음: 맑은 바탕음 + 높은 배음, 빨리 사라짐
 function boxNote(m, v = 0.12, t = 0, metal = false) {
+  if (!metal && samp('musicbox', { v: v * 5, rate: Math.pow(2, (m - 84) / 12), t, vary: 0, bus: music })) return;
   const f = mtof(m), at = ctx.currentTime + t;
   const parts = metal ? [[1, 1], [2.76, 0.45], [5.4, 0.22], [8.93, 0.1]] : [[1, 1], [2, 0.35], [3.01, 0.12], [4.2, 0.06]];
   parts.forEach(([r, amp]) => {
@@ -97,28 +115,29 @@ function boxNote(m, v = 0.12, t = 0, metal = false) {
   });
 }
 const FX = {
-  heart(v = 1) { tone(78, { d: 0.32, v: 0.5 * v, to: 46 }); tone(72, { t: 0.36, d: 0.3, v: 0.32 * v, to: 44 }); },
-  rip(v = 1) { for (let i = 0; i < 5; i++) burst({ t: i * 0.018 + Math.random() * 0.01, f: 2400 + Math.random() * 1600, q: 3, d: 0.025, v: 0.16 * v }); },
-  fluff() { burst({ type: 'lowpass', f: 700, d: 0.12, v: 0.08 }); },
-  squish() { burst({ type: 'lowpass', f: 420, q: 0.8, a: 0.04, d: 0.35, v: 0.35, rate: 0.6 }); tone(110, { a: 0.03, d: 0.4, v: 0.12, to: 70 }); },
-  unsquish() { burst({ type: 'lowpass', f: 600, a: 0.05, d: 0.25, v: 0.14, rate: 0.8 }); },
-  puff(v = 1) { for (let i = 0; i < 3; i++) burst({ t: i * 0.07, type: 'lowpass', f: 500, d: 0.09, v: 0.14 * v, rate: 0.7 }); },
-  knock() { tone(250 + Math.random() * 30, { d: 0.09, v: 0.3, to: 180 }); burst({ type: 'highpass', f: 2500, d: 0.015, v: 0.08 }); },
-  snap() { burst({ type: 'highpass', f: 3000, d: 0.03, v: 0.4 }); tone(1900, { t: 0.01, d: 0.25, v: 0.06, to: 1200 }); FX.rip(0.8); },
-  thud(v = 0.4) { tone(90, { d: 0.18, v: 0.3 * v, to: 55 }); burst({ type: 'lowpass', f: 300, d: 0.1, v: 0.12 * v }); },
-  pop() { tone(380, { d: 0.12, v: 0.3, to: 950 }); burst({ type: 'bandpass', f: 1400, d: 0.04, v: 0.15 }); setTimeout(() => FX.chime([79, 84]), 120); },
+  heart(v = 1) { if (samp('heart', { v: 0.9 * v, at: 1.07, dur: 0.55, rate: 0.88, vary: 0.02, lp: 900 })) return; tone(78, { d: 0.32, v: 0.5 * v, to: 46 }); tone(72, { t: 0.36, d: 0.3, v: 0.32 * v, to: 44 }); },
+  rip(v = 1) { if (samp('tear', { v: 0.7 * v, at: [0, 0.4, 0.68][(Math.random() * 3) | 0], dur: 0.16, vary: 0.15 })) return; for (let i = 0; i < 5; i++) burst({ t: i * 0.018 + Math.random() * 0.01, f: 2400 + Math.random() * 1600, q: 3, d: 0.025, v: 0.16 * v }); },
+  fluff() { if (samp('rustle', { v: 0.25, at: 0.1, dur: 0.3, rate: 1.3, lp: 2500 })) return; burst({ type: 'lowpass', f: 700, d: 0.12, v: 0.08 }); },
+  squish() { if (samp('squish', { v: 0.8, at: 1.1, dur: 0.75, lp: 1800 })) return; burst({ type: 'lowpass', f: 420, q: 0.8, a: 0.04, d: 0.35, v: 0.35, rate: 0.6 }); tone(110, { a: 0.03, d: 0.4, v: 0.12, to: 70 }); },
+  unsquish() { if (samp('rustle', { v: 0.6, rate: 0.75 })) return; burst({ type: 'lowpass', f: 600, a: 0.05, d: 0.25, v: 0.14, rate: 0.8 }); },
+  puff(v = 1) { if (samp('flap', { v: 0.8 * v, at: 0.15, dur: 0.55, rate: 0.85, lp: 3200 })) { samp('soft', { v: 0.35 * v, t: 0.12, rate: 0.8 }); return; } for (let i = 0; i < 3; i++) burst({ t: i * 0.07, type: 'lowpass', f: 500, d: 0.09, v: 0.14 * v, rate: 0.7 }); },
+  knock() { if (samp('knock', { v: 0.75, dur: 0.14, vary: 0.1 })) { samp('land', { v: 0.3, rate: 1.3 }); return; } tone(250 + Math.random() * 30, { d: 0.09, v: 0.3, to: 180 }); burst({ type: 'highpass', f: 2500, d: 0.015, v: 0.08 }); },
+  snap() { if (samp('tear', { v: 0.95, at: 0, dur: 0.2, rate: 1.15 })) { samp('tear', { v: 0.5, at: 0.4, dur: 0.2, t: 0.14 }); return; } burst({ type: 'highpass', f: 3000, d: 0.03, v: 0.4 }); tone(1900, { t: 0.01, d: 0.25, v: 0.06, to: 1200 }); FX.rip(0.8); },
+  thud(v = 0.4) { if (samp('soft', { v: 0.7 * v, rate: 0.85, vary: 0.12 })) return; tone(90, { d: 0.18, v: 0.3 * v, to: 55 }); burst({ type: 'lowpass', f: 300, d: 0.1, v: 0.12 * v }); },
+  boing(v = 1) { if (!samp('rustle', { v: 0.5 * v, at: 0.08, dur: 0.35, rate: 1.1 })) FX.rustle(v); samp('land', { v: 0.35 * v, t: 0.03, rate: 1.2 }); },
+  pop() { if (samp('pop', { v: 0.8 })) { samp('land', { v: 0.4, t: 0.05 }); setTimeout(() => FX.chime([79, 84]), 160); return; } tone(380, { d: 0.12, v: 0.3, to: 950 }); burst({ type: 'bandpass', f: 1400, d: 0.04, v: 0.15 }); setTimeout(() => FX.chime([79, 84]), 120); },
   chime(ms = [76, 81], gap = 0.16, v = 0.14) { ms.forEach((m, i) => boxNote(m, v, i * gap)); },
   answer() { FX.chime([79, 83, 86], 0.14, 0.13); },
-  clunk() { tone(140, { d: 0.12, v: 0.3, to: 90 }); burst({ type: 'lowpass', f: 500, d: 0.08, v: 0.2 }); },
+  clunk() { if (samp('land', { v: 0.6 })) return; tone(140, { d: 0.12, v: 0.3, to: 90 }); burst({ type: 'lowpass', f: 500, d: 0.08, v: 0.2 }); },
   ding() { boxNote(88 + Math.floor(Math.random() * 3) * 2, 0.05, 0, true); },
   breath() { burst({ type: 'bandpass', f: 1200, q: 0.4, a: 0.12, d: 0.5, v: 0.06, rate: 0.5 }); },
   stitch() { burst({ type: 'highpass', f: 4000, d: 0.012, v: 0.06 }); },
   wake() { FX.chime([72, 76, 79, 84], 0.2, 0.12); },
   reset() { FX.chime([84, 79], 0.12, 0.08); },
   // 첫 장면: 현관 발소리·문·코트 스치는 소리
-  step(v = 1) { tone(70, { d: 0.12, v: 0.22 * v, to: 48 }); burst({ type: 'lowpass', f: 380, a: 0.004, d: 0.09, v: 0.16 * v, rate: 0.6 }); burst({ t: 0.02, type: 'bandpass', f: 1800, q: 2, d: 0.03, v: 0.04 * v }); },
-  door() { burst({ type: 'bandpass', f: 900, q: 6, a: 0.08, d: 0.5, v: 0.05, rate: 0.4 }); tone(310, { a: 0.1, d: 0.45, v: 0.03, to: 240, wave: 'triangle' }); setTimeout(() => FX.clunk(), 520); },
-  rustle(v = 1) { burst({ type: 'bandpass', f: 2600 + Math.random() * 1200, q: 0.7, a: 0.05, d: 0.22, v: 0.07 * v, rate: 0.9 }); },
+  step(v = 1) { if (samp('step', { v: 0.75 * v, rate: 0.92 })) return; tone(70, { d: 0.12, v: 0.22 * v, to: 48 }); burst({ type: 'lowpass', f: 380, a: 0.004, d: 0.09, v: 0.16 * v, rate: 0.6 }); burst({ t: 0.02, type: 'bandpass', f: 1800, q: 2, d: 0.03, v: 0.04 * v }); },
+  door() { if (samp('door', { v: 0.7 })) return; burst({ type: 'bandpass', f: 900, q: 6, a: 0.08, d: 0.5, v: 0.05, rate: 0.4 }); tone(310, { a: 0.1, d: 0.45, v: 0.03, to: 240, wave: 'triangle' }); setTimeout(() => FX.clunk(), 520); },
+  rustle(v = 1) { if (samp('rustle', { v: 0.45 * v })) return; burst({ type: 'bandpass', f: 2600 + Math.random() * 1200, q: 0.7, a: 0.05, d: 0.22, v: 0.07 * v, rate: 0.9 }); },
 };
 
 // ── 배경음: 직접 지은 자장가(8마디, 8분음표) + 화음
@@ -168,6 +187,7 @@ export const snd = {
   set(name, v, pitch) {
     if (!ctx || !on) return; const l = loops[name]; if (!l) return; const t = ctx.currentTime;
     l.g.gain.setTargetAtTime(Math.max(0, Math.min(1, v)) * l.max, t, 0.06);
+    if (l.src) { l.src.playbackRate.setTargetAtTime(name === 'rustle' ? 0.8 + v * 0.5 : 0.8 + (pitch || 0) * 0.7, t, 0.08); return; } // 빨리 문지를수록·세게 당길수록 높게
     if (pitch != null && l.o) l.o.frequency.setTargetAtTime(l.base * (1 + pitch), t, 0.05);
     if (pitch != null && !l.o) l.f.frequency.setTargetAtTime(l.base * (1 + pitch), t, 0.08);
   },

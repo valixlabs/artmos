@@ -10,7 +10,7 @@ import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=14';
 import { lang, langSwitcher } from './i18n.js?v=7';
 import { t, ARTIST } from './muchloved-i18n.js?v=9';
-import { snd } from './muchloved-sound.js?v=2';
+import { snd } from './muchloved-sound.js?v=3';
 import { autoQuality } from './perf.js?v=2';
 import { makeCoach } from './coach.js?v=5';
 
@@ -71,8 +71,9 @@ const CICON = PC
   ? { rub: ['hover'], blow: ['space', 'mic'], press: ['wheel'], shake: ['swipe'], hug: ['circle'], tap: ['key'], stretch: ['drag'], roll: ['arrows', 'drag'], pull: ['up'], cover: ['up', 'wheel'] }
   : { rub: ['rub'], blow: ['blow'], press: ['lay'], shake: ['shake'], hug: ['still'], tap: ['knock'], stretch: ['drag'], roll: ['tilt'], pull: ['up'], cover: ['up'] };
 const coachFor = (m) => (CICON[m] || ['tap']).map((k, i) => k + ':' + (i === 0 ? TEXT[m][0] : ''));
+function tapAt(d, u, v) { stamp(d, u, v, 7, 'b', 0.36); d.press.x = u; d.press.y = v; d.press.z = 0.3; d.ph.pv = 0; poke(d, u, v, 1); d.n++; d.touched = true; sensor.vibrate(8); snd.fx('knock'); }
 // 폰 뒷면 두드리기 → 액자 PEANUT이 두드린 만큼 반들반들(화면을 안 만지니 손가락에 가리지 않음)
-sensor.onKnock(() => { if (!IS_MOBILE || !active || active.d.mode !== 'tap') return; const d = active.d; const [u, v] = d.inside[(Math.random() * d.inside.length) | 0] || [0.5, 0.5]; stamp(d, u, v, 7, 'b', 0.35); d.n++; d.touched = true; snd.fx('knock'); d.wob = (Math.random() - 0.5) * 0.12; });
+sensor.onKnock(() => { if (!IS_MOBILE || !active || active.d.mode !== 'tap') return; const d = active.d; const [u, v] = d.inside[(Math.random() * d.inside.length) | 0] || [0.5, 0.5]; tapAt(d, u, v); });
 const tagHTML = (id) => `<b>${W[id][0]}</b><span>${W[id][2]}mm · ${W[id][1]} · 2025</span>`;
 
 // ── 진동 + 화면 박동 (아이폰 웹은 진동이 없어서 가장자리가 박동에 맞춰 밝아짐)
@@ -225,62 +226,126 @@ function tex(u, color) {
 const DEPTH = 0.36, BACK = 0.3, FRONT_K = 1.25, BACK_K = 1.1, MAX = THREE.MathUtils.degToRad(22), TURN = THREE.MathUtils.degToRad(42);
 
 // 셰이더: 표준 재질에 자국 지도(R 손때 · G 해진 곳 · B 눌림)와 누르는 자리(uPress)를 더함
+// 천·솜의 움직임(2026-12-28 소유자: 더 실감나고 실제적으로) — 팔다리·귀는 몸보다 조금 늦게 따라오고(uLag), 잡아당기면 앞뒤가 함께 늘어남
+const BODY = `
+  uniform vec4 uPull; uniform vec3 uLag; uniform vec2 uDrift; uniform float uAsp;
+  vec3 bodyMove(vec2 q, vec3 p) {
+    vec2 pd = (q - uPull.xy) * vec2(uAsp, 1.0); float e2 = dot(pd, pd);
+    p.xy += uPull.zw * (exp(-e2 / 0.022) * 0.8 + exp(-e2 / 0.16) * 0.28);
+    vec2 c = (q - vec2(0.5, 0.45)) * vec2(uAsp, 1.0); float w = smoothstep(0.08, 0.6, length(c)); w *= w * 1.5;
+    p.z += (c.y * uLag.x - c.x * uLag.y) * w;
+    p.xy += (vec2(-c.y, c.x) * uLag.z + uDrift) * w;
+    return p;
+  }`;
+function bodyUni(sh, d) { sh.uniforms.uPull = { value: d.pull }; sh.uniforms.uLag = { value: d.lag }; sh.uniforms.uDrift = { value: d.drift }; sh.uniforms.uAsp = { value: d.asp }; }
+function follow(m, d, key) { // 뒷면·그림자도 앞면과 같이 움직이게
+  m.onBeforeCompile = (sh) => { bodyUni(sh, d); sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\n' + BODY).replace('#include <displacementmap_vertex>', '#include <displacementmap_vertex>\ntransformed = bodyMove(uv, transformed);'); };
+  m.customProgramCacheKey = () => 'body1' + key; return m;
+}
 function wearMaterial(d) {
   // 레진(2026-12-04 소유자: 더 사실적인 레진 질감): 물감 칠한 레진 위 얇은 투명 코팅 — 바탕은 반무광, 코팅은 은은한 광택
   const m = new THREE.MeshPhysicalMaterial({ map: d.col, displacementMap: d.dep, normalMap: d.nor, normalScale: new THREE.Vector2(1.15, 1.15), displacementScale: d.dz, alphaTest: 0.5, roughness: 0.62, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, side: THREE.DoubleSide });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uWear = { value: d.wearTex };
     sh.uniforms.uPress = { value: d.press };
-    sh.uniforms.uPull = { value: d.pull };
+    bodyUni(sh, d);
     sh.uniforms.uGlow = d.glow;
     sh.uniforms.uFresh = { value: d.freshTex };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; uniform vec4 uPull; varying vec2 vWUv; varying float vDent;')
+      .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; varying vec2 vWUv; varying float vDent;' + BODY)
       .replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>
         vWUv = uv;
         vec3 wv = texture2D(uWear, uv).rgb; float flat_ = wv.b;
         vec2 dd = (uv - uPress.xy) * vec2(uPress.w, 1.0);
         float dent = uPress.z * exp(-dot(dd, dd) / 0.012);
         vDent = dent + flat_ * ${d.mode === 'tap' ? '0.0' : '0.6'};
-        transformed -= normalize(objectNormal) * (flat_ * 0.22 + dent * 0.45 - smoothstep(0.35, 0.7, wv.g) * 0.07);
-        vec2 pd = (uv - uPull.xy) * vec2(uPress.w, 1.0); transformed.xy += uPull.zw * exp(-dot(pd, pd) / 0.02);`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.3, clamp(texture2D(uWear, vWUv).b * 1.6, 0.0, 1.0));`);
+        // 눌린 만큼 솜이 옆으로 밀려 둘레가 살짝 부풂
+        float ring = uPress.z * exp(-pow(length(dd) - 0.19, 2.0) / 0.006);
+        float z0 = transformed.z;
+        transformed -= normalize(objectNormal) * (flat_ * ${d.mode === 'tap' ? '0.015' : '0.16'} + dent * 0.3 - ring * 0.035 - smoothstep(0.35, 0.7, wv.g) * 0.08);
+        transformed.z = max(transformed.z, z0 * 0.25); // 깊이 눌러도 뒷면을 뚫지 않게
+        transformed = bodyMove(uv, transformed);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; varying vec2 vWUv; varying float vDent;
+        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; uniform vec4 uPress; uniform vec4 uPull; varying vec2 vWUv; varying float vDent;
         float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
+          return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+        // 표면 높이: 눌린 자리·둘레 주름·당길 때 팽팽한 주름·비어져 나온 솜결 → 빛이 실제 굴곡대로 받게(그림자를 칠하지 않음)
+        float hgt(vec2 q) {
+          vec3 w = textureLod(uWear, q, 0.0).rgb; vec2 a = vec2(uPress.w, 1.0), dd = (q - uPress.xy) * a; float r = length(dd), pz = uPress.z;
+          float h = -pz * exp(-r * r / 0.012) * 0.1 - w.b * ${d.mode === 'tap' ? '0.006' : '0.07'};
+          h += pz * exp(-pow(r - 0.13, 2.0) / 0.005) * sin(atan(dd.y, dd.x + 1e-5) * 9.0 + vn(q * 14.0) * 5.0) * 0.007;
+          float L = length(uPull.zw); if (L > 0.004) { vec2 dir = uPull.zw / L, e = (q - uPull.xy) * a; float al = dot(e, dir), ac = dot(e, vec2(-dir.y, dir.x));
+            h += sin(ac * 110.0 + vn(q * 9.0) * 3.0) * exp(-ac * ac / 0.012) * exp(-al * al / 0.07) * L * 0.05; }
+          float f = smoothstep(0.34, 0.6, w.g);
+          vec2 k = q * a; k += (vec2(vn(k * 28.0), vn(k * 28.0 + 7.3)) - 0.5) * 0.07; h += f * ((vn(k * 34.0) * 0.9 + vn(k * 95.0) * 0.3) * 0.016 + 0.014) - smoothstep(0.2, 0.34, w.g) * (1.0 - f) * 0.012;
+          return h;
+        }`)
       .replace('#include <map_fragment>', `#include <map_fragment>
         vec3 wr = texture2D(uWear, vWUv).rgb;
         float n1 = vn(vWUv * 90.0), n2 = vn(vWUv * 23.0);
         // 결 무늬는 해진 자국이 있는 곳에만(만지지 않은 곳에 얼룩이 생기지 않게)
         float tear = min(wr.g, 0.72) + ((n1 - 0.5) * 0.25 + (n2 - 0.5) * 0.2) * smoothstep(0.02, 0.12, wr.g);
         // 손때: 문지른 만큼 어둡고 누렇게, 결을 따라 얼룩지게
-        float dirt = clamp(wr.r * (0.7 + n2 * 0.6) * 1.9, 0.0, 1.0);
-        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.3, 0.22, 0.15), dirt);
+        // 때는 솔기·골 같은 어두운 자리에 먼저 끼고, 도드라진 곳은 덜 탐
+        float lum = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11));
+        float dirt = clamp(wr.r * (0.7 + n2 * 0.6) * mix(2.5, 1.45, smoothstep(0.05, 0.6, lum)), 0.0, 1.0);
+        ${d.mode === 'roll'
+          ? 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.5, 0.47, 0.43) * (0.7 + 0.5 * vn(vWUv * vec2(260.0, 70.0))), dirt * (0.45 + 0.35 * n1));' // 소파 먼지: 뿌연 회색 보풀
+          : 'diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.36, 0.27, 0.19), dirt * 0.92);'}
         // 해진 곳: 가장자리는 실밥처럼 어둡고, 안쪽은 비어져 나온 솜
         float rim = smoothstep(0.22, 0.34, tear) * (1.0 - smoothstep(0.34, 0.42, tear));
         float fluff = smoothstep(0.36, 0.5, tear);
         diffuseColor.rgb *= 1.0 - rim * 0.45;
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.96, 0.94, 0.89) * (0.78 + n1 * 0.25), fluff);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.765, 0.69) * (0.74 + n2 * 0.22 + n1 * 0.12), fluff);
         // 눌린 자리: 오목하게 그늘
-        diffuseColor.rgb *= 1.0 - clamp(vDent, 0.0, 1.0) * 0.85;
-        ${d.mode === 'tap' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.45 + 0.06, vec3(1.0)), smoothstep(0.08, 0.45, wr.b));' : ''} // 두드린 자리: 닳아서 밝고 반들반들
+        diffuseColor.rgb *= 1.0 - clamp(vDent, 0.0, 1.0) * 0.42;
+        ${d.mode === 'tap' ? 'diffuseColor.rgb = mix(diffuseColor.rgb, min(diffuseColor.rgb * 1.34 + 0.03, vec3(1.0)), smoothstep(0.08, 0.45, wr.b));' : ''} // 두드린 자리: 닳아서 밝고 반들반들
         // 다 채우면: 남긴 자국이 금빛으로(닳은 자리 = 사랑받은 자리)
         float gW = clamp(max(dirt, max(rim + fluff * 0.6, clamp(vDent, 0.0, 1.0))) * 1.2, 0.0, 1.0);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.8, 0.45) * (0.75 + n1 * 0.35), uGlow * gW * 0.42);`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        // 손이 많이 닿은 곳은 기름기로 은은하게, 두드린 곳은 반들반들, 솜·먼지는 빛을 먹음
+        roughnessFactor = mix(roughnessFactor, ${d.mode === 'roll' ? '0.98' : '0.42'}, dirt * 0.8);
+        roughnessFactor = mix(roughnessFactor, ${d.mode === 'tap' ? '0.14' : '0.4'}, clamp(wr.b * 1.8, 0.0, 1.0));
+        roughnessFactor = mix(roughnessFactor, 1.0, fluff);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        if (abs(uPress.z) > 0.01 || abs(uPull.z) + abs(uPull.w) > 0.004 || wr.b + wr.g > 0.02) {
+          const float E = 0.004; float h0 = hgt(vWUv);
+          vec3 g3 = tbn[0] * (hgt(vWUv + vec2(E / uPress.w, 0.0)) - h0) / E + tbn[1] * (hgt(vWUv + vec2(0.0, E)) - h0) / E;
+          normal = normalize(normal - g3); clearcoatNormal = normalize(clearcoatNormal - g3 * 0.8);
+        }
         totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * uGlow * (gW * 0.32 + 0.08) * (0.6 + 0.4 * n1);
         // 방금 손길이 닿은 자리: 1~2초 따뜻하게 빛남(무엇이 바뀌었는지 바로 보이게)
         float fr = texture2D(uFresh, vWUv).r;
-        totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.6;`);
+        totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.22;`);
   };
-  m.customProgramCacheKey = () => 'wear9' + (d.mode === 'tap' ? 'p' : '');
+  m.customProgramCacheKey = () => 'wear11' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
   return m;
 }
 
+// 용수철 물리: 톡 치면 흔들렸다 멎고(rr), 팔다리는 늦게 따라오고(L), 눌린 자리·당긴 자리는 출렁이며 돌아옴
+const newPh = () => ({ rr: [0, 0, 0], rv: [0, 0, 0], L: null, Lv: [0, 0, 0, 0, 0], pv: 0, qx: 0, qy: 0, at: 0 });
+function kick(d, x, y, z) { if (RM) return; const v = d.ph.rv; v[0] = clamp(v[0] + x, -3.5, 3.5); v[1] = clamp(v[1] + y, -3.5, 3.5); v[2] = clamp(v[2] + z, -3.5, 3.5); }
+const poke = (d, u, v, s) => kick(d, (0.5 - v) * 5 * s - 0.35 * s, (u - 0.5) * 7 * s, (0.5 - u) * 2.2 * s); // 닿은 쪽이 뒤로 밀림
+function physics(d, sp, y0, now) {
+  const P = d.ph, gap = now - P.at; P.at = now; const dt = Math.min(0.05, gap / 1000), n = Math.max(1, Math.ceil(dt / 0.009)), h = dt / n;
+  const holdP = (press && press.d === d && d.mode === 'press') || (d.wheelAt && now - d.wheelAt < 450) || (d.holdAt && now - d.holdAt < 90), holdQ = press && press.d === d;
+  if (holdP) P.pv = 0; if (holdQ) P.qx = P.qy = 0;
+  if (RM) { if (!holdP) d.press.z *= 0.9; if (!holdQ) { d.pull.z *= 0.86; d.pull.w *= 0.86; } return; }
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 3; k++) { P.rv[k] += (-62 * P.rr[k] - 4.6 * P.rv[k]) * h; P.rr[k] += P.rv[k] * h; }
+    if (!holdP) { P.pv += (-190 * d.press.z - 10 * P.pv) * h; d.press.z += P.pv * h; }
+    if (!holdQ) { P.qx += (-260 * d.pull.z - 9 * P.qx) * h; P.qy += (-260 * d.pull.w - 9 * P.qy) * h; d.pull.z += P.qx * h; d.pull.w += P.qy * h; }
+  }
+  sp.rotation.x += P.rr[0]; sp.rotation.y += P.rr[1]; sp.rotation.z += P.rr[2];
+  const T = [sp.rotation.x, sp.rotation.y, sp.rotation.z, sp.position.x, y0];
+  if (!P.L || gap > 400) { P.L = T.slice(); P.Lv.fill(0); } // 다시 보일 때는 가만히 있는 데서 시작
+  for (let i = 0; i < n; i++) for (let k = 0; k < 5; k++) { P.Lv[k] += (118 * (T[k] - P.L[k]) - 6.5 * P.Lv[k]) * h; P.L[k] += P.Lv[k] * h; }
+  const q = (k, m, g = 1) => clamp((P.L[k] - T[k]) * g, -m, m);
+  d.lag.set(q(0, 0.5, 1.2), q(1, 0.5), q(2, 0.6, 1.3)); d.drift.set(q(3, 0.07, 0.6), q(4, 0.07, 0.35));
+}
 // 인형 (가까워지면 한 번 만들어 둠, 자국은 페이지를 떠날 때까지 남음)
 const dolls = new Map(); // id → doll (만들어진 것)
 // 2026-12-18 소유자(끊김·꺼짐): 멀리 지나간 인형은 GPU에서 내리고(그림·모양), 남긴 자국·기록만 KEEP에 둠 → 다시 가까워지면 되살림
@@ -338,11 +403,11 @@ function makeDoll(id) {
     const grid = new Uint8Array(mc.width * mc.height);
     for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) if (md[(y * mc.width + x) * 4 + 3] > 200) { inside.push([(x + 0.5) / mc.width, 1 - (y + 0.5) / mc.height]); grid[y * mc.width + x] = 1; }
     const isIn = (u, v) => { const x = Math.floor(u * mc.width), y = Math.floor((1 - v) * mc.height); return x >= 0 && y >= 0 && x < mc.width && y < mc.height && grid[y * mc.width + x] === 1; };
-    const d = { id, mode: MODE[id], col, dep, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
+    const d = { id, mode: MODE[id], col, dep, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), ph: newPh(), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(asp, 1, 200, Math.max(64, Math.round(200 / asp))), wearMaterial(d));
     mesh.castShadow = true;
-    mesh.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: col, alphaTest: 0.5, displacementMap: dep, displacementScale: d.dz });
-    const back = backMesh(col, dep, asp, d.bz);
+    mesh.customDepthMaterial = follow(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: col, alphaTest: 0.5, displacementMap: dep, displacementScale: d.dz }), d, 'fd');
+    const back = backMesh(col, dep, asp, d.bz); follow(back.material, d, 'b'); follow(back.customDepthMaterial, d, 'bd');
     const spin = new THREE.Group(); spin.add(mesh, back);
     const g = new THREE.Group(); g.add(spin); g.visible = false; scene.add(g);
     const box = SOFA.includes(id) ? sofaCatcher(asp, MODE[id] === 'pull') : frameBox(asp);
@@ -482,7 +547,7 @@ function stamp(d, u, v, r, ch, a) {
   const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
   c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 6.3); c.fill();
   d.wearTex.needsUpdate = true; d.touched = true; d.dirty = true;
-  glowAt(d, u, v, r);
+  if (ch === 'g') d.freshT = performance.now(); else glowAt(d, u, v, r); // 솜은 그 자체로 잘 보임
 }
 // 방금 닿은 자리를 빛으로(2026-12-18 소유자: 체험이 뚜렷하게 티가 안 남) — 자국이 은은해도 어디가 바뀌는지 바로 보이게
 function glowAt(d, u, v, r, a = 0.55) {
@@ -492,9 +557,9 @@ function glowAt(d, u, v, r, a = 0.55) {
   c.fillStyle = gr; c.beginPath(); c.arc(x, y, R, 0, 6.3); c.fill(); c.globalCompositeOperation = 'source-over';
   d.freshTex.needsUpdate = true; d.freshT = performance.now();
 }
-function fadeFresh(d, now) {
+function fadeFresh(d, now, dt = 16) {
   if (!d.fx || now - d.freshT > 2600) return;
-  d.fx.fillStyle = 'rgba(0,0,0,0.075)'; d.fx.fillRect(0, 0, d.fc.width, d.fc.height); d.freshTex.needsUpdate = true;
+  d.fx.fillStyle = now - d.freshT > 2200 ? '#000' : `rgba(0,0,0,${(1 - Math.pow(0.925, dt / 16)).toFixed(3)})`; d.fx.fillRect(0, 0, d.fc.width, d.fc.height); d.freshTex.needsUpdate = true;
 }
 function resetDoll(d) { Object.assign(d, { n: 0, m: 0, note: '', rollT: 0, hugT: 0, done: false, doneAt: 0, found: false, outT: 0 }); d.glow.value = 0; undone(d); d.wx.globalCompositeOperation = 'source-over'; d.wx.fillStyle = '#000'; d.wx.fillRect(0, 0, d.wc.width, d.wc.height); d.wearTex.needsUpdate = true; d.seeds = []; d.dirty = true; d.stats = { dirt: 0, tear: 0, flat: 0 }; }
 function measure(d) {
@@ -525,31 +590,67 @@ function tearStep(d, power) {
   });
 }
 
-// 솜 입자
-const PN = 360, pPos = new Float32Array(PN * 3), pVel = [], pLife = new Float32Array(PN);
-const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-const dotCv = document.createElement('canvas'); dotCv.width = dotCv.height = 32; { const c = dotCv.getContext('2d'), g = c.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,253,246,1)'); g.addColorStop(0.5, 'rgba(245,242,232,.6)'); g.addColorStop(1, 'rgba(240,236,226,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 32); }
-const pts = new THREE.Points(pGeo, new THREE.PointsMaterial({ size: 0.08, map: new THREE.CanvasTexture(dotCv), transparent: true, depthWrite: false }));
+// 솜 입자(2026-12-28: 동그란 점 → 실제 솜뭉치) — 가는 섬유가 엉킨 네 모양, 저마다 크기·방향, 공기를 타고 흔들리며 떨어져 바닥에 쌓임
+const PN = 360, pPos = new Float32Array(PN * 3), pLook = new Float32Array(PN * 4), pVel = [], pLife = new Float32Array(PN), pFloor = new Float32Array(PN);
+const pGeo = new THREE.BufferGeometry(); pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3)); pGeo.setAttribute('aL', new THREE.BufferAttribute(pLook, 4));
+const tuftCv = document.createElement('canvas'); tuftCv.width = tuftCv.height = 128;
+{ const c = tuftCv.getContext('2d'); c.lineCap = 'round';
+  for (let q = 0; q < 4; q++) { const ox = (q % 2) * 64 + 32, oy = (q >> 1) * 64 + 32;
+    for (let b = 0; b < 5; b++) { const x = ox + (Math.random() - 0.5) * 18, y = oy + (Math.random() - 0.5) * 16, r = 7 + Math.random() * 7, g = c.createRadialGradient(x - 2, y - 3, 0, x, y, r); g.addColorStop(0, 'rgba(255,253,247,.75)'); g.addColorStop(0.6, 'rgba(226,220,208,.4)'); g.addColorStop(1, 'rgba(200,192,178,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); }
+    for (let i = 0; i < 46; i++) { const a = Math.random() * 6.28, r0 = Math.random() * 9, r1 = 9 + Math.random() * 17, b = a + (Math.random() - 0.5) * 2.4, l = 200 + Math.random() * 55 | 0; c.strokeStyle = `rgba(${l},${l - 3},${l - 12},${0.22 + Math.random() * 0.4})`; c.lineWidth = 0.4 + Math.random() * 0.7;
+      c.beginPath(); c.moveTo(ox + Math.cos(a) * r0, oy + Math.sin(a) * r0); c.quadraticCurveTo(ox + Math.cos(a) * r1, oy + Math.sin(a) * r1, ox + Math.cos(b) * r1 * 0.8, oy + Math.sin(b) * r1 * 0.8); c.stroke(); } } }
+const pMat = new THREE.PointsMaterial({ size: 0.13, color: 0xe6e1d8, map: new THREE.CanvasTexture(tuftCv), transparent: true, depthWrite: false });
+pMat.onBeforeCompile = (sh) => {
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aL; varying vec3 vL;').replace('gl_PointSize = size;', 'gl_PointSize = size * aL.x; vL = aL.yzw;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;')
+    .replace('#include <map_particle_fragment>', `vec2 pc = gl_PointCoord - 0.5; float cs = cos(vL.x), sn = sin(vL.x); pc = clamp(mat2(cs, sn, -sn, cs) * pc + 0.5, 0.02, 0.98);
+      diffuseColor *= texture2D(map, (pc + vec2(mod(vL.y, 2.0), floor(vL.y / 2.0))) * 0.5); diffuseColor.a *= vL.z;`);
+};
+const pts = new THREE.Points(pGeo, pMat);
 pts.frustumCulled = false; scene.add(pts);
 for (let i = 0; i < PN; i++) { pVel.push(new THREE.Vector3()); pPos[i * 3 + 2] = -99; }
-let pi = 0;
+let pi = 0, gust = 0, pLastY = null, pLastT = 0;
 const tmpV = new THREE.Vector3();
 function puff(d, u, v, n, fall = false) {
+  const sc = d.g.scale.y;
   for (let k = 0; k < n; k++) {
-    tmpV.set((u - 0.5) * d.w, (v - 0.5) * d.h, d.dz * 0.6); d.mesh.localToWorld(tmpV);
+    tmpV.set((u - 0.5) * d.w, (v - 0.5) * d.h, d.dz * 0.75); d.mesh.localToWorld(tmpV);
     pPos[pi * 3] = tmpV.x; pPos[pi * 3 + 1] = tmpV.y; pPos[pi * 3 + 2] = tmpV.z;
-    pVel[pi].set((Math.random() - 0.5) * 0.02, fall ? -0.004 - Math.random() * 0.01 : 0.008 + Math.random() * 0.02, 0.01 + Math.random() * 0.02);
-    pLife[pi] = 1; pi = (pi + 1) % PN;
+    pVel[pi].set((Math.random() - 0.5) * 0.9, fall ? Math.random() * 0.3 : 0.4 + Math.random() * 0.7, 0.35 + Math.random() * 0.6).multiplyScalar(sc);
+    pLook[pi * 4] = 0.35 + Math.pow(Math.random(), 2) * 1.1; pLook[pi * 4 + 1] = Math.random() * 6.28; pLook[pi * 4 + 2] = (Math.random() * 4) | 0; pLook[pi * 4 + 3] = 1;
+    pFloor[pi] = (SOFA.includes(d.id) ? -0.47 : -0.53) + Math.random() * 0.05; pLife[pi] = 7 + Math.random() * 3; pi = (pi + 1) % PN;
   }
 }
 function puffTick() {
+  const now = performance.now(), dt = Math.min(0.05, (now - pLastT) / 1000); pLastT = now;
+  const d = active && active.d, gy = d ? d.g.position.y : null, sc = d ? d.g.scale.y : 1, sh = gy != null && pLastY != null ? gy - pLastY : 0; pLastY = gy;
+  gust *= Math.pow(0.2, dt); motes(dt, sc);
+  let any = false;
   for (let i = 0; i < PN; i++) {
-    if (pLife[i] <= 0) continue; pLife[i] -= 0.012;
-    pVel[i].y -= 0.0003; pVel[i].multiplyScalar(0.985); pVel[i].x += (Math.random() - 0.5) * 0.002;
-    pPos[i * 3] += pVel[i].x; pPos[i * 3 + 1] += pVel[i].y; pPos[i * 3 + 2] += pVel[i].z;
+    if (pLife[i] <= 0) continue; any = true; pLife[i] -= dt; const V = pVel[i]; pPos[i * 3 + 1] += sh; // 화면을 내리면 인형과 함께
+    const fl = d ? gy + pFloor[i] * sc : -99;
+    if (pPos[i * 3 + 1] > fl) { // 가벼워서 금세 느려지고, 살랑이며 내려옴
+      const drag = Math.pow(0.09, dt), w = now / 1000 * (1.3 + (i % 7) * 0.23) + i;
+      V.multiplyScalar(drag); V.y -= 0.62 * sc * dt * (0.7 + pLook[i * 4] * 0.5); V.x += Math.sin(w) * 0.5 * sc * dt; V.z += (Math.cos(w * 0.8) * 0.2 - gust * 1.2) * sc * dt;
+      pPos[i * 3] += V.x * dt; pPos[i * 3 + 1] = Math.max(fl, pPos[i * 3 + 1] + V.y * dt); pPos[i * 3 + 2] += V.z * dt; pLook[i * 4 + 1] += Math.sin(w) * dt * 1.4;
+    }
+    pLook[i * 4 + 3] = Math.min(1, pLife[i] / 1.5);
     if (pLife[i] <= 0) pPos[i * 3 + 2] = -99;
   }
-  pGeo.attributes.position.needsUpdate = true;
+  if (any) { pGeo.attributes.position.needsUpdate = true; pGeo.attributes.aL.needsUpdate = true; }
+}
+// 조명 속을 떠다니는 먼지: 불거나 흔들면 휘돎
+const MN = 60, mPos = new Float32Array(MN * 3), mV = new Float32Array(MN * 3), mGeo = new THREE.BufferGeometry(); mGeo.setAttribute('position', new THREE.BufferAttribute(mPos, 3));
+const moteCv = document.createElement('canvas'); moteCv.width = moteCv.height = 16; { const c = moteCv.getContext('2d'), g = c.createRadialGradient(8, 8, 0, 8, 8, 8); g.addColorStop(0, 'rgba(255,250,238,1)'); g.addColorStop(1, 'rgba(255,250,238,0)'); c.fillStyle = g; c.fillRect(0, 0, 16, 16); }
+const mPts = new THREE.Points(mGeo, new THREE.PointsMaterial({ size: 0.022, map: new THREE.CanvasTexture(moteCv), transparent: true, opacity: 0.4, depthWrite: false, blending: THREE.AdditiveBlending })); mPts.frustumCulled = false; scene.add(mPts);
+for (let i = 0; i < MN; i++) { mPos[i * 3] = (Math.random() - 0.5) * 2; mPos[i * 3 + 1] = (Math.random() - 0.5) * 2; mPos[i * 3 + 2] = Math.random(); }
+function motes(dt, sc) {
+  mPts.visible = !RM && !!active; if (!mPts.visible) return;
+  mPts.scale.setScalar(sc); mPts.position.copy(active.d.g.position); const t = performance.now() / 1000;
+  for (let i = 0; i < MN; i++) { const j = i * 3, k = 0.012 + gust * 0.5;
+    mV[j] += (Math.sin(t * 0.4 + i * 1.7 + mPos[j + 1] * 4) * k - mV[j]) * dt * 2; mV[j + 1] += (Math.cos(t * 0.3 + i * 2.3 + mPos[j] * 4) * k - 0.006 - mV[j + 1]) * dt * 2;
+    mPos[j] += mV[j] * dt; mPos[j + 1] += mV[j + 1] * dt; for (let a = 0; a < 2; a++) { if (mPos[j + a] > 1) mPos[j + a] = -1; if (mPos[j + a] < -1) mPos[j + a] = 1; } }
+  mGeo.attributes.position.needsUpdate = true;
 }
 
 // 금빛 가루(다 채웠을 때)
@@ -771,13 +872,12 @@ function frame() {
       if (d.press.z > 0.2) glowAt(d, d.press.x, d.press.y, 16, 0.05 * d.press.z);
       if (d.mode === 'hug' && (d.hug || 0) > 0.2) glowAt(d, 0.5, 0.55, 34, 0.035 * d.hug);
       if (Math.abs(d.pull.z) + Math.abs(d.pull.w) > 0.03) glowAt(d, d.pull.x, d.pull.y, 18, 0.05);
-      fadeFresh(d, nw); }
+      fadeFresh(d, nw, dF); }
     if (d.mode === 'pull') { sp.position.y += -(1 - d.out) * 0.2 + d.out * 0.24; sp.position.z += d.out * 0.3; }
     if (d.mode === 'cover') { sp.position.y -= d.cover * 0.05; sp.rotation.z += d.slept ? Math.sin(t * 0.9) * 0.012 : 0; } // 덮어 주면 살짝 파묻히고, 잠들면 숨 쉬듯
-    if (!(press && press.d === d)) { d.pull.z *= 0.86; d.pull.w *= 0.86; }
+    physics(d, sp, d.g.position.y / hT, performance.now());
     s.style.setProperty('--p', clamp(-r.top / Math.max(1, r.height - H), 0, 1).toFixed(3));
     if (r.top <= 2 && r.bottom >= H - 2) active = { s, d };
-    if (!(press && press.d === d) && !(d.wheelAt && performance.now() - d.wheelAt < 450)) d.press.z *= 0.9;
   }
   key.position.set(1.2 - ry * 6, 1.6 + rx * 5, 3);
   // 스포트라이트: 화면 가운데에 가장 가까운 인형 위 앞에서
@@ -837,7 +937,7 @@ addEventListener('pointermove', (e) => {
       const h = hitDoll(x.clientX, x.clientY); if (!h || h.d !== d) return;
       const l = press.last, du = (h.u - l.u) * d.wc.width, dv = (h.v - l.v) * d.wc.height, n = Math.ceil(Math.hypot(du, dv) / 4);
       for (let i = 1; i <= n; i++) stamp(d, l.u + (h.u - l.u) * i / n, l.v + (h.v - l.v) * i / n, 11, 'r', 0.16);
-      rubLevel = Math.min(1, rubLevel + Math.hypot(du, dv) / 30); press.last = { u: h.u, v: h.v };
+      rubLevel = Math.min(1, rubLevel + Math.hypot(du, dv) / 30); kick(d, -dv * 0.006, du * 0.012, -du * 0.005); press.last = { u: h.u, v: h.v };
       if (Math.random() < 0.04) sensor.vibrate(4);
     });
   } else if (m === 'stretch') {
@@ -868,8 +968,8 @@ const release = (e) => {
   if (e && e.pointerId != null) hugIds.delete(e.pointerId);
   if (!press) return; const d = press.d, now = performance.now();
   if (d.mode === 'press' && d.press.z > 0.15) { stamp(d, d.press.x, d.press.y, 20, 'b', 0.55 * d.press.z); d.n++; snd.fx('unsquish'); } // 눌린 자리가 조금 남음
-  if (d.mode === 'tap' && now - press.t0 < 320 && press.moved < 12) { stamp(d, press.u, press.v, 7, 'b', 0.35); d.n++; sensor.vibrate(8); snd.fx('knock'); }
-  if (d.mode === 'stretch' && press.moved > 30) d.n++;
+  if (d.mode === 'tap' && now - press.t0 < 320 && press.moved < 12) tapAt(d, press.u, press.v);
+  if (d.mode === 'stretch') { if (press.moved > 30) d.n++; kick(d, d.pull.w * 5, -d.pull.z * 9, d.pull.z * 7); if (press.moved > 30) snd.fx('boing', Math.hypot(d.pull.z, d.pull.w) / 0.22); }
   if (d.mode === 'roll') d.rollDrag = 0;
   creakLevel = 0; press = null;
 };
@@ -888,7 +988,7 @@ if (PC) {
     if (!active || press) { hover = null; return; } const d = active.d;
     if (d.mode === 'rub') { // 누르지 않고 올려서 쓰다듬기
       const h = hitDoll(e.clientX, e.clientY); if (!h) { hover = null; return; }
-      if (hover && hover.d === d) { const du = (h.u - hover.u) * d.wc.width, dv = (h.v - hover.v) * d.wc.height, n = Math.ceil(Math.hypot(du, dv) / 4); for (let i = 1; i <= n; i++) stamp(d, hover.u + (h.u - hover.u) * i / n, hover.v + (h.v - hover.v) * i / n, 12, 'r', 0.12); rubLevel = Math.min(1, rubLevel + Math.hypot(du, dv) / 45); }
+      if (hover && hover.d === d) { const du = (h.u - hover.u) * d.wc.width, dv = (h.v - hover.v) * d.wc.height, n = Math.ceil(Math.hypot(du, dv) / 4); for (let i = 1; i <= n; i++) stamp(d, hover.u + (h.u - hover.u) * i / n, hover.v + (h.v - hover.v) * i / n, 12, 'r', 0.12); rubLevel = Math.min(1, rubLevel + Math.hypot(du, dv) / 45); kick(d, -dv * 0.004, du * 0.008, -du * 0.003); }
       hover = { d, u: h.u, v: h.v };
     } else if (d.mode === 'hug') { // 둘레를 한 바퀴 그리면 감싸 안음
       const [cx, cy] = dollCenter(d), a = Math.atan2(e.clientY - cy, e.clientX - cx), r = Math.hypot(e.clientX - cx, e.clientY - cy);
@@ -914,7 +1014,7 @@ if (PC) {
     if (e.repeat || e.key.length !== 1 || e.key === ' ') return;
     if (m === 'tap') { // 키보드로 톡톡 — 마우스가 가리킨 자리(없으면 아무 데나)
       let h = lastXY && hitDoll(lastXY[0], lastXY[1]); if (!h) { const [u, v] = d.inside[(Math.random() * d.inside.length) | 0] || [0.5, 0.5]; h = { u, v }; }
-      stamp(d, h.u, h.v, 8, 'b', 0.38); d.press.x = h.u; d.press.y = h.v; d.press.z = Math.max(d.press.z, 0.45); d.n++; d.touched = true; snd.fx('knock');
+      tapAt(d, h.u, h.v);
 
     }
   });
@@ -943,6 +1043,7 @@ function shakeNow(s, sec) {
   if (!d.stats.tear) tearStep(d, 0.6);
   const k = Math.round(4 + s * 10); seedsOf(d).forEach((sd) => puff(d, sd.u, sd.v, k, true)); d.n++;
   if (s > 0.5) tearStep(d, 0.4);
+  d.shk = -(d.shk || 1); kick(d, 0.6 * s, d.shk * 1.3 * s, d.shk * (1.4 + 1.8 * s)); gust = Math.max(gust, s * 0.5);
   sensor.vibrate([20, 40, 20]); snd.fx('puff', 0.6 + s * 0.5);
 }
 let lastShake = 0;
@@ -967,13 +1068,14 @@ function interact() {
   if (IS_MOBILE && sensor.on && m === 'press' && !(press && press.d === d)) {
     if (!d.pressPt) { const c = d.inside.filter(([u, y]) => Math.abs(u - 0.5) < 0.18 && y > 0.3 && y < 0.6); d.pressPt = c[(Math.random() * c.length) | 0] || [0.5, 0.45]; }
     const f = clamp((sensor.flat - 0.35) / 0.5, 0, 1);
-    if (f > 0.05) { d.press.x = d.pressPt[0]; d.press.y = d.pressPt[1]; if (!d.flatOn && f > 0.4) { d.flatOn = true; snd.fx('squish'); } d.press.z = Math.max(d.press.z * 0.98, Math.min(1, d.press.z + dt / 1100 * f)); }
+    if (f > 0.05) { d.press.x = d.pressPt[0]; d.press.y = d.pressPt[1]; if (!d.flatOn && f > 0.4) { d.flatOn = true; snd.fx('squish'); } d.press.z = Math.max(d.press.z * 0.98, Math.min(1, d.press.z + dt / 1100 * f)); d.holdAt = now; }
     else if (d.flatOn) { d.flatOn = false; if (d.press.z > 0.15) { stamp(d, d.press.x, d.press.y, 20, 'b', 0.55 * d.press.z); d.n++; d.touched = true; snd.fx('unsquish'); } d.pressPt = null; }
   }
   if (m === 'press' && d.wheelDown && now - d.wheelAt > 450) { d.wheelDown = false; if (d.press.z > 0.15) { stamp(d, d.press.x, d.press.y, 20, 'b', 0.55 * d.press.z); d.n++; d.touched = true; snd.fx('unsquish'); } }
   if (m === 'shake' && d.wob && !(press && press.d === d)) { d.wob *= Math.pow(0.86, dt / 16); if (Math.abs(d.wob) < 0.01) d.wob = 0; }
   if (m === 'blow') {
     const bp = Math.max(sensor.micOn && sensor.blow > 0.3 ? sensor.blow : 0, holding('blow') ? 0.8 : 0);
+    if (bp > 0) { const g = Math.sin(now / 90) * 0.5 + Math.sin(now / 37) * 0.5; kick(d, -bp * dt * 0.011 * (1 + g * 0.8), g * bp * dt * 0.007, g * bp * dt * 0.012); gust = Math.max(gust, bp); } // 바람에 뒤로 밀리며 팔랑
     if (bp > 0 && Math.random() < dt / 32) tearStep(d, bp);
     snd.set('wind', bp, bp * 0.4);
   } else snd.set('wind', 0);
@@ -996,7 +1098,7 @@ function interact() {
   if (m === 'pull') {
     const o0 = d.out; d.out += (d.outT - d.out) * Math.min(1, dt / 140);
     snd.set('squeak', Math.min(1, Math.abs(d.out - o0) * 60), d.out * 0.8);
-    if (d.out > 0.95 && !d.found) { d.found = true; d.touched = true; beat([20, 80, 20]); snd.fx('pop'); }
+    if (d.out > 0.95 && !d.found) { d.found = true; kick(d, -1.6, 0.8, 2.2); d.touched = true; beat([20, 80, 20]); snd.fx('pop'); }
   } else snd.set('squeak', 0);
   if (m === 'cover') { // 이불: 끌어 올린 만큼 덮임, 82% 넘게 덮으면 잠듦
     const c0 = d.cover; d.cover += (d.coverT - d.cover) * Math.min(1, dt / 160);
@@ -1235,4 +1337,4 @@ document.title = `MUCH LOVED — ${ARTIST} | ARTMOS`;
 { const dm = document.querySelector('meta[name=description]'); if (dm) dm.content = t('닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.'); }
 langSwitcher($('.ml-top'), { before: sb, cls: 'ml-lang' });
 $('.ml-sleep-h').textContent = t('들어 올리면 깨어나요');
-if (location.hash === '#debug') window.__ml = { sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
+if (location.hash === '#debug') window.__ml = { sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, tapAt, puff, kick, renderer, get gust() { return gust; }, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };

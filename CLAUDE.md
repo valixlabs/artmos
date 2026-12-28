@@ -226,3 +226,10 @@
 - 웹·앱은 `js/live-content.js`(`loadLive`·`mergeRemote`·`mergeCells`·`mergeClubs`)로 받아 파일 위에 덮어씀: `data.js` loadRemote(remote.json의 closed·appOpen — 서버를 최대 1.2초, 처음엔 2.5초까지만 기다림)·prepareData(전시 제목·부제·작가·기간·소개·상태·포스터·로고, i18n.en 등), `earth.js`(오프라인, `deleted`면 숨김), `club.js`(클럽), `artist.js`·`clubs.js`·`feed.js`(닫힌 전시). 표가 없거나 서버가 안 되면 예전처럼 파일만. 받은 값은 기기 `artmos-live`.
 - **그래서 앞으로 열기·닫기·전시 정보는 서버 값이 파일보다 우선** — 파일(remote.json 등)을 고쳐도 서버에 같은 칸이 있으면 안 바뀜. 스튜디오 '파일 값으로 되돌리기'로 서버 값을 지우면 다시 파일.
 - 관리 화면은 비공개 저장소 `valixlabs/valixlab`의 `studio` 브랜치 `studio-app/web/admin.html`(ARTMOS STUDIO 앱 첫 화면 '관리'). 포스터 사진은 공개 보관함 `content`, 스튜디오 초안은 비공개 보관함 `studio` + `studio_drafts`(운영자만) — **ARTMOS에 공개하는 기능은 특허 출원 전이라 없음**.
+
+## MUCH LOVED 더 실감나게 (2026-12-28 소유자: 조금 더 실감나고 실제적으로)
+- **움직임(용수철 물리, `physics`·`kick`·`poke`)**: 톡 치면 닿은 쪽이 뒤로 밀렸다 흔들리며 멎음, 귀·팔다리는 몸보다 늦게 따라옴(`d.lag`·`d.drift`, 스크롤·기울기에도), 눌린 자리·당긴 자리는 출렁이며 돌아옴, 불면 바람에 밀리며 팔랑, 흔들면 좌우로. 앞면·뒷면·그림자가 같은 셰이더 조각 `BODY`(`bodyMove`)를 써서 테두리가 벌어지지 않음. 모션 줄이기면 끔.
+- **표면**: 눌림·주름·솜을 색으로 칠하지 않고 `hgt()` 높이로 실제 빛을 받게(노멀), 누르면 방사형 주름·둘레 부풂, 당기면 팽팽한 주름. 손때는 솔기 같은 어두운 골에 먼저 끼고 닿은 곳은 은은한 윤, JAKE는 회색 소파 먼지, PEANUT(액자)은 반들반들(예전엔 거칠기 코드가 꼭짓점 셰이더에 잘못 들어가 윤이 나지 않았음 → 고침). 닿은 자리 빛은 0.6→0.22로 약하게.
+- **솜·먼지**: 동그란 점 → 섬유가 엉킨 솜뭉치 네 모양, 공기를 타고 내려와 액자 바닥·소파에 쌓였다 사라짐(7~10초), 조명 속 먼지(`motes`)는 불거나 흔들면 휘돎(`gust`).
+- **소리**: earshot(MIT) 녹음 16개 `assets/muchloved/snd/`(설계도 `docs/exhibitions/c008-muchloved/sounds-spec.json`, Actions 'MUCH LOVED 소리'). 천 문지르기·심장·천 찢기·쿠션·나무 톡·발소리·문·오르골. 못 받으면 예전 합성 소리로. 빨리 문지를수록 소리도 빨라짐.
+- 시험: `__ml.tapAt(d,u,v)`·`__ml.kick(d,x,y,z)`.
