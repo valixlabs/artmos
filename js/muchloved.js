@@ -260,7 +260,7 @@ function wearMaterial(d) {
         float dent = uPress.z * exp(-dot(dd, dd) / 0.012);
         vDent = dent + flat_ * ${d.mode === 'tap' ? '0.0' : '0.6'};
         // 눌린 만큼 솜이 옆으로 밀려 둘레가 살짝 부풂
-        float ring = uPress.z * exp(-pow(length(dd) - 0.19, 2.0) / 0.006);
+        float ring = uPress.z * exp(-(length(dd) - 0.19) * (length(dd) - 0.19) / 0.006);
         float z0 = transformed.z;
         transformed -= normalize(objectNormal) * (flat_ * ${d.mode === 'tap' ? '0.015' : '0.16'} + dent * 0.3 - ring * 0.035 - smoothstep(0.35, 0.7, wv.g) * 0.08);
         transformed.z = max(transformed.z, z0 * 0.25); // 깊이 눌러도 뒷면을 뚫지 않게
@@ -275,7 +275,7 @@ function wearMaterial(d) {
         float hgt(vec2 q) {
           vec3 w = textureLod(uWear, q, 0.0).rgb; vec2 a = vec2(uPress.w, 1.0), dd = (q - uPress.xy) * a; float r = length(dd), pz = uPress.z;
           float h = -pz * exp(-r * r / 0.012) * 0.1 - w.b * ${d.mode === 'tap' ? '0.006' : '0.07'};
-          h += pz * exp(-pow(r - 0.13, 2.0) / 0.005) * sin(atan(dd.y, dd.x + 1e-5) * 9.0 + vn(q * 14.0) * 5.0) * 0.007;
+          h += pz * exp(-(r - 0.13) * (r - 0.13) / 0.005) * sin(atan(dd.y, dd.x + 1e-5) * 9.0 + vn(q * 14.0) * 5.0) * 0.007;
           float L = length(uPull.zw); if (L > 0.004) { vec2 dir = uPull.zw / L, e = (q - uPull.xy) * a; float al = dot(e, dir), ac = dot(e, vec2(-dir.y, dir.x));
             h += sin(ac * 110.0 + vn(q * 9.0) * 3.0) * exp(-ac * ac / 0.012) * exp(-al * al / 0.07) * L * 0.05; }
           float f = smoothstep(0.34, 0.6, w.g);
@@ -321,7 +321,7 @@ function wearMaterial(d) {
         float fr = texture2D(uFresh, vWUv).r;
         totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.22;`);
   };
-  m.customProgramCacheKey = () => 'wear11' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
+  m.customProgramCacheKey = () => 'wear12' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
   return m;
 }
 
