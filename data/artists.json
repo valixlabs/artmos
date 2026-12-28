@@ -1,5 +1,5 @@
 {
-  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src). 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py.",
+  "_설명": "작가 섹션(artist.html) 데이터. cells에 적힌 전시가 하나라도 열려 있으면 그 전시 끝에 작가 카드가 붙고 작가 목록에 나옴. story = 작가 이야기(문단), bio = 약력(한 줄씩, 비어 있으면 약력 칸을 숨김). check = 작가 확인 전인 항목(화면에는 안 나옴, 확인 끝나면 지울 것). en·zh·ja 칸이 없으면 한국어를 보여 줌. videos = 영상(src는 유튜브·드라이브 주소, kind doc=작가 다큐·인터뷰 / work=작품 영상), works = 작품 그림(img·title·meta), articles = 기사·글(title·src·url), quote = 작가의 말(text·src). 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py. 외국어: 각 항목(작가·영상·작품·기사·링크·작가의 말)의 i18n.en/zh/ja — 없으면 한국어. 번역 원본은 tools/artists_i18n.py.",
   "artists": [
     {
       "id": "kim-gyuzin",
@@ -753,10 +753,12 @@
         "장승효는 사진과 이미지 조각 수백 개를 이어 붙여 하나의 형상을 만듭니다. 조각 하나하나는 작지만, 이어지면 몸이 되고 건축이 됩니다.",
         "작가에게는 주변의 모든 사진 이미지가 물감입니다. 색과 형태를 사진 조각에서 찾아 회화·조각·설치·영상·판화를 넘나들며 꼴라주로 엮습니다. 바탕에는 사람도 자연의 일부라는 생각이 깔려 있습니다.",
         "작가는 자기 이름에서 출발한 ‘SHO(Super Hyper Connected Organism, 초연결 유기체)’라는 세계관을 세웠습니다. 가장 존경하는 예술가인 백남준과 가우디에 SHO를 더해 《남준쇼》와 《쇼니가우디》로 다시 불러냈습니다.",
-        "AI가 구분하고 판단하는 일을 빠르게 대신하는 시대일수록, 사람은 공감과 연결에 더 마음을 쏟을 수 있다고 작가는 말합니다."
+        "AI가 구분하고 판단하는 일을 빠르게 대신하는 시대일수록, 사람은 공감과 연결에 더 마음을 쏟을 수 있다고 작가는 말합니다.",
+        "작가는 SHO가 ‘삶이 곧 예술’임을 증명하는 프로젝트이길 바랍니다. 사물에서 공간으로, 경험으로, 사람의 삶으로 예술을 넓혀 가며, 마지막 작품으로는 많은 사람과 AI가 함께 짓고 그 안에서 살아가는 하나의 세계 ‘SHO WORLD’를 꿈꿉니다. 그 바탕에는 연결이 있고, 연결의 본질에는 사랑이 있다고 말합니다."
       ],
       "bio": [
         "Col.l.age+(콜라쥬플러스) 설립자 — 회화·조각·설치·비디오·판화를 넘나드는 꼴라주 작업",
+        "2019 뮤지엄 다(Museum DAH, 부산 해운대) 공동 창조 — 개관전 《완전한 세상(MAXIMALIA)》",
         "2026 〈SHO: Becoming HANA〉 메인 초청 작가 — 백남준 서거 20주기·가우디 서거 100주년 기념, 하나아트뱅크 갤러리(서울), DMAF 2026 연계",
         "2025 〈HI vs AI〉 미디어아트전 참여",
         "2022 개인전 〈STAY〉, 삼정갤러리(부산)"
@@ -786,20 +788,20 @@
         }
       ],
       "quote": {
-        "text": "제 주변의 모든 사진적 이미지들이 저에게는 물감이 되기에",
-        "src": "일요서울 인터뷰, 2022",
+        "text": "그 세상이 내가 만들 최종 예술 작품이라고 할 수 있어.",
+        "src": "작가의 말, 2026",
         "i18n": {
           "en": {
-            "text": "every photographic image around me becomes paint for me",
-            "src": "Ilyo Seoul interview, 2022"
+            "text": "That world, you could say, is the final work of art I will make.",
+            "src": "The artist, 2026"
           },
           "zh": {
-            "text": "我身边所有的照片图像，对我来说都是颜料",
-            "src": "《日曜首尔》采访，2022"
+            "text": "那个世界，可以说就是我将要创作的最终艺术作品。",
+            "src": "艺术家自述，2026"
           },
           "ja": {
-            "text": "私の周りのあらゆる写真的イメージが、私にとっては絵の具になる",
-            "src": "日曜ソウル インタビュー、2022"
+            "text": "その世界こそ、私がつくる最後の芸術作品だと言えるんだ。",
+            "src": "作家の言葉、2026"
           }
         }
       },
@@ -1093,10 +1095,12 @@
             "SHO Jang pieces together hundreds of photographs and image fragments into a single form. Each piece is small, but joined together they become a body, a building.",
             "For the artist, every photographic image around him is paint. He finds colour and form in photo fragments and weaves them into collage across painting, sculpture, installation, video and print. Beneath it all lies the idea that people, too, are part of nature.",
             "He built a world he calls ‘SHO’ (Super Hyper Connected Organism), starting from his own name. Adding SHO to the artists he admires most, Nam June Paik and Gaudí, he brought them back as 《Nam June SHO》 and 《SHOni Gaudí》.",
-            "The more AI takes over the work of sorting and judging, he says, the more people can devote themselves to empathy and connection."
+            "The more AI takes over the work of sorting and judging, he says, the more people can devote themselves to empathy and connection.",
+            "He hopes SHO will prove that life itself is art. Widening art from objects to spaces, to experiences and to people’s lives, he dreams of a final work: a single world, ‘SHO WORLD’, built together by many people and AI, and lived in. At its root, he says, is connection — and at the heart of connection, love."
           ],
           "bio": [
             "Founder of Col.l.age+ — collage work spanning painting, sculpture, installation, video and print",
+            "2019 Co-created Museum DAH (Haeundae, Busan) — opening exhibition 《MAXIMALIA》",
             "2026 Main invited artist, 〈SHO: Becoming HANA〉 — marking the 20th anniversary of Nam June Paik’s death and the centenary of Gaudí’s death, Hana Art Bank Gallery (Seoul), with DMAF 2026",
             "2025 Media art exhibition 〈HI vs AI〉",
             "2022 Solo exhibition 〈STAY〉, Samjung Gallery (Busan)"
@@ -1111,10 +1115,12 @@
             "SHO Jang 把数百张照片和图像碎片拼接成一个形象。每一片都很小，连在一起就成了身体，成了建筑。",
             "对艺术家来说，身边所有的照片图像都是颜料。他从照片碎片中寻找色彩与形态，跨越绘画、雕塑、装置、影像和版画，编织成拼贴。其底色是“人也是自然的一部分”这一想法。",
             "他从自己的名字出发，建立了名为“SHO（Super Hyper Connected Organism，超连接有机体）”的世界观。他在最敬仰的艺术家白南准和高迪身上加上 SHO，以《Nam June SHO》和《SHOni Gaudí》重新唤回他们。",
-            "他说，越是 AI 迅速取代区分与判断的时代，人越能把心思放在共情与连接上。"
+            "他说，越是 AI 迅速取代区分与判断的时代，人越能把心思放在共情与连接上。",
+            "他希望 SHO 成为证明“生活即艺术”的项目。他把艺术从物件扩展到空间、经验与人的生活，梦想的最终作品，是由许多人与 AI 一起建造、并在其中生活的一个世界——“SHO WORLD”。他说，它的根源是连接，而连接的本质是爱。"
           ],
           "bio": [
             "Col.l.age+ 创始人——跨越绘画、雕塑、装置、影像、版画的拼贴创作",
+            "2019 共同创立 Museum DAH（釜山海云台）——开馆展《MAXIMALIA》",
             "2026〈SHO: Becoming HANA〉主邀艺术家——纪念白南准逝世 20 周年、高迪逝世 100 周年，Hana Art Bank 画廊（首尔），DMAF 2026 联动",
             "2025 参加媒体艺术展〈HI vs AI〉",
             "2022 个展〈STAY〉，三井画廊（釜山）"
@@ -1129,10 +1135,12 @@
             "SHO Jang は数百枚の写真やイメージの断片をつなぎ合わせ、ひとつのかたちをつくります。ひとつひとつは小さくても、つながれば体になり、建築になります。",
             "作家にとって、身の回りのあらゆる写真イメージが絵の具です。写真の断片から色とかたちを見つけ、絵画・彫刻・インスタレーション・映像・版画を行き来しながらコラージュに編み上げます。その根底には、人も自然の一部だという考えがあります。",
             "自分の名前から出発した「SHO（Super Hyper Connected Organism、超連結有機体）」という世界観を築きました。最も尊敬する芸術家ナム・ジュン・パイクとガウディに SHO を加え、《Nam June SHO》《SHOni Gaudí》としてよみがえらせました。",
-            "AI が区別や判断を素早く肩代わりする時代ほど、人は共感とつながりにもっと心を注げる、と作家は語ります。"
+            "AI が区別や判断を素早く肩代わりする時代ほど、人は共感とつながりにもっと心を注げる、と作家は語ります。",
+            "作家は SHO が「生きることそのものが芸術」だと証明するプロジェクトであってほしいと願っています。芸術をモノから空間へ、体験へ、人の暮らしへと広げ、最後の作品として、多くの人と AI がともにつくり、その中で生きるひとつの世界「SHO WORLD」を夢見ています。その根にはつながりがあり、つながりの本質には愛がある、と語ります。"
           ],
           "bio": [
             "Col.l.age+ 設立者 — 絵画・彫刻・インスタレーション・映像・版画を行き来するコラージュ作品",
+            "2019 Museum DAH（釜山・海雲台）共同創設 — 開館展《MAXIMALIA》",
             "2026〈SHO: Becoming HANA〉メイン招待作家 — ナム・ジュン・パイク没後20年・ガウディ没後100年記念、ハナアートバンクギャラリー（ソウル）、DMAF 2026 連携",
             "2025 メディアアート展〈HI vs AI〉参加",
             "2022 個展〈STAY〉、三井ギャラリー（釜山）"

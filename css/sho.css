@@ -127,3 +127,11 @@ body.diving #net,body.diving #bottom,body.diving #hand{opacity:0!important}
   background:linear-gradient(rgba(0,0,0,.92),rgba(0,0,0,.7) 60%,rgba(0,0,0,0))}
 #top,#net{z-index:3}
 body.diving #topshade{opacity:.4}
+/* SHO 철학(2026-12-28: 장승효 'SHO — 삶이 곧 예술') */
+#intro .tag{font-size:13px;letter-spacing:.18em;opacity:.8;margin:-4px 0 14px}
+.manifesto{margin:22px auto 18px;max-width:30em;padding:18px 18px 14px;border-top:1px solid rgba(255,226,168,.45);border-bottom:1px solid rgba(255,226,168,.45);text-align:center}
+.manifesto small{display:block;font-size:10px;letter-spacing:.42em;color:#ffe2a8;margin-bottom:10px}
+.manifesto p{font-size:14px;line-height:1.7;margin:0 0 8px;opacity:.92}
+.manifesto p:first-of-type{font-size:19px;font-weight:700;opacity:1}
+.manifesto b{display:block;margin-top:12px;letter-spacing:.2em;font-size:13px}
+.manifesto span{display:block;font-size:11px;opacity:.55;margin-top:4px}

@@ -14,7 +14,7 @@ import * as THREE from './vendor/three.module.js';
 import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=14';
 import { snd } from './sho-sound.js?v=2';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=6';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=5';
 import { makeCoach } from './coach.js?v=5';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
@@ -743,7 +743,7 @@ function connect(k){linked[k]=true;linkN=linked.filter(Boolean).length;drawNet()
   const toast=$('link-toast');toast.querySelector('b').textContent=`${linkN} / ${CH_N}`;toast.querySelector('span').textContent=CHN[k]+' · '+t('연결됐어요');
   toast.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>toast.classList.remove('on'),3600);
   try{snd.wake(k);}catch(e){}
-  if(linkN===CH_N)setTimeout(()=>{snd.win();burst('gold',1.3);showCaption('Super Hyper Connected','여덟 번의 연결이 하나의 유기체가 됐어요.<br>당신이 이은 모든 것이 함께 숨 쉬어요.');},1800);}
+  if(linkN===CH_N)setTimeout(()=>{snd.win();burst('gold',1.3);showCaption('SHO — LIFE IS ART','여덟 번의 연결이 하나의 유기체가 됐어요.<br>연결의 본질에는 사랑이 있어요.');},1800);}
 // 해야 할 곳
 const _hv=V(0,0,0);
 function hintTarget(k){
