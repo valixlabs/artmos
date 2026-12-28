@@ -1,151 +1,66 @@
-/* c011 SHO — Super Hyper Connected Organism (장승효) */
-html,body{margin:0;background:#000;color:#fff;overflow-x:clip;
-  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-body{overscroll-behavior-y:none}
-#sho-gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;touch-action:pan-y;z-index:0}
-#sho{position:relative;z-index:1;pointer-events:none}
-.ch{min-height:190vh;min-height:190svh;padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 64px) 20px 0;box-sizing:border-box}
-.ch .card{pointer-events:auto;max-width:360px;margin:0 auto;padding:14px 18px;text-align:center;
-  background:linear-gradient(rgba(0,0,0,.66),rgba(0,0,0,.18));border-top:1px solid rgba(255,255,255,.35)}
-.card .n{font-size:11px;letter-spacing:.3em;opacity:.6}
-.card h2{font-size:21px;margin:8px 0 8px;font-weight:700}
-.card p{font-size:13.5px;line-height:1.72;opacity:.88;margin:0;word-break:keep-all}
-.card .hint{margin-top:10px;font-size:12px;opacity:.72}
-.ch.end{min-height:150vh;min-height:150svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:calc(70px + env(safe-area-inset-bottom))}
-.ch.end .card{border-top:0}
-.ch.end .btn{display:block;margin:14px auto 0;max-width:240px;background:#fff;color:#000;padding:12px 20px;border-radius:24px;font-weight:700;text-decoration:none;font-size:14px}
-.ch.end .btn.ghost{background:none;color:#fff;border:1px solid rgba(255,255,255,.7);margin-top:20px}
-.credit{font-size:10.5px;opacity:.5;line-height:1.7;margin-top:18px;word-break:keep-all}
-.ui{position:fixed;left:0;right:0;pointer-events:none;z-index:2}
-#top{top:var(--sat,env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center;padding:14px 16px}
-#brand{font-size:11px;letter-spacing:.25em;opacity:.7;color:#fff;text-decoration:none;pointer-events:auto}
-#ttl{font-size:12px;letter-spacing:.2em;opacity:.8;position:absolute;left:50%;transform:translateX(-50%)}
-#mute{pointer-events:auto;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;font-size:11px;padding:6px 10px;border-radius:14px}
-#bottom{bottom:0;padding:0 24px calc(26px + env(safe-area-inset-bottom));text-align:center}
-#status{font-size:14px;line-height:1.6;opacity:.92;transition:opacity .5s;text-shadow:0 1px 6px #000}
-body[data-ch="7"] #bottom{opacity:.0}
-#caption{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;pointer-events:none;opacity:0;transition:opacity 2s;z-index:3;padding:0 32px;text-shadow:0 2px 14px #000}
-#caption h2{font-size:26px;font-weight:700;margin:0 0 14px;letter-spacing:.04em}
-#caption p{font-size:13.5px;line-height:1.8;opacity:.9;margin:0}
-#intro{position:fixed;inset:0;background:#000;z-index:5;display:flex;flex-direction:column;overflow:hidden;
-  align-items:center;justify-content:center;text-align:center;padding:0 28px;transition:opacity 1s}
-#intro>.sho-bgk{position:absolute;inset:-10%;z-index:0;
-  background:url(../assets/sho/nouveau2.webp) 0 0/50% auto,url(../assets/sho/robot.webp) 50% 0/50% auto,url(../assets/sho/bloom.webp) 0 100%/50% auto,url(../assets/sho/kiss.webp) 100% 100%/50% auto;
-  background-repeat:no-repeat;filter:saturate(1.2);animation:sho-kb 24s ease-in-out infinite alternate;will-change:transform}
-@keyframes sho-kb{0%{transform:scale(1) rotate(0)}100%{transform:scale(1.15) rotate(3deg)}}
-#intro::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 50% 45%,rgba(0,0,0,.55),rgba(0,0,0,.92) 70%)}
-#intro>*:not(.sho-bgk){position:relative;z-index:2}
-@media (prefers-reduced-motion:reduce){#intro>.sho-bgk{animation:none}}
-#intro .k{font-size:11px;letter-spacing:.3em;opacity:.7;margin-bottom:18px}
-.sho-logo{margin:0 0 22px;line-height:1}
-.sho-logo .big{display:block;font-size:min(30vw,150px);font-weight:800;letter-spacing:.06em}
-.sho-logo .sub{display:block;margin-top:10px;font-size:12px;font-weight:500;letter-spacing:.32em;text-transform:uppercase;opacity:.85}
-#intro p{word-break:keep-all;font-size:13px;line-height:1.8;opacity:.85;margin:0 0 28px;max-width:320px}
-#enter{background:#fff;color:#000;border:0;font-size:15px;font-weight:700;padding:14px 34px;border-radius:28px}
-#intro small{display:block;margin-top:26px;font-size:10px;opacity:.5;line-height:1.7;max-width:320px}
-#loading{font-size:12px;opacity:.7;margin-top:14px;height:16px}
-html:lang(ja) .card p,html:lang(zh) .card p{word-break:normal;line-break:strict}
-/* 화면 가득 보기(길게 누르기) */
-#dive-x{position:fixed;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 56px);transform:translate(-50%,-10px);z-index:4;
-  background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:20px;font-size:13px;padding:8px 16px;
-  opacity:0;pointer-events:none;transition:opacity .4s,transform .4s}
-body.diving #dive-x{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
-#sho{transition:opacity .5s}
-body.diving #sho{opacity:0}
-body.diving #sho .card{pointer-events:none}
-/* 언어 선택 (2026-12-03) */
-#top .lang-sw{position:relative;pointer-events:auto;margin-left:auto;margin-right:8px}
-#top .lang-btn{appearance:none;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 10px;font:inherit;font-size:11px}
-#top .lang-list{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0c0c0c;border:1px solid #333;border-radius:10px;min-width:120px;z-index:6}
-#top .lang-list button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#ccc;background:none;border:0;padding:8px 10px;border-radius:6px}
-#top .lang-list button.on{color:#fff;font-weight:700}
-#intro .sho-lang{position:absolute!important;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;z-index:3}
-#intro .sho-lang .lang-btn{appearance:none;background:none;color:#fff;border:1px solid rgba(255,255,255,.5);border-radius:14px;padding:6px 10px;font:inherit;font-size:11px}
-#intro .sho-lang .lang-list{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0c0c0c;border:1px solid #333;border-radius:10px;min-width:120px;text-align:left}
-#intro .sho-lang .lang-list button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#ccc;background:none;border:0;padding:8px 10px}
-#intro .sho-lang .lang-list button.on{color:#fff;font-weight:700}
-/* ===== 초연결 (2026-12-04 소유자: 체험이 불명확 → 장마다 할 일·진행·연결 지도, 모든 것이 이어지는 테마) ===== */
-.ch{padding-top:calc(var(--sat,env(safe-area-inset-top,0px)) + 96px)}
-#net{top:calc(var(--sat,env(safe-area-inset-top,0px)) + 46px);display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .4s}
-#net-svg{width:min(232px,64vw);height:auto;overflow:visible;pointer-events:auto}
-#net-svg .ln{stroke:rgba(255,255,255,.18);stroke-width:1.2}
-#net-svg .ln.on{stroke:#ffe2a8;stroke-width:2;filter:drop-shadow(0 0 3px #ffb46a)}
-#net-svg .dt{fill:#000;stroke:rgba(255,255,255,.55);stroke-width:1.3;cursor:pointer;transition:fill .5s}
-#net-svg .dt.on{fill:#fff;stroke:#ffe2a8;filter:drop-shadow(0 0 4px #ffb46a)}
-#net-svg .cur{fill:none;stroke:#fff;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:net-p 1.6s ease-out infinite}
-@keyframes net-p{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.9);opacity:0}}
-#net-n{font-size:10px;letter-spacing:.24em;opacity:.75;text-shadow:0 1px 4px #000}
-body.diving #net,body.diving #bottom,body.diving #hand{opacity:0!important}
-#bottom{padding:0 14px calc(16px + env(safe-area-inset-bottom))}
-#mission{pointer-events:none;display:flex;align-items:center;gap:12px;max-width:440px;margin:0 auto;padding:10px 14px 12px;border-radius:18px;text-align:left;
-  background:linear-gradient(rgba(10,10,14,.62),rgba(0,0,0,.78));border:1px solid rgba(255,255,255,.16);position:relative;overflow:hidden;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#m-ico{flex:0 0 44px;height:44px}
-#m-ico svg,#hand svg{width:100%;height:100%;overflow:visible}
-.m-tx{flex:1;min-width:0}
-#m-goal{display:block;font-size:14.5px;font-weight:700;letter-spacing:.01em;margin-bottom:2px}
-#mission #status{font-size:12.5px;line-height:1.5;opacity:.82;text-shadow:none}
-#m-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}
-#m-bar i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,#ffb46a,#fff3d6);transition:transform .35s}
-#mission.done{border-color:rgba(255,226,168,.7);box-shadow:0 0 22px rgba(255,180,106,.35)}
-#mission.done #m-goal::before{content:"✓ ";color:#ffe2a8}
-#hand{position:fixed;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s;will-change:transform}
-#hand.on{opacity:.95}
-#link-toast{position:fixed;left:50%;top:calc(var(--sat,env(safe-area-inset-top,0px)) + 92px);transform:translate(-50%,-12px);z-index:4;pointer-events:none;opacity:0;
-  text-align:center;padding:10px 22px;border-radius:16px;background:rgba(0,0,0,.6);border:1px solid rgba(255,226,168,.6);box-shadow:0 0 30px rgba(255,180,106,.35);transition:opacity .5s,transform .5s}
-#link-toast.on{opacity:1;transform:translate(-50%,0)}
-#link-toast small{display:block;font-size:10px;letter-spacing:.4em;color:#ffe2a8}
-#link-toast b{display:block;font-size:22px;margin:3px 0 1px;letter-spacing:.06em}
-#link-toast span{font-size:12px;opacity:.85}
-/* 손짓 아이콘 */
-.g *{vector-effect:non-scaling-stroke}
-.g .f{fill:rgba(255,255,255,.92)}.g .r{fill:none;stroke:#fff;stroke-width:2}.g .s{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-dasharray:3 3}
-.g-tap .r{transform-origin:24px 24px;animation:g-ring 1.4s ease-out infinite}
-.g-tap .f{transform-origin:24px 24px;animation:g-press 1.4s ease-in-out infinite}
-@keyframes g-ring{0%{transform:scale(.5);opacity:0}30%{opacity:1}100%{transform:scale(1.6);opacity:0}}
-@keyframes g-press{0%,100%{transform:scale(1)}20%{transform:scale(.8)}40%{transform:scale(1)}}
-.g-hold .r{stroke-dasharray:110;stroke-dashoffset:110;transform:rotate(-90deg);transform-origin:24px 24px;animation:g-fill 1.8s linear infinite}
-.g-hold .f{transform-origin:24px 24px;animation:g-hp 1.8s ease-in-out infinite}
-@keyframes g-fill{to{stroke-dashoffset:0}}@keyframes g-hp{0%,100%{transform:scale(1)}15%,85%{transform:scale(.82)}}
-.g-drag .f{animation:g-dx 1.6s ease-in-out infinite}
-@keyframes g-dx{0%,100%{transform:translateX(12px)}50%{transform:translateX(-12px)}}
-.g-rub .f{animation:g-rb 1.2s linear infinite}
-@keyframes g-rb{0%{transform:translate(-11px,-6px)}25%{transform:translate(11px,-2px)}50%{transform:translate(-11px,2px)}75%{transform:translate(11px,6px)}100%{transform:translate(-11px,-6px)}}
-.g-link .f{animation:g-lk 1.8s ease-in-out infinite}.g-link .s{stroke-dasharray:26;stroke-dashoffset:26;animation:g-ld 1.8s ease-in-out infinite}
-@keyframes g-lk{0%,15%{transform:translate(-13px,8px)}65%,100%{transform:translate(13px,-8px)}}@keyframes g-ld{0%,15%{stroke-dashoffset:26}65%,100%{stroke-dashoffset:0}}
-.g-flip .ph{transform-origin:24px 24px;animation:g-fl 2.2s ease-in-out infinite}
-@keyframes g-fl{0%,20%{transform:scaleX(1)}45%,70%{transform:scaleX(-1)}95%,100%{transform:scaleX(1)}}
-.g-tilt .ph{transform-origin:24px 40px;animation:g-tl 1.6s ease-in-out infinite}
-@keyframes g-tl{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
-.g-spin .ph{transform-origin:24px 24px;animation:g-sp 2.4s linear infinite}
-@keyframes g-sp{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.g *{animation:none!important}}
-/* 위 머리·연결 지도 뒤 어둡게(스크롤되는 글 카드가 겹쳐 보이지 않게) */
-#topshade{position:fixed;left:0;right:0;top:0;height:calc(var(--sat,env(safe-area-inset-top,0px)) + 86px);z-index:2;pointer-events:none;
-  background:linear-gradient(rgba(0,0,0,.92),rgba(0,0,0,.7) 60%,rgba(0,0,0,0))}
-#top,#net{z-index:3}
-body.diving #topshade{opacity:.4}
-/* SHO 철학(2026-12-28: 장승효 'SHO — 삶이 곧 예술') */
-#intro .tag{font-size:13px;letter-spacing:.18em;opacity:.8;margin:-4px 0 14px}
-.manifesto{margin:22px auto 18px;max-width:30em;padding:18px 18px 14px;border-top:1px solid rgba(255,226,168,.45);border-bottom:1px solid rgba(255,226,168,.45);text-align:center}
-.manifesto small{display:block;font-size:10px;letter-spacing:.42em;color:#ffe2a8;margin-bottom:10px}
-.manifesto p{font-size:14px;line-height:1.7;margin:0 0 8px;opacity:.92}
-.manifesto p:first-of-type{font-size:19px;font-weight:700;opacity:1}
-.manifesto b{display:block;margin-top:12px;letter-spacing:.2em;font-size:13px}
-.manifesto span{display:block;font-size:11px;opacity:.55;margin-top:4px}
-/* 작가의 세계로 재구성(2026-12-28): 부 이름 · 작가의 말 · 맺음 */
-body[data-ch="7"] #bottom{opacity:1}
-body.at-end #bottom,body.at-end #hand{opacity:0!important}
-#bottom,#hand{transition:opacity .4s}
-.ch{min-height:215vh;min-height:215svh}
-.card .part{font-size:12px;letter-spacing:.22em;color:#ffe2a8;margin-bottom:6px}
-.card blockquote{margin:14px 0 2px;padding:12px 4px 0;border-top:1px solid rgba(255,226,168,.4);font-size:15px;line-height:1.7;font-weight:600;word-break:keep-all}
-.card blockquote>span::before{content:"“"}.card blockquote>span::after{content:"”"}
-.card blockquote cite{display:block;margin-top:6px;font-style:normal;font-weight:400;font-size:11px;opacity:.65}
-html:lang(ja) .card blockquote,html:lang(zh) .card blockquote{word-break:normal;line-break:strict}
-#mine{font-size:14px;line-height:1.8;opacity:.95;margin-top:6px}#mine b{font-size:18px;color:#ffe2a8}
-.ch .card{background:linear-gradient(rgba(0,0,0,.76),rgba(0,0,0,.62) 75%,rgba(0,0,0,.3));padding-bottom:18px;border-radius:0 0 16px 16px}
-html:lang(ja) #intro p,html:lang(zh) #intro p{word-break:normal}
-.ch.end .card{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.82) 12%);border-radius:16px}
+/* c011 SHO — 한 조각에서 세계까지 (2026-12-28 처음부터 다시). 화면엔 작품과 짧은 한 줄만 */
+html,body{margin:0;background:#000;color:#fff;overflow-x:clip;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{overscroll-behavior-y:none;word-break:keep-all}
+html:lang(ja) body,html:lang(zh) body{word-break:normal;line-break:strict}
+#sho-gl{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;display:block;z-index:0}
+#sho{position:relative;z-index:3}
+.st{height:185vh;height:185svh}
+body:not(.in) #sho{height:100vh;overflow:hidden}
+.st.last{height:auto;padding:150vh 0 0;padding:150svh 0 0}
+/* 위: 이름·언어·소리, 가는 선 하나 */
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:8px;padding:calc(var(--sat,env(safe-area-inset-top,0px)) + 12px) 16px 22px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.6),transparent)}
+#brand{pointer-events:auto;color:#fff;text-decoration:none;font-size:12px;letter-spacing:.22em;padding:8px 8px 8px 0;margin-right:auto}
+#mute,.lang-sw .lang-btn{pointer-events:auto;appearance:none;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.5);color:#fff;font:inherit;font-size:12px;padding:7px 12px;border-radius:16px}
+.lang-sw{position:relative;pointer-events:auto}
+.lang-sw .lang-list{position:absolute;right:0;top:calc(100% + 6px);margin:0;padding:6px;list-style:none;background:#0c0c0c;border:1px solid #333;border-radius:10px;min-width:120px;z-index:6;text-align:left}
+.lang-sw .lang-list button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;color:#ccc;background:none;border:0;padding:9px 10px;border-radius:6px}
+.lang-sw .lang-list button.on{color:#fff;font-weight:700}
+#prog{position:fixed;left:0;right:0;top:0;height:2px;background:#fff;transform:scaleX(0);transform-origin:left;z-index:6;opacity:.85}
+/* 한 줄 */
+#lines{position:fixed;left:0;right:0;bottom:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .5s}
+body.in #lines{opacity:1}body:not(.in) #top,body:not(.in) #prog{opacity:0}body.at-end #lines,body.at-end #down,body.at-end #feel{opacity:0!important}
+.ln{position:absolute;left:0;right:0;bottom:0;padding:110px 26px calc(74px + env(safe-area-inset-bottom));text-align:center;opacity:0;transform:translateY(10px);transition:opacity .45s,transform .7s;background:linear-gradient(transparent,rgba(0,0,0,.62) 45%,rgba(0,0,0,.84))}
+.ln.on{opacity:1;transform:none;transition-delay:.12s}
+.ln h2{margin:0 0 6px;font-size:30px;font-weight:800;letter-spacing:-.01em;text-shadow:0 2px 16px rgba(0,0,0,.7)}
+.ln p{margin:0 auto;max-width:25em;font-size:16px;line-height:1.6;text-shadow:0 1px 8px #000;text-wrap:balance}
+.ln blockquote{margin:12px auto 0;max-width:26em;font-size:14.5px;line-height:1.6;color:#ffe9c4;text-shadow:0 1px 8px #000;text-wrap:balance}
+.ln blockquote>span::before{content:"“"}.ln blockquote>span::after{content:"”"}
+.ln cite{display:block;margin-top:3px;font-style:normal;font-size:12px;color:rgba(255,255,255,.7)}
+/* 첫 안내 둘: 내리기, 만지기 */
+#down{position:fixed;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));z-index:2;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;pointer-events:none;opacity:0;transition:opacity .5s}
+#down i{width:11px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);animation:dn 1.5s ease-in-out infinite}
+@keyframes dn{0%,100%{transform:translateY(-3px) rotate(45deg)}50%{transform:translateY(4px) rotate(45deg)}}
+body.in[data-z] #down{opacity:.95}body[data-z="-1"] #down{opacity:0}
+body.moved #down span{display:none}
+#feel{position:fixed;left:50%;top:38%;z-index:2;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:14px;font-weight:600;text-shadow:0 1px 8px #000,0 0 3px #000;pointer-events:none;opacity:0;transition:opacity .5s}
+#feel i{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 2px rgba(0,0,0,.25);animation:fl 1.7s ease-out infinite}
+@keyframes fl{0%{transform:scale(1.25)}25%{transform:scale(.8);box-shadow:0 0 0 0 rgba(255,255,255,.8)}100%{transform:scale(1.25);box-shadow:0 0 0 30px rgba(255,255,255,0)}}
+body.in[data-z="1"]:not(.touched) #feel,body.in[data-z="3"]:not(.touched) #feel{opacity:1;transition-delay:.9s}
+.ring{position:fixed;width:56px;height:56px;margin:-28px 0 0 -28px;border:2px solid #fff;border-radius:50%;z-index:4;pointer-events:none;animation:rg .65s ease-out forwards}
+@keyframes rg{0%{transform:scale(.2);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+/* 입장 */
+#intro{position:fixed;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box;background:radial-gradient(circle at 50% 46%,rgba(0,0,0,.3),rgba(0,0,0,.66) 75%);transition:opacity .9s}
+#intro.off{opacity:0;pointer-events:none}
+#intro .k{font-size:12px;letter-spacing:.16em}
+.sho-logo{margin:14px 0 34px;line-height:1}.sho-logo .big{display:block;font-size:min(30vw,150px);font-weight:800;letter-spacing:.04em}
+.sho-logo .sub{display:block;margin-top:12px;font-size:13px;font-weight:500;letter-spacing:.08em}
+#intro .how{font-size:21px;font-weight:700;line-height:1.5}
+#intro p{font-size:15px;margin:10px 0 32px}
+#enter{background:#fff;color:#000;border:0;font:inherit;font-size:16px;font-weight:700;padding:15px 40px;border-radius:30px;opacity:.35;transition:opacity .5s}#enter.ok{opacity:1}
+#intro .sho-lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px}
+/* 맺음 */
+.endcard{max-width:560px;margin:0 auto;box-sizing:border-box;padding:40px 22px calc(60px + env(safe-area-inset-bottom));text-align:center;background:linear-gradient(transparent,rgba(0,0,0,.86) 90px)}
+.manifesto{padding:60px 0 26px}
+.manifesto small{display:block;font-size:12px;letter-spacing:.24em;color:#ffe2a8;margin-bottom:16px}
+.manifesto p{font-size:15.5px;line-height:1.75;margin:0 0 12px;text-wrap:balance}
+.manifesto p:first-of-type{font-size:25px;font-weight:800;margin-bottom:18px}
+.manifesto b{display:block;margin-top:22px;letter-spacing:.12em;font-size:15px}
+.manifesto span{display:block;font-size:12px;opacity:.7;margin-top:6px}
+.btn{display:block;box-sizing:border-box;width:100%;max-width:280px;margin:12px auto 0;background:#fff;color:#000;border:1px solid #fff;padding:14px 20px;border-radius:28px;font:inherit;font-weight:700;font-size:15px;text-decoration:none}
+.btn.ghost{background:none;color:#fff;border-color:rgba(255,255,255,.6)}
+.credit{font-size:12px;opacity:.7;line-height:1.75;margin-top:22px}
+@media (min-width:900px){.ln h2{font-size:42px}.ln p{font-size:18px}.ln blockquote{font-size:16px}.ln{padding-bottom:78px}}
+@media (max-height:560px){.ln h2{font-size:22px}.ln p{font-size:14px}.ln{padding:60px 20px 46px}#down span{display:none}.sho-logo .big{font-size:20vh}.sho-logo{margin:6px 0 14px}#intro p{margin-bottom:14px}}
+@media (prefers-reduced-motion:reduce){#down i,#feel i{animation:none}}
+
+body.at-end #top{background:linear-gradient(#000 62%,transparent)}
