@@ -1,11 +1,11 @@
 // 앱 첫 화면 인트로: 어둠에서 빛이 터지며 → ARTMOS (앱을 켤 때마다 한 번)
 // 2026-12-21 소유자: 'ART COSMOS' 장면을 없애고 바로 ARTMOS, 소리는 더 낮은 음으로, 우주 효과를 더 → 앞의 은하 장면도 빼고 터지는 부분만, 구분되어 보이지 않게 자연스럽게.
-// 1) 누를 것 없이 바로 시작. 빛 한 점이 부풀어 터지고, 같은 움직임 안에서 별이 뒤로 흐르고 성운이 드러나고 ARTMOS가 퍼져 나옴 → 카피 → 저절로 앱.
+// 1) 누를 것 없이 바로 시작. 빛 한 점이 부풀어 터지고, 같은 움직임 안에서 별 몇 개가 뒤로 흐르고 ARTMOS가 왼쪽부터 떠오름 → 카피 → 저절로 앱.
 //    장면을 나누지 않음: 모든 값이 시간에 따라 끊김 없이 변하고(if로 갈리는 곳 없음), 로고는 처음부터 마지막 자리에 있고 빛도 그 자리에서 터짐.
 //    건너뛸 수 없음(소유자: 꼭 끝까지 봄).
-// 2) 그림: WebGL 한 캔버스(라이브러리 없음). 별·은하 먼지는 위치를 모두 그래픽 칩이 시간으로 계산하고, 성운 무늬는 처음 한 번만 만들어 둠.
+// 2) 그림: WebGL 한 캔버스(라이브러리 없음). 별·먼지 위치는 모두 그래픽 칩이 시간으로 계산. 구름(성운) 무늬는 뺌(2026-12-28 소유자: 깔끔하되 고급스럽게).
 //    느린 기기는 해상도를 저절로 낮춤. WebGL이 안 되면 검은 화면에 글자만. 색은 흰색·회색·검정만.
-// 3) 소리: assets/intro/opening.mp3 한 개 — earshot(MIT)으로 만든 소리를 낮은 A 조로 섞음(tools/intro-sound). 가장 밝은 때가 T.hit과 같아야 함.
+// 3) 소리: assets/intro/opening.mp3 한 개 — earshot(MIT)으로 만든 부드러운 전자 피아노 화음, 낮은 A(tools/intro-sound, 소리를 바꾸면 ?v=를 올릴 것). 가장 밝은 때가 T.hit과 같아야 함.
 //    기기가 막으면 화면을 한 번 만질 때 지금 장면에 맞는 자리부터 이어서 남.
 // 모션 줄이기: 멈춘 별하늘에 글자만. 소리 끄기(xpace-sound=off): 소리만 없음.
 (() => {
@@ -82,9 +82,9 @@
   const $ = (s) => el.querySelector(s), $$ = (s) => [...el.querySelectorAll(s)];
   let fontOK = false; try { document.fonts.load("40px 'ARTMOS Michroma'").catch(() => {}).then(() => { fontOK = true; }); } catch (e) { fontOK = true; }
 
-  // ---------- 화면: 성운 → 별 → 먼지 → 작은 빛·행성 ----------
+  // ---------- 화면: 별 → 먼지 → 작은 빛·행성 ----------
   const cv = $('canvas'); let dpr = Math.min(devicePixelRatio || 1, 1.5), W = 0, H = 0;
-  const NS = 420, ND = 1100;
+  const NS = 190, ND = 260;
   const space = brief ? null : (() => { try { return makeSpace(); } catch (e) { return null; } })();
   if (!space) cv.style.display = 'none';
   function makeSpace() {
@@ -99,24 +99,6 @@
     };
     const QUAD = 'attribute vec4 a; varying vec2 v; void main(){ v = a.xy; gl_Position = vec4(a.xy, 0., 1.); }';
     const DOT = 'varying float al; void main(){ float d = length(gl_PointCoord - .5) * 2.; float k = max(0., 1. - d); gl_FragColor = vec4(vec3(1.), 1.) * al * k * k * 1.6; }';
-    // 성운 무늬(이어 붙여도 자국 없는 구름) — 한 번만 그려 둠
-    const cloud = prog(QUAD, `varying vec2 v;
-      float h(vec2 p){ p = fract(p * vec2(123.34, 345.45)); p += dot(p, p + 34.345); return fract(p.x * p.y); }
-      float n(vec2 p, float w){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); vec2 j = mod(i + 1., w); i = mod(i, w);
-        return mix(mix(h(i), h(vec2(j.x, i.y)), f.x), mix(h(vec2(i.x, j.y)), h(j), f.x), f.y); }
-      float fb(vec2 p, float w){ float s = 0., a = .5; for (int i = 0; i < 6; i++) { s += a * n(p, w); p *= 2.; w *= 2.; a *= .52; } return s; }
-      void main(){ vec2 p = v * .5 + .5; vec2 q = vec2(fb(p * 4., 4.), fb(p * 4. + 7., 4.));
-        float c = fb(p * 4. + q * 3., 4.); float r = 1. - abs(2. * fb(p * 5. + q * 2., 5.) - 1.);
-        gl_FragColor = vec4(smoothstep(.38, .82, c), pow(r, 5.), smoothstep(.3, .7, q.x), 1.); }`);
-    // 성운을 화면에: 두 겹이 서로 다른 빠르기로 돌며 다가옴
-    const neb = prog(QUAD, `varying vec2 v; uniform sampler2D tx; uniform vec2 asp; uniform float t, amt, R0, cy;
-      mat2 R(float a){ float c = cos(a), s = sin(a); return mat2(c, -s, s, c); }
-      void main(){ vec2 p = v * asp - vec2(0., cy); float r = length(p);
-        vec3 a = texture2D(tx, R(t * .035 + .4) * p * (.34 - t * .008) + .5).rgb;
-        vec3 b = texture2D(tx, R(-t * .02 + .8) * p * (.6 - t * .016) + .2).rgb;
-        float c = a.r * a.r * (.35 + .9 * b.g) + a.g * b.r * .55; c *= .35 + .65 * a.b;
-        float shape = exp(-r * r / (R0 * R0)) * (.5 + .5 * exp(-r * r * .6)); // 빛이 퍼지는 만큼 드러남
-        c *= shape * amt; gl_FragColor = vec4(vec3(c), 1.); }`);
     // 별: 앞으로 지나감. 점으로 한 번, 빠를 때는 꼬리(선)로 한 번 더. a = 방향, 거리, 깊이, 꼬리 쪽인지
     const STAR = `attribute vec4 a; uniform vec2 asp; uniform float D, L, line, px, fade, t, cy; varying float al;
       void main(){ float z = fract(a.z - D) * .97 + .03; float zz = min(1.15, z + a.w * L);
@@ -133,16 +115,18 @@
         float w = 1. / max(.25, 1.9 + p.z); al = (.3 + .7 * k) * glow * min(1.4, w * 1.6) * smoothstep(.02, .55, length(p.xy));
         gl_Position = vec4((p.xy * w * 1.55 + vec2(0., cy)) / asp, 0., 1.); gl_PointSize = (1.1 + 1.9 * k * k) * (w * 1.7) * px; }`, DOT);
     // 앞쪽 빛: 작은 빛 한 점(f)만 + 아래 행성 가장자리는 가늘고 어둡게(뒤의 별을 가림)
-    // 소유자(2026-12-21): '신이 온 것 같은 느낌'을 줄임 → 후광 고리·가로 빛줄기·로고 뒤 큰 빛·해돋이 같은 빛을 쓰지 않음. 밝기는 성운 안쪽에서 번지게.
-    const glow = prog(QUAD, `varying vec2 v; uniform vec2 asp; uniform float f, rise, cy;
+    // 소유자(2026-12-21): '신이 온 것 같은 느낌'을 줄임 → 후광 고리·가로 빛줄기·로고 뒤 큰 빛·해돋이 같은 빛을 쓰지 않음.
+    const glow = prog(QUAD, `varying vec2 v; uniform vec2 asp; uniform float f, w, rise, cy;
       void main(){ vec2 p = v * asp, o = p - vec2(0., cy); float r = length(o);
-        float c = f * (.5 * exp(-r * r * 130.) + .2 * exp(-r * 7.));
+        float c = f * (2.6 * exp(-r * r * 1500.) + .5 * exp(-r * 16.) + .16 * exp(-r * 4.5)) + w * .1 * exp(-r * r * 1.5); // 결 없는 매끈한 빛
         c = 1. - exp(-c * 1.35); float al = 0.;
         float RR = 2.5; vec2 q = p - vec2(0., -asp.y - RR + mix(.1, .3, rise)); float d = length(q) - RR;
         float sun = .3 + .2 * exp(-pow((p.x + .35) * 1.2, 2.));
         float inn = smoothstep(.004, -.004, d); al = inn * step(.001, rise);
-        float rim = (d > 0. ? exp(-d * 40.) * .4 + exp(-d * 160.) * .5 : exp(d * 60.) * .4) * sun * rise;
-        c = c * (1. - al * .8) + rim; gl_FragColor = vec4(vec3(c), al); }`);
+        float rim = (d > 0. ? exp(-d * 30.) * .16 + exp(-d * 260.) * .8 : exp(d * 200.) * .8) * sun * rise;
+        c = c * (1. - al * .8) + rim; 
+        c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255. * step(.002, c); // 어두운 빛이 층져 보이지 않게
+        gl_FragColor = vec4(vec3(c), al); }`);
     const buf = (arr) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW); return b; };
     const R = Math.random, sp = [], sl = [], dd = [];
     for (let i = 0; i < NS; i++) { const an = R() * 6.283, d = .06 + Math.pow(R(), .6) * 1.5, z = R(); sp.push(an, d, z, 0); sl.push(an, d, z, 0, an, d, z, 1); }
@@ -150,11 +134,6 @@
     const bq = buf([-1, -1, 0, 0, 3, -1, 0, 0, -1, 3, 0, 0]), bs = buf(sp), bl = buf(sl), bd = buf(dd);
     gl.enableVertexAttribArray(0);
     const use = (o, b, set, mode, n) => { gl.useProgram(o.p); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); for (const k in set) { const l = o.u[k], x = set[k]; if (l) Array.isArray(x) ? gl.uniform2f(l, x[0], x[1]) : gl.uniform1f(l, x); } gl.drawArrays(mode, 0, n); };
-    const TX = 512, tex = gl.createTexture(), fb = gl.createFramebuffer();
-    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, TX, TX, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.viewport(0, 0, TX, TX); use(cloud, bq, {}, gl.TRIANGLES, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const cl = (x) => Math.max(0, Math.min(1, x)), sm = (x) => { x = cl(x); return x * x * (3 - 2 * x); };
     return {
       draw(t) { // t: 연출이 시작된 뒤 흐른 초 — 그림은 이 값만으로 정해짐
@@ -163,14 +142,14 @@
         const out = (k) => 1 - (1 + k * t) * Math.exp(-k * t); // 부드럽게 출발해 부드럽게 멈춤(0→1)
         const f = puff(h), v = .025 + .42 * puff(h * 1.4), kv = 1 / (h * 1.4), D = .025 * t + .42 * Math.E / kv * out(kv), L = v * .2, seen = sm(t / .5);
         gl.viewport(0, 0, cv.width, cv.height); gl.disable(gl.BLEND);
-        use(neb, bq, { asp, cy, t: t + 1, amt: .5 + .55 * f, R0: .05 + 3.2 * out(1.5) }, gl.TRIANGLES, 3);
+        gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
         const line = sm((L - .012) / .04); // 꼬리는 빨라지면 나타났다가 느려지며 스르르 사라짐
         if (line > .01) use(streak, bl, { asp, cy, D, L, line: 1, px, fade: seen * line, t }, gl.LINES, NS * 2);
-        use(star, bs, { asp, cy, D, L, line: 0, px, fade: seen * .7, t }, gl.POINTS, NS);
-        use(dust, bd, { asp, cy, t, b: out(2.2), glow: .38 * puff(.7) + .08 * sm((t - .8) / 1.5), px }, gl.POINTS, ND);
+        use(star, bs, { asp, cy, D, L, line: 0, px, fade: seen * .6, t }, gl.POINTS, NS);
+        use(dust, bd, { asp, cy, t, b: out(2.2), glow: .3 * puff(.5), px }, gl.POINTS, ND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        use(glow, bq, { asp, cy, f, rise: sm((t - .9) / 2.4) }, gl.TRIANGLES, 3);
+        use(glow, bq, { asp, cy, f, w: puff(1.3), rise: sm((t - .9) / 2.4) }, gl.TRIANGLES, 3);
       },
       free() { try { gl.getExtension('WEBGL_lose_context')?.loseContext(); } catch (e) {} },
     };
@@ -183,7 +162,7 @@
     if (playing || !abuf || !ac || ac.state !== 'running' || phase !== 'run' || closing) return;
     const at = sBase + Math.max(0, (performance.now() - tRun) / 1000); if (at > abuf.duration - 0.4) return;
     playing = true;
-    try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = abuf; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.75, ac.currentTime + 0.04); s.connect(g); g.connect(ac.destination); s.start(0, at); } catch (e) {}
+    try { const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = abuf; g.gain.setValueAtTime(0.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(1, ac.currentTime + 0.04); s.connect(g); g.connect(ac.destination); s.start(0, at); } catch (e) {}
   }
   function wake() { // 자동재생이 막힌 기기는 화면을 만질 때 풀림
     if (!ac) return;
@@ -194,7 +173,7 @@
   if (!sndReady) {
     try {
       ac = new (window.AudioContext || window.webkitAudioContext)(); ac.onstatechange = () => play();
-      fetch(new URL('../assets/intro/opening.mp3', import.meta.url)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
+      fetch(new URL('../assets/intro/opening.mp3?v=2', import.meta.url)).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })
         .then((d) => new Promise((ok, no) => ac.decodeAudioData(d, ok, no))).then((b) => { abuf = b; play(); }).catch(() => {}).then(() => { sndReady = true; });
     } catch (e) { ac = null; sndReady = true; }
   }
@@ -223,7 +202,7 @@
       E(2300, finish);
     } else {
       E(T.letters, () => live.classList.add('big')); E(T.hit, () => { try { navigator.vibrate && navigator.vibrate(25); } catch (e) {} });
-      ch.forEach((c, i) => E(T.letters + Math.abs(i - 2.5) * 70, () => c.classList.add('on'))); // 가운데 글자부터 빛에서 퍼져 나옴
+      ch.forEach((c, i) => E(T.letters + i * 85, () => c.classList.add('on'))); // 왼쪽부터 한 글자씩 빛을 받듯
       E(T.copy, () => el.classList.add('copyon'));
       E(T.end + TAIL, finish);
     }
