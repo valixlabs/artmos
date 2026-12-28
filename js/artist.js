@@ -194,7 +194,7 @@ function renderOne(a) {
 
     <div class="ar-panel" data-panel="home">
       ${a.line ? `<p class="ar-line first">${esc(loc(a, 'line'))}</p>` : ''}
-      ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(loc(a, 'name'))}, ${esc(loc(a.quote, 'src') || '')}</cite></blockquote>` : ''}
+      ${a.quote ? `<blockquote class="ar-quote"><p>“${esc(loc(a.quote, 'text'))}”</p><cite>— ${esc(((n, q) => (!q ? n : q.startsWith(n) ? q : `${n}, ${q}`))(loc(a, 'name'), loc(a.quote, 'src') || ''))}</cite></blockquote>` : ''}
       ${nowSec(a.enter)}
       <section class="ar-sec"><div class="ar-sh"><h2>NOW</h2></div>
         <div class="ar-now" id="ar-now">

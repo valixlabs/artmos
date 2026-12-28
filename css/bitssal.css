@@ -475,3 +475,26 @@ html:lang(ja) body *, html:lang(zh-Hans) body *, html:lang(zh) body * { word-bre
 
 /* 2026-12-18 소유자(끊김): 760px 이하에서 남아 있던 블러(소리 켜기 화면)까지 끔 — 매 프레임 다시 그리는 캔버스 위 블러는 아이폰에서 버벅임 */
 @media (max-width: 819px) { .snd-gate, .rec { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; } .snd-gate { background: radial-gradient(circle at 50% 45%, rgba(20,18,14,.78), rgba(0,0,0,.95)); } }
+
+/* ---------- 2026-12-28 다듬기 ---------- */
+/* 숫자 알약: 글 조각이 칸칸이 나뉘어 두 줄로 어긋나던 것 → 한 문장으로 이어서 */
+.card.play .legend.share { display: inline-block; width: auto; max-width: 100%; line-height: 1.7; border-radius: 20px; }
+.card.play .legend.share b { margin: 0 2px; }
+.card.play .ac-icons { justify-content: flex-start !important; }
+@media (max-width: 819px) { .card.play.docked .play-tag { margin-right: 10px; vertical-align: middle; } .card.play.docked .ac-icons { display: inline-flex !important; vertical-align: middle; margin: 0 0 8px !important; } } /* '체험' 옆 한 줄로 → 아래 숫자 줄이 잘리지 않게 */
+@media (min-width: 820px) { body.bs-page #ac-coach { left: 28%; } } /* PC: 안내를 글이 아니라 그림(화면 64%) 위에 */
+@media (max-width: 819px) { /* 번짐: 날짜가 '강원' 글자와 겹치던 것 → 한 줄로 작게, 지도 위에 */
+  html body.bs-page[data-scene="spread"] .hud-clock { top: calc(var(--sat) + 74px); }
+  body[data-scene="spread"] .hud-clock small, body[data-scene="spread"] .hud-clock b { display: inline; font-size: 15px; letter-spacing: 0; }
+  body[data-scene="spread"] .hud-clock small { margin-right: 6px; } body[data-scene="spread"] .hud-clock span { display: none; }
+}
+.ph-btn.img-miss, .lb-in.img-miss { position: relative; min-height: 180px; }
+.img-miss img { visibility: hidden; }
+.img-miss::after { content: attr(data-miss); position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; font-size: 12px; line-height: 1.5; color: rgba(255,248,230,.6); }
+.bs-menu a[aria-current] { color: #fff; font-weight: 800; }
+.bs-menu a[aria-current]::after { content: '●'; margin-left: 8px; font-size: 8px; color: var(--warm); vertical-align: middle; }
+.bs-resume { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; transform: translate(-50%, 16px); display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 32px); min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(255,248,230,.4); background: rgba(8,8,8,.92); color: #fff8e6; font: inherit; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .4s, transform .4s var(--ease), visibility .4s; }
+.bs-resume.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+.bs-resume small { font-size: 12px; opacity: .7; white-space: nowrap; } .bs-resume b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .bs-resume i { font-style: normal; }
+.bs-resume:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 819px) and (max-height: 660px) { .bs-resume { bottom: auto; top: calc(var(--sat) + 78px); } }

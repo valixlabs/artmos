@@ -30,7 +30,7 @@ const T = {
       erased: (m, touch) => `<p class="try">${touch ? '흐려진 문서를 <b>손가락으로 문질러</b>' : '흐려진 문서를 <b>커서로 문질러</b>'} 오빠의 기록을 되살려 보세요.</p>${m ? '<button class="act-btn mic-btn" data-on="후~ 불면 먼지가 걷혀요">후 불어 먼지 걷기 (마이크)</button>' : ''}`,
       truth: () => '<p><b>화면을 누를 때마다</b> 7월의 밥 한 그릇. <b>길게 누르고 있으면</b> 해마다 이어서 놓입니다.</p><p class="legend share">놓은 그릇 <b class="july-n">0</b> · <span class="july-y">1950</span>년 7월까지</p>',
       share: (m) => `${m ? '<p class="try">폰을 <b>핸들처럼 천천히 돌리면</b> 주먹밥 고리가 함께 돌며 옆 사람에게 건네집니다.</p>' : ''}<p>주먹밥 고리를 <b>끌어서 돌리거나</b>, 주먹밥을 눌러 옆 사람에게 건네 보세요.</p><p class="legend share">나눈 주먹밥 <b class="share-n">0</b>개</p>`,
-      light: () => '<p class="try">어둠 어디든 <b>눌러서</b> 작은 빛을 켜 보세요. 폰을 <b>하늘로 들어 올리면</b> 빛이 더 높이 떠오릅니다. 빛이 열 개 모이면, 오빠가 돌아오는 길이 보입니다.</p><p class="legend share">켜진 빛 <b class="lamp-n">0</b></p>',
+      light: () => '<p class="try">어둠 어디든 <b>눌러서</b> 작은 빛을 켜 보세요. 빛이 열 개 모이면, 오빠가 돌아오는 길이 보입니다.</p><p class="legend share">켜진 빛 <b class="lamp-n">0</b></p>',
       mine: (m, touch) => `<p class="chap">바닥 없는 어둠</p><p>스크롤할수록 깊이 내려갑니다. 관람객이 무언가를 떨어뜨리는 조작은 없습니다.</p><p class="try">${touch ? '어둠 속에서는 <b>누른 곳이 손전등처럼</b> 밝아집니다.' : '어둠 속에서는 <b>커서가 손전등</b>이 됩니다.'}</p>`,
     },
     mia: { // 휴대폰(앱) 체험 문구
@@ -83,7 +83,7 @@ const T = {
       erased: (m, touch) => `<p class="try">${touch ? '<b>Rub the faded document with your finger</b>' : '<b>Rub the faded document with your cursor</b>'} to bring my brother’s record back.</p>${m ? '<button class="act-btn mic-btn" data-on="Blow and the dust clears">Blow the dust away (microphone)</button>' : ''}`,
       truth: () => '<p><b>Each tap</b> sets down one July bowl. <b>Press and hold</b> to keep setting them down, year after year.</p><p class="legend share">Bowls set <b class="july-n">0</b> · up to July <span class="july-y">1950</span></p>',
       share: (m) => `${m ? '<p class="try"><b>Turn your phone slowly like a steering wheel</b> and the ring of rice balls turns with it, passing them along.</p>' : ''}<p><b>Drag the ring to turn it</b>, or click a rice ball to pass it to the next person.</p><p class="legend share">Rice balls shared <b class="share-n">0</b></p>`,
-      light: () => '<p class="try"><b>Tap</b> anywhere in the dark to light a small lamp. <b>Raise your phone toward the sky</b> and the lights rise higher. When ten lights gather, the road my brother comes home on appears.</p><p class="legend share">Lights lit <b class="lamp-n">0</b></p>',
+      light: () => '<p class="try"><b>Tap</b> anywhere in the dark to light a small lamp. When ten lights gather, the road my brother comes home on appears.</p><p class="legend share">Lights lit <b class="lamp-n">0</b></p>',
       mine: (m, touch) => `<p class="chap">Darkness without a floor</p><p>The more you scroll, the deeper you go. There is no action in which the viewer drops anything.</p><p class="try">${touch ? 'In the dark, <b>wherever you tap lights up like a flashlight</b>.' : 'In the dark, <b>your cursor becomes a flashlight</b>.'}</p>`,
     },
     mia: {
@@ -136,7 +136,7 @@ const T = {
       erased: (m, touch) => `<p class="try">${touch ? '<b>用手指擦拭</b>模糊的文件，' : '<b>用光标擦拭</b>模糊的文件，'}让哥哥的记录重新显现。</p>${m ? '<button class="act-btn mic-btn" data-on="吹一口气，灰尘就会散去">吹去灰尘（麦克风）</button>' : ''}`,
       truth: () => '<p><b>每点一下</b>，放下一碗七月的饭。<b>长按</b>就会一年接一年地放下去。</p><p class="legend share">已放的碗 <b class="july-n">0</b> · 到 <span class="july-y">1950</span> 年7月</p>',
       share: (m) => `${m ? '<p class="try">把手机<b>像方向盘一样慢慢转动</b>，饭团圈会一起转，传给身边的人。</p>' : ''}<p><b>拖动饭团圈转动它</b>，或点击饭团递给身边的人。</p><p class="legend share">分出的饭团 <b class="share-n">0</b> 个</p>`,
-      light: () => '<p class="try">在黑暗中任意处<b>点击</b>，点亮小小的光。把手机<b>举向天空</b>，光会升得更高。十盏光聚齐时，就能看见哥哥回家的路。</p><p class="legend share">点亮的光 <b class="lamp-n">0</b></p>',
+      light: () => '<p class="try">在黑暗中任意处<b>点击</b>，点亮小小的光。十盏光聚齐时，就能看见哥哥回家的路。</p><p class="legend share">点亮的光 <b class="lamp-n">0</b></p>',
       mine: (m, touch) => `<p class="chap">没有底的黑暗</p><p>越往下滚动，就走得越深。这里没有让观众丢下任何东西的操作。</p><p class="try">${touch ? '在黑暗中，<b>你点的地方会像手电筒一样亮起</b>。' : '在黑暗中，<b>光标会变成手电筒</b>。'}</p>`,
     },
     mia: {
@@ -189,7 +189,7 @@ const T = {
       erased: (m, touch) => `<p class="try">${touch ? 'かすれた文書を<b>指でこすって</b>' : 'かすれた文書を<b>カーソルでこすって</b>'}、兄の記録をよみがえらせてください。</p>${m ? '<button class="act-btn mic-btn" data-on="息を吹くとほこりが晴れます">息でほこりを払う（マイク）</button>' : ''}`,
       truth: () => '<p><b>押すたびに</b>七月のご飯を一杯。<b>長押しすると</b>一年ずつ続けて置かれます。</p><p class="legend share">置いた茶碗 <b class="july-n">0</b> · <span class="july-y">1950</span>年7月まで</p>',
       share: (m) => `${m ? '<p class="try">スマホを<b>ハンドルのようにゆっくり回すと</b>、おにぎりの輪が一緒に回り、隣の人へ手渡されます。</p>' : ''}<p>おにぎりの輪を<b>ドラッグして回すか</b>、おにぎりを押して隣の人へ渡してみてください。</p><p class="legend share">分けたおにぎり <b class="share-n">0</b>個</p>`,
-      light: () => '<p class="try">暗闇のどこでも<b>押して</b>小さな光をともしてください。スマホを<b>空へ持ち上げると</b>光がもっと高く昇ります。光が十集まると、兄が帰ってくる道が見えてきます。</p><p class="legend share">ともった光 <b class="lamp-n">0</b></p>',
+      light: () => '<p class="try">暗闇のどこでも<b>押して</b>小さな光をともしてください。光が十集まると、兄が帰ってくる道が見えてきます。</p><p class="legend share">ともった光 <b class="lamp-n">0</b></p>',
       mine: (m, touch) => `<p class="chap">底のない闇</p><p>スクロールするほど深く降りていきます。観覧者が何かを落とすような操作はありません。</p><p class="try">${touch ? '闇の中では、<b>タップした場所が懐中電灯</b>のように明るくなります。' : '闇の中では、<b>カーソルが懐中電灯</b>になります。'}</p>`,
     },
     mia: {
@@ -243,7 +243,7 @@ export function buildScenes({ lang, IS_MOBILE: M, TOUCH, PH, VD, photo, vid, SRC
   // PART 1 — 순이의 이야기 (이야기와 조작만, 기록·사진·영상 없음)
   // PART 2 — 작품 《빛쌀》과 기록 (조형물·사진·영상·짧은 기록·아카이브)
   const SCENES = [
-    { id: 'prologue', part: 1, h: 220, cards: [{ at: M ? 0.27 : 0.05, html: L.p0(TOUCH).replace('<h1>', `<p class="chap">${L.part1}</p><h1>`) }, story('prologue', 0, 0.42)] },
+    { id: 'prologue', part: 1, h: 220, cards: [{ at: M ? 0.27 : 0.08, html: L.p0(TOUCH).replace('<h1>', `<p class="chap">${L.part1}</p><h1>`) }, story('prologue', 0, 0.42)] },
     { id: 'life', part: 1, h: 220, cards: [open('life'), story('life', 0, 0.05), ia('life', 0.5)] },
     { id: 'hunger', part: 1, h: 220, cards: [open('hunger'), story('hunger', 0, 0.05), ia('hunger', 0.5)] },
     { id: 'demand', part: 1, h: 220, cards: [open('demand'), story('demand', 0, 0.05), ia('demand', 0.5)] },

@@ -134,7 +134,7 @@ html:lang(ja) .ar-lb-d, html:lang(zh) .ar-lb-d { word-break: normal; line-break:
 .ar-sh { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 14px; }
 .ar-sh h2 { margin: 0 !important; font-size: 18px !important; letter-spacing: 0 !important; color: #fff !important; font-weight: 800 !important; }
 .ar-sh span { font-size: 13px; color: rgba(255,255,255,.5); }
-.ar-now { display: flex; gap: 10px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.ar-now { display: flex; gap: 10px; overflow-x: auto; margin: 0 -22px; padding: 0 22px 4px; scroll-snap-type: x mandatory; scroll-padding: 0 22px; scrollbar-width: none; }
 .ar-now::-webkit-scrollbar { display: none; }
 .ar-now-c { flex: none; width: 70%; max-width: 280px; min-height: 150px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; padding: 16px; border-radius: 18px; border: 1px solid rgba(255,255,255,.2); background: #0e0e0e; text-align: left; cursor: pointer; position: relative; overflow: hidden; }
 .ar-now-c small { font-size: 12px; letter-spacing: .08em; color: rgba(255,255,255,.55); }

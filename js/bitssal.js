@@ -5,7 +5,7 @@ import { sound } from './bitssal-sound.js?v=7';
 import { lang, tr, langSwitcher } from './i18n.js?v=9';
 import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=2';
 import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=14';
-import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=14';
+import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=15';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
 import * as MB from './membership.js?v=19';
@@ -243,8 +243,10 @@ if (lang !== 'ko') {
 // 목차 / 진행 막대
 const menu = document.getElementById('bs-menu'), menuBtn = document.querySelector('.bs-menu-btn');
 menu.innerHTML = `<ol>${SCENES.map((s, i) => `${i === 0 || s.part !== SCENES[i - 1].part ? `<li class="m-part">${esc(PARTS[(s.part || 1) - 1])}</li>` : ''}<li><a href="#s-${s.id}"><span>${String(i + 1).padStart(2, '0')}</span>${esc(s.title)}</a></li>`).join('')}</ol>`;
-menuBtn.addEventListener('click', () => { menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden)); });
-menu.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); jump(a.getAttribute('href').slice(3)); menu.hidden = true; });
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus(); } });
+addEventListener('pointerdown', (e) => { if (!menu.hidden && !e.target.closest('.bs-menu, .bs-menu-btn')) { menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); } });
+menuBtn.addEventListener('click', () => { menu.querySelectorAll('a').forEach((a, k) => (k === cur ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); menu.hidden = !menu.hidden; menuBtn.setAttribute('aria-expanded', String(!menu.hidden)); });
+menu.addEventListener('click', (e) => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); jump(a.getAttribute('href').slice(3)); menu.hidden = true; menuBtn.setAttribute('aria-expanded', 'false'); });
 const prog = document.querySelector('.bs-progress');
 prog.style.gridTemplateColumns = `repeat(${SCENES.length}, 1fr)`;
 prog.innerHTML = SCENES.map((s, i) => `<button title="${esc(s.title)}" data-id="${s.id}" class="part${s.part || 1}"><i></i></button>`).join('');
@@ -259,7 +261,19 @@ prog.addEventListener('click', (e) => { const b = e.target.closest('button'); if
     if (acc > 24) setTop(true); else if (acc < -14) setTop(false);
   }); }, { passive: true });
   menuBtn.addEventListener('click', () => setTop(false)); }
-function jump(id) { const el = document.getElementById('s-' + id); if (el) window.scrollTo({ top: el.offsetTop + 2, behavior: 'smooth' }); }
+function jump(id) { const el = document.getElementById('s-' + id); if (!el) return; const top = el.offsetTop + 2; window.scrollTo({ top, behavior: reduced || Math.abs(top - scrollY) > innerHeight * 3 ? 'auto' : 'smooth' }); } // 먼 장은 바로 (수십 화면을 훑으며 지나가지 않게)
+// 이어서 보기(2026-12-28): 보던 장을 이 기기에만 기억해 두었다가, 다시 들어오면 첫 화면에서 이어 볼 수 있게
+const RES_KEY = 'artmos-bitssal-at';
+const resume = (() => {
+  const at = (() => { try { return localStorage.getItem(RES_KEY); } catch (e) { return null; } })(), i = SCENES.findIndex((s) => s.id === at);
+  let b = null;
+  if (i >= 2) { const s = SCENES[i];
+    b = document.createElement('button'); b.type = 'button'; b.className = 'bs-resume'; b.innerHTML = `<small>${{ ko: '이어서 보기', en: 'Continue', zh: '继续观看', ja: '続きから見る' }[lang] || '이어서 보기'}</small><b>${esc(s.title)}</b><i aria-hidden="true">→</i>`;
+    b.addEventListener('click', () => { jump(s.id); }); document.body.appendChild(b); }
+  let saved = at;
+  return { step(k) { if (b) b.classList.toggle('on', k === 0 && scrollY < innerHeight * 0.35 && !document.querySelector('.snd-gate:not(.out)'));
+    const id = k >= SCENES.length - 1 ? '' : k >= 2 ? SCENES[k].id : saved; if (id === saved) return; saved = id; try { if (id) localStorage.setItem(RES_KEY, id); else localStorage.removeItem(RES_KEY); } catch (e) {} } };
+})();
 
 // 카드 등장
 const reading = new Set(); // 이야기 카드를 읽는 동안 화면 위 큰 숫자·라벨을 흐리게 (작은 화면)
@@ -294,14 +308,18 @@ const PLAY_COACH = IS_MOBILE ? {
 };
 const coachItems = (id) => (PLAY_COACH[id] || []).map((x) => { const [k, l] = x.split(':'); return k + ':' + cl(l); });
 document.querySelectorAll('.card.play').forEach((c) => { const id = (c.closest('.scene') || {}).id; const a = PLAY_COACH[id && id.slice(2)]; if (a) { const tag = c.querySelector('.play-tag'); (tag || c.firstChild) && (tag ? tag.insertAdjacentHTML('afterend', coach.icons(a.map((x) => x.split(':')[0]))) : c.insertAdjacentHTML('afterbegin', coach.icons(a.map((x) => x.split(':')[0])))); } });
+// 스크롤이 멈췄을 때만 띄우고(지나가는 중에 떴다 사라지지 않게), 그 체험을 벗어나면 바로 거둠 — 다음 장의 글을 가리던 것 고침(2026-12-28)
+let coachAt = null, coachY = 0;
 setInterval(() => {
   if (document.hidden) return;
+  let here = null;
   for (const c of document.querySelectorAll('.card.play:not(.locked)')) {
     const id = ((c.closest('.scene') || {}).id || '').slice(2); if (!PLAY_COACH[id]) continue;
-    const r = c.getBoundingClientRect(); const vis = c.classList.contains('docked') || (r.top > innerHeight * 0.05 && r.bottom < innerHeight * 0.98 && r.height > 0);
-    if (vis) { coach.once('play:' + id, coachItems(id)); break; }
+    const r = c.getBoundingClientRect(); if (c.classList.contains('docked') || (r.top > innerHeight * 0.05 && r.bottom < innerHeight * 0.98 && r.height > 0)) { here = id; break; }
   }
-}, 450);
+  if (coachAt && coach.on && (here !== coachAt || Math.abs(scrollY - coachY) > innerHeight * 0.2)) coach.hide();
+  if (here && scrollV < 60 && lb.hidden && menu.hidden && coach.once('play:' + here, coachItems(here))) { coachAt = here; coachY = scrollY; }
+}, 300);
 function unlockAfter(c) { c.classList.add('done'); (c._plays || []).forEach((pl) => { pl.classList.remove('locked'); pl.classList.add('opened'); }); }
 function runSeq(c) {
   if (c._seq) return; c._seq = true;
@@ -340,7 +358,7 @@ onVideo('play', () => { state.videoOn = true; narr.stop(); sound.duck(0.15); });
 onVideo('stop', () => { state.videoOn = false; sound.duck(1); });
 // 라이트박스
 const lb = document.createElement('div'); lb.className = 'lb'; lb.hidden = true; lb.innerHTML = '<button class="lb-x" aria-label="' + tr('닫기') + '">×</button><div class="lb-in"></div>'; document.body.appendChild(lb);
-function openLB(html) { narr.stop(); lb.querySelector('.lb-in').innerHTML = html; lb.hidden = false; document.body.classList.add('lb-open'); }
+function openLB(html) { narr.stop(); lb.querySelector('.lb-in').classList.remove('img-miss'); lb.querySelector('.lb-in').innerHTML = html; lb.hidden = false; document.body.classList.add('lb-open'); }
 function closeLB() { stopVideos(); sound.duck(1); lb.hidden = true; lb.querySelector('.lb-in').innerHTML = ''; document.body.classList.remove('lb-open'); }
 lb.addEventListener('click', (e) => { if (e.target === lb || e.target.closest('.lb-x')) closeLB(); });
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lb.hidden) closeLB(); });
@@ -349,6 +367,15 @@ document.addEventListener('click', (e) => {
   if (i) openLB(`<img src="${img(i.dataset.lbImg, 2200)}" alt=""><p>${tr('작품 사진 — {w}', { w: WORK })}</p>`);
   if (v) { openLB(`<div class="lb-vid">${videoHTML(v.dataset.lbVid, { title: tr('작업 영상'), w: 1600 })}</div><p>${tr('작업 영상')} — ${WORK}</p>`); const el = lb.querySelector('.vx-v'); mountVideos(lb); playVideo(el); }
 });
+// 사진이 안 오면: 다른 주소로 한 번 더 → 그래도 안 되면 깨진 그림 대신 안내 글 (2026-12-28)
+const MISS = { ko: '사진을 불러오지 못했어요', en: 'This photo could not be loaded', zh: '照片未能加载', ja: '写真を読み込めませんでした' }[lang] || '사진을 불러오지 못했어요';
+document.addEventListener('error', (e) => {
+  const im = e.target; if (!im || im.tagName !== 'IMG' || !im.closest('#story, .lb')) return;
+  const m = /googleusercontent\.com\/d\/([\w-]+)/.exec(im.src); if (m && !im._alt) { im._alt = im.src; im.src = `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`; return; }
+  const box = im.closest('.ph-btn, .car-slide, .arch-p, .lb-in'); if (box) { box.classList.add('img-miss'); box.dataset.miss = MISS; }
+}, true);
+document.addEventListener('load', (e) => { const im = e.target; if (im && im.tagName === 'IMG') { const b = im.closest('.img-miss'); if (b) b.classList.remove('img-miss'); } }, true);
+addEventListener('online', () => document.querySelectorAll('.img-miss img').forEach((im) => { const u = im._alt || im.src; im._alt = null; im.src = u; })); // 인터넷이 돌아오면 다시
 // 캐러셀
 document.querySelectorAll('.car').forEach((c) => {
   const sl = [...c.querySelectorAll('.car-slide')], cp = [...c.querySelectorAll('.car-cap')], dots = [...c.querySelectorAll('.car-nav i')]; let k = 0;
@@ -695,28 +722,25 @@ const TARGETS = {
     hud.count.innerHTML = `${tr('{n}명', { n: `<b>${(n * 10).toLocaleString()}</b>` })} <small>${n < 400 ? tr('10월 1일 오전 · 대구부청 앞') : tr('10월 1일 · 대구역 앞')}</small>`;
   },
   street(p) {
-    const node = (k) => { const n = DAEGU.find((d) => d.k === k); return { x: CX + n.x * R, y: CY + n.y * R }; };
-    const st = node('station'), hl = node('hall'), ct = node('city'), pl = node('police');
-    let cA = ct, cB = st, nB = 1500;
-    const fire1 = p >= 0.36 && p < 0.47, march = seg(p, 0.48, 0.66), fire2 = p >= 0.72, curfew = seg(p, 0.86, 0.98);
-    for (let i = 0; i < 1500; i++) {
-      let x, y;
-      const a = i * 2.39996, r = Math.sqrt((i + 0.5) / nB) * R * 0.3;
-      if (p < 0.12 && i < 100) { const r2 = Math.sqrt((i + 0.5) / 100) * R * 0.14; x = ct.x + Math.cos(a) * r2; y = ct.y + Math.sin(a) * r2; }
-      else {
-        const mid = { x: lerp(st.x, hl.x, 0.5), y: lerp(st.y, hl.y, 0.5) };
-        x = lerp(mid.x, pl.x, march) + Math.cos(a) * r; y = lerp(mid.y, pl.y, march) + Math.sin(a) * r * 0.8;
-      }
-      let alpha = p < 0.12 && i >= 100 ? seg(p, 0.02, 0.12) * (i < 1500 ? 1 : 0) : 1;
-      let col = 0;
-      alpha *= 1 - curfew * 0.85;
-      setT(i, x, y, alpha, col);
+    // 불 꺼진 동네의 밤(2026-12-28): 초가집 다섯 채와 별. 가운데가 순이네 — 새벽이 오면 오빠가 걸어와 문이 밝아짐
+    const by = CY + R * 0.98, dk = state.dawnK || 0, HK = [[-0.98, 0.72], [-0.5, 0.86], [0, 1.1], [0.52, 0.84], [0.98, 0.74]];
+    for (let i = 0; i < 1000; i++) {
+      const k = i % 5, j = (i / 5) | 0, [hx, hs] = HK[k], w = R * 0.21 * hs, h = R * 0.17 * hs, x0 = CX + hx * R * 0.95, home = k === 2;
+      let x, y, al = home ? 0.85 : 0.5, col = 0, rot = 0;
+      if (j < 110) { const u = R1[i] * 2 - 1, v = j < 60 ? 1 : R2[i]; x = x0 + u * w * 1.12; y = by - h - Math.cos(u * 1.45) * h * 0.95 * v; rot = u * 0.75; if (j >= 60) al *= 0.45; } // 둥근 초가지붕
+      else if (j < 135) { x = x0 + (R1[i] * 2 - 1) * w * 1.18; y = by - h; } // 처마
+      else if (j < 165) { x = x0 + (j % 2 ? 1 : -1) * w * 0.86; y = by - R2[i] * h; rot = 1.57; } // 벽
+      else { x = x0 + (R1[i] - 0.5) * w * 0.5; y = by - R2[i] * h * 0.72; rot = 1.57; al = home ? 0.12 + 0.88 * dk : 0.08 + 0.25 * dk; col = 3; } // 문 — 등잔을 켜지 않아 어둡다가
+      setT(i, x, y, al, col); TROT[i] = rot;
     }
-    hideAll(1500);
-    state.freeze = fire1;
+    for (let i = 1000; i < 1240; i++) setT(i, CX + (R1[i] - 0.5) * R * 2.5, by + (R2[i] - 0.5) * 5, 0.3, 1); // 골목 바닥
+    const bx = lerp(CX - R * 1.35, CX - R * 0.3, dk), bob = dk > 0 && dk < 1 ? Math.abs(Math.sin(dk * 28)) * 3 : 0; // 돌아오는 오빠
+    for (let i = 1240; i < 1290; i++) { const hd = i < 1258, an = R1[i] * 6.28, r = Math.sqrt(R2[i]); setT(i, bx + Math.cos(an) * r * R * (hd ? 0.022 : 0.026), by - bob - R * (hd ? 0.15 : 0.065) + Math.sin(an) * r * R * (hd ? 0.022 : 0.06), Math.min(1, dk * 5), 3); TROT[i] = 1.57; }
+    for (let i = 1290; i < 1420; i++) setT(i, R1[i] * W, R2[i] * Math.max(60, by - R * 0.6), i / 1420 < 0.9 + 0.1 * (state.wait || 0) ? (0.12 + 0.4 * R3[i]) * (1 - 0.7 * dk) : 0, 0); // 별
+    hideAll(1420);
     // 시계
-    // 순이네 집의 시간: 오빠가 나간 아침부터 돌아온 새벽까지
-    const at = [0, 0.2, 0.4, 0.58, 0.82]; let k = 0; at.forEach((v, i) => { if (p >= v) k = i; }); const cur = UI.clock[k];
+    // 기다린 만큼 밤 → 새벽 (예전엔 스크롤 위치로 정해져 별이 떠 있는데 '낮'으로 나왔음)
+    const k = state.dawn || state.wait > 0.5 ? 4 : 3; const cur = UI.clock[k];
     hud.clock.innerHTML = `<small>${UI.year}</small><b>${esc(cur[0])}</b><span>${esc(cur[1])}</span>`;
     hud.clock.classList.remove('red');
   },
@@ -872,11 +896,6 @@ function drawBackdrop(id, p, t) {
     g.lineWidth = 1;
   }
   if (id === 'street') {
-    // 약도: 거리 선
-    g.strokeStyle = 'rgba(255,248,230,.08)';
-    for (let k = -3; k <= 3; k++) { g.beginPath(); g.moveTo(CX - R * 1.2, CY + k * R * 0.28); g.lineTo(CX + R * 1.2, CY + k * R * 0.28 + 20); g.stroke(); g.beginPath(); g.moveTo(CX + k * R * 0.3, CY - R); g.lineTo(CX + k * R * 0.3 + 30, CY + R); g.stroke(); }
-    g.strokeStyle = 'rgba(255,248,230,.18)'; g.setLineDash([4, 6]);
-    g.beginPath(); g.moveTo(CX - R * 1.2, CY - R * 0.62); g.lineTo(CX + R * 1.2, CY - R * 0.5); g.stroke(); g.setLineDash([]);
     const cf = seg(p, 0.86, 0.98) * (1 - (state.dawnK || 0) * 0.8); if (cf > 0) { g.fillStyle = `rgba(0,0,0,${cf * 0.6})`; g.fillRect(0, 0, W, H); }
     if (state.dawnK > 0) { const dg = g.createLinearGradient(0, H, 0, H * 0.3); dg.addColorStop(0, `rgba(255,190,120,${0.22 * state.dawnK})`); dg.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = dg; g.fillRect(0, 0, W, H); }
     // 기다리는 동안: 별이 하나둘 돋고, 큰 고리가 차오름
@@ -1016,7 +1035,7 @@ function draw(now) {
     mm = titleOn ? 'title' : faceCard ? 'face' : playing ? 'play' : passed && storyAhead && !textOn && SHAPE_OF[id] ? 'shape' : p0r && p0r.bottom > innerHeight * 0.12 ? 'intro' : 'dust';
     // 장 모양은 나타나면 적어도 SHAPE_MIN 동안 그대로 두고 그다음 얼굴·글로 바뀜 (2026-11-18 소유자: 너무 빨리 사라짐). 빨리 내려와도 한 번은 보여 줌
     if (SHAPE_OF[id] && passed && !titleOn && !playing && (mm === 'shape' || mm === 'face' || mm === 'dust') && state.shapeId !== id) { state.shapeId = id; state.shapeAt = now; }
-    if (state.shapeId === id && now - state.shapeAt < SHAPE_MIN && (mm === 'face' || mm === 'dust') && passed && !titleOn && !playing && !textOn) { mm = 'shape'; faceCard = null; }
+    if (state.shapeId === id && now - state.shapeAt < SHAPE_MIN && (!st0 || rect(st0.querySelector(':scope > .st-box') || st0).top > innerHeight * 0.68) && (mm === 'face' || mm === 'dust') && passed && !titleOn && !playing && !textOn) { mm = 'shape'; faceCard = null; }
     state.faceFromShape = mm === 'face' && faceCard === st1 && passed && !!SHAPE_OF[id];
     state.offY = mm === 'intro' ? Math.min(0, p0r.top - innerHeight * 0.6) : 0;
   }
@@ -1046,6 +1065,7 @@ function draw(now) {
   }
   applyFace(id);
   if (document.body.dataset.scene !== id) document.body.dataset.scene = id;
+  resume.step(cur);
   // HUD 가시성
   hud.clock.classList.toggle('on', id === 'street' || id === 'spread');
   hud.count.classList.remove('on'); // 이야기 장면에선 숫자를 띄우지 않음
