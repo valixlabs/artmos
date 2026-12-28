@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: |
-          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q "torch==2.7.1" "torchvision==0.22.1" --index-url https://download.pytorch.org/whl/cpu
           git clone -q --depth 1 https://github.com/ByteDance-Seed/Depth-Anything-3 /tmp/da3 && pip install -q -e /tmp/da3 --no-deps
           pip install -q spandrel einops huggingface_hub safetensors omegaconf "numpy<2" opencv-python-headless pillow imageio trimesh typer requests plyfile addict "moviepy==1.0.3" pillow_heif open3d evo e3nn pycolmap fastapi uvicorn
           python tools/nature/maps.py ${{ matrix.i }} 5
