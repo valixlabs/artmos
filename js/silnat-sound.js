@@ -219,6 +219,12 @@ export const snd = {
     this.graspStop();
     play('chime', { vol: .65 }); [0, 4, 7, 11, 14].forEach((s, i) => note('harp', s, .45, .25 + i * .16)); note('musicbox', 24, .3, 1.2);
   },
+  // 실을 튕기면: 지금 장면의 음계에서, 실의 자리마다 다른 음
+  pluck(i, v) {
+    if (!on || !ac || ac.state !== 'running') return;
+    const m = MOODS[(scene && scene.mood) || 'hush'], n = [...m.notes].sort((a, b) => a - b);
+    note('harp', n[(i >> 2) % n.length], .3 + v * .4); if (v > .5) note('piano', n[0] - 12, .16, .01);
+  },
   look() { play('bowl', { vol: .4, rate: 1.06 }); },
   pass() { play('sparkle', { vol: .45 }); },
 };

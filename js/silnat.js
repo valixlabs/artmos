@@ -1,9 +1,11 @@
 // If You Choose To(c007) — 김바늘. 원작 Take 1~5의 수놓은 선을 벡터로 따서(tools/silnat-stitch.py → assets/silnat/stitch.json)
 // 화면에서 한 땀씩 다시 수놓으며, 작가의 이야기를 장면 18개로 풀어 낸 스크롤 전시.
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
-import { redThread, curve, loop } from './silnat-art.js?v=3';
+import { curve } from './silnat-art.js?v=3';
 import { lang, langSwitcher } from './i18n.js?v=7';
-import { snd } from './silnat-sound.js?v=2';
+import { snd } from './silnat-sound.js?v=3';
+import { sensor } from './sensors.js?v=14';
+import { makeInk } from './silnat-ink.js?v=1';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IN_FRAME = window !== window.top;
@@ -44,6 +46,7 @@ const TEXT = {
     askNo: 'WOULD YOU TAKE THE THREAD?', askH: '당신은 이 실을<br>잡으시겠습니까?',
     ask: ['소녀가 붙잡았던 실이 여기까지 왔습니다.', '잡아도, 지금은 바라만 보아도 괜찮아요.'],
     hold: '꾹 눌러 실 잡기', look: '지금은 바라만 볼게요', lookR: '괜찮아요. 실은 언제든 여기 있어요.',
+    pluck: '실을 살짝 당겼다 놓아 보세요', len: '당신이 여기까지 따라온 실, 약 {n}m.<br><small>원작 크기로 잰 길이예요.</small>',
     got: ['실이 당신에게 닿았습니다.', '이 실을 누군가에게 이어 줄 수도 있어요.<br>떠오르는 사람이 있나요?'],
     pass: '실 한 가닥 건네기', passText: '당신에게 붉은 실 한 가닥을 건넵니다. — 김바늘 《If You Choose To》', copied: '링크를 복사했어요',
     p2No: 'PART 2 · 작품과 작가', p2H: '김바늘 《If You Choose To》',
@@ -92,6 +95,7 @@ const TEXT = {
     askNo: 'WOULD YOU TAKE THE THREAD?', askH: 'Would you<br>take the thread?',
     ask: ['The thread the girl held on to has come all the way here.', 'You can take it, or simply look at it for now.'],
     hold: 'Press and hold to take the thread', look: 'I’ll just look for now', lookR: 'That’s all right. The thread will always be here.',
+    pluck: 'Pull the thread gently, then let go', len: 'You have followed about {n} m of thread to get here.<br><small>Measured at the size of the original works.</small>',
     got: ['The thread has reached you.', 'You could pass it on to someone.<br>Is there someone who comes to mind?'],
     pass: 'Pass on a thread', passText: 'I’m passing you a single red thread. — Kim Baneul, If You Choose To', copied: 'Link copied',
     p2No: 'PART 2 · The work and the artist', p2H: 'Kim Baneul, If You Choose To',
@@ -140,6 +144,7 @@ const TEXT = {
     askNo: 'WOULD YOU TAKE THE THREAD?', askH: '你会抓住<br>这根线吗？',
     ask: ['女孩紧握过的线，一直延伸到了这里。', '抓住它也好，现在只是看看也没关系。'],
     hold: '长按抓住线', look: '现在我只想看看', lookR: '没关系，线一直都在这里。',
+    pluck: '轻轻拉一下线，再松开', len: '你一路跟随到这里的线，约 {n} 米。<br><small>按原作尺寸计算。</small>',
     got: ['线来到了你的手里。', '你也可以把它传给某个人。<br>有没有想到谁？'],
     pass: '递出一根线', passText: '递给你一根红线。— Kim Baneul《If You Choose To》', copied: '链接已复制',
     p2No: 'PART 2 · 作品与艺术家', p2H: 'Kim Baneul《If You Choose To》',
@@ -188,6 +193,7 @@ const TEXT = {
     askNo: 'WOULD YOU TAKE THE THREAD?', askH: 'あなたはこの糸を<br>つかみますか？',
     ask: ['少女がつかんだ糸が、ここまで届きました。', 'つかんでも、いまは眺めるだけでも大丈夫です。'],
     hold: '長押しで糸をつかむ', look: 'いまは眺めるだけにします', lookR: '大丈夫。糸はいつでもここにあります。',
+    pluck: '糸をそっと引いて、離してみてください', len: 'ここまであなたがたどってきた糸、約{n}m。<br><small>原作の大きさで測った長さです。</small>',
     got: ['糸があなたに届きました。', 'この糸を誰かにつなぐこともできます。<br>思い浮かぶ人はいますか？'],
     pass: '糸を一本わたす', passText: 'あなたに赤い糸を一本わたします。— Kim Baneul《If You Choose To》', copied: 'リンクをコピーしました',
     p2No: 'PART 2 · 作品と作家', p2H: 'Kim Baneul《If You Choose To》',
@@ -216,6 +222,7 @@ const POS = { 1: [0, 0], 2: [0, 0], 3: [380, 1950], 4: [-300, 3900], 5: [120, 58
 const W_ = (t, x, y) => [POS[t][0] + x, POS[t][1] + y];
 
 // 붉은 실 한 줄(세계 좌표). 이름 붙은 지점(anchor)은 장면이 '여기까지'를 정할 때 씀.
+const STEP = 16;
 function buildRoute() {
   const segs = [], marks = {};
   const add = (name, pts) => { segs.push(pts); if (name) marks[name] = segs.length; };
@@ -224,26 +231,32 @@ function buildRoute() {
   add('t2in', [W_(2, 1035, 760), W_(2, 960, 812), W_(2, 880, 816), W_(2, 846, 812), W_(2, 836, 790), W_(2, 836, 765)]); // 틈 → 구석의 실
   add('leave2', [W_(2, 846, 800), W_(2, 880, 900), W_(2, 900, 1000), [990, 1240], [1150, 1500]]);
   add('t3in', [W_(3, 1060, 330), W_(3, 1000, 470), W_(3, 900, 474), W_(3, 805, 469)]);
-  add('t3hand', [W_(3, 778, 520), W_(3, 768, 560), W_(3, 728, 593), W_(3, 670, 626), W_(3, 600, 668), W_(3, 545, 668), W_(3, 500, 690), W_(3, 468, 718), W_(3, 452, 738)]);
+  add('t3hand', [W_(3, 778, 520), W_(3, 768, 560), W_(3, 728, 593), W_(3, 684, 622), W_(3, 620, 668), W_(3, 568, 678), W_(3, 528, 656), W_(3, 502, 614), W_(3, 490, 650), W_(3, 474, 712), W_(3, 446, 740)]);
   add('leave3', [W_(3, 430, 820), W_(3, 418, 1000), [700, 3050], [420, 3380], [40, 3620], [-420, 3760]]);       // 가늘어지는 구간
   add('t4in', [W_(4, -170, 250), W_(4, -140, 560), W_(4, -90, 780), W_(4, 10, 829)]);
   add('t4hand', [W_(4, 120, 800), W_(4, 250, 735), W_(4, 330, 690), W_(4, 395, 643)]);
-  add('t4tri', [W_(4, 450, 615), W_(4, 502, 592), W_(4, 532, 540), W_(4, 560, 489), W_(4, 640, 487), W_(4, 760, 487), W_(4, 832, 488), W_(4, 775, 350), W_(4, 716, 208)]);
-  add('leave4', [W_(4, 760, 120), W_(4, 900, 30), [880, 3820], [1080, 4300], [980, 4900], [640, 5500]]);
+  add('t4tri', [W_(4, 450, 615), W_(4, 502, 592), W_(4, 532, 540), W_(4, 564, 482), W_(4, 604, 505), W_(4, 655, 482), W_(4, 690, 430), W_(4, 660, 424), W_(4, 608, 420), W_(4, 604, 412), W_(4, 660, 310), W_(4, 712, 214), W_(4, 720, 214), W_(4, 775, 320), W_(4, 828, 424)]);
+  add('leave4', [W_(4, 900, 440), W_(4, 1010, 500), [860, 4500], [1040, 4820], [900, 5200], [640, 5540]]);
   add('t5apex', [W_(5, 502, -60), W_(5, 502, 184)]);
   add('t5hand', [W_(5, 506, 202), W_(5, 520, 300), W_(5, 538, 400), W_(5, 546, 466), W_(5, 550, 513)]);
-  add('t5out', [W_(5, 600, 640), W_(5, 640, 800), W_(5, 560, 880), W_(5, 360, 920), W_(5, 180, 960), W_(5, 64, 987), W_(5, 0, 1010)]);
-  add('end', [W_(5, -60, 1060), W_(5, -110, 1260), W_(5, -60, 1520), W_(5, -120, 1900), W_(5, -80, 2500), W_(5, -120, 3200), W_(5, -100, 4200)]);
+  add('t5out', [W_(5, 575, 610), W_(5, 605, 690), W_(5, 655, 755), W_(5, 662, 790), W_(5, 600, 815), W_(5, 520, 826), W_(5, 440, 868), W_(5, 360, 897), W_(5, 270, 899), W_(5, 150, 940), W_(5, 64, 987), W_(5, 0, 1010)]);
+  add('end', [W_(5, -190, 1090), W_(5, -370, 1260), W_(5, -435, 1520), W_(5, -425, 1900), W_(5, -445, 2500), W_(5, -430, 3200), W_(5, -440, 4200)]);
   // 이어 붙여 매끄럽게
   const raw = [], idx = {};
   segs.forEach((s, i) => { s.forEach((p) => raw.push(p)); Object.entries(marks).forEach(([k, v]) => { if (v === i + 1) idx[k] = raw.length - 1; }); });
   const SEG = 8, pts = curve(raw, SEG);
   const len = [0];
   for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  // 같은 간격(STEP)으로 다시 나눔 — 실을 줄처럼 떨리게 하려고
+  const total = len[len.length - 1], N = Math.floor(total / STEP), P2 = [];
+  for (let i = 0, k = 0; i <= N; i++) { const L = i * STEP; while (k < len.length - 2 && len[k + 1] < L) k++; const f = (L - len[k]) / Math.max(.001, len[k + 1] - len[k]); P2.push([pts[k][0] + (pts[k + 1][0] - pts[k][0]) * f, pts[k][1] + (pts[k + 1][1] - pts[k][1]) * f]); }
+  const NM = P2.map((_, i) => { const a = P2[Math.max(0, i - 1)], b = P2[Math.min(N, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [-dy / l, dx / l]; });
+  // 종이 위에 놓인 곳은 눌려 있고(조금만), 허공에 걸린 곳은 자유롭게
+  const FREE = P2.map(([x, y]) => Object.values(POS).some(([ox, oy]) => x > ox - 40 && x < ox + 1040 && y > oy - 40 && y < oy + 1040) ? .3 : 1);
   const A = {};
   Object.entries(idx).forEach(([k, i]) => { A[k] = len[Math.min(len.length - 1, i * SEG)]; });
   A.thinA = A.t3hand + 220; A.thinB = A.t4in - 120;
-  return { pts, len, A, total: len[len.length - 1] };
+  return { pts: P2, nm: NM, free: FREE, A, total: N * STEP, n: N, D: new Float32Array(N + 1), V: new Float32Array(N + 1) };
 }
 
 // 장면 18개: cam(카메라: 원작 칸 t 기준 x,y와 보이는 넓이 f, follow는 바늘을 따라감), L(실이 여기까지), rv(원작 수놓기), al(보이기)
@@ -263,7 +276,7 @@ const BEATS = [
   { cam: { t: 4, x: 660, y: 360, f: 640 }, L: ['t4in', 't4tri'], rv: { 4: [.4, 1] } },
   { cam: { t: 4, x: 480, y: 560, f: 1180 } },
   { cam: { follow: 1, f: 1250 }, L: ['t4tri', 't5apex'], rv: { 5: [0, .5] }, al: { 4: [1, .15] } },
-  { cam: { t: 5, x: 540, y: 430, f: 580 }, L: ['t5apex', 't5hand'], rv: { 5: [.5, 1] } },
+  { cam: { t: 5, x: 540, y: 430, f: 580, wide: { t: 5, x: 500, y: 540, f: 850 } }, L: ['t5apex', 't5hand'], rv: { 5: [.5, 1] } },
   { cam: { t: 5, x: 500, y: 560, f: 1180 } },
   { cam: { t: 5, x: 260, y: 1060, f: 1500 }, L: ['t5hand', 'end'] },
 ];
@@ -290,6 +303,7 @@ function build() {
     <canvas id="cv" aria-hidden="true"></canvas>
     <div class="intro"><p class="pre">${ARTIST}</p><h1>${T.title}</h1><p class="sub">${T.sub}</p><p class="hint">${T.hint}</p><button type="button" class="intro-snd" id="introSnd" aria-pressed="false">${T.introSnd}</button></div>
     <p class="takeno" aria-hidden="true"><b>${T.take} <span id="tkn">1</span></b> / 5</p>
+    <p class="pluck" id="pluckHint" aria-hidden="true">${T.pluck}</p>
     <div class="caps" aria-live="polite">${caps}
       <div class="choice" id="choice">
         <p class="q">${T.q}</p>
@@ -395,16 +409,14 @@ function takeState(t, b, p) {
   if (t === 2) rv = al > 0 ? 1 : 0;
   return { rv, al };
 }
+const PX = (i) => R.pts[i][0] + R.nm[i][0] * R.D[i], PY = (i) => R.pts[i][1] + R.nm[i][1] * R.D[i];
 function pointAt(L) {
-  const { len, pts } = R;
-  let lo = 0, hi = len.length - 1;
-  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (len[m] <= L) lo = m; else hi = m - 1; }
-  const a = pts[lo], c = pts[Math.min(lo + 1, pts.length - 1)];
-  const f = clamp((L - len[lo]) / Math.max(.001, (len[lo + 1] ?? len[lo]) - len[lo]));
-  return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, Math.atan2(c[1] - a[1], c[0] - a[0]), lo];
+  const u = clamp(L / STEP, 0, R.n), i = Math.min(R.n - 1, Math.floor(u)), f = u - i, a = R.pts[i], c = R.pts[i + 1];
+  return [a[0] + (c[0] - a[0]) * f, a[1] + (c[1] - a[1]) * f, Math.atan2(c[1] - a[1], c[0] - a[0]), i];
 }
 function camOf(c, L) {
   if (c.follow) { const [x, y] = pointAt(L); return { x, y: y + c.f * .08, f: c.f }; }
+  if (c.wide && VW > VH * 1.05) c = c.wide;
   const [x, y] = W_(c.t, c.x, c.y); return { x, y, f: c.f };
 }
 function camera(b, p, L) {
@@ -424,117 +436,160 @@ function stage() {
   return { x: 0, y: top, w: VW, h: VH - top - bot };
 }
 
-// ───────── 그리기 ─────────
-function strokeLine(arr, n, lw) {
-  ctx.beginPath(); ctx.moveTo(arr[0], arr[1]);
-  for (let i = 2; i < n * 2; i += 2) ctx.lineTo(arr[i], arr[i + 1]);
-  ctx.lineWidth = lw; ctx.stroke();
+// ───────── 붉은 실의 떨림(줄 하나처럼): 스크롤에 흔들리고, 손끝으로 당겼다 놓으면 울림 ─────────
+let grabI = -1, grabH = 0, plucked = 0;
+function stringStep(dt, endI, dy) {
+  if (RM) return;
+  const { D, V, free } = R, lo = Math.max(1, endI - 420), hi = Math.min(R.n - 1, endI);
+  if (Math.abs(dy) > .5) { const q = clamp(dy, -60, 60) * .035; for (let i = lo; i < hi; i++) V[i] += q * free[i] * Math.sin(i * .085); }
+  const n = Math.min(4, Math.max(1, Math.round(dt / 8)));
+  for (let s = 0; s < n; s++) {
+    for (let i = lo; i < hi; i++) V[i] = (V[i] + (V[i - 1] - 2 * V[i] + V[i + 1]) * .16 + (D[i - 1] - 2 * D[i] + D[i + 1]) * .3 - D[i] * .02) * .975;
+    for (let i = lo; i < hi; i++) D[i] += V[i];
+    D[hi] = 0; V[hi] = 0; D[lo - 1] = 0;
+    if (grabI > 0) { const w = 30; for (let i = Math.max(lo, grabI - w); i <= Math.min(hi - 1, grabI + w); i++) { const h = grabH * Math.exp(-Math.abs(i - grabI) / 5.5); D[i] = h; V[i] = 0; } }
+  }
 }
-// 원작 한 점: 수놓은 순서대로 rv(0~1)만큼
-function drawTake(t, rv, al, sc) {
-  if (al <= .01 || rv <= 0) return;
-  const tk = ST['t' + t]; if (!tk) return;
-  const [ox, oy] = POS[t];
-  ctx.save();
-  ctx.globalAlpha = al;
-  // 종이 한 장
-  ctx.fillStyle = '#FBF9F3'; ctx.shadowColor = 'rgba(60,45,25,.16)'; ctx.shadowBlur = 24 * sc; ctx.shadowOffsetY = 6 * sc;
-  ctx.fillRect(ox - 40, oy - 40, 1080, 1080);
-  ctx.shadowColor = 'transparent';
-  ctx.strokeStyle = 'rgba(120,110,95,.18)'; ctx.lineWidth = 1 / sc; ctx.strokeRect(ox - 40, oy - 40, 1080, 1080);
-  ctx.translate(ox, oy);
-  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const all = tk.ink, tot = tk.inkLen || (tk.inkLen = all.reduce((s, it) => s + it.l, 0));
-  let budget = rv * tot;
-  const dash = [2.6, 2.4];
-  for (const it of all) {
-    if (budget <= 0) break;
-    const arr = it.p, n = arr.length / 2;
-    let use = n;
-    if (budget < it.l) { // 일부만
-      let acc = 0; use = 1;
-      for (let i = 1; i < n; i++) { acc += Math.hypot(arr[i * 2] - arr[i * 2 - 2], arr[i * 2 + 1] - arr[i * 2 - 1]); use = i + 1; if (acc >= budget) break; }
+function pluck(i, amp) {
+  const { V, n } = R; if (i < 2 || i > n - 2) return;
+  for (let k = -5; k <= 5; k++) if (V[i + k] !== undefined) V[i + k] += amp * Math.exp(-k * k / 7);
+  plucked++; $('#pluckHint').classList.remove('on');
+  snd.pluck(i, Math.min(1, Math.abs(amp) / 9));
+  try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+}
+let VT = null;   // 지금 화면 변환 { sc, ox, oy, L }
+function setupString() {
+  if (RM) return;
+  // 화면 위치에서 가장 가까운 실
+  const near = (x, y, r) => {
+    if (!VT) return null; const { sc, ox, oy, L } = VT, wx = (x - ox) / sc, wy = (y - oy) / sc, hi = Math.min(R.n - 1, Math.floor(L / STEP) - 2);
+    let best = -1, bd = r / sc; for (let i = Math.max(2, hi - 420); i < hi; i++) { const d = Math.hypot(PX(i) - wx, PY(i) - wy); if (d < bd) { bd = d; best = i; } }
+    return best < 0 ? null : { i: best, wx, wy };
+  };
+  const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  let pid = null, last = null, cool = 0;
+  const side = (i, wx, wy) => (wx - R.pts[i][0]) * R.nm[i][0] + (wy - R.pts[i][1]) * R.nm[i][1];
+  const stage_ = $('.sl-world .stick');
+  stage_.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button') || pid !== null) return;
+    const h = near(...at(e), e.pointerType === 'mouse' ? 26 : 44); if (!h) return;
+    pid = e.pointerId; grabI = h.i; grabH = side(h.i, h.wx, h.wy); kick();
+  });
+  addEventListener('pointermove', (e) => {
+    if (!VT) return; const [x, y] = at(e);
+    if (e.pointerType === 'mouse') { LIGHT.tx = clamp(x / VW * 2 - 1, -1, 1); LIGHT.ty = clamp(y / VH * 2 - 1, -1, 1); }
+    if (e.pointerId === pid) { const { sc, ox, oy } = VT; grabH = clamp(side(grabI, (x - ox) / sc, (y - oy) / sc), -130, 130); kick(); return; }
+    // 마우스로 실을 스치면 살짝 울림
+    if (e.pointerType === 'mouse' && !e.buttons && last && performance.now() > cool) {
+      const h = near(x, y, 14);
+      if (h) { const v = (x - last[0]) * R.nm[h.i][0] + (y - last[1]) * R.nm[h.i][1]; if (Math.abs(v) > 3) { cool = performance.now() + 220; pluck(h.i, clamp(v * .35, -7, 7)); kick(); } }
     }
-    budget -= it.l;
-    const lw = Math.max(.9 / sc, it.w * .82);
-    ctx.strokeStyle = '#1D1B19'; ctx.setLineDash([]); strokeLine(arr, use, lw);
-    if (lw * sc > 2.2) { ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.setLineDash(dash.map((d) => d * lw)); strokeLine(arr, use, lw * .32); }
-  }
-  // 원작의 붉은 실(세모 등): 원작 수놓기가 거의 끝날 때
-  if (rv > .6) {
-    ctx.setLineDash([]);
-    ctx.globalAlpha = al * ease((rv - .6) / .4);
-    for (const it of tk.red) {
-      const lw = Math.max(1.2 / sc, it.w * .9);
-      ctx.strokeStyle = '#7d1512'; strokeLine(it.p, it.p.length / 2, lw + .8);
-      ctx.strokeStyle = '#B3231C'; strokeLine(it.p, it.p.length / 2, lw);
-    }
-  }
-  ctx.restore();
+    last = [x, y];
+  }, { passive: true });
+  const end = (e) => {
+    if (e.pointerId !== pid) return; pid = null;
+    const i = grabI, h = grabH; grabI = -1; if (i > 0) pluck(i, Math.abs(h) < 8 ? 6 : -h * .05); kick();
+  };
+  ['pointerup', 'pointercancel'].forEach((k) => addEventListener(k, end));
+  // 기울이면 빛이 움직임 — 따로 권한을 묻지 않는 기기에서만(앱 안에서는 앱이 이미 넘겨주는 값을 씀)
+  try { if (!IN_FRAME && !(window.DeviceOrientationEvent && DeviceOrientationEvent.requestPermission)) sensor.enable(); } catch (e) {}
+}
+
+// ───────── 그리기 ─────────
+const LIGHT = { x: 0, y: 0, tx: 0, ty: 0 };
+let INK = null, WIND = 0;
+// 장면의 온도: -1 차갑고 어두움 ~ +1 따뜻함
+const MOOD = [0, 0, -.6, -1, -.85, -.6, -.45, -.35, -.1, .15, 0, -.55, .2, .25, .3, .9, 1, .5];
+function moodOf(b, p) { return lerp(MOOD[Math.max(0, b - 1)], MOOD[b], ease(p / .5)) * (b === NB - 1 ? 1 - ease((p - .5) / .5) : 1); }
+function drawMood(k, sc, end) {
+  if (k >= -.02) return;
+  // 어두운 방: 붉은 실 끝(보이면) 둘레만 밝음
+  const a = -k, sx = VT.ox + end[0] * sc, sy = VT.oy + end[1] * sc, sg = stage();
+  const inside = VT.L > 1 && sx > -80 && sx < VW + 80 && sy > -80 && sy < VH + 80;
+  const cx = inside ? clamp(sx, 0, VW) : VW * .5, cy = inside ? clamp(sy, 60, sg.y + sg.h) : sg.y + sg.h * .55;
+  drawMood.x += (cx - drawMood.x) * .05; drawMood.y += (cy - drawMood.y) * .05;
+  const g = ctx.createRadialGradient(drawMood.x, drawMood.y, 20, drawMood.x, drawMood.y, Math.hypot(VW, VH) * .62);
+  g.addColorStop(0, 'rgba(52,58,80,0)'); g.addColorStop(.45, `rgba(52,58,80,${(.15 * a).toFixed(3)})`); g.addColorStop(1, `rgba(40,44,66,${(.36 * a).toFixed(3)})`);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 글 자리는 그대로 밝게: 아래로 갈수록 사라짐
+  const bot = sg.y + sg.h;
+  ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+}
+drawMood.x = drawMood.y = 200;
+// 안식처: 세모 안에 번지는 따뜻한 빛
+function drawHome(k, t) {
+  if (k <= .02) return;
+  const [ox, oy] = POS[5]; ctx.save(); ctx.translate(ox, oy);
+  ctx.beginPath(); ctx.moveTo(502, 186); ctx.lineTo(188, 745); ctx.lineTo(800, 757); ctx.closePath(); ctx.clip();
+  const r = 430 + (RM ? 0 : 16 * Math.sin(t * 1.1)), g = ctx.createRadialGradient(505, 560, 20, 505, 560, r);
+  g.addColorStop(0, `rgba(255,190,112,${(.5 * k).toFixed(3)})`); g.addColorStop(.6, `rgba(255,206,146,${(.28 * k).toFixed(3)})`); g.addColorStop(1, `rgba(255,220,175,${(.1 * k).toFixed(3)})`);
+  ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(150, 150, 700, 640); ctx.restore();
 }
 // 붉은 실: 0~L. 가늘어지는 구간은 함께 잡아 줄수록 굵어짐
-function drawThread(L, sc, t) {
-  const { pts, len, A } = R;
-  const W = 6.2;
-  let n = 1; while (n < pts.length && len[n] <= L) n++;
-  const end = pointAt(L);
+function drawThread(L, sc, t, box) {
+  const { A } = R, end = pointAt(L), hi = end[3];
   const strong = thinDone ? 1 : clamp(thinHeld / 2.2);
-  const thinAt = (i) => { const l = len[i]; if (l < A.thinA || l > A.thinB) return 1; const e = Math.min(l - A.thinA, A.thinB - l) / 160; return lerp(1, lerp(.28, 1, strong), clamp(e)); };
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // 그림자 → 바탕 → 꼬임 → 빛
-  const pass = (col, wf, off, dash) => {
-    ctx.strokeStyle = col; ctx.setLineDash(dash || []);
-    let i = 0;
-    while (i < n - 1) { // 굵기가 같은 조각끼리 묶어 그림
-      const w0 = thinAt(i), q = Math.round(w0 * 8) / 8;
-      ctx.beginPath(); ctx.moveTo(pts[i][0] + off, pts[i][1] + off);
-      let j = i + 1;
-      while (j < n && Math.round(thinAt(j) * 8) / 8 === q) { ctx.lineTo(pts[j][0] + off, pts[j][1] + off); j++; }
-      if (j >= n) ctx.lineTo(end[0] + off, end[1] + off); else ctx.lineTo(pts[j][0] + off, pts[j][1] + off);
-      const tremble = q < .99 && !thinDone ? (1 + .12 * Math.sin(t * 9 + i)) : 1;
-      ctx.lineWidth = Math.max(3.4 * wf * q / sc, W * wf * q * tremble); ctx.stroke();
-      i = j;
-    }
-  };
-  pass('rgba(60,26,20,.22)', 1.15, 3 / Math.max(.4, sc) * .5);
-  pass('#7D1512', 1.12, 0);
-  pass('#B3231C', .9, 0);
-  { const u = Math.max(W, 3.6 / sc); pass('rgba(110,16,13,.8)', .34, 0, [u * .55, u * .5]); pass('rgba(232,104,92,.55)', .22, -.6, [u * .45, u * .55]); }
-  ctx.restore();
+  const thinAt = (i) => { const l = i * STEP; if (l < A.thinA || l > A.thinB) return 1; const e = Math.min(l - A.thinA, A.thinB - l) / 160, q = lerp(1, lerp(.28, 1, strong), clamp(e)); return q < .95 && !RM ? q * (1 + .1 * Math.sin(t * 9 + i)) : q; };
+  // 보이는 구간만, 끊긴 곳마다 나눔
+  const runs = []; let cur = null;
+  for (let i = 0; i <= hi; i++) {
+    const x = PX(i), y = PY(i), v = x > box[0] && x < box[1] && y > box[2] && y < box[3];
+    if (v) { if (!cur) { cur = []; if (i) cur.push([PX(i - 1), PY(i - 1), thinAt(i - 1), i - 1]); runs.push(cur); } cur.push([x, y, thinAt(i), i]); }
+    else if (cur) { cur.push([x, y, thinAt(i), i]); cur = null; }
+  }
+  if (cur && L > 1) cur.push([end[0], end[1], thinAt(hi), hi + 1]);
+  for (const r of runs) INK.yarn(ctx, r, Math.max(6.4, 3.8 / sc), sc, LIGHT);
   return end;
 }
-function drawNeedle(x, y, a, sc) {
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1 / sc, 1 / sc);
-  ctx.strokeStyle = '#8a8580'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(8, 0); ctx.stroke();
-  ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(-24, 0, 4, 1.6, 0, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = '#c9c4be'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(8, 0); ctx.lineTo(14, 0); ctx.stroke();
+// 바늘: 귀에 실이 꿰어져 있고, 종이를 드나들듯 살짝 까딱임
+function drawNeedle(x, y, a, sc, L) {
+  const bob = RM ? 0 : Math.sin(L * .045) * .16, k = clamp(VW / 420, .95, 1.5);
+  const body = () => { ctx.beginPath(); ctx.moveTo(-7, 0); ctx.quadraticCurveTo(-6, -2.5, 0, -2.5); ctx.lineTo(24, -1.7); ctx.lineTo(60, 0); ctx.lineTo(24, 1.7); ctx.lineTo(0, 2.5); ctx.quadraticCurveTo(-6, 2.5, -7, 0); ctx.closePath(); };
+  ctx.save(); ctx.translate(x, y); ctx.scale(k / sc, k / sc);
+  ctx.save(); ctx.translate(4 + LIGHT.x * 3, 6 + LIGHT.y * 3); ctx.rotate(a + bob * .5); body(); ctx.fillStyle = 'rgba(50,38,25,.2)'; ctx.fill(); ctx.restore();
+  ctx.rotate(a + bob); body();
+  const up = Math.cos(a) >= 0 ? 1 : -1, g = ctx.createLinearGradient(0, -2.6 * up, 0, 2.6 * up);
+  g.addColorStop(0, '#f6f5f2'); g.addColorStop(.35, '#c9c6c1'); g.addColorStop(.62, '#7d7974'); g.addColorStop(1, '#b7b3ad');
+  ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = 'rgba(60,55,50,.45)'; ctx.lineWidth = .5; ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, 4.4, 1.05, 0, 0, 7); ctx.fillStyle = '#4a433c'; ctx.fill();
+  ctx.lineCap = 'round'; ctx.strokeStyle = '#8f1814'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-9, 0); ctx.quadraticCurveTo(-4, -3.6, 1.5, -.4); ctx.stroke();
+  ctx.strokeStyle = '#c23a30'; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.restore();
 }
 
+let lastT = 0, lastSY = 0, cost = 0, costN = 0;
 let lastB = -1, lastTk = 1, needleShown = 0, lastL = 0, lastRv = 0;
 function render(now) {
   if (!R || !ST) return;
   const { P, b, p } = progress();
-  const L = threadLen(b, p);
+  const L = threadLen(b, p), t0 = performance.now(), tm = now / 1000, dt = Math.min(50, now - lastT || 16); lastT = now;
+  const dy = scrollY - lastSY; lastSY = scrollY;
   const cam = camera(b, p, L);
   const sg = stage();
   const sc = Math.min(sg.w, sg.h) / cam.f;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, VW, VH);
   ctx.setTransform(DPR * sc, 0, 0, DPR * sc, DPR * (sg.x + sg.w / 2 - cam.x * sc), DPR * (sg.y + sg.h / 2 - cam.y * sc));
+  VT = { sc, ox: sg.x + sg.w / 2 - cam.x * sc, oy: sg.y + sg.h / 2 - cam.y * sc, L };
+  stringStep(dt, Math.floor(L / STEP), dy);
+  WIND += (clamp(Math.abs(dy) / 30) - WIND) * .06;
+  if (Math.abs(sensor.tiltX) > .01 || Math.abs(sensor.tiltY) > .01) { LIGHT.tx = clamp(sensor.tiltX * 1.6, -1, 1); LIGHT.ty = clamp(sensor.tiltY * 1.6, -1, 1); }
+  LIGHT.x += (LIGHT.tx - LIGHT.x) * .08; LIGHT.y += (LIGHT.ty - LIGHT.y) * .08;
   const vx0 = cam.x - (sg.w / 2 + 40) / sc, vx1 = cam.x + (VW - sg.w / 2 + 40) / sc;
   const vy0 = cam.y - (sg.h / 2 + sg.y + 40) / sc, vy1 = cam.y + (VH - sg.y - sg.h / 2 + 40) / sc;
   for (const t of [1, 2, 3, 4, 5]) {
     const [ox, oy] = POS[t];
     if (ox + 1040 < vx0 || ox - 40 > vx1 || oy + 1040 < vy0 || oy - 40 > vy1) continue;
     const s = takeState(t, b, p);
-    drawTake(t, s.rv, s.al, sc);
+    if (s.al > .01 && s.rv > 0) INK.take(ctx, t, ox, oy, s.rv, s.al, sc, { t: RM ? 0 : tm, wind: RM ? 0 : WIND + (t === 4 ? .35 : 0), still: RM, light: LIGHT });
   }
-  const end = drawThread(L, sc, now / 1000);
+  const mk = moodOf(b, p);
+  if (b >= 14) drawHome(clamp((mk - .3) / .6), tm);
+  { const T_ = ctx.getTransform(); drawMood(mk, sc, pointAt(L)); ctx.setTransform(T_); }
+  const end = drawThread(L, sc, tm, [vx0, vx1, vy0, vy1]);
   const moving = L > 1 && L < R.total - 1 && BEATS[b].L && anchorL(BEATS[b].L[0]) !== anchorL(BEATS[b].L[1]);
   needleShown += ((moving ? 1 : 0) - needleShown) * .15;
-  if (needleShown > .05 && L > 1) { ctx.globalAlpha = needleShown; drawNeedle(end[0], end[1], end[2], sc); ctx.globalAlpha = 1; }
+  if (needleShown > .05 && L > 1) { ctx.globalAlpha = needleShown; drawNeedle(end[0], end[1], end[2], sc, L); ctx.globalAlpha = 1; }
   // 글
   // 소리: 장면, 바늘(실이 나아간 만큼 + 원작을 수놓는 만큼), 달리기
   let rvSum = 0; for (const t of [1, 3, 4, 5]) rvSum += takeState(t, b, p).rv;
@@ -542,6 +597,8 @@ function render(now) {
   snd.scene(b, p); snd.stitch(dL); if (b === 13) snd.run(scrollY !== lastY);
   if (b !== lastB) onBeat(b);
   ui(b, p, P);
+  // 느린 기기는 해상도를 조금 낮춤
+  if (idle < 60) { cost += dt; if (++costN === 50) { if (cost / costN > 25 && DMAX > 1.25) { DMAX = Math.max(1.25, DMAX - .35); resize(); } if (DBG) { window.__sl.ms = +(cost / costN).toFixed(1); window.__sl.js = +(performance.now() - t0).toFixed(1); } cost = costN = 0; } }
   if (DBG) window.__sl.state = { b, p: +p.toFixed(3), L: Math.round(L), cam };
 }
 function onBeat(b) {
@@ -565,6 +622,9 @@ function ui(b, p, P) {
   });
   $('#choice').classList.toggle('on', b === 7 && p > .6);
   $('#thin').classList.toggle('on', b === 11 && p > .56);
+  // 실을 만질 수 있다는 귀띔(한 번 튕기면 다시 안 나옴)
+  $('#pluckHint').classList.toggle('on', !RM && !plucked && ((b === 1 && p > .45) || (b === 9 && p > .5)));
+  if (b === 0) $('#introSnd').hidden = snd.on && snd.running;
 }
 function choose(c) {
   if (choice) return;
@@ -585,10 +645,12 @@ function setSound(v, save = true) {
   if (v) snd.start(); else snd.stop();
   if (save) { try { localStorage.setItem('xpace-sound', v ? 'on' : 'off'); } catch (e) {} }
   sndBtn.setAttribute('aria-pressed', String(v)); sndBtn.textContent = v ? T.sndOff : T.sndOn;
-  const ib = $('#introSnd'); if (ib) { ib.setAttribute('aria-pressed', String(v)); ib.textContent = v ? T.sndOff : T.introSnd; }
+  const ib = $('#introSnd'); if (ib) { ib.setAttribute('aria-pressed', String(v)); ib.textContent = T.introSnd; }
   kick();
 }
-sndBtn.addEventListener('click', () => setSound(!snd.on));
+// 켜 두었는데 브라우저가 막고 있던 거라면, 끄지 말고 깨움
+const tapSound = () => { if (snd.on && !snd.running) snd.wake(); else setSound(!snd.on); };
+sndBtn.addEventListener('click', tapSound);
 document.addEventListener('visibilitychange', () => snd.pause(document.hidden));
 
 // ───────── 화면 밖으로 나간 실 → 질문까지 (화면 위 실, 예전 방식) ─────────
@@ -605,14 +667,25 @@ function exitX() {
   }
   return VW * .2;
 }
+// 화면 위 실도 캔버스와 같은 털실로 그려 그림으로 끼움
+function yarnImage(pts, x, y, w, h, L0 = 0) {
+  const k = Math.min(2, window.devicePixelRatio || 1), c = document.createElement('canvas'); c.width = Math.ceil(w * k); c.height = Math.ceil(h * k);
+  const g = c.getContext('2d'); g.scale(k, k); g.translate(-x, -y);
+  const r = [[pts[0][0], pts[0][1], 1, Math.round(L0 / 13)]]; let q = pts[0];
+  for (let i = 1; i < pts.length; i++) if (i === pts.length - 1 || Math.hypot(pts[i][0] - q[0], pts[i][1] - q[1]) > 11) { q = pts[i]; r.push([q[0], q[1], 1, r[0][3] + r.length]); }
+  INK.yarn(g, r, 3.9, 1.05, { x: 0, y: 0 });
+  return `<image href="${c.toDataURL()}" x="${x}" y="${y}" width="${c.width / k}" height="${c.height / k}"/>`;
+}
+const RING = (() => { const a = [[0, 0]]; for (let i = 1; i <= 40; i++) { const t = -Math.PI / 2 - i / 40 * Math.PI * 2.08; a.push([Math.cos(t) * (25 + i * .03), 25 + Math.sin(t) * (25 + i * .03)]); } return a.concat([[14, 5], [25, 13], [33, 27], [35, 44], [30, 58]]); })();
 function buildThread() {
+  if (!INK) return;
   const W = document.documentElement.clientWidth;
   const sec = pageBox($('#world'));
   const x0 = Math.max(16, Math.min(W - 16, exitX()));
   const a = [x0, sec.y + sec.h];
   const tb = pageBox($('#tie')), b = [tb.x + tb.w / 2, tb.y + tb.h / 2];
   const gap = b[1] - a[1];
-  const raw = [[a[0], a[1] - 30], a, [a[0] - 10, a[1] + gap * .22], [a[0] + 24, a[1] + gap * .45], [(a[0] + b[0]) / 2 - 30, b[1] - 80], [b[0] - 30, b[1] - 18], b];
+  const raw = [[a[0], a[1] - 5], a, [a[0] - 10, a[1] + gap * .22], [a[0] + 24, a[1] + gap * .45], [(a[0] + b[0]) / 2 - 30, b[1] - 80], [b[0] - 30, b[1] - 18], b];
   const pts = curve(raw, 18);
   const len = [0], ey = [pts[0][1]];
   for (let i = 1; i < pts.length; i++) {
@@ -632,8 +705,8 @@ function buildThread() {
     const d = 'M' + c.seg.map(([x, y]) => x.toFixed(1) + ' ' + y.toFixed(1)).join('L'), Lk = c.L1 - c.L0, h = c.y1 - c.y0;
     return `<svg class="ch" style="top:${c.y0.toFixed(0)}px;height:${h.toFixed(0)}px;display:none" viewBox="0 ${c.y0.toFixed(0)} ${W} ${h.toFixed(0)}" width="${W}" height="${h.toFixed(0)}">` +
       `<defs><mask id="rv${k}" maskUnits="userSpaceOnUse" x="0" y="${c.y0}" width="${W}" height="${h}"><path d="${d}" stroke="#fff" stroke-width="28" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${Lk.toFixed(1)} ${(Lk + 60).toFixed(1)}" stroke-dashoffset="${Lk.toFixed(1)}"/></mask></defs>` +
-      `<g>${redThread(c.seg, 11 + k, { width: 3.8, flat: true })}</g></svg>`;
-  }).join('') + `<svg id="needle" class="needle" viewBox="-32 -8 46 16" width="46" height="16" style="opacity:0"><path d="M-30 0 L6 0" stroke="#8a8580" stroke-width="2" stroke-linecap="round"/><ellipse cx="-24" cy="0" rx="4" ry="1.6" fill="none" stroke="#8a8580" stroke-width="1.2"/><path d="M6 0 L12 0" stroke="#b9b4ae" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+      `<g>${yarnImage(c.seg, 0, c.y0, W, h, c.L0)}</g></svg>`;
+  }).join('') + `<svg id="needle" class="needle" viewBox="-32 -8 100 16" width="100" height="16" style="opacity:0"><defs><linearGradient id="ndl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6f5f2"/><stop offset=".6" stop-color="#8a867f"/><stop offset="1" stop-color="#bbb7b0"/></linearGradient></defs><path d="M-7 0Q-6 -2.5 0 -2.5L24 -1.7L60 0L24 1.7L0 2.5Q-6 2.5 -7 0Z" fill="url(#ndl)" stroke="rgba(60,55,50,.45)" stroke-width=".5"/><ellipse rx="4.4" ry="1.05" fill="#4a433c"/><path d="M-9 0Q-4 -3.6 1.5 -.4" fill="none" stroke="#a51d17" stroke-width="2.4" stroke-linecap="round"/></svg>`;
   const svgs = th.querySelectorAll('svg.ch');
   chunks.forEach((c, k) => { c.svg = svgs[k]; c.g = svgs[k].querySelector('g'); c.m = svgs[k].querySelector('mask path'); c.k = k; c.state = ''; });
   PATH.chunks = chunks;
@@ -674,27 +747,29 @@ function domThread() {
 }
 
 // ───────── 캔버스 크기 ─────────
+let DMAX = innerWidth < 700 ? 2 : 1.75;
 function resize() {
   VW = cv.clientWidth; VH = cv.clientHeight;
-  DPR = Math.min(window.devicePixelRatio || 1, VW < 700 ? 2 : 1.75);
+  DPR = Math.min(window.devicePixelRatio || 1, DMAX);
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
 }
 
 // ───────── 매 프레임 ─────────
-let lastY = scrollY, raf = 0, idle = 0;
+let lastY = scrollY, raf = 0, idle = 0, skipF = 0, lastF = 0;
 function loopFrame(now) {
   raf = 0;
-  let busy = false;
+  let busy = false, live = false; const fdt = Math.min(.05, (now - lastF) / 1000 || .016); lastF = now;
   try {
-    const sec = $('#world').getBoundingClientRect();
-    if (sec.bottom > -50) render(now);
+    const sec = $('#world').getBoundingClientRect(); live = sec.bottom > -50 && !RM;
+    // 숨 쉬기·머리카락은 가만히 있어도 이어지되, 손대지 않을 땐 두 프레임에 한 번만
+    if (sec.bottom > -50 && (idle < 60 || grabI > 0 || (skipF ^= 1))) render(now);
     if (sec.bottom < innerHeight * .5) { snd.scene('after', 0); snd.stitch(0); }
     busy = domThread() || busy;
   } catch (e) { if (DBG) console.error(e); }
   const moved = scrollY !== lastY; lastY = scrollY;
   idle = moved || busy || thinPress ? 0 : idle + 1;
-  if (thinPress) { thinHeld += 1 / 60; snd.hold(clamp(thinHeld / 2.2)); if (thinHeld > 2.2 && !thinDone) finishThin(); }
-  if (idle < 90) raf = requestAnimationFrame(loopFrame); // 가만히 있으면 잠깐 뒤 멈춤(가는 실 떨림 정도만)
+  if (thinPress) { thinHeld += fdt; snd.hold(clamp(thinHeld / 2.2)); if (thinHeld > 2.2 && !thinDone) finishThin(); }
+  if (live || idle < 90) raf = requestAnimationFrame(loopFrame); // 1부를 벗어나 가만히 있으면 멈춤
 }
 const kick = () => { idle = 0; if (!raf) raf = requestAnimationFrame(loopFrame); };
 addEventListener('scroll', kick, { passive: true });
@@ -749,10 +824,10 @@ function setupAsk() {
   function grab() {
     if (done) return; done = true;
     cancelAnimationFrame(r);
-    $('#knot').innerHTML = redThread(loop(0, 0, 22, 15, 1.5, -Math.PI / 2, 44), 21, { width: 4.6, flat: true });
+    $('#knot').innerHTML = INK ? yarnImage(RING, -70, -20, 140, 100) : '';
     $('#ask').classList.add('held');
     acts.hidden = true;
-    after.innerHTML = `${T.got.map((t) => `<p>${t}</p>`).join('')}<button type="button" class="pass" id="pass">${T.pass}</button><p class="copied" id="copied"></p>`;
+    after.innerHTML = `${T.got.map((t) => `<p>${t}</p>`).join('')}<p class="len">${T.len.replace('{n}', (R.A.t5out * .0005).toFixed(1))}</p><button type="button" class="pass" id="pass">${T.pass}</button><p class="copied" id="copied"></p>`;
     $('#pass').addEventListener('click', pass);
     snd.grab();
     try { navigator.vibrate && navigator.vibrate(30); } catch (err) {}
@@ -809,11 +884,11 @@ cv = $('#cv'); ctx = cv.getContext('2d');
 resize();
 lastW = document.documentElement.clientWidth;
 R = buildRoute();
-if (DBG) window.__sl = { R, BEATS, get choice() { return choice; }, choose, finishThin, state: null };
+if (DBG) window.__sl = { R, BEATS, go(b, p) { const s = $('#world'); scrollTo(0, s.offsetTop + (CUM[b] + p * WB[b]) / SUMW * (s.offsetHeight - innerHeight)); kick(); }, get choice() { return choice; }, choose, finishThin, state: null };
 $('#choice').addEventListener('click', (e) => { const b = e.target.closest('button[data-c]'); if (b) choose(b.dataset.c); });
 setupAsk(); setupThin(); setupZoom();
 loadMore();
-$('#introSnd').addEventListener('click', () => setSound(!snd.on));
+$('#introSnd').addEventListener('click', tapSound);
 // 소리는 저절로 켬(꺼 둔 사람만 빼고). 브라우저가 막으면 첫 터치·클릭·키에서 바로 이어 켬
 (function autoSound() {
   let off = false; try { off = localStorage.getItem('xpace-sound') === 'off'; } catch (e) {}
@@ -836,7 +911,8 @@ document.querySelectorAll('.sl-back').forEach((a) => a.addEventListener('click',
   if (e.defaultPrevented) return; // 앱 안이면 i18n.js가 이미 '전시 닫기'를 보냄
   if (IN_FRAME) { e.preventDefault(); try { parent.postMessage({ type: 'artmos:close-exhibit' }, '*'); } catch (err) {} setTimeout(() => (location.href = './'), 600); }
 }));
-fetch('assets/silnat/stitch.json?v=1').then((r) => r.json()).then((j) => { ST = j; buildThread(); kick(); });
+const getJ = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+Promise.all([getJ('assets/silnat/stitch.json?v=1'), getJ('assets/silnat/hair.json?v=1').catch(() => ({}))]).then(([j, h]) => { INK = makeInk(j, h); ST = j; setupString(); buildThread(); kick(); });
 const rebuild = () => { if (ST) { buildThread(); kick(); } };
 if (document.fonts) document.fonts.ready.then(rebuild);
 addEventListener('load', rebuild);
