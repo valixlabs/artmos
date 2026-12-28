@@ -14,7 +14,7 @@ import { createMotionPreference } from './app-preferences.js?v=2';
 import { createAppDiscover } from './app-discover.js?v=4';
 import { createExhibitShare } from './app-share.js?v=2';
 import { APP_COPY } from './app-copy.js?v=2';
-import * as MB from './membership.js?v=19';
+import * as MB from './membership.js?v=20';
 import * as SHOP from './app-shop.js?v=26';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=3';
@@ -787,7 +787,7 @@ function onAction(e) {
   let b;
   if (SHOP.shopAction(e, { sheet, toast, refresh: shopRefresh, login: () => showOB('login') })) return true;
   if (q('[data-ver]')) { // 버전을 7번 누르면 이 기기에서 결제 시험 모드(돈은 안 나감) — 앱 안에서는 끔(애플 심사 2.1(b): 인앱결제 상품 없이 구독 화면이 보이면 반려)
-    if (IN_SHELL && !MB.ENABLED) return true;
+    if (IN_SHELL) return true;
     verTaps = Date.now() - verAt < 1500 ? verTaps + 1 : 1; verAt = Date.now();
     if (verTaps >= 7) { verTaps = 0; try { localStorage.setItem('artmos-paytest', '1'); } catch (e) {} toast('결제 시험 모드를 켰어요. 실제 결제는 아니에요.'); setTimeout(() => location.reload(), 900); }
     return true;
