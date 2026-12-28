@@ -1,11 +1,11 @@
-"""RealVisXL V5.0 Lightning(OpenRAIL++)로 장면 후보를 CPU에서 만듦. 한 장마다 nature-xl 가지에 올림."""
+"""RealVisXL V5.0 Lightning(OpenRAIL++)로 장면 후보를 CPU에서 만듦. 한 장마다 nature-xl2 가지에 올림."""
 import sys,gc,time,subprocess,torch,os
 from diffusers import StableDiffusionXLPipeline,EulerDiscreteScheduler,UNet2DConditionModel,AutoencoderKL
 torch.set_num_threads(4);R='SG161222/RealVisXL_V5.0_Lightning'
 s,o=sys.argv[1:3];seeds=[int(x) for x in sys.argv[3].split(',')]
 P={
 'grass':"extreme low angle photo from the ground, towering giant wild grass and huge leaves rising overhead like skyscrapers, tiny child's view, sun bursting through, translucent glowing emerald blades with veins, sparkling dew drops, deep dark shadows, mist and light rays, vivid saturated, award winning macro nature photography, razor sharp",
-'wing':"extreme macro photo of a giant iridescent blue morpho butterfly wing filling the whole frame, thousands of overlapping scales, electric ultramarine violet turquoise, black branching veins, burning orange gold eyespot, dew drops, raking light, deep relief texture, focus stacked, razor sharp, highly saturated",
+'wing':"macro photo filling the whole frame with the brilliant electric blue wing of a morpho butterfly, glowing metallic sapphire and violet iridescence everywhere, fine rows of tiny shimmering scales, a few thin black veins branching like rivers, tiny dew drops, strong raking light, deep shadows, razor sharp, vivid neon saturated blue",
 'frog':"extreme macro portrait photo of a vivid green tree frog facing the camera, huge glossy golden eyes with detailed iris, wet bumpy glistening skin, water droplets, sitting on a dark wet leaf, black background, dramatic rim light, national geographic, razor sharp, highly saturated",
 'pond':"underwater photo from the bottom of a wild pond looking up at the bright rippling surface, tall emerald water plants rising like a forest, translucent glowing frog eggs clusters, golden sun rays through green water, floating particles, lily pads silhouettes above, immense, magical, razor sharp, highly saturated",
 'fireflies':"long exposure night photo of a still black pond in a forest clearing, thousands of glowing green gold fireflies among tall reeds and ferns mirrored in the water, colossal bright milky way overhead between black trees, teal and magenta sky, low viewpoint, breathtaking, razor sharp",
@@ -21,4 +21,4 @@ print('load',time.time()-t,flush=True);os.makedirs('tools/nature/raw',exist_ok=T
 for sd in seeds:
   t=time.time();im=pipe(prompt_embeds=pe,pooled_prompt_embeds=pp,width=W,height=H,num_inference_steps=7,guidance_scale=1.0,generator=torch.Generator().manual_seed(sd)).images[0]
   f=f'tools/nature/raw/{s}-{o}-x{sd}.png';im.save(f);print(f,time.time()-t,flush=True)
-  sh(f"git add {f}; git commit -qm '후보 {s}-{o}-{sd}'; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin nature-xl && git push -q origin HEAD:nature-xl && break; sleep $((RANDOM%9+2)); done")
+  sh(f"git add {f}; git commit -qm '후보 {s}-{o}-{sd}'; for i in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin nature-xl2 && git push -q origin HEAD:nature-xl2 && break; sleep $((RANDOM%9+2)); done")

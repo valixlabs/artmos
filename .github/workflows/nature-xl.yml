@@ -1,7 +1,7 @@
 name: 자연 장면 후보
 on:
   push:
-    branches: [nature-xl]
+    branches: [nature-xl2]
     paths: ['tools/nature/xl.py','.github/workflows/nature-xl.yml']
 permissions:
   contents: write
@@ -9,7 +9,7 @@ jobs:
   gen:
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    strategy: {fail-fast: false, matrix: {scene: [grass, wing, frog, pond, fireflies], o: [p, l]}}
+    strategy: {fail-fast: false, matrix: {scene: [wing], o: [p, l], seed: [5, 31, 64]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -17,4 +17,4 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'; git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           pip install -q torch --index-url https://download.pytorch.org/whl/cpu; pip install -q "diffusers<0.36" "transformers<5" accelerate safetensors
-          python tools/nature/xl.py ${{ matrix.scene }} ${{ matrix.o }} 7,21,88,123
+          python tools/nature/xl.py ${{ matrix.scene }} ${{ matrix.o }} ${{ matrix.seed }}
