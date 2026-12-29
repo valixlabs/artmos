@@ -8,7 +8,7 @@ import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, dista
 import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=15';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
-import * as MB from './membership.js?v=19';
+import * as MB from './membership.js?v=21';
 import { makeCoach } from './coach.js?v=5';
 // 전시 번호 — 닫힌 전시를 빼고 다시 매긴 번호(최초의 방 A-001 · 빛쌀 A-002 · 실낱 같은 희망 A-003). 번호가 바뀌면 여기와 bitssal-scenes.js·bitssal.html을 함께
 const NUM = 'A-002';
@@ -45,7 +45,7 @@ const vid = (id, cap, title) => ({ kind: 'vid', id, cap, title });
 // ---------------- 장면 정의 (bitssal-scenes.js) ----------------
 // 이야기 중심: 장면마다 순이의 이야기 → 이야기에 맞춘 조작 → 짧은 기록
 const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
-// 유료 전시(c005): 입장권·멤버십이 없으면 앞 장면 몇 개만 보여 주고 안내 (결제가 꺼져 있으면 모두 열림)
+// 유료 전시(c005): 티켓·멤버십이 없으면 앞 장면 몇 개만 보여 주고 안내 (결제가 꺼져 있으면 모두 열림)
 const CELL = { id: 'c005', title: '빛쌀' };
 const LOCKED = !MB.canView(CELL);
 const { SCENES: ALL_SCENES, UI, NOTE, LABEL, PARTS } = buildScenes({ lang, IS_MOBILE, TOUCH, PH, VD, photo, vid, SRC1, SRC2 });
@@ -66,7 +66,6 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SHAPE_OF = { life: 'table', hunger: 'jar', demand: 'grain', street: 'lamp', spread: 'map', erased: 'police', boundary: 'shoes', mine: 'bowl', truth: 'seven', share: 'riceball', light: 'flame' };
 story.innerHTML = SCENES.map((s, si) => `<section class="scene" id="s-${s.id}" data-i="${si}" data-h="${s.h}" style="height:${s.h}vh">${s.cards.map((c, ci) => cardHTML(s, c, si, ci)).join('')}</section>`).join('') + (LOCKED ? MB.paywallHTML(CELL) : '') + CREDITS;
 if (LOCKED) story.addEventListener('click', (e) => { MB.handleMembershipClick(e, { notify: (m) => { const el = document.querySelector('#paywall .mb-state'); if (el) el.textContent = m; }, refresh: () => location.reload() }); });
-else MB.enter(CELL).then(MB.passChip); // 입장권이면 이때 24시간 시작
 if (window === window.top) import('./app-shop.js?v=26').then((SHOP) => SHOP.loadShop().then(() => { const box = document.querySelector('.bs-credits > div'), html = SHOP.collectBannerHTML(CELL.id); if (box && html) box.insertAdjacentHTML('afterbegin', html); })).catch(() => {}); // 웹에서만
 // 카드가 길어져도(작은 화면·번역·이야기 카드) 서로 겹치지 않게: 원래 자리보다 위로는 안 올리고, 앞 카드 밑으로만 밀어냄. 모자라면 장면을 늘림
 // 휴대폰 간격(화면 높이 배수) — 2026-11-17 소유자: 빈칸을 줄여 스크롤 속도를 맞춤(79화면 → 약 50화면). 이야기 카드 위에는 이미 얼굴 자리(82svh)가 있어서 그 앞 빈칸은 짧아도 됨

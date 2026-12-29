@@ -137,7 +137,8 @@ function tick(dt, raw) {
   $('pg').style.transform = `scaleX(${prog.toFixed(3)})`; if (!shown) { shown = 1; document.body.classList.add('ready'); }
 }
 /* ---------- 넘기기 ---------- */
-function go(i) { if (!entered || next >= 0 || i === cur || i < 0) return; if (i >= SC.length) { if (!ended) openEnd(); return; } next = i; fade = 1; hideLine(); need(SC[i].k); }
+function go(i) { if (!entered || next >= 0 || i === cur || i < 0) return; if (i > cur && window.__artmosGate && window.__artmosGate(i)) return; // 유료 잠금(gate.js)
+  if (i >= SC.length) { if (!ended) openEnd(); return; } next = i; fade = 1; hideLine(); need(SC[i].k); }
 function swap() { const tx = texs[SC[next].k + '-' + O]; if (!tx || !tx.ready) { fade = 0; need(SC[next].k); $('wait').classList.add('on'); return; } $('wait').classList.remove('on'); cur = next; next = -1; fade = 0; start(); }
 function start() { prog = 0; done = false; hid = false; holdT = eyeT = 0; K = 0; Z = fx = fy = 0; beatI = 0; HITS.length = 0; cells.clear(); DU.length = 0; sceneT = 0; gl0 = 0; expo = 1; PT.clear(); G.clearSim(); document.body.dataset.s = SC[cur].k; document.body.classList.remove('is-done'); snd.scene(SC[cur].k); if (SC[cur].k === 'frog') setTimeout(() => snd.croak(.7), 1400);
   document.querySelectorAll('#dots i').forEach((d, i) => d.classList.toggle('on', i === cur)); $('prev').disabled = cur === 0; hideLine(); tell(SC[cur].line, 1); tell(SC[cur].say); setHint(SC[cur].hint); $('next').innerHTML = tr(cur === SC.length - 1 ? '작품 보기 →' : '다음 →'); tidy(); if (SC[cur + 1]) need(SC[cur + 1].k); }

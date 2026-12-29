@@ -14,7 +14,7 @@ import { createMotionPreference } from './app-preferences.js?v=2';
 import { createAppDiscover } from './app-discover.js?v=4';
 import { createExhibitShare } from './app-share.js?v=2';
 import { APP_COPY } from './app-copy.js?v=2';
-import * as MB from './membership.js?v=20';
+import * as MB from './membership.js?v=21';
 import * as SHOP from './app-shop.js?v=26';
 import * as AU from './auth.js?v=19';
 import { bizHTML } from './biz.js?v=3';
@@ -915,7 +915,8 @@ function exhibitUrl(c) {
   if (!IN_SHELL) return href(c);
   const u = new URL(web(href(c)));
   u.searchParams.set('lang', lang); u.searchParams.set('app', '1');
-  if (MB.ENABLED && MB.isPaid(c) && MB.canView(c)) u.searchParams.set('ent', '1'); // 결제 확인됨(멤버십·입장권)
+  if (MB.ENABLED && MB.isPaid(c) && MB.canView(c)) u.searchParams.set('ent', '1'); // 결제 확인됨(멤버십·티켓·패스)
+  if (MB.ENABLED) u.searchParams.set('tk', '1'); // 이 앱은 전시 티켓을 팔 수 있음(없으면 전시가 잠기지 않음)
   if (MB.TEST) u.searchParams.set('paytest', '1'); // 시험 모드면 전시 안 잠금·'결제하고 이어 보기'도 보이게
   try { if (localStorage.getItem('xpace-sound') === 'off') u.searchParams.set('snd', 'off'); } catch (e) {}
   const m = me(); if (m && m.nick) u.searchParams.set('me', m.nick);
@@ -1053,17 +1054,19 @@ function openAppSettings() { // 아이폰: 이 앱의 설정 화면 / 안드로�
   try { location.href = 'app-settings:'; } catch (e) {}
 }
 
-/* ---------- 결제(전시 하루 입장권·멤버십) ---------- */
+/* ---------- 결제(전시 티켓·작가전 패스·멤버십) ---------- */
 let payCell = '';
 let verTaps = 0, verAt = 0;
 const cellById = (id) => cells.find((x) => x.id === id);
 window.__artmosHasCell = (id) => !!cellById(id); // 컬렉트 작품 상세의 '전시 보기'는 앱에서 들어갈 수 있는 전시일 때만(app-shop.js)
-const payView = (c) => ({ id: c.id, title: name(c), code: c.code, artist: c.artist });
+// 작가전 패스는 든 전시가 모두 열려 있을 때만 팖
+const packNames = (c) => { const l = MB.PACK.map(cellById); return MB.PACK.includes(c.id) && l.every((x) => x && isOpen(x)) ? l.map(name) : null; };
+const payView = (c) => ({ id: c.id, title: name(c), code: c.code, artist: c.artist, pack: packNames(c) });
 async function openPay(c) {
   if (!c) return;
   // 실제 결제(스토어)는 로그인한 회원만 — 멤버십이 계정에 묶여 웹·앱 어디서나 이어지게
   if (MB.STORE_READY() && AU.AUTH_ON && !(await AU.currentUser())) { toast(MB.mt('needLogin')); sheet.close({ restoreFocus: false }); showOB('login'); return; }
-  payCell = c.id; sheet.open(MB.paySheetHTML(payView(c), 'pass', artOf(c).thumb), 'pay');
+  payCell = c.id; sheet.open(MB.paySheetHTML(payView(c), 'ticket', artOf(c).thumb), 'pay');
 }
 async function doPay(b) {
   const c = cellById(b.dataset.mbCell); if (!c || b.disabled) return;
@@ -1071,7 +1074,7 @@ async function doPay(b) {
   const ok = await MB.purchase(b.dataset.payGo, c.id);
   b.disabled = false;
   if (!ok) { if (MB.purchaseError()) toast(MB.mt('fail')); return; } // 취소는 조용히
-  toast(MB.mt(b.dataset.payGo === 'pass' ? 'passDone' : 'done'));
+  toast(MB.mt(MB.PAY_DONE[b.dataset.payGo] || 'done', { n: MB.PACK.length }));
   sheet.close({ restoreFocus: false }); openExhibit(c);
 }
 MB.initStore().catch(() => {});
@@ -1132,7 +1135,6 @@ function openExhibit(c) {
   stopVideos(); current = c; enteredAt = 0;
   const h = hist(); h[c.id] = { ...(h[c.id] || {}), last: Date.now(), visits: ((h[c.id] && h[c.id].visits) || 0) + 1 }; store.set('valix-history', h);
   const v = visits(); v.push({ id: c.id, at: Date.now() }); store.set('valix-visits', v.slice(-500));
-  if (MB.ENABLED && MB.isPaid(c)) MB.enter(c).catch(() => {});
   $('#toast').hidden = true; viewer.hidden = false; landing.start(c); loadExhibitFrame(c);
   history.pushState({ viewer: true }, ''); syncRuntime();
 }

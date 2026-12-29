@@ -25,20 +25,27 @@
 - 전시 잠금: `cell.html?id=c004&paytest=1&paid=c004`
 - 시험 구매는 이 기기에만 저장되고, 멤버십 화면의 '테스트 구매 지우기'로 지웁니다.
 
-## 결제 시트와 앱 인앱결제 (2026-11-18)
-- **화면(티빙처럼)**: 전시 상세에서 유료인데 아직 못 보는 전시는 '착륙하기' 대신 **'결제하기'** + '먼저 미리 보기'. 결제하기 → 아래 시트: ① 이 전시 하루 입장권 2,900원 ② 멤버십 · 월 5,900원 ③ 멤버십 · 1년 59,000원(모든 전시 자유 관람) → 아래 고정 '○○원 결제하기'. 결제가 끝나면 바로 전시로 들어감. 전시 안 미리 보기 끝의 '결제하고 이어 보기'를 누르면 앱이 전시를 닫고 같은 시트를 엶(앱 안 결제는 앱 화면에서만).
-- **앱(껍데기)**: `@revenuecat/purchases-capacitor` 설치됨(2026-11-18, 껍데기 workflow '인앱결제 플러그인 넣기'). 웹 코드 `membership.js`의 `storeProvider`·`initStore()`가 앱 안에서 플러그인을 찾아 씀.
-  - 켜지는 조건: 앱 안 + `config.iap.iosKey`/`androidKey`(RevenueCat **공개 SDK 키**) + `paywall.enabled: true`(시험은 주소에 `?paytest=store`).
-  - 멤버십 = RevenueCat 권한 `members`(`config.iap.entitlement`). 하루 입장권 = 소모성 상품, 산 전시는 이 기기(`artmos-iap-state`)에 기록 → 나중에 Supabase로.
-  - 회원 id(Supabase)를 RevenueCat appUserID로 씀 → 로그인해야 결제(멤버십이 계정에 묶임).
-  - 앱이 결제를 확인한 전시는 전시 틀 주소에 `ent=1`을 붙여 엶(전시 틀은 저장소가 따로라). 공개 파일이라 화면 잠금일 뿐 — 6번 참고.
-- **소유자가 할 일(순서대로)**: ① RevenueCat 가입·프로젝트 만들기 ② App Store Connect에서 구독 그룹 'ARTMOS 멤버십'에 `artmos.member.monthly`·`artmos.member.yearly`, 소모성 `artmos.pass.day` 만들기(가격 2,900/5,900/59,000원) ③ 구글 플레이 콘솔에 같은 id로 만들기(앱을 한 번 올려야 상품을 만들 수 있음) ④ RevenueCat에 두 스토어 연결(App Store Connect API 키·구글 서비스 계정), 상품 가져오기, 권한 `members`에 두 구독 붙이기 ⑤ 공개 SDK 키 두 개(appl_…, goog_…)를 알려 주면 `config.iap`에 넣음 ⑥ 샌드박스 계정으로 `?paytest=store` 시험.
+## 전시 티켓·패스·멤버십 (2026-12-29 소유자: 기본전은 무료, 작가전은 전시마다 인앱결제, 멤버십은 전편 자유 관람)
+| 상품 | 한국 가격 | 해외 기준 | 스토어 상품 id | 종류 | RevenueCat 권한 |
+|---|---|---|---|---|---|
+| 전시 티켓(전시마다) | 2,900원 | $2.99 | `artmos.show.<전시 id>` — c005·c007·c008·c009·c010·c011 | 비소모성 | `show_<전시 id>` (예 `show_c011`) |
+| 작가전 6편 패스 | 9,900원 | $9.99 | `artmos.pack.six` | 비소모성 | `pack_six` |
+| 멤버십 월 / 연 | 5,900 / 59,000원 | $4.99 / $49.99 | `artmos.member.monthly` / `.yearly` | 자동 갱신 구독 | `members` |
+
+- 티켓·패스는 한 번 사면 계속 보기. 예전 '하루 입장권'(24시간)은 없앰(판 적 없음).
+- 유료 전시·패스에 든 전시는 `js/config.js` `paywall.paid`·`paywall.pack`. **머릿속 구경(c012)은 서면 계약·작품 사진 허락 전이라 무료 그대로.** 빛쌀(c005)은 무료로 둘지 소유자 확인 중 — 무료로 하려면 두 목록에서 빼고 패스 이름·가격도 다시 정할 것.
+- **잠금**: 빛쌀은 `bitssal.js`(앞 3장면), 기획전·블록 전시는 `cell.js`, 단독 전시는 `js/gate.js` 한 줄(`data-stop…`이 미리 보기 끝): SHO 3걸음 · MUCH LOVED 인형 2점 · Humming Letter 2장 · 자연선택 2장면 · If You Choose To 앞 7화면. 아트모스 키즈(`?kids=`)는 잠그지 않음.
+- **화면**: 전시 상세 '결제하기' → 티켓/패스/멤버십 고르기 → 스토어 결제 → 바로 입장. 전시 안에서는 '결제하고 이어 보기' → 앱의 같은 시트. 패스는 든 전시가 앱에서 **모두 열려 있을 때만** 보임(`data/remote.json` appOpen). 웹에서는 팔지 않고 앱 안내만.
+- **예전 앱**: 전시 주소에 `tk=1`(티켓을 팔 수 있는 앱)이 없으면 잠그지 않음.
+- 무엇을 볼 수 있는지는 RevenueCat 권한으로만 판단(환불하면 사라짐). 앱이 확인한 전시는 `ent=1`로 엶. 공개 파일이라 화면 잠금일 뿐 — 아래 6번.
+- 시험: 웹 `sho.html?paytest=1`(실제 결제 아님).
+- **소유자가 할 일(순서대로)**: ① App Store Connect 유료 앱 계약·세금·계좌 ② RevenueCat 프로젝트 ③ App Store Connect에 위 상품 9개(구독 둘은 그룹 'ARTMOS 멤버십') ④ 구글 플레이에 같은 id ⑤ RevenueCat에 스토어 연결, 권한 8개를 만들어 상품에 붙이기 ⑥ 공개 SDK 키(appl_…, goog_…) → `config.iap` ⑦ 껍데기 `npm run web` 후 새 빌드, 샌드박스로 구매·취소·복원·환불 시험 ⑧ 마지막에 `paywall.enabled: true`.
 
 ## 실제로 켜려면
 1. **권리**: 유료로 팔 전시의 작가·권리자 계약(해외 온라인 판매 포함). 계약 전 전시는 `paid`로 지정하지 않기.
 2. **사업자**: 사업자등록, 통신판매업 신고, 애플·구글 개발자 계정, 애플 소규모 개발자 할인 신청.
 3. **서버**: Supabase 프로젝트 생성 → `schema.sql` 실행 → 로그인 제공자 설정 → `webhook.ts` 배포.
-4. **결제**: RevenueCat에 상품 등록(`artmos.member.monthly`, `artmos.member.yearly`, `artmos.pass.day`(하루 입장권, 소모성)), 웹 결제 대행사 가입.
+4. **결제**: RevenueCat에 상품 등록(`artmos.member.monthly`, `artmos.member.yearly`, 위 표의 티켓·패스), 웹 결제 대행사 가입.
 5. **연결**: `membership.js`의 `setProvider()`에 서버 구현을 끼움(구매 기록 조회·구매·복원).
 6. **전시 파일 보호**: 지금은 전시 내용이 공개 주소에 있어 화면 잠금만으로는 완전히 막을 수 없음. 유료 전시의 본문(blocks)은 서버가 구매 확인 뒤에만 내려 주도록 옮기기.
 7. **호스팅**: GitHub Pages → 자체 도메인 + Cloudflare Pages 등으로 이전, 앱 `server.url` 변경.
