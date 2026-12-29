@@ -1,10 +1,6 @@
-grass-p-x7.png
-grass-l-x7.png
-wing-p-x31.png
-wing-l-x5.png
-frog-p-x21.png
-frog-l-x88.png
-pond-p-x7.png
-pond-l-x7.png
-fireflies-p-x21.png
-fireflies-l-x21.png
+moss-p-x88.png
+moss-l-x21.png
+rain-p-x7.png
+rain-l-x88.png
+dawn-p-x7.png
+dawn-l-x7.png
