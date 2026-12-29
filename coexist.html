@@ -17,7 +17,7 @@
   <link rel="icon" href="assets/artmos-mark.svg" />
   <link rel="preload" as="image" href="assets/posters/c009-logo.webp" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="css/nature.css?v=1" />
+  <link rel="stylesheet" href="css/nature.css?v=2" />
 </head>
 <body>
 <canvas id="na-gl" aria-hidden="true"></canvas>
@@ -27,24 +27,57 @@
 <div id="bar">
   <div id="hint" aria-live="polite"></div>
   <div id="pgw"><i id="pg"></i></div>
-  <div class="row"><button id="prev" aria-label="이전" disabled>←</button><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><button id="next" data-t>다음 →</button></div>
+  <div class="row"><button id="prev" aria-label="이전" disabled>←</button><div id="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button id="next" data-t>다음 →</button></div>
 </div>
 <div id="intro">
   <h1><img src="assets/posters/c009-logo.webp" alt="자연선택" width="900" height="346"></h1>
   <p class="by" data-t>신예진 작가가 어릴 적 만난 자연</p>
   <p class="lead" data-t>너무 커서 무서웠고,<br>그래서 더 궁금했다.</p>
   <button id="enter" data-t>들어가기</button>
+  <button id="toworks" data-t>작품 먼저 보기</button>
   <small data-t>소리를 켜고, 화면을 마음껏 만져 보세요.</small>
 </div>
-<section id="end"><div class="in">
+<section id="end">
+<div class="open">
+  <h2 data-t>그 아이는 자라서,<br>나무를 세웠다.</h2>
+  <p data-t>여기부터는 신예진 작가의 실제 작품입니다. 사진을 누르면 크게 볼 수 있어요.</p>
+  <i aria-hidden="true">↓</i>
+</div>
+<div class="works">
+  <figure class="wk">
+    <p class="tx" data-t>나무가 기계를 삼킨 듯도 하고, 가두어 버린 듯도 합니다. 나무에 안긴 기계는 모두 쓰임이 다해 멈춘 부품입니다.</p>
+    <button aria-label="크게 보기"><img src="assets/nature/works/bongsan-1.webp" alt="신예진" width="1316" height="1644" loading="lazy" decoding="async"></button>
+    <button aria-label="크게 보기"><img src="assets/nature/works/bongsan-2.webp" alt="신예진" width="1316" height="1644" loading="lazy" decoding="async"></button>
+    <figcaption data-t>개인전 〈열 명의 나무 가운데 한 아이가 있어요〉<br>봉산문화회관, 대구, 2024</figcaption>
+  </figure>
+  <figure class="wk">
+    <p class="tx" data-t>이끼와 돌이 나무를 타고 오릅니다. 엎드려 들여다보던 그 작은 숲이 떠오릅니다.</p>
+    <button aria-label="크게 보기"><img src="assets/nature/works/danwon-2.webp" alt="신예진" width="1316" height="1640" loading="lazy" decoding="async"></button>
+    <button aria-label="크게 보기"><img src="assets/nature/works/danwon-1.webp" alt="신예진" width="1316" height="1314" loading="lazy" decoding="async"></button>
+    <figcaption data-t>제25회 단원미술제 선정작가전 〈여기 마주하다〉<br>단원미술관, 안산, 2024</figcaption>
+  </figure>
+  <figure class="wk">
+    <button aria-label="크게 보기"><img src="assets/nature/works/sculpture-festa.webp" alt="신예진" width="1316" height="1644" loading="lazy" decoding="async"></button>
+    <figcaption data-t>국제조각페스타, 서울, 2025</figcaption>
+  </figure>
+  <figure class="wk">
+    <p class="tx" data-t>멈춰 있던 것들 속에 다시 빛이 켜집니다. 어두운 방에서, 나무는 살아 있는 몸처럼 서 있습니다.</p>
+    <button aria-label="크게 보기"><img src="assets/nature/works/light-1.webp" alt="신예진" width="1316" height="1645" loading="lazy" decoding="async"></button>
+    <button aria-label="크게 보기"><img src="assets/nature/works/light-2.webp" alt="신예진" width="1316" height="874" loading="lazy" decoding="async"></button>
+    <figcaption data-t>개인전 〈기이한 하나, 익숙한 둘〉<br>조명박물관, 양주, 2025–2026</figcaption>
+  </figure>
+  <blockquote><p data-t>“결핍된 두 가지를 서로 뒤섞어 공존과 상생, 새로운 탄생을 만들어보고자 했습니다.”</p><cite data-t>신예진, 마음운동장 2인전 인터뷰</cite></blockquote>
+</div>
+<div class="in">
   <h2 data-t>자연은 지금도 그만큼 크다.</h2>
   <p data-t>무서움보다 궁금함이 컸던 아이는 개구리를 주머니에 얼른 숨겼습니다. 조금이라도 더 오래 들여다보고 싶어서였습니다. 그때의 색과 움직임은 자라서 신예진의 작업이 되었습니다.</p>
   <button id="again" data-t>처음부터 다시</button>
   <a class="btn co-exit" href="./" data-t>전시 행성 나가기</a>
-  <div class="credit" data-t>신예진 작가의 어린 시절 기억에서 출발한 ARTMOS 기획 전시 · 작가와 협의 중<br>장면은 AI로 만든 이미지(RealVisXL)를 ARTMOS가 실시간으로 다시 조명한 상상이며, 작가의 작품이나 실제 장소가 아니에요<br>소리: earshot · 직접 합성</div>
+  <div class="credit" data-t>신예진 작가의 어린 시절 기억에서 출발한 ARTMOS 기획 전시<br>자연이 커서 무서웠지만 더 궁금했던 마음, 강렬한 색과 움직임, 주머니에 숨긴 개구리는 작가의 기억이고, 그 사이를 잇는 하루의 이야기는 ARTMOS의 상상이에요<br>여덟 장면은 AI로 만든 이미지(RealVisXL)를 실시간으로 다시 조명한 것으로, 작가의 작품이나 실제 장소가 아니에요<br>작품 사진: 신예진 인스타그램 @yejin_shin_3429 · 소리: earshot · 직접 합성</div>
 </div></section>
-<script type="module" src="js/nature.js?v=1"></script>
+<div id="zoom" role="dialog" aria-modal="true"><div class="p"><img alt=""></div><button id="zoomx" data-t>닫기</button></div>
+<script type="module" src="js/nature.js?v=2"></script>
 <script type="module" src="js/artist-card.js?v=9" data-cell="c009"></script>
-<script type="module" src="js/kids-mode.js?v=3"></script>
+<script type="module" src="js/kids-mode.js?v=4"></script>
 </body>
 </html>

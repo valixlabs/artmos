@@ -16,7 +16,7 @@ d=np.clip(cv2.bilateralFilter(d,9,.08,7),0,1)
 ss0=lambda a,b,x:np.clip((x-a)/(b-a),0,1)
 g=lambda x,r:cv2.GaussianBlur(x,(0,0),r)
 # 높이: 큰 모양(깊이) + 결(밝기의 여러 굵기) → 노멀
-amp={'wing':(.9,1.0,1.5,1.0),'grass':(1.2,.7,.6,.5),'frog':(2.2,.7,.8,.7),'pond':(1.2,.5,.7,.5),'fireflies':(1.,.5,.6,.5)}[s]
+amp={'wing':(.9,1.0,1.5,1.0),'grass':(1.2,.7,.6,.5),'frog':(2.2,.7,.8,.7),'pond':(1.2,.5,.7,.5),'fireflies':(1.,.5,.6,.5),'moss':(1.1,.6,.7,.6),'rain':(1.0,.8,.9,.7),'dawn':(.8,.5,.6,.5)}[s]
 k=W/1408 if W<H else W/2560; sc=min(W,H)
 h=g(d,6*k)*amp[0]*sc*.10+(g(Lg,14*k)-g(Lg,60*k))*amp[1]*22*k+(g(Lg,4*k)-g(Lg,14*k))*amp[2]*9*k+(g(Lg,1.1*k)-g(Lg,4*k))*amp[3]*3.2*k
 if s=='frog': h=h*ss0(.0,.05,g(d,5*k))
@@ -27,7 +27,7 @@ B,R=lin[:,:,2],lin[:,:,0]
 if s=='fireflies': m=ss(hz+.004,hz-.012,y)*(1-ss(.72,.9,d))
 else: m=np.zeros((H,W),np.float32)
 m=np.broadcast_to(m,(H,W)).astype(np.float32)
-loc=np.sqrt(np.maximum(g(Lg*Lg,3*k)-g(Lg,3*k)**2,0)); ro=np.clip({'grass':.62,'wing':.55,'frog':.38,'pond':.6,'fireflies':.7}[s]-loc*1.6-(m*.2),.06,1)
+loc=np.sqrt(np.maximum(g(Lg*Lg,3*k)-g(Lg,3*k)**2,0)); ro=np.clip({'grass':.62,'wing':.55,'frog':.38,'pond':.6,'fireflies':.7,'moss':.6,'rain':.34,'dawn':.7}[s]-loc*1.6-(m*.2),.06,1)
 cs=lambda a,w:cv2.resize(a,(w,round(H*w/W)),interpolation=cv2.INTER_AREA)
 q=lambda a:(np.clip(a,0,1)*255+.5).astype(np.uint8); out=f'assets/nature/{s}-{o}'
 cw=min(W,1408 if o=='p' else 2400); c=cs(im,cw); cv2.imwrite(out+'.webp',c,[cv2.IMWRITE_WEBP_QUALITY,86])

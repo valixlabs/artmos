@@ -13,9 +13,9 @@ float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2
 vec2 curl(vec2 p){float e=.08;return vec2(ns(p+vec2(0,e))-ns(p-vec2(0,e)),-(ns(p+vec2(e,0))-ns(p-vec2(e,0))))/(2.*e);}`;
 const COMMON = HEAD + `
 uniform sampler2D uC,uD,uN,uS;   // 색, (깊이·움직이는 곳·거칠기), 노멀, 손길(물결·빛)
-uniform vec2 uR,uCv,uP;uniform float uT,uK,uG,uA;uniform vec4 uL[4];uniform vec3 uLc[4];uniform vec4 uM0,uM1;` + NOISE + `
-vec2 iu(vec2 s){return (s-.5)*uCv+.5;}                 // 화면 → 이미지(꽉 채우기)
-vec2 su(vec2 i){return (i-.5)/uCv+.5;}
+uniform vec2 uR,uCv,uP;uniform float uT,uK,uG,uA;uniform vec4 uL[4];uniform vec3 uLc[4];uniform vec4 uM0,uM1;uniform vec2 uFo;uniform float uZ;` + NOISE + `
+vec2 iu(vec2 s){return (s-.5)*uCv+.5+uFo;}                 // 화면 → 이미지(꽉 채우기)
+vec2 su(vec2 i){return (i-.5-uFo)/uCv+.5;}
 vec3 dat(vec2 q){return texture(uD,vec2(q.x,1.-q.y)).rgb;}
 vec3 inv(vec3 y){y=clamp(y,0.,.985);vec3 a=2.43*y-2.51,b=.59*y-.03,c=.14*y;return max((-b-sqrt(max(b*b-4.*a*c,0.)))/(2.*a),0.);} // ACES 거꾸로: 사진의 밝은 곳을 실제 빛 세기로 펼침
 vec3 col(vec2 q){return inv(texture(uC,vec2(q.x,1.-q.y)).rgb);}
@@ -81,6 +81,39 @@ frog: `void main(){vec2 s=v,q0=iu(s);vec4 w=sim(s);float as=uCv.x*uR.y*1./(uCv.y
   float ap=length((s-uM0.zw)*vec2(uR.x/uR.y,1.));float op=mix(2.,.27+.02*sin(uT*1.4)+uG*.42,uK)+(.05*(fbm(s*7.)-.5))*uK;
   float cm=smoothstep(op-.03,op+.05,ap)*uK;r=mix(r,cloth,cm);r*=1.-.7*smoothstep(op-.16,op,ap)*(1.-cm)*uK;
   o=vec4(r*uA,1.);}`,
+// 이끼 숲: 꾹 누르면 가까이(uZ) — 초점이 얕아지고 물방울 하나하나가 렌즈처럼 반짝임
+moss: `void main(){vec2 s=v,q0=iu(s);vec3 d=dat(q0);vec3 sn=simN(s,2.4);float g=ns(q0*4.+vec2(uT*.3,0.))-.5,g2=ns(q0*14.-uT*.5)-.5;
+  vec2 q=par(q0+vec2(g*.006+g2*.0016,g2*.0008)*(.3+d.r)*(.4+q0.y)-sn.xy*.004*(1.-.6*uZ));d=dat(q);vec3 n=nor(q);
+  float fd=dat(iu(vec2(.5))).r,bl=abs(d.r-fd)*3.4*uZ;vec3 c=mix(col(q),colL(q,min(bl*2.2,4.)),clamp(bl*1.6-.25,0.,1.));
+  float l=dot(c,vec3(.25,.6,.15));vec3 r=mix(vec3(l)*vec3(.55,.8,.7),c,.55+.6*uG)*mix(.42,1.02,uG);
+  float gl=smoothstep(.7,2.6,l);float tw=ns(q*vec2(150.)+uT*1.1);r+=mix(vec3(1.,1.,.8),vec3(.7,1.,1.),tw)*gl*pow(tw,3.)*(1.2+2.2*uZ);
+  r+=lit(s,q,c,normalize(mix(n,vec3(0.,0.,1.),.55*uZ)),d.r,mix(d.b,.8,uZ),.22)*smoothstep(.12,.4,d.r)*(1.-.62*uZ);
+  float m=fbm(q0*vec2(2.4,3.4)+vec2(uT*.05,-uT*.02));r=mix(r,vec3(.10,.17,.07)*(.5+1.1*uG),(1.-smoothstep(.05,.6,d.r))*m*.42);
+  float sh=ns(vec2(q0.x*3.-q0.y*1.4+uT*.04,3.));r+=vec3(1.,.95,.5)*pow(sh,3.)*(.05+.13*uG)*(.4+m)*smoothstep(.1,.9,q0.y);
+  o=vec4(r*uA,1.);}`,
+// 소나기: 빗줄기 세 겹(멀수록 가늘고 느림), 잎은 빗방울마다 떨림
+rain: `float rn(vec2 p,float k){p.x+=p.y*.05;vec2 u=vec2(p.x*(26.+k*22.),p.y*(1.1+k*.35));float cx=floor(u.x);u.y+=uT*(3.4-k*.7)*(.85+.3*h1(vec2(cx,k)))+h1(vec2(cx,k+4.))*9.;vec2 g=vec2(cx,floor(u.y)),f=fract(u);float h=h1(g+k*31.);float x=abs(f.x-.2-.6*h);return step(.52,h)*smoothstep(.07,.0,x)*smoothstep(0.,.16,f.y)*smoothstep(.42+.3*h,.2,f.y);}
+void main(){vec2 s=v,q0=iu(s);vec3 d=dat(q0);vec3 sn=simN(s,3.);float ax=uR.x/uR.y;float sw=sin(uT*1.3+q0.x*3.)*.004+(ns(q0*2.5+uT*1.1)-.5)*.008;
+  vec2 q=par(q0+vec2(sw*.5,sw)*(.4+d.r)-sn.xy*.012);d=dat(q);vec3 c=col(q);vec3 n=normalize(nor(q)+vec3(sn.xy*1.3,0.));float l=dot(c,vec3(.25,.6,.15));
+  vec3 r=mix(vec3(l)*vec3(.6,.85,.9),c,.72+.42*uG)*mix(.50,1.04,uG);
+  vec4 w=sim(s);r+=c*w.b*1.1+vec3(.6,1.,.6)*w.b*w.b*l*.5;                                             // 두드린 자리로 빛이 비쳐 듦
+  float run=ns(vec2(q.x*60.,q.y*9.+uT*.9));r+=vec3(.9,1.,.95)*smoothstep(.55,1.9,l)*pow(run,5.)*2.2;       // 잎맥을 타고 흐르는 물
+  r+=lit(s,q,c,n,d.r,.24,.2)*.9;r+=vec3(.8,1.,.85)*pow(clamp(length(sn.xy)*1.5,0.,1.),2.)*.35*(.3+l);
+  float far=1.-smoothstep(.25,.75,d.r);vec2 p=vec2(s.x*ax,s.y);float st=rn(p,2.)*.30*far+rn(p+3.,1.)*.42*(.25+.75*far)+rn(p+7.,0.)*.30*(.35+.65*far);
+  r+=vec3(.75,.95,.95)*st*(.22+l*.9+.25*uG);
+  float m=fbm(q0*vec2(2.,3.)+vec2(uT*.12,uT*.05));r=mix(r,vec3(.10,.17,.15)*(.6+uG),far*m*.40);
+  o=vec4(r*uA,1.);}`,
+// 새벽 들판: 쓸면 바람이 풀을 눕히며 지나감. uM0 = 해(xy), z = 지평선
+dawn: `void main(){vec2 s=v,q0=iu(s);vec4 w=sim(s);vec3 d=dat(q0);vec3 sn=simN(s,2.6);float hz=uM0.z;float gr=smoothstep(hz+.05,hz-.10,q0.y);
+  float gu=fbm(vec2(q0.x*2.2-uT*.32,q0.y*3.));float bd=(gu-.45)*.030+sin(uT*1.5+q0.x*13.+q0.y*7.)*.0022+(ns(q0*vec2(34.,8.)+uT*1.6)-.5)*.0035;
+  vec2 q=q0+vec2(bd*(.3+d.r*1.2),-abs(bd)*.25)*gr-sn.xy*.010*gr;q.x+=(1.-gr)*(fbm(q0*vec2(2.,4.)+uT*.02)-.5)*.010;q=par(q);
+  vec3 c=col(q);d=dat(q);vec3 n=nor(q);float l=dot(c,vec3(.33));vec3 r=mix(vec3(l)*vec3(.62,.72,1.),c*1.02,.35+.65*uG)*mix(.42,.94,uG);
+  r+=c*vec3(1.2,.9,.5)*(gu-.42)*1.1*gr*(.4+uG)+c*vec3(1.9,1.35,.75)*min(w.b,1.4)*gr*1.3+vec3(1.,.72,.34)*w.b*gr*.012;
+  vec2 dl=(uM0.xy-q)/18.,m=q;float a=0.;m+=dl*h1(gl_FragCoord.xy);for(int i=0;i<18;i++){a+=smoothstep(.7,2.6,dot(colL(m,3.).rgb,vec3(.33)))*(1.-float(i)/22.);m+=dl;}
+  float mi=fbm(q0*vec2(2.5,6.)+vec2(uT*.05,0.));r+=vec3(1.,.70,.40)*a/18.*(.20+.42*uG)*(.6+.7*mi);
+  r=mix(r,vec3(.62,.42,.28)*(.25+.6*uG),exp(-abs(q0.y-hz)*9.)*mi*.42);
+  float dw=smoothstep(.6,1.9,l)*gr;r+=vec3(1.,.92,.7)*dw*pow(ns(q*170.+uT*1.4),6.)*7.*(.3+uG);
+  r+=lit(s,q,c,n,d.r,.75,.2)*.14*gr;o=vec4(r*uA,1.);}`,
 // 4 연못 속: 수면에서 내려오는 빛줄기·일렁이는 빛 그물·물의 굴절. 올챙이는 따로 그림. uM0 = 빛이 들어오는 곳(xy)
 pond: `float ca(vec2 p){float t=uT*.55;vec2 i=p;float c=0.;for(int n=0;n<3;n++){float tt=t*(1.-2.6/float(n+2));i=p+vec2(cos(tt-i.x)+sin(tt+i.y),sin(tt-i.y)+cos(tt+i.x));c+=1./length(vec2(p.x/(sin(i.x+tt)*90.),p.y/(cos(i.y+tt)*90.)));}c/=3.;c=1.17-pow(c,1.4);return pow(abs(c),7.);}
 void main(){vec2 s=v,q0=iu(s);vec4 w=sim(s);vec3 sn=simN(s,3.2);vec3 d0=dat(q0);
@@ -178,7 +211,7 @@ export function makeGL(cv, { mobile = false } = {}) {
       for (let k = 0; k < n; k++) { full(Psim, sB); const u = Psim.u; bind(u.uS, 0, sA.t); gl.uniform2f(u.uX, 1 / sA.w, 1 / sA.h); gl.uniform1f(u.uAs, W / H); gl.uniform1f(u.uDecay, Math.pow(f.decay, 1 / n)); gl.uniform1f(u.uSpread, f.spread / n); gl.uniform4fv(u.uQ, Q); if (k) for (let i = 0; i < 6; i++) Qw[i * 3] = Qw[i * 3 + 2] = 0; gl.uniform3fv(u.uW, Qw); tri(); [sA, sB] = [sB, sA]; }
       const p = scene(f.key); full(p, T.hdr); const u = p.u;
       bind(u.uC, 0, f.tex.c); bind(u.uD, 1, f.tex.d); bind(u.uN, 2, f.tex.n); bind(u.uS, 3, sA.t);
-      gl.uniform2f(u.uR, W, H); gl.uniform2fv(u.uCv, f.cover); gl.uniform2fv(u.uP, f.par); gl.uniform1f(u.uT, f.t); gl.uniform1f(u.uK, f.K); gl.uniform1f(u.uG, f.G); gl.uniform1f(u.uA, f.A); gl.uniform4fv(u.uM0, f.M0); gl.uniform4fv(u.uM1, f.M1);
+      gl.uniform2f(u.uR, W, H); gl.uniform2fv(u.uCv, f.cover); gl.uniform2fv(u.uP, f.par); if (u.uFo) gl.uniform2fv(u.uFo, f.fo || [0, 0]); if (u.uZ) gl.uniform1f(u.uZ, f.Z || 0); gl.uniform1f(u.uT, f.t); gl.uniform1f(u.uK, f.K); gl.uniform1f(u.uG, f.G); gl.uniform1f(u.uA, f.A); gl.uniform4fv(u.uM0, f.M0); gl.uniform4fv(u.uM1, f.M1);
       Ls.fill(0); Lc.fill(0); f.lights.slice(0, 4).forEach((l, i) => { Ls.set([l.x, l.y, l.z, l.i], i * 4); Lc.set(l.c, i * 3); }); gl.uniform4fv(u.uL, Ls); gl.uniform3fv(u.uLc, Lc); tri();
       gl.enable(gl.BLEND);
       const attr = (d) => { gl.bindBuffer(gl.ARRAY_BUFFER, dyn); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0); };
