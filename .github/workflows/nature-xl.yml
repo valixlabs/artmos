@@ -1,7 +1,7 @@
 name: 자연 장면 후보
 on:
   push:
-    branches: [nature-xl2]
+    branches: [nature-xl3]
     paths: ['tools/nature/xl.py','.github/workflows/nature-xl.yml']
 permissions:
   contents: write
@@ -9,7 +9,7 @@ jobs:
   gen:
     runs-on: ubuntu-latest
     timeout-minutes: 150
-    strategy: {fail-fast: false, matrix: {scene: [wing], o: [p, l], seed: [5, 31, 64]}}
+    strategy: {fail-fast: false, matrix: {scene: [moss, rain, dawn], o: [p, l], seed: [7, 21, 88]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
