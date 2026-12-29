@@ -1,21 +1,19 @@
-// ARTMOS 다국어: 한국어(기본) · English · 简体中文 · 日本語
+// ARTMOS 다국어: 한국어(기본) · English · 简体中文 · 日本語 · Français · Español · Bahasa Indonesia(뒤의 셋은 i18n-more.js)
 // 언어 결정 순서: 주소의 ?lang= → 지난번 선택(localStorage) → 브라우저 언어 → 한국어
-import { DICT } from './i18n-dict.js?v=7';
+import { LANG } from './i18n-more.js?v=1';
+import { DICT } from './i18n-dict.js?v=8';
 
 export const LANGS = [
   { id: 'ko', short: 'KO', name: '한국어' },
   { id: 'en', short: 'EN', name: 'English' },
   { id: 'zh', short: '中文', name: '简体中文' },
   { id: 'ja', short: '日本語', name: '日本語' },
+  { id: 'fr', short: 'FR', name: 'Français' },
+  { id: 'es', short: 'ES', name: 'Español' },
+  { id: 'id', short: 'ID', name: 'Bahasa Indonesia' },
 ];
-const ok = (l) => LANGS.some((x) => x.id === l);
-export const lang = (() => {
-  const q = new URLSearchParams(location.search).get('lang');
-  if (ok(q)) { try { localStorage.setItem('xpace-lang', q); } catch (e) {} return q; }
-  try { const s = localStorage.getItem('xpace-lang'); if (ok(s)) return s; } catch (e) {}
-  const n = (navigator.language || 'ko').slice(0, 2).toLowerCase();
-  return ok(n) ? n : 'ko';
-})();
+export const lang = LANG; // 결정 순서는 i18n-more.js 한곳에
+try { if (new URLSearchParams(location.search).get('lang') === lang) localStorage.setItem('xpace-lang', lang); } catch (e) {}
 // 앱 틀(껍데기 안)에서 전시를 열 때: 앱과 전시의 기기 저장소가 따로라서 앱이 소리·항해명을 주소로 넘겨줌(?app=1&snd=off&me=…)
 (() => {
   try {

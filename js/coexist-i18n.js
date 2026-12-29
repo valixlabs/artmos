@@ -1,8 +1,9 @@
 // c009 자연선택 화면 문구 번역(한·영·중·일, 2026-12-04 소유자: 언어가 빠져 있었음). 키는 한국어 문장(띄어쓰기는 한 칸으로 줄여 비교), 없으면 한국어.
 // HTML은 data-t가 붙은 요소의 안쪽 글을 키로 씀. {n} 자리에 숫자. 원문은 tools/coexist_i18n.py — 고치면 다시 돌릴 것.
-import { lang, langSwitcher } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { lang, langSwitcher } from './i18n.js?v=10';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
-const D = {
+const D = moreLangs({
  "en": {
   "소리를 켜고, 화면을 마음껏 만져 보세요.": "Turn the sound on and touch everything.",
   "색이,<br>눈앞으로 쏟아졌다.": "Color<br>came pouring in.",
@@ -267,7 +268,7 @@ const D = {
   "닫기": "閉じる",
   "신예진 작가의 어린 시절 기억에서 출발한 ARTMOS 기획 전시<br>자연이 커서 무서웠지만 더 궁금했던 마음, 강렬한 색과 움직임, 주머니에 숨긴 개구리는 작가의 기억이고, 그 사이를 잇는 하루의 이야기는 ARTMOS의 상상이에요<br>여덟 장면은 AI로 만든 이미지(RealVisXL)를 실시간으로 다시 조명한 것으로, 작가의 작품이나 실제 장소가 아니에요<br>작품 사진: 신예진 인스타그램 @yejin_shin_3429 · 소리: earshot · 직접 합성": "シン・イェジンの子どもの頃の記憶から始まるARTMOS企画展<br>自然が大きくてこわいのにもっと知りたかった気持ち、強烈な色と動き、ポケットに隠したカエルは作家の記憶で、その間をつなぐ一日の物語はARTMOSの想像です<br>八つの場面はAIで作った画像（RealVisXL）をリアルタイムで照らし直したもので、作家の作品や実在の場所ではありません<br>作品写真：シン・イェジン Instagram @yejin_shin_3429・音：earshot・自作の合成音"
  }
-};
+});
 export { lang, langSwitcher };
 export function t(ko, vars) {
   let s = (lang !== 'ko' && D[lang] && (D[lang][ko] || D[lang][norm(ko)])) || ko;

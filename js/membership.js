@@ -3,8 +3,9 @@
 // 지금은 CONFIG.paywall.enabled = false 라서 모든 전시가 열려 있고, 멤버십 화면은 '준비 중' 안내만 함.
 // 주소에 ?paytest=1 을 붙이면 이 기기에서만 결제를 흉내 내어 잠금·구매·복원 흐름을 시험할 수 있음(실제 결제 아님).
 // 실제 결제를 붙일 때는 아래 provider 를 서버(Supabase)·RevenueCat·웹 결제 구현으로 바꾸면 됨 → docs/paid/README.md
+import { moreLangs } from './i18n-more.js?v=1';
 import { CONFIG } from './config.js?v=39';
-import { lang } from './i18n.js?v=7';
+import { lang } from './i18n.js?v=10';
 import { web, IN_SHELL } from './web-base.js?v=1';
 
 const PW = CONFIG.paywall || {};
@@ -28,7 +29,7 @@ export const PRODUCTS = {
 const storePrice = {}; // 스토어에서 받은 가격 문구(상품 id → '₩2,900' 등)
 export const price = (p) => storePrice[p.id] || (lang === 'ko' ? `${p.krw.toLocaleString('ko-KR')}원` : `$${p.usd.toFixed(2)}`);
 
-const W = {
+const W = moreLangs({
   ko: { title: '멤버십', lead: '모든 전시와 매달 태어나는 새 행성을 자유롭게.', monthly: '월 구독', yearly: '연 구독', ticket: '하루 입장권', perMonth: '매달', perYear: '매년 · 두 달 무료', once: '처음 입장 후 24시간 · 구매 후 30일 안에 입장',
     b1: '모든 전시 전체 관람', b2: '매달 새 전시', b3: '언제든 해지', start: '시작하기', buy: '이 전시 하루 입장권', restore: '구매 복원', manage: '구독 관리', soon: '결제는 준비 중이에요. 지금은 모든 전시가 열려 있어요.',
     active: '멤버십 이용 중', none: '아직 멤버십이 없어요', owned: '입장권 {n}장', free: '무료', paid: '멤버십', locked: '여기까지 무료로 보셨어요', lockedT: '이어서 보려면 멤버십을 시작하거나 이 전시 하루 입장권을 구매하세요.',
@@ -49,13 +50,13 @@ const W = {
     active: 'メンバーシップ利用中', none: 'まだメンバーシップがありません', owned: '入場券 {n}枚', free: '無料', paid: 'メンバー', locked: '無料でご覧いただけるのはここまでです', lockedT: '続きをご覧になるには、メンバーシップを始めるか、この展示の1日入場券をご購入ください。',
     done: '購入が完了しました。続きをお楽しみください。', restored: '購入履歴を復元しました。', nothing: '復元できる購入履歴がありません。', test: 'テストモード — 実際の決済ではありません', terms: '利用規約', privacy: 'プライバシーポリシー',
     legal: 'サブスクリプションは解約するまで自動更新されます。解約はストアのサブスクリプション管理からいつでもできます。', reset: 'テスト購入を消す', open: 'メンバーシップを見る', inApp: 'ARTMOS アプリでメンバーシップをはじめられます。' , passLeft: '入場券 · 残り {t}', passReady: '入場券があります · 入場すると24時間がはじまります', passEnd: '入場券の時間が終わりました。いま見ている観覧は最後まで見られます。', passOver: '入場券の時間が終わりました。', passDone: '入場券を購入しました。これから24時間ご覧いただけます。', passLegal: '1日入場券は、初回入場から24時間のあいだ何度でも再入場でき、購入後30日以内に入場しないと失効します。所蔵する商品ではありません。', h: '時間', m: '分' },
-};
-const W2 = {
+});
+const W2 = moreLangs({
   ko: { mMon: '멤버십 · 월', mYear: '멤버십 · 1년', payAll: '모든 전시 자유 관람 · 매달 자동 결제', payAllY: '모든 전시 자유 관람 · 1년 · 두 달 무료', infoT: '이용 안내', i1: '이 전시만, 처음 입장한 때부터 24시간 동안 몇 번이든 다시 볼 수 있어요.', i2: '구매 후 30일 안에 입장하면 돼요. 보던 관람은 시간이 끝나도 끝까지 볼 수 있어요.', i3: '결제는 앱스토어·구글 플레이 계정으로 돼요.', m1: '모든 전시를 기간 동안 자유롭게 볼 수 있어요. 새 전시도 포함돼요.', m2: '해지하기 전까지 자동으로 갱신돼요. 해지는 스토어의 구독 관리에서 언제든 할 수 있어요.', m3: '로그인한 계정으로 웹·앱 어디서나 이어서 볼 수 있어요.', total: '결제 금액', payNow: '{p} 결제하기', payOpen: '결제하고 이어 보기', payBtn: '결제하기', preview: '먼저 미리 보기', needLogin: '결제는 로그인한 뒤에 할 수 있어요.', fail: '결제를 마치지 못했어요. 잠시 뒤 다시 시도해 주세요.' },
   en: { mMon: 'Membership · Monthly', mYear: 'Membership · Yearly', payAll: 'All exhibitions · billed monthly', payAllY: 'All exhibitions · 1 year · 2 months free', infoT: 'Details', i1: 'This exhibition only — watch as often as you like for 24 hours from first entry.', i2: 'Enter within 30 days of purchase. A visit in progress won’t be cut off when time runs out.', i3: 'Charged to your App Store / Google Play account.', m1: 'Watch every exhibition freely, including new ones.', m2: 'Renews automatically until cancelled. Cancel anytime in your store subscription settings.', m3: 'Continue on web or app with the same account.', total: 'Total', payNow: 'Pay {p}', payOpen: 'Pay to continue', payBtn: 'Pay', preview: 'Preview first', needLogin: 'Please log in to pay.', fail: 'Payment didn’t go through. Please try again shortly.' },
   zh: { mMon: '会员 · 月', mYear: '会员 · 年', payAll: '畅看全部展览 · 每月自动续费', payAllY: '畅看全部展览 · 1年 · 赠两个月', infoT: '使用说明', i1: '仅限本展览，自首次入场起24小时内可反复观看。', i2: '购买后30天内入场即可。时间结束时正在观看的内容可看完。', i3: '通过 App Store / Google Play 账户付款。', m1: '会员期间可自由观看全部展览，包括新展览。', m2: '在取消前自动续订，可随时在商店订阅管理中取消。', m3: '使用同一账户在网页和应用中继续观看。', total: '支付金额', payNow: '支付 {p}', payOpen: '支付后继续观看', payBtn: '支付', preview: '先试看', needLogin: '请登录后再支付。', fail: '支付未完成，请稍后再试。' },
   ja: { mMon: 'メンバーシップ · 月', mYear: 'メンバーシップ · 年', payAll: 'すべての展示が見放題 · 毎月自動更新', payAllY: 'すべての展示が見放題 · 1年 · 2か月分お得', infoT: 'ご利用案内', i1: 'この展示のみ、初回入場から24時間何度でもご覧いただけます。', i2: '購入後30日以内にご入場ください。時間が終わっても観覧中の展示は最後までご覧いただけます。', i3: 'お支払いは App Store / Google Play アカウントで行われます。', m1: '期間中すべての展示を自由にご覧いただけます。新しい展示も含みます。', m2: '解約するまで自動更新されます。ストアのサブスクリプション管理からいつでも解約できます。', m3: '同じアカウントでウェブ・アプリどちらでも続きが見られます。', total: 'お支払い金額', payNow: '{p} を支払う', payOpen: '支払って続きを見る', payBtn: '支払う', preview: '先にプレビュー', needLogin: 'お支払いにはログインが必要です。', fail: 'お支払いを完了できませんでした。しばらくしてからもう一度お試しください。' },
-};
+});
 Object.keys(W2).forEach((l) => { W[l] = { ...(W[l] || {}), ...W2[l] }; });
 export const mt = (k, o) => { let s = (W[lang] || W.ko)[k] ?? W.ko[k] ?? k; if (o) Object.entries(o).forEach(([a, b]) => { s = s.replace(`{${a}}`, b); }); return s; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

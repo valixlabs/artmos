@@ -3,12 +3,13 @@
 // 2) 화면에 가까워지면 영상 서버에 미리 연결(preconnect)
 // 3) 구글 드라이브 영상은 기본 <video>로 바로 스트리밍 → 안 되면 드라이브 플레이어로 자동 전환 → 그래도 안 되면 '드라이브에서 열기'
 // 4) 한 번에 하나만 재생 (다른 영상은 멈추고 정리)
-const L = {
+import { moreLangs } from './i18n-more.js?v=1';
+const L = moreLangs({
   ko: { load: '영상을 불러오는 중…', slow: '느리면 여기서 열어 보세요', open: 'Google Drive에서 열기 ↗', yt: 'YouTube에서 열기 ↗', play: '영상 재생' },
   en: { load: 'Loading video…', slow: 'If it’s slow, open it here', open: 'Open in Google Drive ↗', yt: 'Open on YouTube ↗', play: 'Play video' },
   zh: { load: '正在加载视频…', slow: '如果太慢，请在这里打开', open: '在 Google Drive 中打开 ↗', yt: '在 YouTube 中打开 ↗', play: '播放视频' },
   ja: { load: '動画を読み込み中…', slow: '遅いときはこちらで開いてください', open: 'Google Driveで開く ↗', yt: 'YouTubeで開く ↗', play: '動画を再生' },
-};
+});
 const words = () => L[(document.documentElement.lang || 'ko').slice(0, 2)] || L.ko; // 페이지 언어를 그때그때 읽음
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

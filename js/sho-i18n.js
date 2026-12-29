@@ -1,8 +1,9 @@
 // c011 SHO 화면 문구 번역(한·영·중·일, 2026-12-03 소유자: 언어 추가). 키는 한국어 문장(띄어쓰기는 한 칸으로 줄여 비교), 없으면 한국어.
 // HTML은 data-t가 붙은 요소의 안쪽 글을 키로 씀. {n} {m} 자리에 숫자.
-import { lang, langSwitcher } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { lang, langSwitcher } from './i18n.js?v=10';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
-const D = {
+const D = moreLangs({
  "en": {
   "ARTMOS · 장승효 SHO JANG": "ARTMOS · SHO JANG",
   "아래로 내리면<br>한 걸음씩 멀어져요": "Scroll down to step back,<br>one step at a time",
@@ -174,7 +175,7 @@ const D = {
   "놀이": "遊び",
   "모험": "冒険"
  }
-};
+});
 export { lang, langSwitcher };
 export function t(ko, vars) {
   let s = (lang !== 'ko' && D[lang] && D[lang][norm(ko)]) || ko;

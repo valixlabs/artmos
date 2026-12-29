@@ -2,8 +2,9 @@
 // config.auth.supabaseUrl · supabaseAnonKey 를 채우면 실제로 동작. 비어 있으면 '곧 열려요' 안내 후 둘러보기.
 // ?authtest=1 → 이 기기에서만 로그인·가입을 흉내 냄(실제 계정 아님). 설정·순서: docs/auth/README.md
 // 비밀번호는 이 코드에서 저장하지 않음(Supabase가 암호화해 보관). 개인정보 동의 기록은 서버 profiles 표에.
+import { moreLangs } from './i18n-more.js?v=1';
 import { CONFIG } from './config.js?v=39';
-import { lang } from './i18n.js?v=7';
+import { lang } from './i18n.js?v=10';
 import { web, IN_SHELL } from './web-base.js?v=1';
 
 const A = CONFIG.auth || {};
@@ -19,7 +20,7 @@ const applePlugin = () => { const C = window.Capacitor; return (C.Plugins && C.P
 if (!AUTH_TEST && appleNative() && !SOCIAL_ON.includes('apple')) SOCIAL_ON.push('apple');
 async function sha256hex(t) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 
-const W = {
+const W = moreLangs({
   ko: { agreeT: '시작하기 전에\n약관에 동의해 주세요', agreeSub: '처음 가입할 때 한 번만 받아요.', agreeGo: '동의하고 계속하기', agreeOut: '다른 방법으로 로그인', head: '세상의 예술을\n가까이 만나는 공간', sub: '로그인하고 나만의 전시 기록을 남겨 보세요', kakao: '카카오로 시작하기', apple: 'Apple로 계속하기', google: 'Google로 계속하기', or: '또는', email: '이메일로 가입하기', haveAcc: '이미 계정이 있어요', login: '로그인', browse: '로그인 없이 둘러보기', soonSocial: '이 로그인은 곧 열려요. 지금은 이메일로 가입할 수 있어요.', soon: '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.',
     signupT: '이메일로 가입하기', loginT: '이메일로 로그인', mail: '이메일', pw: '비밀번호', pw2: '비밀번호 확인', pwHint: '영문과 숫자를 섞어 8자 이상', all: '전체 동의', a1: '[필수] 이용약관', a2: '[필수] 개인정보 수집·이용', a3: '[필수] 만 14세 이상이에요', a4: '[선택] 새 전시·이벤트 소식 받기', view: '보기', signup: '가입하기', forgot: '비밀번호를 잊었어요', reset: '재설정 메일 보내기', resetT: '비밀번호 재설정', resetSent: '재설정 메일을 보냈어요. 메일함을 확인해 주세요.',
     eMail: '이메일 주소를 확인해 주세요.', ePw: '비밀번호는 영문과 숫자를 섞어 8자 이상이어야 해요.', ePw2: '비밀번호가 서로 달라요.', eAgree: '필수 항목에 동의해 주세요.', eLogin: '이메일 또는 비밀번호가 맞지 않아요.', eExist: '이미 가입된 이메일이에요. 로그인해 주세요.', eNet: '연결이 불안정해요. 잠시 뒤 다시 시도해 주세요.', eConfirm: '메일 인증을 먼저 마쳐 주세요.',
@@ -40,7 +41,7 @@ const W = {
     eMail: 'メールアドレスを確認してください。', ePw: 'パスワードは英字と数字を含む8文字以上にしてください。', ePw2: 'パスワードが一致しません。', eAgree: '必須項目に同意してください。', eLogin: 'メールアドレスまたはパスワードが違います。', eExist: 'このメールアドレスは登録済みです。ログインしてください。', eNet: '接続が不安定です。しばらくしてからお試しください。', eConfirm: '先にメール認証を完了してください。',
     verifyT: 'メールをご確認ください', verify: '{m} に認証メールを送りました。\nメールのリンクを押すと登録が完了します。', verified: '認証しました', back: '戻る', welcome: 'ようこそ！', test: 'テストモード — 実際のアカウントではありません',
     acc: 'アカウント', loggedIn: 'ログイン中', logout: 'ログアウト', del: 'アカウント削除', delT: 'アカウントを削除しますか？', delB: 'アカウントとすべての情報が削除され、元に戻せません。法律で保管が必要な決済記録は所定の期間後に削除されます。', delGo: 'アカウントを削除', cancel: 'キャンセル', deleted: 'アカウントを削除しました。', loggedOut: 'ログアウトしました。', signin: 'ログイン / 新規登録', guest: 'ゲストとして閲覧中', nickOk: 'この名前は使えます', nickTaken: 'ほかの航海者がすでに使っている名前です', nickBad: '2〜20文字、文字・数字・スペースのみ使えます', nickReserved: 'この名前は使えません', nickGuest: 'ログインすると、ほかの人と重ならない自分だけの名前として守られます', nickChecking: '確認中…' },
-};
+});
 export const at = (k, o) => { let s = (W[lang] || W.ko)[k] ?? W.ko[k] ?? k; if (o) s = s.replace(/\{(\w+)\}/g, (_, x) => o[x] ?? ''); return s; };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const br = (s) => esc(s).replace(/\n/g, '<br>');

@@ -3,13 +3,14 @@
 // 클럽 내용: data/clubs.json(적는 법 docs/club/README.md) · 신청·찜: Supabase docs/club/schema.sql. 지금은 결제 없음.
 // 시험: ?clubtest=1 — 견본 클럽(sample)을 보여 주고, 신청·찜은 이 화면에서만 흉내(저장 안 함).
 // 모아 보기(club.html, 앱 하단 '클럽' 탭): mountClub({ all: true, list: [{ id, name, face, line, cells }] })
-import { makeClient } from './talk.js?v=10';
-import { loadLive, mergeClubs } from './live-content.js?v=1';
+import { moreLangs, moreRows, tl } from './i18n-more.js?v=1';
+import { makeClient } from './talk.js?v=11';
+import { loadLive, mergeClubs } from './live-content.js?v=2';
 
 const IN_FRAME = window !== window.top;
 const TEST = /[?&]clubtest=1(?:&|$)/.test(location.search);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const LI = { ko: 0, en: 1, zh: 2, ja: 3 };
+const LI = { ko: 0, en: 1, zh: 2, ja: 3, fr: 4, es: 4, id: 4 }; // 4 = moreRows가 채운 지금 언어
 let LANG = 'ko';
 const W = {
   loading: ['불러오는 중…', 'Loading…', '加载中…', '読み込み中…'],
@@ -47,11 +48,12 @@ const W = {
   extNote: ['신청과 결제는 작가 쪽 신청폼에서 받아요. ARTMOS는 소개만 하고 신청 정보를 받지 않아요.', 'Applications and payment are handled on the artist’s own form. ARTMOS only introduces the club and does not receive your application.', '报名与付款通过艺术家的报名表进行。ARTMOS 仅作介绍，不接收报名信息。', '申し込みとお支払いはアーティスト側のフォームで受け付けます。ARTMOSは紹介のみで、申し込み情報は受け取りません。'],
   close: ['닫기', 'Close', '关闭', '閉じる'], back: ['뒤로', 'Back', '返回', '戻る'], see: ['클럽 보기 →', 'See the club →', '查看俱乐部 →', 'クラブを見る →'], nowSoon: ['클럽 준비 중', 'Club coming soon', '俱乐部筹备中', 'クラブ準備中'],
 };
+moreRows(W, 1, 4);
 const w = (k, o) => { let v = W[k][LI[LANG]] || W[k][0]; if (o) v = v.replace(/\{(a|n)\}/g, (_, x) => o[x] ?? ''); return v; };
-const loc = (o, k) => { const t = LANG !== 'ko' && o && o.i18n && o.i18n[LANG]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
+const loc = (o, k) => { const t = LANG !== 'ko' && o && tl(o.i18n, LANG); return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
 const won = (n) => (LANG === 'ko' ? Number(n).toLocaleString('ko-KR') + '원' : '₩' + Number(n).toLocaleString('en-US'));
 // 일정은 늘 한국 시각으로
-const dateText = (at) => new Intl.DateTimeFormat({ ko: 'ko-KR', en: 'en-GB', zh: 'zh-CN', ja: 'ja-JP' }[LANG], { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(at));
+const dateText = (at) => new Intl.DateTimeFormat(moreLangs({ ko: 'ko-KR', en: 'en-GB', zh: 'zh-CN', ja: 'ja-JP' })[LANG], { timeZone: 'Asia/Seoul', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }).format(new Date(at));
 const img = (u) => (/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(String(u || '')) ? String(u) : ''); // 우리 저장소 그림만
 const link = (u) => (/^https:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : '');
 const ERR = { ARTMOS_NEED_PROFILE: 'needProfile', ARTMOS_BAD_EMAIL: 'badEmail', ARTMOS_TOO_MANY: 'tooMany' };

@@ -1,4 +1,5 @@
-export const APP_COPY = {
+import { moreLangs } from './i18n-more.js?v=1';
+export const APP_COPY = moreLangs({
   en: {
     '전시 탐색': 'Explore exhibitions', '전시 검색': 'Search exhibitions', '좋아요 모아보기': 'Your liked planets',
     '이전 표지': 'Previous cover', '다음 표지': 'Next cover', '다시 착륙하기': 'Land again', '내 궤도': 'My orbit',
@@ -47,4 +48,4 @@ export const APP_COPY = {
     '기울이면 표지가 빛나요 · 옆으로 밀면 다음 표지': '傾けて表紙を光らせる · スワイプで表紙を切り替える',
     '표지': '表紙', '처음엔 이름만으로 시작해요.': '航海名だけではじめられます。',
   },
-};
+});

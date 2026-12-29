@@ -1,6 +1,7 @@
 // MUCH LOVED 화면 문구 번역 (2026-11-19). 키는 한국어 문장 그대로, 없으면 한국어를 보여 줌.
 // {n} {p} {m} {s} 자리에 숫자가 들어감.
-import { lang } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { lang } from './i18n.js?v=10';
 
 const D = {
   en: {
@@ -471,6 +472,7 @@ Object.assign(D.ja, {"이 인형과 사진 찍기": "この子と写真を撮る
 Object.assign(D.en, {"건너뛰기": "Skip"});
 Object.assign(D.zh, {"건너뛰기": "跳过"});
 Object.assign(D.ja, {"건너뛰기": "スキップ"});
+moreLangs(D); // 프랑스어·스페인어·인도네시아어(위의 영어에서) — 문구를 더할 땐 이 줄보다 위에
 export { lang };
 export const ARTIST = lang === 'ko' ? '김규진' : 'Kim Gyuzin';
 export function t(ko, vars) {

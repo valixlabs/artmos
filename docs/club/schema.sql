@@ -42,7 +42,7 @@ begin
   perform pg_advisory_xact_lock(hashtextextended(me::text, 0));
   if (select count(*) from club_applications where user_id = me and club_id <> p_club) >= 10 then raise exception 'ARTMOS_TOO_MANY'; end if;
   insert into club_applications (club_id, user_id, kind, email, lang)
-  values (p_club, me, p_kind, mail, case when p_lang in ('ko', 'en', 'zh', 'ja') then p_lang else 'ko' end)
+  values (p_club, me, p_kind, mail, case when p_lang in ('ko', 'en', 'zh', 'ja', 'fr', 'es', 'id') then p_lang else 'ko' end)
   on conflict (club_id, user_id) do update set kind = excluded.kind, email = excluded.email, lang = excluded.lang, agreed_at = now();
   return 'ok';
 end $$;

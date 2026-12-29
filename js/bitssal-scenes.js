@@ -1,13 +1,14 @@
 // A-002 · 빛쌀 — 장면 구성 (이야기 중심 · 기록은 짧게 · 인터랙션은 이야기에 맞춤)
 // 이야기 본문은 bitssal-story.js(순이, 가상의 인물). 여기서는 장면 순서·카드·짧은 기록·조작 안내·화면 문구(4개 언어)를 정한다.
 // 기록 수치는 바꾸지 말 것: 1,800명 이상 추정 / 유족회 3,500명 이상 / 신원 확인 127명 / 2009.11.17 결정 / 2010.3.30 결정
-import { STORY } from './bitssal-story.js?v=4';
+import { moreLangs } from './i18n-more.js?v=1';
+import { STORY } from './bitssal-story.js?v=5';
 
 // 장면마다 이야기 카드에 붙는 제목과 얼굴(쌀로 그린 초상)
 export const FACES = { prologue: ['suniOld'], life: ['suniChild'], hunger: ['mother'], demand: ['brother'], street: [null], spread: [null], erased: [null], boundary: ['brother'], mine: [null], truth: ['mother', 'suniOld'], share: ['suni44'], light: ['suniOld'] };
 export const YEARS_AT = { 1993: 0.45, 2000: 0.5, 2001: 0.53, 2007: 0.58, 2009: 0.64 };
 
-const T = {
+const T = moreLangs({
   ko: {
     titles: { prologue: '한 톨', work: '작품', life: '밥상', hunger: '쌀독', demand: '쌀', street: '밤', spread: '번짐', erased: '낮은 목소리', boundary: '1950', mine: '한 그릇 더', truth: '7월', share: '주먹밥', light: '빛', records: "기록", archive: '아카이브' },
     heads: { prologue: ['한 그릇 더'], life: ['열 식구의 밥상'], hunger: ['아홉, 열'], demand: ['쌀 달라고 하러 간다'], street: ['등잔을 켜지 않은 밤'], spread: ['대구 일'], erased: ['낮아진 목소리'], boundary: ['저녁밥 해 놔라'], mine: ['돌아오지 않은 저녁'], truth: ['7월의 밥 한 그릇', '127명'], share: ['서로를 살리는 밥'], light: ['한 톨만큼만'] },
@@ -220,7 +221,7 @@ const T = {
       july: '{y}年7月', julyDone: '七十六回の七月', julyDoneT: '今も七月になると、ご飯をもう一杯よそいます。', brotherLight: '兄が帰ってくる道', brotherLightT: '記憶する人々の光が集まって、ひとりの顔になりました。', label: '記録',
     },
   },
-};
+});
 
 // 장면 목록 만들기
 export function buildScenes({ lang, IS_MOBILE: M, TOUCH, PH, VD, photo, vid, SRC1, SRC2 }) {

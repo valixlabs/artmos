@@ -1,4 +1,5 @@
 // ARTMOS 화면 문구 번역 (한국어 문장 = 키). 번역이 없는 문구는 한국어로 보입니다.
+import { moreRows } from './i18n-more.js?v=1';
 const T = {
   // ---------- 공통 / 홈 ----------
   'ARTMOS 아트모스 — 살아 있는 예술이 태어나는 우주': ["ARTMOS — A universe where living art is born", "ARTMOS — 鲜活艺术诞生的宇宙", "ARTMOS — 生きたアートが生まれる宇宙"],
@@ -185,6 +186,7 @@ const T = {
   '위치를 알 수 없어요 (권한을 확인해 주세요)': ['Location unavailable (check permissions)', '无法获取位置（请检查权限）', '位置がわかりません（許可を確認してください）'],
   '위치는 거리 계산에만 쓰이고 저장·전송되지 않습니다.': ['Your location is used only to calculate the distance and is never saved or sent.', '位置只用于计算距离，不会被保存或传送。', '位置は距離の計算にだけ使われ、保存・送信されません。'],
 };
-const IDX = { en: 0, zh: 1, ja: 2 };
-export const DICT = { en: {}, zh: {}, ja: {} };
+moreRows(T, 0, 3);
+const IDX = { en: 0, zh: 1, ja: 2, fr: 3, es: 3, id: 3 }; // 3 = moreRows가 채운 지금 언어
+export const DICT = { en: {}, zh: {}, ja: {}, fr: {}, es: {}, id: {} };
 Object.entries(T).forEach(([ko, arr]) => Object.entries(IDX).forEach(([l, i]) => { if (arr[i]) DICT[l][ko] = arr[i]; }));

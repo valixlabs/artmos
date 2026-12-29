@@ -1,18 +1,19 @@
 // 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 다른 전시에도 — 어떻게 체험하면 되는지 반투명 아이콘으로)
 // 쓰는 법:
-//   import { makeCoach } from './coach.js?v=1';
+//   import { makeCoach } from './coach.js?v=6';
 //   const coach = makeCoach();
 //   coach.show(['tap:눌러 보세요', 'shake:흔들어 보세요'], { key: 'snow' });   // 라벨은 이미 번역된 글
 //   coach.icons(['tap', 'shake'])  → 카드에 넣을 작은 아이콘 HTML(라벨 없음)
 //   coach.help(() => [...items], { key })  → 화면 구석 '?' 버튼(누르면 그때 안내를 다시)
 // 화면을 누르거나 휠·키를 누르면 바로 사라지고, 그 누름은 그대로 체험이 됨(막지 않음).
-const LANG = () => { const l = (document.documentElement.lang || '').slice(0, 2); return ['en', 'zh', 'ja'].includes(l) ? l : 'ko'; };
-const W = {
+import { MORE, moreLangs } from './i18n-more.js?v=1';
+const LANG = () => { const l = (document.documentElement.lang || '').slice(0, 2); return ['en', 'zh', 'ja', ...MORE].includes(l) ? l : 'ko'; };
+const W = moreLangs({
   ko: { ttl: '이렇게 체험해요', go: '화면을 누르면 시작해요', goPC: '클릭하면 시작해요', help: '체험 방법' },
   en: { ttl: 'How to play', go: 'Tap the screen to begin', goPC: 'Click to begin', help: 'How to play' },
   zh: { ttl: '这样体验', go: '点击屏幕开始', goPC: '点击开始', help: '体验方法' },
   ja: { ttl: 'こう体験します', go: '画面をタップして始めます', goPC: 'クリックして始めます', help: '体験方法' },
-};
+});
 const w = (k) => (W[LANG()] || W.ko)[k];
 const TOUCH = matchMedia('(hover: none) and (pointer: coarse)').matches;
 

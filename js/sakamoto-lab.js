@@ -4,10 +4,11 @@
 //  forest  : 세계의 소리 360° — 다섯 개의 소리가 둘러쌈. 몸을 돌리면(나침반) 그쪽 소리가 커지고, 앞으로 기울이면 가까이
 //  silence : 고요 — 폰을 엎어 두거나 버튼을 누르고 10초. 끝나면 한 음(라 A)과 문장
 // 센서 값은 기기 안에서만 쓰고 저장·전송하지 않음
-import { IS_MOBILE, sensor } from './sensors.js?v=14';
-import { lang } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { IS_MOBILE, sensor } from './sensors.js?v=15';
+import { lang } from './i18n.js?v=10';
 
-const W = {
+const W = moreLangs({
   ko: { start: '눌러서 소리 켜기', drift: '어긋남', resync: '다시 맞추기', synced: '맞춤', quiet: '고요', mute: '추를 누르면 그 소리만 끄고 켤 수 있어요',
     wind: '바람', rain: '빗줄기', bucket: '양동이 쓰기', bucketOn: '양동이 속', bucketOff: '양동이 벗기', drops: '빗방울',
     facing: '지금 듣는 소리', turn: '끌어서 몸을 돌려 보세요', stream: '시냇물', birds: '새', windTrees: '바람과 나무', drip: '빙하가 녹는 물방울', piano: '멀리서 피아노',
@@ -28,7 +29,7 @@ const W = {
     facing: 'いま聴いている音', turn: 'ドラッグして体を回す', stream: '小川', birds: '鳥', windTrees: '風と木々', drip: '氷河が溶ける雫', piano: '遠くのピアノ',
     hold: '押している間、静寂', holdMob: 'スマホを伏せてください', left: '{n}秒', done: '10秒間の静寂を聴きました', again: 'もう一度', early: '少し早く目覚めました。もう一度？',
     quote: 'Ars longa, vita brevis.', quoteT: '芸術は長く、人生は短い' },
-};
+});
 const t = (k, o) => { let s = (W[lang] || W.ko)[k] || W.ko[k]; if (o) Object.entries(o).forEach(([a, b]) => { s = s.replace(`{${a}}`, b); }); return s; };
 
 // ---------- 블록 HTML ----------
