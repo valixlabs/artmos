@@ -2,8 +2,8 @@
 // v4.1 (2026-12-29 소유자: 이야기가 더 길었으면, 작품들도 보여줘야): 하루로 이어지는 여덟 장면 — 풀숲 → 이끼 숲 → 날개 → 개구리(주머니) → 소나기 → 연못 속 → 반딧불 → 새벽 들판(자란 뒤) → 실제 작품 사진(#end) → 맺음
 // 이야기: line(크게) → say(읽는 글) → beats([진행, 글] 만지는 만큼 이어짐) → done 두 줄. 글은 tell() 줄에 서서 하나씩, 만져도 끊기지 않음
 // 스크롤이 없음: 손은 늘 자연을 만지고, 넘기는 건 아래 버튼·좌우 화살표 키. 그림은 nature-gl.js, 소리는 nature-sound.js. #debug면 window.__na.
-import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=14';
-import { t as tr, applyHTML, langSwitcher } from './coexist-i18n.js?v=5';
+import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=15';
+import { t as tr, applyHTML, langSwitcher } from './coexist-i18n.js?v=6';
 import { makeGL } from './nature-gl.js?v=2';
 import { makeSound } from './nature-sound.js?v=2';
 const $ = (i) => document.getElementById(i), clamp = (x, a, b) => Math.max(a, Math.min(b, x)), rnd = (a, b) => a + Math.random() * (b - a), mixv = (a, b, k) => a + (b - a) * k;

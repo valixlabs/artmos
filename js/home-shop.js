@@ -1,15 +1,16 @@
 // ARTMOS 웹 홈 (2026-12-11 소유자: 웹은 판매 플랫폼 중심 — Artsy 뼈대 + 무신사식 둘러보기, 인터랙티브 사이니지, 미디어 아티스트 영상).
 // 체험형 전시는 앱에서. 전시 페이지 파일은 앱이 웹 주소로 불러오므로 지우지 않음(메뉴에서만 뺌). 예전 행성 홈은 atlas.html.
-import { lang, langSwitcher } from './i18n.js?v=7';
-import { loadLocalData, isClosed, esc } from './data.js?v=40';
-import { videoHTML, mountVideos } from './video.js?v=4';
-import { bizHTML } from './biz.js?v=3';
+import { LATIN, MORE, moreLangs, tl, xl } from './i18n-more.js?v=1';
+import { lang, langSwitcher } from './i18n.js?v=10';
+import { loadLocalData, isClosed, esc } from './data.js?v=41';
+import { videoHTML, mountVideos } from './video.js?v=5';
+import { bizHTML } from './biz.js?v=4';
 import { qrSVG } from './qr.js?v=1';
 
 document.documentElement.lang = lang;
-const L = ['ko', 'en', 'zh', 'ja'].includes(lang) ? lang : 'en';
+const L = ['ko', 'en', 'zh', 'ja', ...MORE].includes(lang) ? lang : 'en';
 
-const T = {
+const T = moreLangs({
   ko: {
     nav: ['작품', '작가', '기획전', '미디어', '스크린', '앱'], orders: '소장 내역',
     heroTag: '기획전', seeWorks: '작품 보기', seeArtist: '작가 보기', inApp: '앱에서 체험하기',
@@ -78,7 +79,7 @@ const T = {
     appTitle: '展示はアプリで、指先で', appSub: '傾けて、振って、息を吹きかける。スマホのセンサーで体験するインタラクティブ展示。', appStore: 'App Store でダウンロード', appSoon: 'Google Play 近日公開', appWeb: 'ウェブでプレビュー',
     atlas: '惑星マップ', won: (n) => '₩' + n.toLocaleString('en-US'), free: '送料無料',
   },
-}[L];
+})[L];
 
 // 기획전(포스터가 있는 전시) — 순서가 첫 화면 넘김 순서. shop = 작품 데이터의 작가 id, artist = data/artists.json id
 const EX = [
@@ -91,13 +92,13 @@ const EX = [
   { id: 'c009', artist: 'shin-yejin' },
   { id: 'g001' },
 ];
-const G001 = { ko: ['최초의 방', 'ARTMOS 기획전'], en: ['The First Room', 'ARTMOS Exhibition'], zh: ['最初的房间', 'ARTMOS 策展'], ja: ['最初の部屋', 'ARTMOS 企画展'] }[L];
+const G001 = moreLangs({ ko: ['최초의 방', 'ARTMOS 기획전'], en: ['The First Room', 'ARTMOS Exhibition'], zh: ['最初的房间', 'ARTMOS 策展'], ja: ['最初の部屋', 'ARTMOS 企画展'] })[L];
 const MAIL = 'winwtr@valixlab.com';
 const APP_STORE = 'https://apps.apple.com/app/id6841503677'; // 2026-12-15 iOS 출시
 
 const $ = (s) => document.querySelector(s);
 const stripNo = (t) => String(t || '').replace(/^[A-Z]-\d+\s*·\s*/, '');
-const tx = (o, k) => (L !== 'ko' && o && o.i18n && o.i18n[L] && o.i18n[L][k]) || (L !== 'ko' && o && o[k + '_en']) || (o && o[k]) || '';
+const tx = (o, k) => (L !== 'ko' && o && (tl(o.i18n, L) || {})[k]) || (L !== 'ko' && o && xl(o[k + '_en'])) || (o && o[k]) || '';
 const titleCase = (s) => String(s || '').toLowerCase().replace(/(^|[\s·-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
 
 async function getJSON(u) { try { return await (await fetch(u, { cache: 'no-cache' })).json(); } catch (e) { return null; } }
@@ -126,7 +127,7 @@ const workCard = (w) => `<a class="hs-work" href="collect.html?work=${encodeURIC
   <span class="m">${esc(tx(w, 'material'))}${w.w && w.h ? ` · ${w.w}×${w.h}cm` : ''}</span>
   <span class="p">${w.price_request || !(Number(w.price_krw) > 0) ? esc(T.ask) : esc(T.won(Number(w.price_krw)))}</span></a>`;
 
-const exBtns = (e) => `${e.count ? `<a class="hs-btn w" href="collect.html?cell=${e.id}">${esc(T.seeWorks)} <span>${e.count}${esc(T.works)}</span></a>` : ''}
+const exBtns = (e) => `${e.count ? `<a class="hs-btn w" href="collect.html?cell=${e.id}">${esc(T.seeWorks)} <span>${e.count}${LATIN ? ' ' : ''}${esc(T.works)}</span></a>` : ''}
   ${e.artist && artistOf(e.artist) ? `<a class="hs-btn" href="artist.html?id=${e.artist}">${esc(T.seeArtist)}</a>` : ''}
   <a class="hs-btn ghost" href="#app">${esc(T.inApp)}</a>`;
 
@@ -155,7 +156,7 @@ function artistsHTML() {
 
 function exHTML() {
   return `<div class="hs-exs">${exList.map((e) => `<article class="hs-ex"><a class="hs-ex-p" href="${e.count ? `collect.html?cell=${e.id}` : e.artist ? `artist.html?id=${e.artist}` : '#app'}"><img src="${e.posterS}" alt="" loading="lazy"></a>
-    <div><b>${esc(e.title)}</b><span>${esc(e.by)}</span><em>${e.count ? `${e.count}${esc(T.works)}` : esc(T.noShop)}</em></div></article>`).join('')}</div>`;
+    <div><b>${esc(e.title)}</b><span>${esc(e.by)}</span><em>${e.count ? `${e.count}${LATIN ? ' ' : ''}${esc(T.works)}` : esc(T.noShop)}</em></div></article>`).join('')}</div>`;
 }
 
 function mediaHTML() {

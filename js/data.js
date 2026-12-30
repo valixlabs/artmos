@@ -1,7 +1,8 @@
+import { MORE, tl, xl } from './i18n-more.js?v=1';
 import { CONFIG } from './config.js?v=39';
-import { lang, tr } from './i18n.js?v=7';
+import { lang, tr } from './i18n.js?v=10';
 import { web, IN_SHELL } from './web-base.js?v=1';
-import { loadLive, liveNow, mergeRemote, mergeCells } from './live-content.js?v=1';
+import { loadLive, liveNow, mergeRemote, mergeCells } from './live-content.js?v=2';
 
 // 응답 본문을 읽는 동안에도 제한 시간을 유지 (느린 연결에서 시작이 멈추지 않게)
 async function fetchBody(url, type, timeout, label = 'data') {
@@ -136,9 +137,9 @@ async function prepareData(cellRows, blockRows, source, translations) {
   // 다국어: 시트의 title_en 같은 칸 → data/i18n.json → 한국어 원문 순서로 사용
   if (lang !== 'ko') {
     const tx = (await translations) || {};
-    const loc = (row, fields, t) => { const o = { ...row }; fields.forEach((f) => { const own = row[`${f}_${lang}`]; o[f] = own != null && String(own).trim() !== '' ? own : (t && t[f]) || row[f]; }); return o; };
-    cells = cells.map((c) => loc(c, ['title', 'subtitle', 'artist', 'period', 'summary'], tx.cells?.[c.id]?.[lang]));
-    blocks = blocks.map((b) => loc(b, ['title', 'body', 'caption'], tx.blocks?.[`${b.cell_id}:${b.order}`]?.[lang]));
+    const loc = (row, fields, t) => { const o = { ...row }; fields.forEach((f) => { const own = row[`${f}_${lang}`]; o[f] = own != null && String(own).trim() !== '' ? own : (t && t[f]) || (MORE.includes(lang) && xl(row[`${f}_en`])) || row[f]; }); return o; };
+    cells = cells.map((c) => loc(c, ['title', 'subtitle', 'artist', 'period', 'summary'], tl(tx.cells?.[c.id], lang)));
+    blocks = blocks.map((b) => loc(b, ['title', 'body', 'caption'], tl(tx.blocks?.[`${b.cell_id}:${b.order}`], lang)));
   }
   // 앱에서만 닫은 전시는 목록에서 빼고 따로 둠(아티스트 탭이 작가를 계속 보여 줄 수 있게, 입장은 안 됨)
   const appHidden = cells.filter((c) => appOff(c.id));

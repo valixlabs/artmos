@@ -1,19 +1,20 @@
 // ARTMOS 주문 / 결제 페이지 (order.html?work=작품id)
 // 한 화면에: 주문 작품 → 주문자 → 받는 분(주소 검색) → 결제 수단(토스 결제위젯) → 최종 금액 → 필수 동의 → 결제하기
 // 로그인한 회원만. 금액은 서버(create-order)가 정함. 결제 성공·실패는 checkout.html 로 돌아감.
-import { loadShop, workInfo } from './app-shop.js?v=26';
-import { api, loadToss, back, CLIENT_KEY, WIDGET, SHOP_TEST, PAY_ON, SHIPPING_KRW, saveOrder } from './shop-pay.js?v=20';
-import { currentUser } from './auth.js?v=19';
-import { lang } from './i18n.js?v=7';
-import { bizHTML } from './biz.js?v=3';
-import { esc } from './data.js?v=40';
+import { xl } from './i18n-more.js?v=1';
+import { loadShop, workInfo } from './app-shop.js?v=27';
+import { api, loadToss, back, CLIENT_KEY, WIDGET, SHOP_TEST, PAY_ON, SHIPPING_KRW, saveOrder } from './shop-pay.js?v=21';
+import { currentUser } from './auth.js?v=20';
+import { lang } from './i18n.js?v=10';
+import { bizHTML } from './biz.js?v=4';
+import { esc } from './data.js?v=41';
 
 document.documentElement.lang = lang;
 const T = {
   ko: { title: '주문 / 결제', test: '시험 모드 — 토스 테스트 결제라 실제로 돈이 나가지 않아요.', item: '주문 작품', buyer: '주문자 정보', name: '이름', phone: '연락처', email: '이메일', to: '받는 분 정보', same: '주문자와 동일', zip: '우편번호', find: '주소 검색', addr1: '주소', addr2: '상세 주소', memo: '배송 요청사항', memoPick: '선택해 주세요', memo1: '배송 전 연락 부탁드립니다', memo2: '부재 시 경비실에 맡겨 주세요', memo3: '설치 일정은 따로 연락 주세요', memoSelf: '직접 입력', domestic: '국내 배송만 결제로 받아요. 해외에서 받으시려면 소장 상담으로 문의해 주세요.', method: '결제 수단', methodCk: '결제하기를 누르면 토스 결제창이 열려요.', total: '최종 결제 금액', workP: '소장가', ship: '운송비', free: '무료', sum: '총 결제 금액', all: '전체 동의', a1: '[필수] 주문·배송을 위한 개인정보 수집·이용 동의', a1d: '항목: 주문자·받는 분 이름·연락처·이메일·주소 · 목적: 주문 처리·배송·안내 · 보유: 전자상거래법에 따라 5년', a2: '[필수] 개인정보 제3자 제공 동의', a2d: '받는 자: 미술품 운송 업체 · 항목: 받는 분 이름·연락처·주소 · 목적: 배송 · 보유: 배송 완료 후 3개월', a3: '[필수] 주문 내용·환불 정책 확인 및 결제 동의', policy: '환불 정책 보기', pay: '{p} 결제하기', paying: '결제를 준비하는 중…', needAll: '주문자와 받는 분 정보, 주소를 모두 적어 주세요.', badPhone: '연락처(휴대폰 번호)를 확인해 주세요.', badEmail: '이메일 주소를 확인해 주세요.', needAgree: '필수 동의 항목에 모두 체크해 주세요.', taken: '방금 다른 분이 소장을 시작한 작품이에요. 잠시 뒤 다시 확인해 주세요.', fail: '결제를 시작하지 못했어요. 잠시 뒤 다시 시도해 주세요.', login: '로그인이 필요해요', loginT: '작품 소장은 로그인한 회원만 할 수 있어요. 로그인한 뒤 다시 와 주세요.', loginGo: '로그인하러 가기', none: '작품을 찾을 수 없어요', noneT: '판매가 끝났거나 주소가 잘못되었어요.', closed: '아직 결제가 열리지 않았어요', closedT: '지금은 소장 상담으로 안내해 드려요.', backShop: '컬렉트로 돌아가기', sold: '이미 소장된 작품이에요' },
   en: { title: 'Checkout', test: 'Test mode — Toss test payment, no real money is charged.', item: 'Artwork', buyer: 'Your details', name: 'Name', phone: 'Mobile', email: 'Email', to: 'Deliver to', same: 'Same as above', zip: 'Postal code', find: 'Find address', addr1: 'Address', addr2: 'Address line 2', memo: 'Delivery notes', memoPick: 'Choose', memo1: 'Please call before delivery', memo2: 'Leave with the building office if I am out', memo3: 'Contact me separately about installation', memoSelf: 'Write my own', domestic: 'Checkout is for delivery within Korea. For other countries, please speak with a curator.', method: 'Payment method', methodCk: 'Pressing pay opens the Toss checkout window.', total: 'Total', workP: 'Price', ship: 'Shipping', free: 'Free', sum: 'Total to pay', all: 'Agree to all', a1: '[Required] Collection and use of personal data for this order', a1d: 'Items: name, phone, email and address of buyer and recipient · Purpose: order, delivery, notices · Kept: 5 years under e-commerce law', a2: '[Required] Sharing with third parties', a2d: 'Recipient: art shipping company · Items: recipient name, phone, address · Purpose: delivery · Kept: 3 months after delivery', a3: '[Required] I have checked the order and refund policy and agree to pay', policy: 'Refund policy', pay: 'Pay {p}', paying: 'Preparing payment…', needAll: 'Please fill in your details, the recipient and the address.', badPhone: 'Please check the mobile number.', badEmail: 'Please check the email address.', needAgree: 'Please tick all required agreements.', taken: 'Someone has just started collecting this work. Please check again shortly.', fail: 'Could not start payment. Please try again shortly.', login: 'Please sign in', loginT: 'Only signed-in members can collect works. Sign in and come back.', loginGo: 'Sign in', none: 'Work not found', noneT: 'It may have been collected, or the link is wrong.', closed: 'Checkout is not open yet', closedT: 'Please speak with a curator for now.', backShop: 'Back to Collect', sold: 'Already collected' },
 };
-const t = (k, o) => { let s = (T[lang] || T.en)[k] ?? T.ko[k] ?? k; if (o) s = s.replace(/\{(\w+)\}/g, (_, x) => o[x] ?? ''); return s; };
+const t = (k, o) => { let s = xl((T[lang] || T.en)[k]) ?? T.ko[k] ?? k; if (o) s = s.replace(/\{(\w+)\}/g, (_, x) => o[x] ?? ''); return s; };
 const won = (n) => lang === 'ko' ? `${Number(n || 0).toLocaleString('ko-KR')}원` : `₩${Number(n || 0).toLocaleString('en-US')}`;
 const box = document.getElementById('od');
 const q = new URLSearchParams(location.search), workId = q.get('work') || '';

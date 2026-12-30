@@ -1,48 +1,49 @@
 // ARTMOS 앱 화면 — 시작 화면 → 소개 → 로그인 → 닉네임 → 탭(홈·플레이·컬렉트·마이)
 // 전시 내용은 기존 ARTMOS 페이지(cell.html, bitssal.html)를 같은 주소에서 그대로 불러옵니다.
 // 데이터는 기존 data.js(구글 시트 → 백업 JSON)를 그대로 씁니다. 개인 기록은 기기 안(localStorage)에만 저장합니다.
-import { loadData, loadLocalData, esc, isClosed } from './data.js?v=40';
-import { lang, LANGS } from './i18n.js?v=7';
+import { MORE, moreLangs, tl } from './i18n-more.js?v=1';
+import { loadData, loadLocalData, esc, isClosed } from './data.js?v=41';
+import { lang, LANGS } from './i18n.js?v=10';
 import { hasRing } from './planets.js?v=4';
 import { planetSrc, planetKey, onPlanet, planetBitmap, warm } from './planet-store.js?v=2';
-import { videoHTML, mountVideos, playVideo, stopVideos } from './video.js?v=2';
-import { IS_MOBILE, sensor } from './sensors.js?v=5';
+import { videoHTML, mountVideos, playVideo, stopVideos } from './video.js?v=5';
+import { IS_MOBILE, sensor } from './sensors.js?v=15';
 import { createAppSky } from './app-sky.js?v=3';
 import { createAppSheet } from './app-sheet.js?v=2';
 import { createAppLanding } from './app-landing.js?v=5';
 import { createMotionPreference } from './app-preferences.js?v=2';
-import { createAppDiscover } from './app-discover.js?v=4';
+import { createAppDiscover } from './app-discover.js?v=5';
 import { createExhibitShare } from './app-share.js?v=2';
-import { APP_COPY } from './app-copy.js?v=2';
-import * as MB from './membership.js?v=21';
-import * as SHOP from './app-shop.js?v=26';
-import * as AU from './auth.js?v=19';
-import { bizHTML } from './biz.js?v=3';
+import { APP_COPY } from './app-copy.js?v=3';
+import * as MB from './membership.js?v=22';
+import * as SHOP from './app-shop.js?v=27';
+import * as AU from './auth.js?v=20';
+import { bizHTML } from './biz.js?v=4';
 import { web, IN_SHELL } from './web-base.js?v=1';
-import { loadLive, mergeClubs } from './live-content.js?v=1';
-import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=5';
+import { loadLive, mergeClubs } from './live-content.js?v=2';
+import { loadEarth, earthList, earthNow, earthById, earthCard, earthRow, earthDetail, toggleWant, wantList, ew, eloc } from './earth.js?v=6';
 const motionQuery = createMotionPreference();
 let nativeActive = true;
 
 /* ---------- 문구 ---------- */
-const T = {
+const T = moreLangs({
   en: { '마지막으로\n이 우주에서 불릴\n이름을 정해주세요': 'Last step:\nchoose the name\nthis universe will call you', '항해명': 'Voyager name', '이름은 이 기기에만 저장돼요.': 'Your name stays on this device.', '탑승하기': 'Board', '먼저 우주 둘러보기': 'Explore first', '다른 이름 뽑기': 'Draw another name', '이름 바꾸기': 'Rename', '탑승': 'boarded', '곳 착륙': ' planets landed', '최대 12자까지 입력 가능해요': 'Up to 12 characters', '전시': 'Exhibits', '플레이': 'Play', '리워드': 'Rewards', '마이': 'My', '일상은 작고,\n우주는 넓으니까': 'Days feel small,\nthe universe is vast', '잠시 고개를 들어 더 큰 것을 바라보는 시간': 'Look up for a moment at something bigger', '전시 하나가\n행성 하나가 되는 곳': 'Where every exhibition\nbecomes a planet', '매주 새로운 행성에 착륙해 보세요': 'Land on a new planet every week', '다음': 'Next', '건너뛰기': 'Skip', '매주 착륙하는\n온라인 인터랙티브 전시': 'An interactive exhibition\nyou land on every week', '생각과 마음의 폭을 넓히는 시간': 'Widen your thoughts and heart', '카카오로 시작하기': 'Continue with Kakao', 'Apple로 계속하기': 'Continue with Apple', '로그인 전 둘러보기': 'Look around first', '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.': 'Sign-in is coming soon. Let’s start by looking around.', '마지막으로\n닉네임을 정해주세요': 'Last step:\nchoose a nickname', '닉네임': 'Nickname', '최대 8자까지 입력 가능해요': 'Up to 8 characters', '닉네임은 이 기기에만 저장돼요.': 'Your nickname stays on this device.', '시작하기': 'Start', '입장하기': 'Enter', '이번 주 열린 행성': 'Planets open this week', '지금 상영 중': 'Now showing', '곧 착륙할 행성': 'Landing soon', '기획전': 'Group show', '단독전': 'Solo', '공개': 'Open', '예정': 'Soon', '남음': 'left', '일': 'd', '체험 방법': 'How to play', '휴대폰에서 더 많은 체험을 할 수 있어요.': 'More to try on your phone.', 'n주차, 함께 시작해요!': 'Week {n}, let’s go!', 'n주차': 'Wk {n}', '참여 안내': 'How it works', '3주 연속 착륙하면 <em>항해 리포트</em>가 열려요': 'Land 3 weeks in a row to unlock your <em>voyage report</em>', '이번 주 행성 3곳에 착륙하면\n항해 스탬프 완성!': 'Land on 3 planets this week\nto complete your stamps!', '행성 3곳에 착륙하면 완성돼요': 'Land on 3 planets to complete', '이번 주 스탬프 완성!': 'Stamps complete this week!', '스탬프와 기록은 이 기기에만 저장돼요.': 'Stamps and records stay on this device.', '매주 월요일에 새 주차가 시작돼요. 그 주에 전시에 한 번 이상 입장하면 그 주의 책이 채워져요.': 'A new week starts every Monday. Enter any exhibition that week to fill its book.', '내 프로필': 'My profile', '나의 기록': 'My records', '항해 리포트': 'Voyage report', '다녀온 행성': 'Planets visited', '머문 시간': 'Time spent', '최근 본 전시': 'Recently viewed', '아직 다녀온 행성이 없어요.': 'No planets visited yet.', '언어': 'Language', '체험 권한': 'Sensor access', '기울기·흔들기·마이크·카메라·위치는 전시 안에서 체험할 때만 쓰고, 기기 밖으로 저장하거나 보내지 않아요.': 'Tilt, shake, mic, camera and location are only used during the experience and never stored or sent.', '관람 기록 지우기': 'Clear history', '버전': 'Version', '닉네임을 바꿀까요?': 'Change nickname?', '우주인': 'Astronaut', '분': 'min', '시간': 'h', '착륙하는 중': 'Landing', '대기권 진입': 'Entering atmosphere', '착륙 완료': 'Landed', '신호가 약해요. 연결을 확인해 주세요.': 'Weak signal. Check your connection.', '다시 시도': 'Try again', '전시를 불러오지 못했어요.': 'Could not load exhibitions.', '기록을 지웠어요.': 'History cleared.' },
   zh: { '마지막으로\n이 우주에서 불릴\n이름을 정해주세요': '最后，\n请取一个\n在这片宇宙里的名字', '항해명': '航行名', '이름은 이 기기에만 저장돼요.': '名字只保存在本设备上。', '탑승하기': '登船', '먼저 우주 둘러보기': '先看看宇宙', '다른 이름 뽑기': '换一个名字', '이름 바꾸기': '改名', '탑승': '登船', '곳 착륙': ' 颗行星已登陆', '최대 12자까지 입력 가능해요': '最多 12 个字', '전시': '展览', '플레이': '互动', '리워드': '奖励', '마이': '我的', '일상은 작고,\n우주는 넓으니까': '日常很小，\n宇宙很大', '잠시 고개를 들어 더 큰 것을 바라보는 시간': '抬起头，看看更大的世界', '전시 하나가\n행성 하나가 되는 곳': '一个展览\n就是一颗行星', '매주 새로운 행성에 착륙해 보세요': '每周登陆一颗新行星', '다음': '下一步', '건너뛰기': '跳过', '매주 착륙하는\n온라인 인터랙티브 전시': '每周登陆的\n线上互动展览', '생각과 마음의 폭을 넓히는 시간': '拓宽思想与心灵', '카카오로 시작하기': '使用 Kakao 开始', 'Apple로 계속하기': '通过 Apple 继续', '로그인 전 둘러보기': '先逛逛', '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.': '登录功能即将开放，先随便看看吧。', '마지막으로\n닉네임을 정해주세요': '最后，\n请设置昵称', '닉네임': '昵称', '최대 8자까지 입력 가능해요': '最多 8 个字', '닉네임은 이 기기에만 저장돼요.': '昵称只保存在本设备上。', '시작하기': '开始', '입장하기': '进入', '이번 주 열린 행성': '本周开放的行星', '지금 상영 중': '正在展出', '곧 착륙할 행성': '即将登陆', '기획전': '策划展', '단독전': '个展', '공개': '开放', '예정': '即将', '남음': '后结束', '일': '天', '체험 방법': '体验方法', '휴대폰에서 더 많은 체험을 할 수 있어요.': '在手机上可以体验更多。', 'n주차, 함께 시작해요!': '第 {n} 周，一起开始吧！', 'n주차': '第{n}周', '참여 안내': '参与说明', '3주 연속 착륙하면 <em>항해 리포트</em>가 열려요': '连续 3 周登陆即可解锁<em>航行报告</em>', '이번 주 행성 3곳에 착륙하면\n항해 스탬프 완성!': '本周登陆 3 颗行星\n即可集齐印章！', '행성 3곳에 착륙하면 완성돼요': '登陆 3 颗行星即可完成', '이번 주 스탬프 완성!': '本周印章已集齐！', '스탬프와 기록은 이 기기에만 저장돼요.': '印章与记录只保存在本设备上。', '매주 월요일에 새 주차가 시작돼요. 그 주에 전시에 한 번 이상 입장하면 그 주의 책이 채워져요.': '每周一开始新的一周。当周进入任一展览，即可填满当周的书。', '내 프로필': '我的资料', '나의 기록': '我的记录', '항해 리포트': '航行报告', '다녀온 행성': '到访行星', '머문 시간': '停留时间', '최근 본 전시': '最近观看', '아직 다녀온 행성이 없어요.': '还没有到访的行星。', '언어': '语言', '체험 권한': '体验权限', '기울기·흔들기·마이크·카메라·위치는 전시 안에서 체험할 때만 쓰고, 기기 밖으로 저장하거나 보내지 않아요.': '倾斜、摇晃、麦克风、相机与位置仅在体验中使用，不会保存或发送。', '관람 기록 지우기': '清除记录', '버전': '版本', '닉네임을 바꿀까요?': '修改昵称？', '우주인': '宇航员', '분': '分钟', '시간': '小时', '착륙하는 중': '正在着陆', '대기권 진입': '进入大气层', '착륙 완료': '着陆完成', '신호가 약해요. 연결을 확인해 주세요.': '信号较弱，请检查网络。', '다시 시도': '重试', '전시를 불러오지 못했어요.': '无法加载展览。', '기록을 지웠어요.': '记录已清除。' },
   ja: { '마지막으로\n이 우주에서 불릴\n이름을 정해주세요': '最後に\nこの宇宙で呼ばれる\n名前を決めてください', '항해명': '航海名', '이름은 이 기기에만 저장돼요.': '名前はこの端末にのみ保存されます。', '탑승하기': '搭乗する', '먼저 우주 둘러보기': 'まず宇宙を見てみる', '다른 이름 뽑기': '別の名前をひく', '이름 바꾸기': '名前を変える', '탑승': '搭乗', '곳 착륙': 'つの惑星に着陸', '최대 12자까지 입력 가능해요': '12文字まで入力できます', '전시': '展示', '플레이': 'プレイ', '리워드': 'リワード', '마이': 'マイ', '일상은 작고,\n우주는 넓으니까': '日常は小さく、\n宇宙は広いから', '잠시 고개를 들어 더 큰 것을 바라보는 시간': '少し顔を上げて、もっと大きなものを見る時間', '전시 하나가\n행성 하나가 되는 곳': 'ひとつの展示が\nひとつの惑星になる場所', '매주 새로운 행성에 착륙해 보세요': '毎週、新しい惑星に着陸してみましょう', '다음': '次へ', '건너뛰기': 'スキップ', '매주 착륙하는\n온라인 인터랙티브 전시': '毎週着陸する\nオンライン・インタラクティブ展示', '생각과 마음의 폭을 넓히는 시간': '考えと心の幅を広げる時間', '카카오로 시작하기': 'Kakaoではじめる', 'Apple로 계속하기': 'Appleで続ける', '로그인 전 둘러보기': 'ログインせずに見る', '로그인은 곧 열려요. 지금은 둘러보기로 시작할게요.': 'ログインはまもなく公開します。まずは見てみましょう。', '마지막으로\n닉네임을 정해주세요': '最後に\nニックネームを決めてください', '닉네임': 'ニックネーム', '최대 8자까지 입력 가능해요': '8文字まで入力できます', '닉네임은 이 기기에만 저장돼요.': 'ニックネームはこの端末にのみ保存されます。', '시작하기': 'はじめる', '입장하기': '入場する', '이번 주 열린 행성': '今週ひらいた惑星', '지금 상영 중': '公開中', '곧 착륙할 행성': 'まもなく着陸', '기획전': '企画展', '단독전': '個展', '공개': '公開', '예정': '予定', '남음': '残り', '일': '日', '체험 방법': '体験方法', '휴대폰에서 더 많은 체험을 할 수 있어요.': 'スマートフォンではさらに体験できます。', 'n주차, 함께 시작해요!': '{n}週目、一緒に始めましょう！', 'n주차': '{n}週目', '참여 안내': '参加案内', '3주 연속 착륙하면 <em>항해 리포트</em>가 열려요': '3週連続で着陸すると<em>航海レポート</em>がひらきます', '이번 주 행성 3곳에 착륙하면\n항해 스탬프 완성!': '今週3つの惑星に着陸すると\nスタンプ完成！', '행성 3곳에 착륙하면 완성돼요': '3つの惑星に着陸すると完成します', '이번 주 스탬프 완성!': '今週のスタンプ完成！', '스탬프와 기록은 이 기기에만 저장돼요.': 'スタンプと記録はこの端末にのみ保存されます。', '매주 월요일에 새 주차가 시작돼요. 그 주에 전시에 한 번 이상 입장하면 그 주의 책이 채워져요.': '毎週月曜日に新しい週が始まります。その週に展示へ一度でも入場すると、その週の本が埋まります。', '내 프로필': 'マイプロフィール', '나의 기록': 'わたしの記録', '항해 리포트': '航海レポート', '다녀온 행성': '訪れた惑星', '머문 시간': '滞在時間', '최근 본 전시': '最近見た展示', '아직 다녀온 행성이 없어요.': 'まだ訪れた惑星はありません。', '언어': '言語', '체험 권한': '体験の権限', '기울기·흔들기·마이크·카메라·위치는 전시 안에서 체험할 때만 쓰고, 기기 밖으로 저장하거나 보내지 않아요.': '傾き・振る・マイク・カメラ・位置情報は体験中にのみ使い、保存・送信しません。', '관람 기록 지우기': '記録を消去', '버전': 'バージョン', '닉네임을 바꿀까요?': 'ニックネームを変更しますか？', '우주인': '宇宙飛行士', '분': '分', '시간': '時間', '착륙하는 중': '着陸中', '대기권 진입': '大気圏突入', '착륙 완료': '着陸完了', '신호가 약해요. 연결을 확인해 주세요.': '電波が弱いようです。接続を確認してください。', '다시 시도': '再試行', '전시를 불러오지 못했어요.': '展示を読み込めませんでした。', '기록을 지웠어요.': '記録を消去しました。' },
-};
+});
 Object.keys(APP_COPY).forEach((language) => Object.assign(T[language], APP_COPY[language]));
 // 아티스트 플래닛 탭 문구(2026-12-02, 글로벌: 영어 필수·중국어·일본어)
-const AP_COPY = {
+const AP_COPY = moreLangs({
   en: { '아티스트 플래닛': 'Artist Planet', '아티스트': 'Artists', '작가 행성을 불러오는 중…': 'Loading artist planets…', '아직 소개할 작가가 없어요.': 'No artists to show yet.', '최근 전시순': 'Newest', '이름순': 'A–Z', '영상 많은순': 'Most films', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': 'Planets of the people behind the exhibitions. Meet their stories, documentaries and works.', '작가': 'Artist', '영상': 'Films', '작품': 'Works', '작가 다큐 모아 보기': 'Artist documentaries', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': 'Films and articles belong to their publishers. Biographies are compiled from public sources.' },
   zh: { '아티스트 플래닛': '艺术家星球', '아티스트': '艺术家', '작가 행성을 불러오는 중…': '正在加载艺术家星球…', '아직 소개할 작가가 없어요.': '暂时还没有可介绍的艺术家。', '최근 전시순': '最新展览', '이름순': '按姓名', '영상 많은순': '影像最多', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': '这里是创作展览的人们的星球。来看看艺术家的故事、纪录片和作品吧。', '작가': '艺术家', '영상': '影像', '작품': '作品', '작가 다큐 모아 보기': '艺术家纪录片合集', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': '影像与报道版权归各媒体所有。艺术家简历根据公开资料整理。' },
   ja: { '아티스트 플래닛': 'アーティスト・プラネット', '아티스트': 'アーティスト', '작가 행성을 불러오는 중…': 'アーティストの惑星を読み込み中…', '아직 소개할 작가가 없어요.': 'まだ紹介できるアーティストがいません。', '최근 전시순': '新着順', '이름순': '名前順', '영상 많은순': '映像が多い順', '전시를 만든 사람들의 행성이에요. 작가의 이야기와 다큐, 작품을 만나 보세요.': '展示をつくった人たちの惑星です。アーティストの物語やドキュメンタリー、作品に出会ってください。', '작가': 'アーティスト', '영상': '映像', '작품': '作品', '작가 다큐 모아 보기': 'アーティスト・ドキュメンタリー', '영상·기사는 각 매체의 것이에요. 작가 약력은 공개 자료로 정리했어요.': '映像・記事は各媒体のものです。略歴は公開資料をもとにまとめました。' },
-};
+});
 Object.keys(AP_COPY).forEach((language) => Object.assign(T[language], AP_COPY[language]));
-const al = (o, k) => { const x = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return x && x[k] != null ? x[k] : (o ? o[k] : ''); }; // data/artists.json 번역
+const al = (o, k) => { const x = lang !== 'ko' && o && tl(o.i18n, lang); return x && x[k] != null ? x[k] : (o ? o[k] : ''); }; // data/artists.json 번역
 const asub = (a) => (lang === 'ko' ? a.en : a.name);
 const t = (k, n) => { let s = (T[lang] && T[lang][k]) ?? k; if (n != null) s = s.replace('{n}', n).replace(/^n/, n); return s; };
 const br = (s) => esc(s).replace(/\n/g, '<br>');
-const TAB_WORDS = { en: { '홈': 'Home', '클럽': 'Club', '클럽을 불러오는 중…': 'Loading clubs…', '클럽을 불러오지 못했어요.': 'Couldn’t load clubs.', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '클럽': '俱乐部', '클럽을 불러오는 중…': '正在加载俱乐部…', '클럽을 불러오지 못했어요.': '俱乐部加载失败。', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '클럽': 'クラブ', '클럽을 불러오는 중…': 'クラブを読み込み中…', '클럽을 불러오지 못했어요.': 'クラブを読み込めませんでした。', '스크린': 'スクリーン', '아티스트': 'アーティスト' } };
+const TAB_WORDS = moreLangs({ en: { '홈': 'Home', '클럽': 'Club', '클럽을 불러오는 중…': 'Loading clubs…', '클럽을 불러오지 못했어요.': 'Couldn’t load clubs.', '스크린': 'Screen', '아티스트': 'Artists' }, zh: { '홈': '首页', '클럽': '俱乐部', '클럽을 불러오는 중…': '正在加载俱乐部…', '클럽을 불러오지 못했어요.': '俱乐部加载失败。', '스크린': '大屏', '아티스트': '艺术家' }, ja: { '홈': 'ホーム', '클럽': 'クラブ', '클럽을 불러오는 중…': 'クラブを読み込み中…', '클럽을 불러오지 못했어요.': 'クラブを読み込めませんでした。', '스크린': 'スクリーン', '아티스트': 'アーティスト' } });
 document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = (TAB_WORDS[lang] && TAB_WORDS[lang][el.dataset.t]) || t(el.dataset.t); });
 
 const tw = (k) => (TAB_WORDS[lang] && TAB_WORDS[lang][k]) || k;
@@ -50,15 +51,15 @@ const tw = (k) => (TAB_WORDS[lang] && TAB_WORDS[lang][k]) || k;
 const VERSION = '0.9.0';
 
 /* ---------- 우주 방랑자 이름 ---------- */
-const NAMES = {
+const NAMES = moreLangs({
   ko: [['떠도는', '고요한', '새벽의', '잠든', '푸른', '먼', '길 잃은', '느린', '반짝이는', '이름 없는', '마지막', '첫'], ['방랑자', '혜성', '성운', '항해자', '별지기', '위성', '유성', '관측자', '순례자', '등대지기', '여행자', '우주인']],
   en: [['Drifting', 'Quiet', 'Dawn', 'Sleeping', 'Blue', 'Distant', 'Lost', 'Slow', 'Glimmering', 'Nameless', 'Last', 'First'], ['Wanderer', 'Comet', 'Nebula', 'Voyager', 'Stargazer', 'Moon', 'Meteor', 'Observer', 'Pilgrim', 'Keeper', 'Traveler', 'Astronaut']],
   zh: [['流浪的', '安静的', '黎明的', '沉睡的', '蓝色的', '遥远的', '迷路的', '缓慢的', '闪烁的', '无名的'], ['旅人', '彗星', '星云', '航海者', '观星人', '卫星', '流星', '朝圣者', '守灯人', '宇航员']],
   ja: [['さすらう', 'しずかな', '夜明けの', '眠る', '青い', '遠い', '迷子の', 'ゆっくりの', 'またたく', '名もなき'], ['旅人', '彗星', '星雲', '航海士', '星守り', '衛星', '流星', '観測者', '巡礼者', '灯台守']],
-};
+});
 function wanderer() {
   const [a, b] = NAMES[lang] || NAMES.ko, r = (x) => x[Math.floor(Math.random() * x.length)];
-  return `${r(a)} ${r(b)}`;
+  return MORE.includes(lang) ? `${r(b)} ${r(a)}` : `${r(a)} ${r(b)}`; // 프랑스어·스페인어·인도네시아어는 꾸미는 말이 뒤
 }
 const LAUNCH = new Date('2026-10-05T00:00:00'); // ARTMOS 개관 주의 월요일 → Vol.1
 const $ = (s) => document.querySelector(s);
@@ -97,12 +98,12 @@ const kindTag = (c) => c.isGroup ? `<span class="tag t3">${t('기획전')}</span
 const featured = () => { const o = cells.filter(isOpen); return o[o.length - 1] || cells[0]; };
 
 // 플레이 카드에 쓰는 체험 안내 (전시 id 기준, 없으면 기본 문구)
-const PLAYS = {
+const PLAYS = moreLangs({
   g001: { ko: ['오늘 당신을 힘들게 한 고민 하나,\n우주에 놓으면 얼마나 작을까요?', '꾹 눌러 고민의 무게 · 숨 · 멀어지기 · 귀 기울이기 · 엎어 두어 놓아 주기'], en: ['The one worry that weighed on you today —\nhow small is it in the universe?', 'Hold to weigh it · breathe · move away · listen · lay face down to let go'], zh: ['今天让你辛苦的那个烦恼，\n放进宇宙里会有多小？', '按住感受烦恼的重量 · 呼吸 · 远离 · 倾听 · 朝下放置放下它'], ja: ['今日あなたを苦しめた悩みひとつ、\n宇宙に置いたらどれほど小さい？', '長押しで悩みの重さ · 息 · 遠ざかる · 耳をすます · 伏せて手放す'], glyph: 'M12 3v4M12 17v4M3 12h4M17 12h4M12 12m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0' },
   c005: { ko: ['한 톨의 쌀은\n누구의 삶이었을까요?', '기울이면 쌀이 쏟아지고, 엎어두면 묵념이 돼요'], en: ['Whose life was\na single grain of rice?', 'Tilt to pour rice · lay your phone face down to observe silence'], zh: ['一粒米，\n曾是谁的人生？', '倾斜让米流下 · 手机朝下放置即为默哀'], ja: ['一粒の米は\n誰の人生だったのでしょう？', '傾けると米がこぼれ、伏せると黙祷になります'], glyph: 'M12 4c3 4 3 12 0 16c-3-4-3-12 0-16z' },
   c006: { ko: ['오늘, 아무것도 하지 않아도\n괜찮을까요?', '앞으로 기울이면 걷고, 몸을 돌려 둘러보고, 앉아서 엎어 두면 좌선'], en: ['Is it alright\nto do nothing today?', 'Tilt forward to walk, turn to look around, sit and lay the phone down to meditate'], zh: ['今天，什么都不做\n也可以吗？', '向前倾斜行走，转身环顾，坐下后把手机朝下放即坐禅'], ja: ['今日は、何もしなくても\nいいですか？', '前に傾けて歩き、体を回して見渡し、座って伏せると坐禅'] },
   c004: { ko: ['소음과 음악,\n그 경계는 어디일까요?', '소리를 듣고, 건반을 직접 눌러 보세요'], en: ['Noise and music —\nwhere is the line?', 'Listen, then play the keys yourself'], zh: ['噪音与音乐，\n界线在哪里？', '聆听，然后亲手弹奏'], ja: ['ノイズと音楽、\nその境界はどこでしょう？', '音を聴いて、鍵盤を押してみましょう'], glyph: 'M4 12h2l2-5 3 10 3-8 2 3h4' },
-};
+});
 const playOf = (c) => { const p = PLAYS[c.id]; const l = p ? (p[lang] || p.ko) : [c.subtitle || name(c), c.summary || '']; return { q: l[0], how: l[1], glyph: (p && p.glyph) || 'M12 12m-6 0a6 6 0 1 0 12 0a6 6 0 1 0-12 0' }; };
 
 /* ---------- 첫 실행: 소개 → 로그인 → 닉네임 ---------- */
@@ -226,17 +227,17 @@ function finishNick(nick) {
 }
 
 /* ---------- 추가 문구 ---------- */
-const T2 = {
+const T2 = moreLangs({
   en: { '알림': 'Notifications', '모두 읽음': 'Mark all read', '행성이 열렸어요': 'planet is open', '이번 달 행성이 도착했어요': 'This month’s planets have arrived', '이번 주 행성이 도착했어요': 'This week’s planets have arrived', '플레이 마감까지': 'Play closes in', '새 알림이 없어요.': 'No new notifications.', '지난 호': 'Past issues', '진행 중': 'Now', '전체 행성': 'All planets', '착륙하기': 'Land', '좋아요': 'Like', '좋아요한 행성': 'Liked planets', '아직 좋아요한 행성이 없어요.': 'No liked planets yet.', '좋아요에 담았어요.': 'Added to likes.', '좋아요를 뺐어요.': 'Removed from likes.', '방': 'Rooms', '이렇게 체험해요': 'How to experience', '휴대폰을 기울이고, 흔들고, 엎어 보세요. 권한은 입장할 때 한 번 물어봐요.': 'Tilt, shake and lay your phone down. Permission is asked once when you enter.', '참여 방법': 'How rewards work', '매주 월요일 새 Vol.이 열려요.': 'A new Vol. opens every Monday.', '그 주에 행성 한 곳 이상 착륙하면 그 주의 책이 채워져요.': 'Land on at least one planet that week to fill its book.', '한 주에 서로 다른 행성 3곳에 착륙하면 스탬프가 완성돼요.': 'Land on 3 different planets in a week to complete the stamps.', '3주 연속으로 책을 채우면 항해 리포트가 열려요.': 'Fill books 3 weeks in a row to unlock your voyage report.', '연속': 'streak', '주': 'wk', '닫기': 'Close', '지난 호는 이번 주와 같은 행성으로 보여줘요. (프로토타입)': 'Past issues show the planets open at that time. (prototype)', '항해 리포트가 열렸어요': 'Your voyage report is open', '가장 오래 머문 행성': 'Longest stay', '처음 착륙한 날': 'First landing' },
   zh: { '알림': '通知', '모두 읽음': '全部已读', '행성이 열렸어요': '行星已开放', '이번 달 행성이 도착했어요': '本月的行星已抵达', '이번 주 행성이 도착했어요': '本周的行星已抵达', '플레이 마감까지': '互动截止还有', '새 알림이 없어요.': '没有新通知。', '지난 호': '往期', '진행 중': '进行中', '전체 행성': '全部行星', '착륙하기': '着陆', '좋아요': '喜欢', '좋아요한 행성': '喜欢的行星', '아직 좋아요한 행성이 없어요.': '还没有喜欢的行星。', '좋아요에 담았어요.': '已加入喜欢。', '좋아요를 뺐어요.': '已取消喜欢。', '방': '展厅', '이렇게 체험해요': '体验方法', '휴대폰을 기울이고, 흔들고, 엎어 보세요. 권한은 입장할 때 한 번 물어봐요.': '倾斜、摇晃、把手机朝下放。进入时会询问一次权限。', '참여 방법': '参与方法', '매주 월요일 새 Vol.이 열려요.': '每周一开启新的 Vol.。', '그 주에 행성 한 곳 이상 착륙하면 그 주의 책이 채워져요.': '当周登陆任一行星，即可填满当周的书。', '한 주에 서로 다른 행성 3곳에 착륙하면 스탬프가 완성돼요.': '一周内登陆 3 颗不同行星即可集齐印章。', '3주 연속으로 책을 채우면 항해 리포트가 열려요.': '连续 3 周填满书即可解锁航行报告。', '연속': '连续', '주': '周', '닫기': '关闭', '지난 호는 이번 주와 같은 행성으로 보여줘요. (프로토타입)': '往期显示当时开放的行星。（原型）', '항해 리포트가 열렸어요': '航行报告已开启', '가장 오래 머문 행성': '停留最久的行星', '처음 착륙한 날': '首次着陆' },
   ja: { '알림': 'お知らせ', '모두 읽음': 'すべて既読', '행성이 열렸어요': 'の惑星がひらきました', '이번 달 행성이 도착했어요': '今月の惑星が届きました', '이번 주 행성이 도착했어요': '今週の惑星が届きました', '플레이 마감까지': 'プレイ締切まで', '새 알림이 없어요.': '新しいお知らせはありません。', '지난 호': 'バックナンバー', '진행 중': '公開中', '전체 행성': 'すべての惑星', '착륙하기': '着陸する', '좋아요': 'いいね', '좋아요한 행성': 'いいねした惑星', '아직 좋아요한 행성이 없어요.': 'まだいいねした惑星はありません。', '좋아요에 담았어요.': 'いいねに追加しました。', '좋아요를 뺐어요.': 'いいねを外しました。', '방': '部屋', '이렇게 체험해요': '体験のしかた', '휴대폰을 기울이고, 흔들고, 엎어 보세요. 권한은 입장할 때 한 번 물어봐요.': 'スマホを傾けたり、振ったり、伏せたりしてみましょう。権限は入場時に一度だけ聞きます。', '참여 방법': '参加方法', '매주 월요일 새 Vol.이 열려요.': '毎週月曜日に新しいVol.がひらきます。', '그 주에 행성 한 곳 이상 착륙하면 그 주의 책이 채워져요.': 'その週に惑星へ一度でも着陸すると、その週の本が埋まります。', '한 주에 서로 다른 행성 3곳에 착륙하면 스탬프가 완성돼요.': '1週間で異なる惑星3つに着陸するとスタンプ完成です。', '3주 연속으로 책을 채우면 항해 리포트가 열려요.': '3週連続で本を埋めると航海レポートがひらきます。', '연속': '連続', '주': '週', '닫기': '閉じる', '지난 호는 이번 주와 같은 행성으로 보여줘요. (프로토타입)': 'バックナンバーは当時公開中の惑星を表示します。（プロトタイプ）', '항해 리포트가 열렸어요': '航海レポートがひらきました', '가장 오래 머문 행성': '最も長く滞在した惑星', '처음 착륙한 날': '初めて着陸した日' },
-};
+});
 Object.keys(T2).forEach((l) => Object.assign(T[l], T2[l]));
-const T_SENSOR = {
+const T_SENSOR = moreLangs({
   en: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS exhibitions\nmove with you as you\ntilt and shake your phone', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': 'Please turn on the motion sensors. They are used only during the experience and never stored or sent.', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'We’ll ask about the mic and camera only in the scenes that use them.', '센서 켜기': 'Turn on sensors', '나중에': 'Later', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'Sensors are off. You can turn them on inside an exhibition.', '센서가 켜졌어요. 폰을 기울여 보세요.': 'Sensors on. Try tilting your phone.', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'Couldn’t turn on sensors. Fully close and reopen the app, then tap Allow.', '눌러서 센서 켜기': 'Tap to turn on sensors', '눌러서 마이크 켜기': 'Tap to turn on the mic', '마이크가 막혀 있어요': 'Mic is blocked', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'Once you tap Don\'t Allow, iPhone won\'t ask again. Please turn it on in Settings.', '아래 [설정 열기]를 누르세요': 'Tap [Open Settings] below', '마이크를 켜세요(초록색)': 'Turn on Microphone (green)', 'ARTMOS로 돌아오면 저절로 다시 켜져요': 'Come back to ARTMOS and it turns on by itself', '설정 열기': 'Open Settings', '다시 시도': 'Try again', '마이크 없이 보기': 'Continue without mic', '마이크가 꺼져 있어요 · 설정 열기': 'Mic is off · Open Settings' },
   zh: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOS 的展览\n会随着你倾斜、摇晃手机\n一起动起来', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '请开启倾斜与动作传感器。仅在体验中使用，不会保存或发送。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': '麦克风和相机只会在需要的场景中另行询问。', '센서 켜기': '开启传感器', '나중에': '以后再说', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': '传感器未开启，可在展览中再次开启。', '센서가 켜졌어요. 폰을 기울여 보세요.': '传感器已开启，试着倾斜手机吧。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': '无法开启传感器。请完全关闭应用后重新打开，并点击“允许”。', '눌러서 센서 켜기': '点按开启传感器', '눌러서 마이크 켜기': '点按开启麦克风', '마이크가 막혀 있어요': '麦克风被阻止了', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'iPhone 拒绝一次后不会再询问，请在设置中手动开启。', '아래 [설정 열기]를 누르세요': '点下方的［打开设置］', '마이크를 켜세요(초록색)': '打开麦克风（绿色）', 'ARTMOS로 돌아오면 저절로 다시 켜져요': '回到 ARTMOS 会自动重新开启', '설정 열기': '打开设置', '다시 시도': '再试一次', '마이크 없이 보기': '不用麦克风继续', '마이크가 꺼져 있어요 · 설정 열기': '麦克风已关闭 · 打开设置' },
   ja: { 'ARTMOS의 전시는\n폰을 기울이고 흔들며\n함께 움직여요': 'ARTMOSの展示は\nスマホを傾けたり振ったりすると\n一緒に動きます', '기울기·움직임 센서를 켜 주세요. 체험할 때만 쓰고, 저장하거나 보내지 않아요.': '傾き・動きセンサーをオンにしてください。体験中だけ使い、保存・送信しません。', '마이크·카메라는 쓰는 장면에서 그때 따로 물어볼게요.': 'マイク・カメラは使う場面でその都度おたずねします。', '센서 켜기': 'センサーをオン', '나중에': 'あとで', '센서를 켜지 못했어요. 전시 안에서 다시 켤 수 있어요.': 'センサーはオフです。展示の中で再びオンにできます。', '센서가 켜졌어요. 폰을 기울여 보세요.': 'センサーがオンになりました。スマホを傾けてみてください。', '센서를 켜지 못했어요. 앱을 완전히 닫았다가 다시 열고 허용을 눌러 주세요.': 'センサーをオンにできませんでした。アプリを完全に閉じて再度開き、「許可」をタップしてください。', '눌러서 센서 켜기': 'タップしてセンサーをオン', '눌러서 마이크 켜기': 'タップしてマイクをオン', '마이크가 막혀 있어요': 'マイクがブロックされています', '아이폰은 한 번 거절하면 다시 묻지 않아요. 설정에서 직접 켜 주세요.': 'iPhoneは一度拒否すると再び尋ねません。設定でオンにしてください。', '아래 [설정 열기]를 누르세요': '下の［設定を開く］をタップ', '마이크를 켜세요(초록색)': 'マイクをオン（緑）にする', 'ARTMOS로 돌아오면 저절로 다시 켜져요': 'ARTMOSに戻ると自動でオンになります', '설정 열기': '設定を開く', '다시 시도': 'もう一度', '마이크 없이 보기': 'マイクなしで見る', '마이크가 꺼져 있어요 · 설정 열기': 'マイクがオフです · 設定を開く' },
-};
+});
 Object.keys(T_SENSOR).forEach((l) => Object.assign(T[l], T_SENSOR[l]));
 { const sa = document.querySelector('#sensor-ask span'); if (sa) sa.textContent = t('눌러서 센서 켜기'); }
 { const ma = document.querySelector('#mic-ask span'); if (ma) ma.textContent = t('눌러서 마이크 켜기'); }
@@ -553,11 +554,11 @@ delete screens.reward;
 screens.club = () => ''; // 클럽은 view가 아니라 #clubpane(웹 club.html)에 — showClub()
 
 /* ---------- 앱 홈 (2026-11-16 개편: 티빙식 — 위 분류 · 큰 카드 · 동그란 바로가기 · 순위 · 보던 전시 · 줄마다 더보기) ---------- */
-const HT = {
+const HT = moreLangs({
   en: { '홈': 'Home', '전시': 'Exhibits', '영상': 'Videos', '기사': 'Reads', '매거진': 'Magazine', '지금 열린 행성 TOP': 'Open now · TOP', '님이 보던 전시': '’s exhibitions', '더보기': 'More', '함께 보기': 'Watch along', '함께 읽기': 'Read along', '곧 착륙할 행성': 'Landing soon', '전체 행성': 'All planets', '좋아요': 'Likes', '최근 본': 'Recent', '지난 호': 'Past issues', '컬렉트': 'Collect', '플레이': 'Play', '검색': 'Search', '분 관람': ' min viewed', '공개 예정': 'Coming soon', '아직 영상이 없어요.': 'No videos yet.', '아직 기사가 없어요.': 'No reads yet.', '모든 전시': 'All exhibitions', '이번 달 행성': 'This month' },
   zh: { '홈': '首页', '전시': '展览', '영상': '视频', '기사': '文章', '매거진': '杂志', '지금 열린 행성 TOP': '正在开放 · TOP', '님이 보던 전시': ' 看过的展览', '더보기': '更多', '함께 보기': '一起看', '함께 읽기': '一起读', '곧 착륙할 행성': '即将登陆', '전체 행성': '全部行星', '좋아요': '喜欢', '최근 본': '最近', '지난 호': '往期', '컬렉트': '收藏', '플레이': '互动', '검색': '搜索', '분 관람': ' 分钟', '공개 예정': '即将开放', '아직 영상이 없어요.': '还没有视频。', '아직 기사가 없어요.': '还没有文章。', '모든 전시': '全部展览', '이번 달 행성': '本月行星' },
   ja: { '홈': 'ホーム', '전시': '展示', '영상': '動画', '기사': '記事', '매거진': 'マガジン', '지금 열린 행성 TOP': '公開中 · TOP', '님이 보던 전시': 'さんが見ていた展示', '더보기': 'もっと見る', '함께 보기': '一緒に見る', '함께 읽기': '一緒に読む', '곧 착륙할 행성': 'まもなく着陸', '전체 행성': 'すべての惑星', '좋아요': 'いいね', '최근 본': '最近', '지난 호': 'バックナンバー', '컬렉트': 'コレクト', '플레이': 'プレイ', '검색': '検索', '분 관람': '分 観覧', '공개 예정': '公開予定', '아직 영상이 없어요.': 'まだ動画はありません。', '아직 기사가 없어요.': 'まだ記事はありません。', '모든 전시': 'すべての展示', '이번 달 행성': '今月の惑星' },
-};
+});
 const ht = (k) => (HT[lang] && HT[lang][k]) || t(k);
 let homeCat = 'home';
 // 영상·기사는 아티스트 플래닛에서만(2026-12-15 소유자) — 홈 분류·줄에서 뺌
@@ -577,14 +578,14 @@ const artOf = (c) => { const d = POSTERS[c.id] || {}; return { poster: web(c.pos
 const tvPoster = (c, extra = '') => `<span class="tv-poster${isOpen(c) ? '' : ' soon'}${artOf(c).thumb ? ' has-art' : ''}">${artOf(c).thumb ? `<img class="tv-art" src="${esc(artOf(c).thumb)}" loading="lazy" decoding="async" alt="" draggable="false">` : `<img data-pl="${esc(planetKey(c))}" src="${planetSrc(c)}" decoding="async" alt="" draggable="false">`}${isNewCell(c) ? '<em class="tv-new">NEW</em>' : !isOpen(c) ? `<em class="tv-new soon">${esc(ht('공개 예정'))}</em>` : ''}<span class="tv-pt"><small>${esc(c.code || '')}</small><b>${esc(name(c))}</b></span>${extra}</span>`;
 /* ---------- 홈의 클럽 줄(2026-12-17 소유자: 홈에도 클럽이 보이게) — 카드를 누르면 클럽 탭에서 그 클럽을 엶 ---------- */
 let CLUBS = [];
-const CW = {
+const CW = moreLangs({
   row: { ko: '오프라인 클럽', en: 'Offline clubs', zh: '线下俱乐部', ja: 'オフラインクラブ' },
   lead: { ko: '작가가 클럽장이 되어 직접 만나는 모임', en: 'Gatherings hosted by the artists', zh: '由艺术家亲自主持的聚会', ja: 'アーティストがホストを務める集まり' },
   club: { ko: '클럽', en: 'Club', zh: '俱乐部', ja: 'クラブ' }, full: { ko: '모집 마감', en: 'Full', zh: '名额已满', ja: '募集終了' },
   apply: { ko: '신청 받는 중', en: 'Open for applications', zh: '正在报名', ja: '受付中' },
-};
+});
 const cw = (k) => CW[k][lang] || CW[k].ko;
-const cloc = (o, k) => { const x = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return x && x[k] != null ? x[k] : (o ? o[k] : ''); };
+const cloc = (o, k) => { const x = lang !== 'ko' && o && tl(o.i18n, lang); return x && x[k] != null ? x[k] : (o ? o[k] : ''); };
 const okImg = (u) => (/^assets\/[\w./-]+\.(webp|png|jpe?g)$/i.test(String(u || '')) ? String(u) : '');
 function loadClubs() { // 클럽 탭(club.js)과 같은 규칙: 모집 중·마감만, 장소가 있고 신청폼이 있거나 일정·가격이 정해진 것
   return Promise.all([fetch(web('data/clubs.json'), { cache: 'no-cache' }).then((r) => r.json()), loadLive()]).then(([d, L]) => {
@@ -1233,17 +1234,17 @@ const pullQuote = (c) => blocksOf(c).find((b) => b.type === 'quote' && b.body);
 const readMin = (c) => Math.max(3, Math.round(blocksOf(c).reduce((s, b) => s + String(b.body || '').length + String(b.title || '').length, 0) / 380) + 2);
 
 /* ---------- 센서로 움직이는 홈 (PC는 마우스로 흉내) ---------- */
-const T3 = {
+const T3 = moreLangs({
   en: { '읽기 시작': 'Start reading', '이번 호': 'In this issue', '분': 'min', '이번 주의 문장': 'Line of the week', '에디터의 편지': 'Editor’s letter', '이번 주에도 행성 {n}곳이 궤도에 올랐습니다.': 'This week, {n} planets entered orbit.', '하루의 작은 고민에서 잠시 고개를 들어, 더 큰 것을 바라보는 시간. 한 행성에 머무는 몇 분이 생각과 마음의 폭을 조금 넓혀 주기를 바랍니다.': 'Look up from the small worries of the day toward something larger. We hope a few minutes on one planet widen your thoughts and heart a little.', '편집실': 'Editors', '다음 호': 'Next issue', '다음 호에서 새로운 행성을 만나요.': 'New planets arrive in the next issue.', '이 행성에 착륙하기': 'Land on this planet', '기울이면 표지가 빛나요 · 흔들면 다음 표지': 'Tilt to light the cover · shake for the next cover', '마우스를 움직이면 표지가 빛나요': 'Move the mouse to light the cover', '다음 표지': 'Next cover' },
   zh: { '읽기 시작': '开始阅读', '이번 호': '本期内容', '분': '分钟', '이번 주의 문장': '本周一句', '에디터의 편지': '编辑来信', '이번 주에도 행성 {n}곳이 궤도에 올랐습니다.': '本周又有 {n} 颗行星进入轨道。', '하루의 작은 고민에서 잠시 고개를 들어, 더 큰 것을 바라보는 시간. 한 행성에 머무는 몇 분이 생각과 마음의 폭을 조금 넓혀 주기를 바랍니다.': '从一天的小烦恼中抬起头，看向更大的事物。愿在一颗行星停留的几分钟，让你的思想与心灵更开阔一些。', '편집실': '编辑部', '다음 호': '下一期', '다음 호에서 새로운 행성을 만나요.': '下一期将迎来新的行星。', '이 행성에 착륙하기': '登陆这颗行星', '기울이면 표지가 빛나요 · 흔들면 다음 표지': '倾斜让封面发光 · 摇晃换下一张封面', '마우스를 움직이면 표지가 빛나요': '移动鼠标让封面发光', '다음 표지': '下一张封面' },
   ja: { '읽기 시작': '読みはじめる', '이번 호': '今号の目次', '분': '分', '이번 주의 문장': '今週の言葉', '에디터의 편지': '編集後記', '이번 주에도 행성 {n}곳이 궤도에 올랐습니다.': '今週も {n} つの惑星が軌道に乗りました。', '하루의 작은 고민에서 잠시 고개를 들어, 더 큰 것을 바라보는 시간. 한 행성에 머무는 몇 분이 생각과 마음의 폭을 조금 넓혀 주기를 바랍니다.': '一日の小さな悩みから少し顔を上げて、もっと大きなものを見る時間。ひとつの惑星で過ごす数分が、考えと心の幅を少し広げてくれますように。', '편집실': '編集部', '다음 호': '次号', '다음 호에서 새로운 행성을 만나요.': '次号で新しい惑星に出会えます。', '이 행성에 착륙하기': 'この惑星に着陸する', '기울이면 표지가 빛나요 · 흔들면 다음 표지': '傾けると表紙が光る · 振ると次の表紙', '마우스를 움직이면 표지가 빛나요': 'マウスを動かすと表紙が光る', '다음 표지': '次の表紙' },
-};
+});
 Object.keys(T3).forEach((l) => Object.assign(T[l], T3[l]));
-const T4 = {
+const T4 = moreLangs({
   en: { '함께 보기': 'Watch', '함께 읽기': 'Read', '호': ' issue', 'YouTube에서 보기': 'Open in YouTube', '영상·기사': 'links', '이번 달에도 행성 {n}곳이 궤도에 올랐습니다.': 'This month, {n} planets entered orbit.' },
   zh: { '함께 보기': '一起看', '함께 읽기': '一起读', '호': '刊', 'YouTube에서 보기': '在 YouTube 观看', '영상·기사': '视频·文章', '이번 달에도 행성 {n}곳이 궤도에 올랐습니다.': '本月又有 {n} 颗行星进入轨道。' },
   ja: { '함께 보기': '一緒に見る', '함께 읽기': '一緒に読む', '호': '号', 'YouTube에서 보기': 'YouTubeで見る', '영상·기사': '動画・記事', '이번 달에도 행성 {n}곳이 궤도에 올랐습니다.': '今月も {n} つの惑星が軌道に乗りました。' },
-};
+});
 Object.keys(T4).forEach((l) => Object.assign(T[l], T4[l]));
 
 const tilt = { x: 0, y: 0, px: 0, py: 0 }; window.__vxTilt = tilt;

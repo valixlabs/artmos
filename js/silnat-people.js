@@ -1,9 +1,10 @@
 // If You Choose To(c007) — '실낱같은 희망을 붙잡았던 사람들'. 실제로 있었던 일곱 이야기 + 비워 둔 한 자리(당신).
 // 사실은 공개 자료로 확인한 것만 적음(출처·확인 내용: docs/exhibitions/c007-silnat/people.md). 숫자를 바꿀 때는 그 문서부터.
 // 그림은 ARTMOS가 코드로 수놓은 것(작가 원작 아님). 얼굴은 그리지 않음.
+import { moreLangs } from './i18n-more.js?v=1';
 import { curve } from './silnat-art.js?v=3';
 
-export const PT = {
+export const PT = moreLangs({
   ko: {
     no: 'THOSE WHO HELD ON', h: '실낱같은 희망을<br>붙잡았던 사람들', sub: ['실을 잡은 건 소녀만이 아니었습니다.', '실제로 있었던 일들입니다.'], end: '실의 다른 쪽에는',
     list: [
@@ -64,7 +65,7 @@ export const PT = {
     empty: 'いちばん端の席は空けておきました。<br>今日でなくても大丈夫。', full: 'いちばん端の席に、あなたを刺繍しました。',
     note: '物語は新聞・放送・公文書館などの公開資料を確認して書きました。この章の絵は ARTMOS が展示のために制作したもので、Kim Baneul の原作ではありません。',
   },
-};
+});
 
 // ───────── 수놓을 선(1000×720 칸) ─────────
 const W = 1000, H = 720;

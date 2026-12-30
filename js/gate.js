@@ -3,7 +3,7 @@
 // 티켓·패스·멤버십이 없으면 data-stop 자리까지만 보여 주고 결제 안내를 띄움. 결제가 꺼져 있으면(config.paywall.enabled) 아무 일도 안 함.
 // data-stop: 스크롤 전시에서 멈출 요소(그 윗변이 화면 아래에 닿을 때) · data-stop-vh: 맨 위에서 화면 몇 개까지 · data-stop-scene: 장면을 넘기는 전시에서 막을 장면 번호(0부터, 전시가 window.__artmosGate 를 부름)
 // 화면 잠금일 뿐 — 전시 파일은 공개 주소에 있어 완전히 막지는 못함(docs/paid/README.md 6번)
-import * as MB from './membership.js?v=21';
+import * as MB from './membership.js?v=22';
 
 const me = document.querySelector('script[src*="js/gate.js"]');
 const cell = { id: me.dataset.cell };

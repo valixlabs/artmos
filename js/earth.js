@@ -1,10 +1,11 @@
 // 오프라인 전시(2026-12-15 소유자: '지구' 대신 온라인/오프라인으로 구분) — 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드가 같이 씀.
 // 데이터: 웹 data/offline.json + cells 시트의 'offline' 탭(있으면 우선). 적는 법 docs/earth/README.md
+import { MORE, moreLangs, tl } from './i18n-more.js?v=1';
 import { web } from './web-base.js?v=1';
 import { CONFIG } from './config.js?v=39';
-import { loadLive } from './live-content.js?v=1';
+import { loadLive } from './live-content.js?v=2';
 
-const W = {
+const W = moreLangs({
   offline: { ko: '오프라인', en: 'Offline', zh: '线下', ja: 'オフライン' },
   onShows: { ko: '온라인', en: 'Online', zh: '线上', ja: 'オンライン' },
   row: { ko: '오프라인', en: 'Offline', zh: '线下', ja: 'オフライン' },
@@ -32,12 +33,12 @@ const W = {
   real: { ko: '이 작가의 작품을 실제로 볼 수 있어요', en: 'See this artist’s work in person', zh: '可以亲眼见到这位艺术家的作品', ja: 'この作家の作品を実際に見られます' },
   check: { ko: '방문 전에 운영 시간을 공식 안내에서 한 번 더 확인해 주세요.', en: 'Please check the official page for hours before you visit.', zh: '前往之前，请在官方页面再次确认开放时间。', ja: 'お出かけ前に公式ページで開館時間をご確認ください。' },
   close: { ko: '닫기', en: 'Close', zh: '关闭', ja: '閉じる' },
-};
+});
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let forced = ''; export const earthLang = (l) => { forced = l; }; // 전시 끝 카드는 자기 언어를 알려 줌
-const L = () => { const l = forced || document.documentElement.lang.slice(0, 2); return ['en', 'zh', 'ja'].includes(l) ? l : 'ko'; };
+const L = () => { const l = forced || document.documentElement.lang.slice(0, 2); return ['en', 'zh', 'ja', ...MORE].includes(l) ? l : 'ko'; };
 export const ew = (k) => W[k][L()] || W[k].ko;
-export const eloc = (e, k) => { const l = L(); if (l === 'ko') return e[k] || ''; return (e.i18n && e.i18n[l] && e.i18n[l][k]) || e[`${k}_${l}`] || e[k] || ''; };
+export const eloc = (e, k) => { const l = L(); if (l === 'ko') return e[k] || ''; return (tl(e.i18n, l) || {})[k] || e[`${k}_${l}`] || e[k] || ''; };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const link = (u) => (/^https:\/\/[^\s]+$/i.test(String(u || '').trim()) ? String(u).trim() : ''); // https 주소만(스크립트 주소 막기)

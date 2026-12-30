@@ -4,22 +4,23 @@
 // 데이터 data/artists.json, 전시 정보 data/cells.json, 닫힌 전시 data/remote.json(closed).
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
-import { videoHTML, mountVideos, stopVideos } from './video.js?v=3';
-import { clubHTML, mountClub } from './club.js?v=6';
-import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
+import { MORE, LANG, moreLangs, tl, xl } from './i18n-more.js?v=1';
+import { videoHTML, mountVideos, stopVideos } from './video.js?v=5';
+import { clubHTML, mountClub } from './club.js?v=7';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=2';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
-import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=5';
+import { loadEarth, earthList, earthNow, earthCard, earthById, earthRow, earthDetail, ew } from './earth.js?v=6';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const ID = q.get('id') || '', FROM = q.get('from') || '', FROM_TAB = q.get('src') === 'tab';
 const IN_FRAME = window !== window.top;
 let lang = q.get('lang');
-try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
-lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
+lang = LANG; // 주소 → 지난번 선택 → 브라우저 언어(i18n-more.js, 다른 화면과 같은 순서)
+lang = ['en', 'zh', 'ja', ...MORE].includes(lang) ? lang : 'ko';
 document.documentElement.lang = lang;
 
-const T = {
+const T = moreLangs({
   artist: { ko: '작가', en: 'Artist', zh: '艺术家', ja: 'アーティスト' },
   artists: { ko: '아티스트 플래닛', en: 'Artist Planet', zh: '艺术家星球', ja: 'アーティスト・プラネット' },
   listLead: { ko: '전시를 만든 사람들의 행성. 작가의 이야기와 영상, 작품을 만나 보세요.', en: 'Planets of the people behind the exhibitions — stories, films and works.', zh: '创作展览的人们的星球。来看看他们的故事、影像和作品。', ja: '展示をつくった人たちの惑星。物語、映像、作品に出会ってください。' },
@@ -64,12 +65,12 @@ const T = {
   ask: { ko: '가격 문의', en: 'Price on request', zh: '价格咨询', ja: '価格はお問い合わせ' },
   sold: { ko: '소장됨', en: 'Collected', zh: '已被收藏', ja: 'コレクション済み' },
   collect: { ko: '{n} 작품 소장하기', en: 'Collect works by {n}', zh: '收藏 {n} 的作品', ja: '{n} の作品をコレクション' },
-};
+});
 const tx = (k, n) => (T[k][lang] || T[k].ko).replace('{n}', n);
-const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
+const loc = (o, k) => { const t = lang !== 'ko' && o && tl(o.i18n, lang); return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
 const subName = (a) => (lang === 'ko' ? a.en : a.name); // 외국어 화면에선 이름 아래에 한글 이름
 let CI = {}; // data/i18n.json cells — 전시 제목·부제 번역
-const cT = (c, k) => { const t = CI[c.id] && CI[c.id][lang]; return (t && t[k]) || (k === 'title' ? plainTitle(c) : c[k]) || ''; };
+const cT = (c, k) => { const t = tl(CI[c.id], lang); return (t && t[k]) || (k === 'title' ? plainTitle(c) : c[k]) || ''; };
 const kr = () => (lang === 'ko' ? '' : ` · ${tx('inKo')}`);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const L = (p) => p + (lang !== 'ko' ? (p.includes('?') ? '&' : '?') + 'lang=' + lang : '');
@@ -270,7 +271,7 @@ function loadShop(a) {
     SHOP = (d.works || []).filter((w) => w.cell && (a.cells || []).includes(w.cell) && !w.sample && w.status !== 'hidden');
     const box = $('#ar-shop'); if (!box || !SHOP.length) return;
     const price = (w) => w.price_krw ? (lang === 'ko' ? Number(w.price_krw).toLocaleString('ko-KR') + '원' : '₩' + Number(w.price_krw).toLocaleString('en-US')) : tx('ask');
-    const wt = (w) => (lang !== 'ko' && w.title_en) || w.title;
+    const wt = (w) => (lang !== 'ko' && xl(w.title_en)) || w.title;
     box.innerHTML = `<div class="ar-sh"><h2>${tx('shop')}</h2><span>${SHOP.length}</span></div>
       <div class="ar-gal">${SHOP.slice(0, 12).map((w) => `<button class="ar-pc shop" data-collect="${esc(w.cell)}"><span><img src="${esc(w.image)}" alt="${esc(wt(w))}" loading="lazy"></span><b>${esc(wt(w))}</b><small>${esc(w.status === 'sold' ? tx('sold') : price(w))}</small></button>`).join('')}</div>
       <button class="ar-btn" data-collect="${esc(SHOP[0].cell)}">${esc(tx('collect').replace('{n}', loc(a, 'name')))}</button>`;

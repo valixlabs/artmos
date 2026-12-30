@@ -1,20 +1,21 @@
-// 전시 끝 '작가 이야기' 카드. 전시 페이지에 <script type="module" src="js/artist-card.js?v=9" data-cell="c008"></script> 한 줄만 넣으면
+// 전시 끝 '작가 이야기' 카드. 전시 페이지에 <script type="module" src="js/artist-card.js?v=11" data-cell="c008"></script> 한 줄만 넣으면
 // 마지막 '전시 행성 나가기' 버튼 바로 위에 이 전시를 만든 작가 카드가 붙음(작가는 data/artists.json의 cells로 찾음).
 // 카드를 누르면 artist.html?id=…&from=셀ID (같은 틀 안에서 열리니 앱·웹 모두 그대로 동작).
+import { MORE, LANG, moreLangs, tl } from './i18n-more.js?v=1';
 const me = document.currentScript || document.querySelector('script[data-cell][src*="artist-card"]');
 const CELL = (me && me.dataset.cell) || new URLSearchParams(location.search).get('id') || '';
 const EXIT = '.ml-exit, .hl-exit, .btn.sho-exit, .btn.co-exit, .bs-back, [data-artist-slot]';
 let lang = new URLSearchParams(location.search).get('lang');
-try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
-lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
-const T = {
+lang = LANG; // 주소 → 지난번 선택 → 브라우저 언어(i18n-more.js, 다른 화면과 같은 순서)
+lang = ['en', 'zh', 'ja', ...MORE].includes(lang) ? lang : 'ko';
+const T = moreLangs({
   kick: { ko: '이 전시를 만든 작가', en: 'The artist behind this exhibition', zh: '本次展览的艺术家', ja: 'この展示のアーティスト' },
   // data-inspired: 작가 작품 없이 작업 방식에서 출발한 ARTMOS 기획 전시(c012)
   from: { ko: '이 전시의 바탕이 된 작가', en: 'The artist whose practice inspired this exhibition', zh: '启发本次展览的艺术家', ja: 'この展示の着想のもとになった作家' },
   more: { ko: '작가 이야기 보기', en: 'Read the artist’s story', zh: '阅读艺术家的故事', ja: 'アーティストの物語を読む' },
-};
+});
 const tx = (k) => T[k][lang] || T[k].ko;
-const loc = (a, k) => { const t = lang !== 'ko' && a.i18n && a.i18n[lang]; return (t && t[k]) || a[k]; };
+const loc = (a, k) => { const t = lang !== 'ko' && tl(a.i18n, lang); return (t && t[k]) || a[k]; };
 const sub = (a) => (lang === 'ko' ? a.en : a.name);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -59,7 +60,7 @@ function mount(list) {
 
 // 작가 얼굴(누끼) — data/portraits.json, 없으면 글자 카드 그대로
 let PT = null;
-if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=5').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
+if (CELL) Promise.all([fetch('data/artists.json?v=3').then((r) => r.json()), fetch('data/portraits.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({})), import('./earth.js?v=6').then((m) => m.loadEarth().then(() => { m.earthLang(lang); EARTH = m; })).catch(() => {})]).then(([d, p]) => {
   PT = (p && p.artists) || {};
   const list = (d.artists || []).filter((a) => (a.cells || []).includes(CELL) && ((a.story && a.story.length) || (a.bio && a.bio.length)));
   if (list.length) mount(list);

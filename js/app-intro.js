@@ -10,13 +10,16 @@
 // 모션 줄이기: 멈춘 별하늘에 글자만. 소리 끄기(xpace-sound=off): 소리만 없음.
 (() => {
   const L = (() => { // 앱(i18n.js)과 같은 순서: 주소 ?lang= → 지난번 선택 → 기기 언어 → 한국어
-    const ok = (l) => ['ko', 'en', 'zh', 'ja'].includes(l);
+    const ok = (l) => ['ko', 'en', 'zh', 'ja', 'fr', 'es', 'id'].includes(l);
     try { const q = new URLSearchParams(location.search).get('lang'); if (ok(q)) return q; const s = localStorage.getItem('xpace-lang'); if (ok(s)) return s; } catch (e) {}
     const n = (navigator.language || 'ko').slice(0, 2).toLowerCase(); return ok(n) ? n : 'ko';
   })();
   const COPY = {
     ko: ['세상의 예술을 가까이 만나는 공간'],
     en: ['A space to meet the world’s art up close'],
+    fr: ['Un espace pour rencontrer l’art du monde de tout près'],
+    es: ['Un espacio para encontrar de cerca el arte del mundo'],
+    id: ['Ruang untuk bertemu seni dunia dari dekat'],
     zh: ['近距离遇见世界艺术的空间'],
     ja: ['世界のアートに、もっと近くで出会える場所'],
   };

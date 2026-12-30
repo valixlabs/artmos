@@ -1,8 +1,9 @@
 // ARTMOS 전시 페이지 — 모바일 전용 센서 안내 · 진동 · 제스처 (cell.js가 휴대폰에서만 불러옴)
 // 각 블록의 센서 효과 자체는 cell.js 안에 있고, 이 파일은 '지금 할 수 있는 동작' 안내와 공통 제스처를 맡습니다.
-import { sensor } from './sensors.js?v=14';
-import { DICT } from './i18n-dict.js?v=6';
-import { tr } from './i18n.js?v=7';
+import { moreRows } from './i18n-more.js?v=1';
+import { sensor } from './sensors.js?v=15';
+import { DICT } from './i18n-dict.js?v=8';
+import { tr } from './i18n.js?v=10';
 
 // 이 파일에서 쓰는 문구 번역 (한국어 = 키) [en, zh, ja]
 const WORDS = {
@@ -34,7 +35,8 @@ const WORDS = {
   '폰을 엎어 두면 고민을 놓아 줘요': ['Lay your phone face down to let the worry go', '把手机朝下放，放下烦恼', 'スマホを伏せると悩みを手放せます'],
   '폰을 엎어 두고 10초 동안 고요를 들어요': ['Lay your phone face down and listen to 10 seconds of silence', '把手机朝下放，聆听10秒的寂静', 'スマホを伏せて10秒間の静寂を聴く'],
 };
-const IDX = { en: 0, zh: 1, ja: 2 };
+moreRows(WORDS, 0, 3);
+const IDX = { en: 0, zh: 1, ja: 2, fr: 3, es: 3, id: 3 }; // 3 = moreRows가 채운 지금 언어
 Object.entries(WORDS).forEach(([ko, a]) => Object.entries(IDX).forEach(([l, i]) => { DICT[l][ko] = a[i]; }));
 
 // 화면 안의 블록별 안내 (먼저 맞는 것)

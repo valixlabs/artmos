@@ -2,9 +2,10 @@
 // cell.js가 g001 기획전에 자기 블록(cell_id = g001)이 있을 때만 불러옵니다.
 // 블록 type: sense(감각 표지) · worry(고민 적기·무게) · breath(숨 세 번) · zoom(10배씩 멀어지기) · sip(물 한 모금) · release(놓아 주기)
 // 적은 고민은 이 화면의 메모리에만 있고, 저장·전송하지 않습니다.
-import { IS_MOBILE, sensor, startMic, stopMic } from './sensors.js?v=14';
-import { DICT } from './i18n-dict.js?v=6';
-import { tr } from './i18n.js?v=7';
+import { moreRows } from './i18n-more.js?v=1';
+import { IS_MOBILE, sensor, startMic, stopMic } from './sensors.js?v=15';
+import { DICT } from './i18n-dict.js?v=8';
+import { tr } from './i18n.js?v=10';
 
 // 이 파일의 화면 문구 번역 (한국어 = 키) [en, zh, ja]
 const WORDS = {
@@ -88,7 +89,8 @@ const WORDS = {
   '조금 가벼워졌다면, 고민이 작아져서가 아니라 당신이 본 세상이 커져서예요.': ['If it feels a little lighter, it is not because the worry shrank. The world you looked at grew larger.', '如果感觉轻了一点，不是烦恼变小了，而是你看到的世界变大了。', '少し軽くなったなら、それは悩みが小さくなったからではなく、あなたが見た世界が大きくなったからです。'],
   '그대로여도 괜찮아요. 무거운 고민은 천천히 작아져요. 오늘은 우주 끝까지 함께 다녀온 것으로 충분해요.': ['It is okay if it feels the same. Heavy worries shrink slowly. Today, traveling to the edge of the universe together is enough.', '没有变化也没关系。沉重的烦恼会慢慢变小。今天，一起去过宇宙的尽头，就已经足够。', '変わらなくても大丈夫。重い悩みはゆっくり小さくなります。今日は宇宙の果てまで一緒に行ってきた、それで十分です。'],
 };
-const IDX = { en: 0, zh: 1, ja: 2 };
+moreRows(WORDS, 0, 3);
+const IDX = { en: 0, zh: 1, ja: 2, fr: 3, es: 3, id: 3 }; // 3 = moreRows가 채운 지금 언어
 Object.entries(WORDS).forEach(([ko, a]) => Object.entries(IDX).forEach(([l, i]) => { DICT[l][ko] = a[i]; }));
 
 // 지금 들고 있는 고민 (메모리에만)
