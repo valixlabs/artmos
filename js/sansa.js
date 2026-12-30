@@ -2,7 +2,7 @@
 // 산문 → 돌길 마당 → 계단 → 법당(고요당). 캐릭터를 뒤에서 따라가며 걷고, 방석에 앉아 좌선.
 // 휴대폰: 앞으로 기울이면 걷기 · 몸을 돌리면 방향 · 흔들면 목탁 · 엎었다 들면 절 · 돌리면 염주 · 앉아서 엎어 두면 좌선
 // PC: W A S D / 방향키 · 화면 끌기. 소리는 모두 Web Audio 합성. 센서 정보는 기기 안에서만 씀.
-import { moreRows } from './i18n-more.js?v=1';
+import { moreRows } from './i18n-more.js?v=2';
 import * as THREE from 'three';
 import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=15';
 import { lang } from './i18n.js?v=10';

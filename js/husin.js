@@ -2,7 +2,7 @@
 // 그림 한 장 → 색 묶기(k-평균, Lab) → 칸 나누기 → 벡터 도형 → 두께 있는 3D 조각(vectorize·sculpt). 방 7개 STOPS.
 // 지금 걸린 그림은 paint()가 코드로 그린 것(작가 작품 아님). 작품 사진을 받으면 hang([...캔버스 5장])에 넣을 것.
 // 운영자 시험: husin.html#try — 작품 사진 넣기·SVG 복사(기기 안에만 저장). 그은 선은 저장하지 않음.
-import { MORE, moreRows, tl } from './i18n-more.js?v=1';
+import { MORE, moreRows, tl } from './i18n-more.js?v=2';
 import * as THREE from './vendor/three.module.js';
 import { lang, langSwitcher } from './i18n.js?v=10';
 import { sensor, IS_MOBILE } from './sensors.js?v=15';

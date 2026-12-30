@@ -3,7 +3,7 @@
 //   settings/remote → remote.json의 closed·appOpen 대신 · cell/<id> → 전시 정보 덮어쓰기(i18n.en 등은 그 언어에서)
 //   offline/<id> → 오프라인 전시 추가·바꾸기({deleted:true}면 숨김) · club/<id> → 클럽 추가·바꾸기
 // 못 받으면(표가 아직 없음·오프라인) 지난번에 받은 값, 그것도 없으면 빈 값 → 예전처럼 파일만 씀.
-import { tl } from './i18n-more.js?v=1';
+import { tl } from './i18n-more.js?v=2';
 import { CONFIG } from './config.js?v=39';
 
 const EMPTY = { settings: {}, cell: {}, offline: {}, club: {}, at: 0 };

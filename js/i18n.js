@@ -1,6 +1,6 @@
 // ARTMOS 다국어: 한국어(기본) · English · 简体中文 · 日本語 · Français · Español · Bahasa Indonesia(뒤의 셋은 i18n-more.js)
 // 언어 결정 순서: 주소의 ?lang= → 지난번 선택(localStorage) → 브라우저 언어 → 한국어
-import { LANG } from './i18n-more.js?v=1';
+import { LANG } from './i18n-more.js?v=2';
 import { DICT } from './i18n-dict.js?v=8';
 
 export const LANGS = [

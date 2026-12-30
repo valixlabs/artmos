@@ -6,7 +6,7 @@
 //   coach.icons(['tap', 'shake'])  → 카드에 넣을 작은 아이콘 HTML(라벨 없음)
 //   coach.help(() => [...items], { key })  → 화면 구석 '?' 버튼(누르면 그때 안내를 다시)
 // 화면을 누르거나 휠·키를 누르면 바로 사라지고, 그 누름은 그대로 체험이 됨(막지 않음).
-import { MORE, moreLangs } from './i18n-more.js?v=1';
+import { MORE, moreLangs } from './i18n-more.js?v=2';
 const LANG = () => { const l = (document.documentElement.lang || '').slice(0, 2); return ['en', 'zh', 'ja', ...MORE].includes(l) ? l : 'ko'; };
 const W = moreLangs({
   ko: { ttl: '이렇게 체험해요', go: '화면을 누르면 시작해요', goPC: '클릭하면 시작해요', help: '체험 방법' },

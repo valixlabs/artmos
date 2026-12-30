@@ -902,6 +902,7 @@ export const M = {
  "Experiences on screen now": "Expériences à l’écran",
  "Garden of Butterflies": "Le jardin des papillons",
  "Everyone becomes a butterfly, gathering pieces of the work until it blooms together.": "Chacun devient papillon et rassemble des fragments de l’œuvre jusqu’à ce qu’elle éclose.",
+ "Become a doll with your phone, leap out of the screen and hug the sleeping dolls awake.": "Devenez une poupée avec votre téléphone, bondissez hors de l’écran et réveillez les poupées endormies en les serrant dans vos bras.",
  "Stroke a faded comfort toy together until its colour and warmth return.": "Caressez ensemble un doudou fané jusqu’à ce que ses couleurs et sa chaleur reviennent.",
  "Exhibitions live in the app": "Les expositions vivent dans l’app",
  "Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.": "Inclinez, secouez, soufflez : entrez dans des expositions interactives avec les capteurs du téléphone.",

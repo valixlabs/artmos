@@ -3,7 +3,7 @@
 // 2) 화면에 가까워지면 영상 서버에 미리 연결(preconnect)
 // 3) 구글 드라이브 영상은 기본 <video>로 바로 스트리밍 → 안 되면 드라이브 플레이어로 자동 전환 → 그래도 안 되면 '드라이브에서 열기'
 // 4) 한 번에 하나만 재생 (다른 영상은 멈추고 정리)
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 const L = moreLangs({
   ko: { load: '영상을 불러오는 중…', slow: '느리면 여기서 열어 보세요', open: 'Google Drive에서 열기 ↗', yt: 'YouTube에서 열기 ↗', play: '영상 재생' },
   en: { load: 'Loading video…', slow: 'If it’s slow, open it here', open: 'Open in Google Drive ↗', yt: 'Open on YouTube ↗', play: 'Play video' },

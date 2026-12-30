@@ -1,6 +1,6 @@
 // MUCH LOVED 화면 문구 번역 (2026-11-19). 키는 한국어 문장 그대로, 없으면 한국어를 보여 줌.
 // {n} {p} {m} {s} 자리에 숫자가 들어감.
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 import { lang } from './i18n.js?v=10';
 
 const D = {

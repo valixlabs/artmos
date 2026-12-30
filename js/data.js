@@ -1,4 +1,4 @@
-import { MORE, tl, xl } from './i18n-more.js?v=1';
+import { MORE, tl, xl } from './i18n-more.js?v=2';
 import { CONFIG } from './config.js?v=39';
 import { lang, tr } from './i18n.js?v=10';
 import { web, IN_SHELL } from './web-base.js?v=1';

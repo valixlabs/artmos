@@ -1,7 +1,7 @@
 // If You Choose To(c007) — 김바늘. 원작 Take 1~5의 수놓은 선을 벡터로 따서(tools/silnat-stitch.py → assets/silnat/stitch.json)
 // 화면에서 한 땀씩 다시 수놓으며, 작가의 이야기를 장면 18개로 풀어 낸 스크롤 전시.
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
-import { moreLangs, tl } from './i18n-more.js?v=1';
+import { moreLangs, tl } from './i18n-more.js?v=2';
 import { curve } from './silnat-art.js?v=3';
 import { lang, langSwitcher } from './i18n.js?v=10';
 import { snd } from './silnat-sound.js?v=4';

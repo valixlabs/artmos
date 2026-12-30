@@ -1,6 +1,6 @@
 // c011 SHO 화면 문구 번역(한·영·중·일, 2026-12-03 소유자: 언어 추가). 키는 한국어 문장(띄어쓰기는 한 칸으로 줄여 비교), 없으면 한국어.
 // HTML은 data-t가 붙은 요소의 안쪽 글을 키로 씀. {n} {m} 자리에 숫자.
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 import { lang, langSwitcher } from './i18n.js?v=10';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const D = moreLangs({

@@ -4,7 +4,7 @@
 // 데이터 data/artists.json, 전시 정보 data/cells.json, 닫힌 전시 data/remote.json(closed).
 // 앱 안(전시 틀 iframe)에서도 같은 페이지: 다른 전시는 postMessage('artmos:open-exhibit'), 나가기는 'artmos:close-exhibit'.
 // 앱 아티스트 플래닛 탭에서 열면 &src=tab — 이때 '다른 작가 보기'·뒤로는 틀을 닫고 탭으로 돌아감.
-import { MORE, LANG, moreLangs, tl, xl } from './i18n-more.js?v=1';
+import { MORE, LANG, moreLangs, tl, xl } from './i18n-more.js?v=2';
 import { videoHTML, mountVideos, stopVideos } from './video.js?v=5';
 import { clubHTML, mountClub } from './club.js?v=7';
 import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=2';

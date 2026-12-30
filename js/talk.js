@@ -6,7 +6,7 @@
 // 로그인: 웹은 같은 출처의 Supabase 로그인을 그대로 씀. 앱 안(전시 틀)은 앱이 로그인 토큰만 건네줌
 //         ('artmos:need-token' → 'artmos:token') — 새로 고침 토큰은 넘기지 않아 앱 로그인이 꼬이지 않음.
 // 모아 보는 피드(2026-12-15, feed.html): mountTalk({ all: true, list: [{ id, name, face }] }) — 모든 작가의 글을 한 줄로. 같은 표를 쓰므로 댓글·하트가 작가 페이지와 그대로 이어짐.
-import { moreRows } from './i18n-more.js?v=1';
+import { moreRows } from './i18n-more.js?v=2';
 import { CONFIG } from './config.js?v=39';
 
 const A = CONFIG.auth || {};

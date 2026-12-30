@@ -1,7 +1,7 @@
 // A-002 · 빛쌀 — 한 톨의 쌀을 따라가는 연속 스크롤 이야기
 // 사실 서술 출처: 진실·화해를위한과거사정리위원회 「대구10월사건 관련 민간인 희생 사건」(jinsil.go.kr/KoreanWar/30.do),
 //                「경산 코발트광산 사건」(jinsil.go.kr/KoreanWar/36.do)
-import { LATIN, moreLangs, tl } from './i18n-more.js?v=1';
+import { LATIN, moreLangs, tl } from './i18n-more.js?v=2';
 import { sound } from './bitssal-sound.js?v=7';
 import { lang, tr, langSwitcher } from './i18n.js?v=10';
 import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=5';

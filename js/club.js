@@ -3,7 +3,7 @@
 // 클럽 내용: data/clubs.json(적는 법 docs/club/README.md) · 신청·찜: Supabase docs/club/schema.sql. 지금은 결제 없음.
 // 시험: ?clubtest=1 — 견본 클럽(sample)을 보여 주고, 신청·찜은 이 화면에서만 흉내(저장 안 함).
 // 모아 보기(club.html, 앱 하단 '클럽' 탭): mountClub({ all: true, list: [{ id, name, face, line, cells }] })
-import { moreLangs, moreRows, tl } from './i18n-more.js?v=1';
+import { moreLangs, moreRows, tl } from './i18n-more.js?v=2';
 import { makeClient } from './talk.js?v=11';
 import { loadLive, mergeClubs } from './live-content.js?v=2';
 

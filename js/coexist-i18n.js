@@ -1,6 +1,6 @@
 // c009 자연선택 화면 문구 번역(한·영·중·일, 2026-12-04 소유자: 언어가 빠져 있었음). 키는 한국어 문장(띄어쓰기는 한 칸으로 줄여 비교), 없으면 한국어.
 // HTML은 data-t가 붙은 요소의 안쪽 글을 키로 씀. {n} 자리에 숫자. 원문은 tools/coexist_i18n.py — 고치면 다시 돌릴 것.
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 import { lang, langSwitcher } from './i18n.js?v=10';
 const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
 const D = moreLangs({

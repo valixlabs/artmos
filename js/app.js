@@ -1,7 +1,7 @@
 // ARTMOS 앱 화면 — 시작 화면 → 소개 → 로그인 → 닉네임 → 탭(홈·플레이·컬렉트·마이)
 // 전시 내용은 기존 ARTMOS 페이지(cell.html, bitssal.html)를 같은 주소에서 그대로 불러옵니다.
 // 데이터는 기존 data.js(구글 시트 → 백업 JSON)를 그대로 씁니다. 개인 기록은 기기 안(localStorage)에만 저장합니다.
-import { MORE, moreLangs, tl } from './i18n-more.js?v=1';
+import { MORE, moreLangs, tl } from './i18n-more.js?v=2';
 import { loadData, loadLocalData, esc, isClosed } from './data.js?v=41';
 import { lang, LANGS } from './i18n.js?v=10';
 import { hasRing } from './planets.js?v=4';

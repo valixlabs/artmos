@@ -1,6 +1,6 @@
 // ARTMOS 웹 홈 (2026-12-11 소유자: 웹은 판매 플랫폼 중심 — Artsy 뼈대 + 무신사식 둘러보기, 인터랙티브 사이니지, 미디어 아티스트 영상).
 // 체험형 전시는 앱에서. 전시 페이지 파일은 앱이 웹 주소로 불러오므로 지우지 않음(메뉴에서만 뺌). 예전 행성 홈은 atlas.html.
-import { LATIN, MORE, moreLangs, tl, xl } from './i18n-more.js?v=1';
+import { LATIN, MORE, moreLangs, tl, xl } from './i18n-more.js?v=2';
 import { lang, langSwitcher } from './i18n.js?v=10';
 import { loadLocalData, isClosed, esc } from './data.js?v=41';
 import { videoHTML, mountVideos } from './video.js?v=5';
@@ -23,7 +23,7 @@ const T = moreLangs({
     scrSteps: ['큰 화면에 QR이 떠요', '휴대폰으로 찍으면 내 폰이 컨트롤러가 돼요', '여럿이 함께 작품을 완성하고, 마음에 든 작품은 바로 소장해요'],
     scrDemo: '스크린 체험 열기', scrAsk: '설치·대여 문의',
     scrGamesTitle: '지금 할 수 있는 체험',
-    scrGames: [{ by: '장승효', name: '나비의 정원', line: '모두 각자 나비가 되어 작품 조각을 모아 그림을 함께 피워요.' }, { by: '김규진', name: 'MUCH LOVED', line: '여럿이 함께 쓰다듬어 바랜 애착 인형에 색과 온기를 돌려줘요.' }],
+    scrGames: [{ by: '장승효', name: '나비의 정원', line: '모두 각자 나비가 되어 작품 조각을 모아 그림을 함께 피워요.' }, { by: '김규진', name: 'MUCH LOVED', line: '여럿이 함께 쓰다듬어 바랜 애착 인형에 색과 온기를 돌려줘요.' }, { by: '김규진', name: 'MUCH LOVED 3D', line: '휴대폰으로 인형이 되어 화면 밖으로 뛰어오르고, 잠든 인형을 안아 깨워요.' }],
     scrPlay: '체험 열기',
     appTitle: '전시는 앱에서, 손끝으로', appSub: '기울이고, 흔들고, 숨을 불어 넣는 인터랙티브 전시. 휴대폰 센서로 체험해요.', appStore: 'App Store에서 받기', appSoon: 'Google Play 곧 출시', appWeb: '웹에서 미리 보기',
     atlas: '행성 지도로 보기', won: (n) => n.toLocaleString('ko-KR') + '원', free: '배송비 무료',
@@ -40,7 +40,7 @@ const T = moreLangs({
     scrSteps: ['A QR code appears on the big screen', 'Scan it and your phone becomes the controller', 'Complete the artwork together — and collect the one you love'],
     scrDemo: 'Open the screen demo', scrAsk: 'Installation & rental',
     scrGamesTitle: 'Experiences on screen now',
-    scrGames: [{ by: 'SHO Jang', name: 'Garden of Butterflies', line: 'Everyone becomes a butterfly, gathering pieces of the work until it blooms together.' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'Stroke a faded comfort toy together until its colour and warmth return.' }],
+    scrGames: [{ by: 'SHO Jang', name: 'Garden of Butterflies', line: 'Everyone becomes a butterfly, gathering pieces of the work until it blooms together.' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'Stroke a faded comfort toy together until its colour and warmth return.' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED 3D', line: 'Become a doll with your phone, leap out of the screen and hug the sleeping dolls awake.' }],
     scrPlay: 'Open',
     appTitle: 'Exhibitions live in the app', appSub: 'Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.', appStore: 'Download on the App Store', appSoon: 'Google Play coming soon', appWeb: 'Preview on the web',
     atlas: 'Planet map', won: (n) => '₩' + n.toLocaleString('en-US'), free: 'Free shipping',
@@ -57,7 +57,7 @@ const T = moreLangs({
     scrSteps: ['大屏幕上出现二维码', '用手机扫码，手机就成了控制器', '大家一起完成作品，喜欢的作品可以直接收藏'],
     scrDemo: '打开屏幕体验', scrAsk: '安装·租赁咨询',
     scrGamesTitle: '现在可以体验',
-    scrGames: [{ by: 'SHO Jang', name: '蝴蝶花园', line: '每个人化身一只蝴蝶，收集作品碎片，一起让画作绽放。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: '大家一起抚摸褪色的安抚玩偶，让它找回颜色与温度。' }],
+    scrGames: [{ by: 'SHO Jang', name: '蝴蝶花园', line: '每个人化身一只蝴蝶，收集作品碎片，一起让画作绽放。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: '大家一起抚摸褪色的安抚玩偶，让它找回颜色与温度。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED 3D', line: '用手机化身玩偶，跃出屏幕，抱醒沉睡的玩偶们。' }],
     scrPlay: '打开体验',
     appTitle: '展览在 App 中，用指尖体验', appSub: '倾斜、摇晃、吹气——用手机传感器体验互动展览。', appStore: '在 App Store 下载', appSoon: 'Google Play 即将上线', appWeb: '在网页上预览',
     atlas: '行星地图', won: (n) => '₩' + n.toLocaleString('en-US'), free: '免运费',
@@ -74,7 +74,7 @@ const T = moreLangs({
     scrSteps: ['大きな画面に QR が表示されます', 'スマホで読み取ると、スマホがコントローラーに', 'みんなで作品を完成させ、気に入った作品はそのまま所蔵'],
     scrDemo: 'スクリーン体験を開く', scrAsk: '設置・レンタルのご相談',
     scrGamesTitle: 'いま体験できる作品',
-    scrGames: [{ by: 'SHO Jang', name: '蝶の庭', line: 'みんなが一匹ずつ蝶になり、作品のかけらを集めて絵を咲かせます。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'みんなでなでて、色あせた愛着人形に色とぬくもりを取り戻します。' }],
+    scrGames: [{ by: 'SHO Jang', name: '蝶の庭', line: 'みんなが一匹ずつ蝶になり、作品のかけらを集めて絵を咲かせます。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED', line: 'みんなでなでて、色あせた愛着人形に色とぬくもりを取り戻します。' }, { by: 'Kim Gyuzin', name: 'MUCH LOVED 3D', line: 'スマホで人形になって画面の外へ飛び出し、眠る人形を抱きしめて起こします。' }],
     scrPlay: '体験を開く',
     appTitle: '展示はアプリで、指先で', appSub: '傾けて、振って、息を吹きかける。スマホのセンサーで体験するインタラクティブ展示。', appStore: 'App Store でダウンロード', appSoon: 'Google Play 近日公開', appWeb: 'ウェブでプレビュー',
     atlas: '惑星マップ', won: (n) => '₩' + n.toLocaleString('en-US'), free: '送料無料',
@@ -173,6 +173,7 @@ function mediaHTML() {
 const SCR_GAMES = [
   { href: 'screen.html', img: 'assets/screen/jangsh-art-2.webp' },
   { href: 'screen-ml.html', img: 'assets/muchloved/r/snow_color.webp', cut: true },
+  { href: 'screen-ml3d.html', img: 'assets/screen/ml3d-thumb.webp' },
 ];
 
 function screenHTML() {

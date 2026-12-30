@@ -917,6 +917,7 @@ export const M = {
  "Experiences on screen now": "Pengalaman di layar saat ini",
  "Garden of Butterflies": "Taman Kupu-Kupu",
  "Everyone becomes a butterfly, gathering pieces of the work until it blooms together.": "Setiap orang menjadi kupu-kupu, mengumpulkan kepingan karya sampai mekar bersama.",
+ "Become a doll with your phone, leap out of the screen and hug the sleeping dolls awake.": "Jadilah boneka lewat ponselmu, lompat keluar dari layar, dan bangunkan boneka yang tertidur dengan pelukan.",
  "Stroke a faded comfort toy together until its colour and warmth return.": "Belai bersama boneka yang memudar sampai warna dan hangatnya kembali.",
  "Exhibitions live in the app": "Pameran hidup di aplikasi",
  "Tilt, shake and breathe into interactive exhibitions with your phone’s sensors.": "Miringkan, goyangkan, tiup: masuki pameran interaktif dengan sensor ponselmu.",

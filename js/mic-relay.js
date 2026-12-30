@@ -4,7 +4,7 @@
 //   AudioContext·AnalyserNode처럼 보이게 감싸, 지금까지의 분석 코드가 그대로 쓰게 함.
 // 앱이 예전 빌드라 대답이 없으면(1.5초) reject('no-relay') → 부르는 쪽이 예전처럼 직접 getUserMedia.
 // 소리는 기기 밖으로 나가지 않음.
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 export const inAppFrame = () => { try { return window.parent !== window && (sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search)); } catch (e) { return false; } };
 
 // ── 마이크가 켜질 때 전시 소리가 끊기는 문제(2026-12-05 소유자: 마이크가 켜지면서 소리가 안 남)

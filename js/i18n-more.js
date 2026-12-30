@@ -15,9 +15,9 @@ export const LATIN = LANG === 'en' || MORE.includes(LANG);
 
 let D = null;
 try {
-  if (LANG === 'fr') D = await import('./lang/fr.js?v=2');
-  else if (LANG === 'es') D = await import('./lang/es.js?v=2');
-  else if (LANG === 'id') D = await import('./lang/id.js?v=2');
+  if (LANG === 'fr') D = await import('./lang/fr.js?v=3');
+  else if (LANG === 'es') D = await import('./lang/es.js?v=3');
+  else if (LANG === 'id') D = await import('./lang/id.js?v=3');
 } catch (e) { console.warn('번역 파일을 받지 못해 영어로 보여 줌', e); }
 
 // 영어 값(글·배열·묶음·함수) → 지금 언어. 한·영·중·일이면 그대로

@@ -1,4 +1,4 @@
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 import { lang } from './i18n.js?v=10';
 
 const WORDS = moreLangs({

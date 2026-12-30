@@ -1,4 +1,4 @@
-import { moreLangs } from './i18n-more.js?v=1';
+import { moreLangs } from './i18n-more.js?v=2';
 export const APP_COPY = moreLangs({
   en: {
     '전시 탐색': 'Explore exhibitions', '전시 검색': 'Search exhibitions', '좋아요 모아보기': 'Your liked planets',

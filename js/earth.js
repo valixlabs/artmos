@@ -1,6 +1,6 @@
 // 오프라인 전시(2026-12-15 소유자: '지구' 대신 온라인/오프라인으로 구분) — 앱 홈·아티스트 플래닛·작가 페이지·전시 끝 카드가 같이 씀.
 // 데이터: 웹 data/offline.json + cells 시트의 'offline' 탭(있으면 우선). 적는 법 docs/earth/README.md
-import { MORE, moreLangs, tl } from './i18n-more.js?v=1';
+import { MORE, moreLangs, tl } from './i18n-more.js?v=2';
 import { web } from './web-base.js?v=1';
 import { CONFIG } from './config.js?v=39';
 import { loadLive } from './live-content.js?v=2';

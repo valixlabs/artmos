@@ -1,5 +1,5 @@
 // ARTMOS 화면 문구 번역 (한국어 문장 = 키). 번역이 없는 문구는 한국어로 보입니다.
-import { moreRows } from './i18n-more.js?v=1';
+import { moreRows } from './i18n-more.js?v=2';
 const T = {
   // ---------- 공통 / 홈 ----------
   'ARTMOS 아트모스 — 살아 있는 예술이 태어나는 우주': ["ARTMOS — A universe where living art is born", "ARTMOS — 鲜活艺术诞生的宇宙", "ARTMOS — 生きたアートが生まれる宇宙"],
