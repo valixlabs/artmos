@@ -2,9 +2,10 @@
 // 그림 한 장 → 색 묶기(k-평균, Lab) → 칸 나누기 → 벡터 도형 → 두께 있는 3D 조각(vectorize·sculpt). 방 7개 STOPS.
 // 지금 걸린 그림은 paint()가 코드로 그린 것(작가 작품 아님). 작품 사진을 받으면 hang([...캔버스 5장])에 넣을 것.
 // 운영자 시험: husin.html#try — 작품 사진 넣기·SVG 복사(기기 안에만 저장). 그은 선은 저장하지 않음.
+import { MORE, moreRows, tl } from './i18n-more.js?v=1';
 import * as THREE from './vendor/three.module.js';
-import { lang, langSwitcher } from './i18n.js?v=7';
-import { sensor, IS_MOBILE } from './sensors.js?v=14';
+import { lang, langSwitcher } from './i18n.js?v=10';
+import { sensor, IS_MOBILE } from './sensors.js?v=15';
 import { autoQuality } from './perf.js?v=2';
 const TX = {"title":["머릿속 구경","A Look Inside My Head","逛逛脑海","頭のなか見物"],
  "intro":["그림이 조각으로 나뉘어 공중에 서요. 일곱 개의 방을 걸어 보세요.","Paintings come apart and stand in the air. Walk through seven rooms.","画分成一块块，立在空中。走过七个房间吧。","絵がかけらに分かれ、空中に立ちます。七つの部屋を歩いてみてください。"],
@@ -44,7 +45,8 @@ const TX = {"title":["머릿속 구경","A Look Inside My Head","逛逛脑海","
  "c2":["전시장에 걸린 그림과 조각은 ARTMOS가 코드로 만든 것이며 작가의 작품이 아니에요. 방의 이름과 체험은 작가의 인터뷰를 참고한 ARTMOS의 해석이에요.","The paintings and sculptures in the gallery were made in code by ARTMOS and are not works by the artist. The rooms and their interactions are ARTMOS’s interpretation, based on his interviews.","展厅里的画和雕塑由 ARTMOS 用代码制作，并非艺术家的作品。房间名称与体验是 ARTMOS 参考其访谈所作的诠释。","展示室の絵と彫刻は ARTMOS がコードで作ったもので、作家の作品ではありません。部屋の名前と体験は、インタビューを参考にした ARTMOS の解釈です。"],
  "c3":["기획·제작 ARTMOS (VALIX LAB) · 참고 프린트베이커리 〈FOCUS 2026〉 인터뷰, 송지오 갤러리 느와","Curated and made by ARTMOS (VALIX LAB) · References: Print Bakery “FOCUS 2026” interview, Songzio Galerie Noir","策划与制作 ARTMOS (VALIX LAB) · 参考 Print Bakery “FOCUS 2026” 访谈、Songzio Galerie Noir","企画・制作 ARTMOS (VALIX LAB) · 参考 Print Bakery「FOCUS 2026」インタビュー、Songzio Galerie Noir"],
  "line1":["그은 선은 저장하지 않아요. 전시를 떠나면 사라져요.","Your line is not saved. It disappears when you leave.","你画的线不会保存，离开展览就会消失。","描いた線は保存されません。展示を出ると消えます。"]};
-const LI = Math.max(0, ['ko', 'en', 'zh', 'ja'].indexOf(lang)), tr = (k) => TX[k][LI] || TX[k][0], TRY = location.hash === '#try';
+moreRows(TX, 1, 4);
+const LI = MORE.includes(lang) ? 4 : Math.max(0, ['ko', 'en', 'zh', 'ja'].indexOf(lang)), tr = (k) => TX[k][LI] || TX[k][0], TRY = location.hash === '#try';
 document.documentElement.lang = lang; document.title = tr('title') + (LI ? ' — Husin Lee | ARTMOS' : ' — 이후신 | ARTMOS');
 document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = tr(e.dataset.t); });
 

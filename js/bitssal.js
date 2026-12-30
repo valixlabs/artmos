@@ -1,15 +1,16 @@
 // A-002 · 빛쌀 — 한 톨의 쌀을 따라가는 연속 스크롤 이야기
 // 사실 서술 출처: 진실·화해를위한과거사정리위원회 「대구10월사건 관련 민간인 희생 사건」(jinsil.go.kr/KoreanWar/30.do),
 //                「경산 코발트광산 사건」(jinsil.go.kr/KoreanWar/36.do)
+import { LATIN, moreLangs, tl } from './i18n-more.js?v=1';
 import { sound } from './bitssal-sound.js?v=7';
-import { lang, tr, langSwitcher } from './i18n.js?v=9';
-import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=2';
-import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=14';
-import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=15';
+import { lang, tr, langSwitcher } from './i18n.js?v=10';
+import { videoHTML, mountVideos, playVideo, onVideo, stopVideos } from './video.js?v=5';
+import { IS_MOBILE, sensor, startCamera, startMic, onMicStop, getPosition, distanceKm, keepAwake } from './sensors.js?v=15';
+import { buildScenes, YEARS_AT } from './bitssal-scenes.js?v=16';
 import { facePoints, drawPortrait } from './bitssal-faces.js?v=3';
 import { shapePoints, inkPoints } from './bitssal-shapes.js?v=1';
-import * as MB from './membership.js?v=19';
-import { makeCoach } from './coach.js?v=5';
+import * as MB from './membership.js?v=22';
+import { makeCoach } from './coach.js?v=6';
 // 전시 번호 — 닫힌 전시를 빼고 다시 매긴 번호(최초의 방 A-001 · 빛쌀 A-002 · 실낱 같은 희망 A-003). 번호가 바뀌면 여기와 bitssal-scenes.js·bitssal.html을 함께
 const NUM = 'A-002';
 // 앱 안(전시 틀 iframe)에서는 아이폰이 상태 표시줄 높이(safe-area)를 0으로 줌 → 상단 바가 시계 줄과 겹침. 기기 화면 높이로 어림해 채움
@@ -22,12 +23,12 @@ const NUM = 'A-002';
   }
   addEventListener('message', (e) => { const d = e.data; if (d && d.type === 'artmos:safe' && typeof d.top === 'number' && d.top > 0) setSat(d.top); }); } // 앱이 정확한 값을 보내 주면 그걸 씀
 // 화면 문구 (읽기 → 체험 · 내레이션)
-const LX = ({
+const LX = (moreLangs({
   ko: { play: '체험', wait: '위의 이야기를 다 읽으면 체험이 열려요', next: '이야기를 다 읽으면, 아래에서 직접 해 볼 수 있어요.', narr: '내레이션', listen: '듣기', stop: '멈춤', chapter: '장' },
   en: { play: 'Experience', wait: 'This opens once you finish the story above', next: 'When you finish reading, try it yourself just below.', narr: 'Narration', listen: 'Listen', stop: 'Stop', chapter: 'Chapter' },
   zh: { play: '体验', wait: '读完上面的故事后即可体验', next: '读完故事后，可以在下方亲自体验。', narr: '旁白', listen: '收听', stop: '停止', chapter: '第' },
   ja: { play: '体験', wait: '上の物語を読み終えると体験できます', next: '読み終えたら、すぐ下で体験できます。', narr: 'ナレーション', listen: '聴く', stop: '停止', chapter: '章' },
-})[lang] || {};
+}))[lang] || {};
 const SRC1 = tr('진실·화해를위한과거사정리위원회, 「대구10월사건 관련 민간인 희생 사건」');
 const SRC2 = tr('진실·화해를위한과거사정리위원회, 「경산 코발트광산 사건」');
 const RICE = [255, 248, 230], DIM = [92, 86, 76], RED = [200, 56, 47], WARM = [255, 214, 150];
@@ -45,7 +46,7 @@ const vid = (id, cap, title) => ({ kind: 'vid', id, cap, title });
 // ---------------- 장면 정의 (bitssal-scenes.js) ----------------
 // 이야기 중심: 장면마다 순이의 이야기 → 이야기에 맞춘 조작 → 짧은 기록
 const TOUCH = matchMedia('(hover: none), (pointer: coarse)').matches;
-// 유료 전시(c005): 입장권·멤버십이 없으면 앞 장면 몇 개만 보여 주고 안내 (결제가 꺼져 있으면 모두 열림)
+// 유료 전시(c005): 티켓·멤버십이 없으면 앞 장면 몇 개만 보여 주고 안내 (결제가 꺼져 있으면 모두 열림)
 const CELL = { id: 'c005', title: '빛쌀' };
 const LOCKED = !MB.canView(CELL);
 const { SCENES: ALL_SCENES, UI, NOTE, LABEL, PARTS } = buildScenes({ lang, IS_MOBILE, TOUCH, PH, VD, photo, vid, SRC1, SRC2 });
@@ -57,7 +58,7 @@ const CREDITS = `<footer class="bs-credits"><div>
   <p>${tr('역사 서술: ')}${SRC1}(jinsil.go.kr/KoreanWar/30.do), ${SRC2}(jinsil.go.kr/KoreanWar/36.do)</p>
   <p>${tr('밥상·약도·광산 통로 장면은 이해를 돕기 위한 일러스트이며 실제 장소나 인물을 재현하지 않습니다. ‘전시 문안’으로 표시된 문장은 창작 문안으로, 희생자나 유족의 실제 발언이 아닙니다.')}</p>
   <p>${tr('작품: 진시영, 《빛쌀》, 2026 · 기획: ARTMOS (VALIX LAB)')}</p>
-  <a class="bs-back" href="./">${({ en: '← Leave this exhibition planet', zh: '← 离开展览行星', ja: '← 展示の惑星を出る' })[lang] || '← 전시 행성 나가기'}</a></div></footer>`;
+  <a class="bs-back" href="./">${(moreLangs({ en: '← Leave this exhibition planet', zh: '← 离开展览行星', ja: '← 展示の惑星を出る' }))[lang] || '← 전시 행성 나가기'}</a></div></footer>`;
 
 // ---------------- DOM 구성 ----------------
 const story = document.getElementById('story');
@@ -66,8 +67,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const SHAPE_OF = { life: 'table', hunger: 'jar', demand: 'grain', street: 'lamp', spread: 'map', erased: 'police', boundary: 'shoes', mine: 'bowl', truth: 'seven', share: 'riceball', light: 'flame' };
 story.innerHTML = SCENES.map((s, si) => `<section class="scene" id="s-${s.id}" data-i="${si}" data-h="${s.h}" style="height:${s.h}vh">${s.cards.map((c, ci) => cardHTML(s, c, si, ci)).join('')}</section>`).join('') + (LOCKED ? MB.paywallHTML(CELL) : '') + CREDITS;
 if (LOCKED) story.addEventListener('click', (e) => { MB.handleMembershipClick(e, { notify: (m) => { const el = document.querySelector('#paywall .mb-state'); if (el) el.textContent = m; }, refresh: () => location.reload() }); });
-else MB.enter(CELL).then(MB.passChip); // 입장권이면 이때 24시간 시작
-if (window === window.top) import('./app-shop.js?v=26').then((SHOP) => SHOP.loadShop().then(() => { const box = document.querySelector('.bs-credits > div'), html = SHOP.collectBannerHTML(CELL.id); if (box && html) box.insertAdjacentHTML('afterbegin', html); })).catch(() => {}); // 웹에서만
+if (window === window.top) import('./app-shop.js?v=27').then((SHOP) => SHOP.loadShop().then(() => { const box = document.querySelector('.bs-credits > div'), html = SHOP.collectBannerHTML(CELL.id); if (box && html) box.insertAdjacentHTML('afterbegin', html); })).catch(() => {}); // 웹에서만
 // 카드가 길어져도(작은 화면·번역·이야기 카드) 서로 겹치지 않게: 원래 자리보다 위로는 안 올리고, 앞 카드 밑으로만 밀어냄. 모자라면 장면을 늘림
 // 휴대폰 간격(화면 높이 배수) — 2026-11-17 소유자: 빈칸을 줄여 스크롤 속도를 맞춤(79화면 → 약 50화면). 이야기 카드 위에는 이미 얼굴 자리(82svh)가 있어서 그 앞 빈칸은 짧아도 됨
 const GAP_M = { chapToFace: 0.5, chapToStory: 0.55, storyToNext: 0.4, playToNext: 0.4, toStory: 0.45, otherToStory: 0.5, toPlay: 0.45, tailPlay: 0.6, tail: 0.45, base: 0.75 }; // chapToFace: 얼굴 있는 이야기는 얼굴 자리가 있어 짧게, 얼굴 없는 이야기는 장 모양이 보일 자리를 남김 · base: 장면 기본 길이(작품·기록 장의 카드 간격)
@@ -268,7 +268,7 @@ const resume = (() => {
   const at = (() => { try { return localStorage.getItem(RES_KEY); } catch (e) { return null; } })(), i = SCENES.findIndex((s) => s.id === at);
   let b = null;
   if (i >= 2) { const s = SCENES[i];
-    b = document.createElement('button'); b.type = 'button'; b.className = 'bs-resume'; b.innerHTML = `<small>${{ ko: '이어서 보기', en: 'Continue', zh: '继续观看', ja: '続きから見る' }[lang] || '이어서 보기'}</small><b>${esc(s.title)}</b><i aria-hidden="true">→</i>`;
+    b = document.createElement('button'); b.type = 'button'; b.className = 'bs-resume'; b.innerHTML = `<small>${moreLangs({ ko: '이어서 보기', en: 'Continue', zh: '继续观看', ja: '続きから見る' })[lang] || '이어서 보기'}</small><b>${esc(s.title)}</b><i aria-hidden="true">→</i>`;
     b.addEventListener('click', () => { jump(s.id); }); document.body.appendChild(b); }
   let saved = at;
   return { step(k) { if (b) b.classList.toggle('on', k === 0 && scrollY < innerHeight * 0.35 && !document.querySelector('.snd-gate:not(.out)'));
@@ -293,12 +293,12 @@ document.querySelectorAll('.scene').forEach((sc) => {
 });
 // 체험 방법 안내(2026-12-05 소유자: 자연선택처럼 — 체험 카드가 열려 화면에 들어오면 반투명 아이콘으로, 장마다 한 번)
 const coach = makeCoach();
-const CL = {
+const CL = moreLangs({
   ko: { knockLamp: '폰 뒷면 톡톡', scoop: '숙였다 들어 밥 뜨기', pot: '솥 누르기', bowl: '그릇 누르고 있기', shakeJar: '흔들어 쌀독 털기', tapJar: '쌀독 눌러 털기', grab: '길게 눌러 붙잡기', turn: '제자리에서 한 바퀴', tiltGo: '기울이면 그쪽으로', gather: '누르면 모여요', still: '가만히 들고 있기', flip: '엎어 두기', wait: '마우스를 멈추고 기다리기', geo: '버튼 눌러 거리 보기', blow: '후~ 불기', rub: '문지르기', torch: '누른 곳이 손전등', torchPC: '커서가 손전등', bowl1: '누르면 한 그릇', years: '길게 누르면 해마다', lamp: '눌러서 빛 켜기', lift: '하늘로 들어 올리기', flow: '기울이면 쌀이 흘러요' },
   en: { knockLamp: 'Tap the back of the phone', scoop: 'Tip down, lift to scoop', pot: 'Tap the pot', bowl: 'Hold a bowl', shakeJar: 'Shake the rice jar', tapJar: 'Tap the jar', grab: 'Hold to keep', turn: 'Turn around once', tiltGo: 'Tilt to walk', gather: 'Tap to gather', still: 'Hold still', flip: 'Lay it face down', wait: 'Keep the mouse still', geo: 'Tap to see the distance', blow: 'Blow gently', rub: 'Rub', torch: 'Your touch is a torch', torchPC: 'Your cursor is a torch', bowl1: 'Tap for a bowl', years: 'Hold for year after year', lamp: 'Tap to light', lift: 'Lift to the sky', flow: 'Tilt and the rice flows' },
   zh: { knockLamp: '轻敲手机背面', scoop: '前倾再抬起盛饭', pot: '点锅', bowl: '按住饭碗', shakeJar: '摇米缸', tapJar: '点米缸', grab: '长按留住', turn: '原地转一圈', tiltGo: '倾斜就走过去', gather: '点击聚集', still: '静静拿着', flip: '扣放手机', wait: '鼠标别动，等待', geo: '点按钮看距离', blow: '轻轻吹气', rub: '擦拭', torch: '按下处如手电', torchPC: '光标如手电', bowl1: '点一下一碗饭', years: '长按一年又一年', lamp: '点亮灯光', lift: '举向天空', flow: '倾斜米就流动' },
   ja: { knockLamp: 'スマホの背面をトントン', scoop: '前に傾けて持ち上げ、ご飯をすくう', pot: '釜をタップ', bowl: '茶碗を長押し', shakeJar: '振って米びつを払う', tapJar: '米びつをタップ', grab: '長押しで留める', turn: 'その場で一回り', tiltGo: '傾けた方へ歩く', gather: 'タップで集まる', still: 'じっと持つ', flip: '伏せて置く', wait: 'マウスを止めて待つ', geo: 'ボタンで距離を見る', blow: 'ふーっと吹く', rub: 'こする', torch: '触れた所が懐中電灯', torchPC: 'カーソルが懐中電灯', bowl1: 'タップで一杯', years: '長押しで毎年', lamp: 'タップで灯す', lift: '空へ持ち上げる', flow: '傾けると米が流れる' },
-};
+});
 const cl = (k) => (CL[lang] || CL.ko)[k] || CL.ko[k];
 const PLAY_COACH = IS_MOBILE ? {
   life: ['scoop:scoop', 'tap:pot'], hunger: ['shake:shakeJar', 'hold:grab'], demand: ['turn:turn', 'tilt:tiltGo', 'tap:gather'], street: ['still:still', 'flip:flip'],
@@ -327,7 +327,7 @@ function runSeq(c) {
   if (SEQ_RM) { c._shown = true; ps.forEach((p) => p.classList.add('shown')); unlockAfter(c); return; }
   // 쌀알 얼굴이 먼저 그려지고(1.4초) → 문단이 함께 나타남 → 읽을 시간이 지나면 체험이 열림
   const chars = ps.reduce((n, p) => n + p.textContent.trim().length, 0);
-  let wait = APPMODE() ? 400 : 1400, read = Math.max(4000, Math.min(14000, chars * (lang === 'en' ? 18 : 45))), shown = false;
+  let wait = APPMODE() ? 400 : 1400, read = Math.max(4000, Math.min(14000, chars * (LATIN ? 18 : 45))), shown = false;
   const tick = () => {
     const bx = (APPMODE() && c.querySelector('.st-box') || c).getBoundingClientRect(), seen = APPMODE() ? bx.top < innerHeight * 0.85 && bx.bottom > innerHeight * 0.1 : c.classList.contains('in'); // 글 상자가 올라와야 시작 (얼굴 자리만 보일 땐 기다림)
     if (!seen) { if (bx.bottom < 0) { ps.forEach((p) => p.classList.add('shown')); unlockAfter(c); return; } setTimeout(tick, 400); return; } // 화면 밖이면 멈춤, 이미 지나 내려갔으면 열어 둠
@@ -368,7 +368,7 @@ document.addEventListener('click', (e) => {
   if (v) { openLB(`<div class="lb-vid">${videoHTML(v.dataset.lbVid, { title: tr('작업 영상'), w: 1600 })}</div><p>${tr('작업 영상')} — ${WORK}</p>`); const el = lb.querySelector('.vx-v'); mountVideos(lb); playVideo(el); }
 });
 // 사진이 안 오면: 다른 주소로 한 번 더 → 그래도 안 되면 깨진 그림 대신 안내 글 (2026-12-28)
-const MISS = { ko: '사진을 불러오지 못했어요', en: 'This photo could not be loaded', zh: '照片未能加载', ja: '写真を読み込めませんでした' }[lang] || '사진을 불러오지 못했어요';
+const MISS = moreLangs({ ko: '사진을 불러오지 못했어요', en: 'This photo could not be loaded', zh: '照片未能加载', ja: '写真を読み込めませんでした' })[lang] || '사진을 불러오지 못했어요';
 document.addEventListener('error', (e) => {
   const im = e.target; if (!im || im.tagName !== 'IMG' || !im.closest('#story, .lb')) return;
   const m = /googleusercontent\.com\/d\/([\w-]+)/.exec(im.src); if (m && !im._alt) { im._alt = im.src; im.src = `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200`; return; }
@@ -452,7 +452,7 @@ const REGIONS = [
 const geoXY = (lat, lon) => { let x = (lon - 127.7) * 0.5, y = -0.52 * (lat - 36.06); const gx = 0.45, gy = 0.1, dx = x - gx, dy = y - gy, d = Math.hypot(dx, dy);
   const far = Math.hypot(x, y) > 1.15; if (far) { const k = 1.05 / Math.max(d, 1e-6); x = gx + dx * k; y = gy + dy * k; } return { x, y, far }; }; // 지도 밖(해외 등)이면 대구에서 그 방향으로 지도 끝에 둠
 const DAEGU_XY = { x: 0.45, y: 0.1 };
-const GEO_T = { ko: ['지금 나', '대구', '약도 · 실제 위치와 조금 다를 수 있어요.'], en: ['You are here', 'Daegu', 'Sketch map · may differ slightly from actual positions.'], zh: ['我在这里', '大邱', '示意图 · 可能与实际位置略有不同。'], ja: ['今の私', '大邱', '略図 · 実際の位置と少し異なる場合があります。'] }[lang] || ['지금 나', '대구', '약도 · 실제 위치와 조금 다를 수 있어요.'];
+const GEO_T = moreLangs({ ko: ['지금 나', '대구', '약도 · 실제 위치와 조금 다를 수 있어요.'], en: ['You are here', 'Daegu', 'Sketch map · may differ slightly from actual positions.'], zh: ['我在这里', '大邱', '示意图 · 可能与实际位置略有不同。'], ja: ['今の私', '大邱', '略図 · 実際の位置と少し異なる場合があります。'] })[lang] || ['지금 나', '대구', '약도 · 실제 위치와 조금 다를 수 있어요.'];
 function geoTrail(now) { // 내 자리에서 대구까지 쌀알이 한 줄로 이어짐 (2.5초에 걸쳐 그려지고, 그 뒤엔 대구 쪽으로 천천히 흐름)
   const G = state.geo; if (!G) return;
   const mx = CX + G.x * R, my = CY + G.y * R, dx = CX + DAEGU_XY.x * R, dy = CY + DAEGU_XY.y * R, pr = Math.min(1, (now - G.t0) / 2500), L = Math.hypot(dx - mx, dy - my) || 1, nx = -(dy - my) / L, ny = (dx - mx) / L;
@@ -1209,7 +1209,7 @@ document.querySelectorAll('.mem-f').forEach((f) => {
     state.memories.push({ text }); sound.ping('memory'); try { localStorage.setItem('xpace-bitssal-v2', JSON.stringify(state.memories.slice(-20).map((m) => ({ text: m.text })))); } catch (e2) {}
     ta.value = ''; n.textContent = '0 / 120';
     memRise(text, ta.getBoundingClientRect());
-    f.parentElement.querySelector('.note').textContent = (({ en: 'Your sentence rose like small lights. (Saved only in this browser)', zh: '你的句子像灯火一样升了起来。（只保存在此浏览器中）', ja: 'あなたの言葉が灯りのように浮かびました。（このブラウザにだけ保存）' })[lang] || '당신의 문장이 불빛처럼 떠올랐습니다. (이 브라우저에만 저장)');
+    f.parentElement.querySelector('.note').textContent = ((moreLangs({ en: 'Your sentence rose like small lights. (Saved only in this browser)', zh: '你的句子像灯火一样升了起来。（只保存在此浏览器中）', ja: 'あなたの言葉が灯りのように浮かびました。（このブラウザにだけ保存）' }))[lang] || '당신의 문장이 불빛처럼 떠올랐습니다. (이 브라우저에만 저장)');
   });
 });
 

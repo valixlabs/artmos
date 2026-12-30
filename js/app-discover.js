@@ -1,8 +1,9 @@
-import { lang } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { lang } from './i18n.js?v=10';
 
 // Local copy is intentional: new discovery strings never fall back to Korean
 // through the parent app's smaller translation dictionary.
-const COPY = {
+const COPY = moreLangs({
   ko: {
     heading: '전시 탐색', search: '전시 검색', placeholder: '제목, 작가, 설명 검색',
     clear: '검색어 지우기', filters: '전시 필터', all: '전체', open: '공개',
@@ -39,7 +40,7 @@ const COPY = {
     reset: '検索・絞り込みをリセット', untitled: 'タイトルのない展示', closed: '終了',
     unavailable: '未公開',
   },
-};
+});
 const FILTERS = ['all', 'open', 'coming', 'liked'];
 const SORTS = ['editorial', 'title', 'recent'];
 const normalize = (value) => String(value ?? '').normalize('NFKC').toLocaleLowerCase(lang).trim();

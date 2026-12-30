@@ -14,3 +14,7 @@ supabase/.temp/
 .DS_Store
 node_modules/
 __pycache__/
+
+# 실물 사진에서 잰 값(사진 결이 들어 있어 올리지 않음)
+tools/muchloved-relief/real/
+tools/muchloved-relief/__pycache__/

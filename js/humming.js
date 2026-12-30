@@ -3,8 +3,8 @@
 // v4(2026-12-28 소유자: 화면·체험·이야기·속도 업그레이드): 장마다 관람객이 남긴 손길·숨이 흰 선 한 줄로 모여, 마지막에 여섯 줄의 '당신의 허밍 편지'가 됨.
 // 이야기를 읽는 동안은 그림 가까이(화면 가득) → 스크롤하면 물러나며 작품 전체. 장과 장은 검정 없이 겹쳐 바뀜.
 // 그림은 사진 그대로 평평하게, AI(SAM 2)가 하나씩 오려 낸 소스(꽃·잎·물결 덩어리)만 입체로 떠오름(humming-3d.js).
-import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=14';
-import { voice, startVoice, stopVoice } from './humming-voice.js?v=9';
+import { IS_MOBILE, sensor, keepAwake } from './sensors.js?v=15';
+import { voice, startVoice, stopVoice } from './humming-voice.js?v=10';
 import { snd } from './humming-sound.js?v=5';
 import * as G3 from './humming-3d.js?v=13';
 

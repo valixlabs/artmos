@@ -7,13 +7,13 @@
 // 알루미늄은 사진: 만지면 입김처럼 뿌옇게 흐렸다가 다시 맑아짐(닳지 않는 금속).
 // 모든 센서에 버튼·끌기 대체. 마이크·카메라는 누른 사람에게만. 문서: docs/exhibitions/c008-muchloved/
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=14';
-import { lang, langSwitcher } from './i18n.js?v=7';
-import { t, ARTIST } from './muchloved-i18n.js?v=11';
+import { sensor, IS_MOBILE, startMic, keepAwake } from './sensors.js?v=15';
+import { lang, langSwitcher } from './i18n.js?v=10';
+import { t, ARTIST } from './muchloved-i18n.js?v=12';
 import { snd } from './muchloved-sound.js?v=3';
 import { autoQuality } from './perf.js?v=2';
 import { makePhoto } from './muchloved-photo.js?v=1';
-import { makeCoach } from './coach.js?v=5';
+import { makeCoach } from './coach.js?v=6';
 
 const $ = (s, el = document) => el.querySelector(s);
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -200,7 +200,8 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 1.25;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 // 휴대폰: 끊기는 기기에서만 해상도를 단계적으로 낮추고, 그래도 느리면 그림자를 끔(js/perf.js)
-const QQ = IS_MOBILE ? autoQuality(renderer, { max: 1.75, min: 1, onLow: () => { renderer.shadowMap.enabled = false; scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); }); } }) : null;
+let furOff = false;
+const QQ = IS_MOBILE ? autoQuality(renderer, { max: 1.75, min: 1, onLow: () => { if (!location.hash.includes('furtest')) { furOff = true; furLow(); } renderer.shadowMap.enabled = false; scene.traverse((o) => { const m = o.material; if (m) (Array.isArray(m) ? m : [m]).forEach((x) => { x.needsUpdate = true; }); }); } }) : null;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
 camera.position.set(0, 0, 6);
@@ -249,13 +250,13 @@ function wearMaterial(d) {
   const m = new THREE.MeshPhysicalMaterial({ map: d.col, normalMap: d.nor, normalScale: new THREE.Vector2(1.15, 1.15), roughness: 0.62, metalness: 0, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uBack = { value: d.bak };
-    sh.uniforms.uWear = { value: d.wearTex };
+    sh.uniforms.uWear = { value: d.wearTex }; sh.uniforms.uFur = { value: d.fur };
     sh.uniforms.uPress = { value: d.press };
     bodyUni(sh, d);
     sh.uniforms.uGlow = d.glow;
     sh.uniforms.uFresh = { value: d.freshTex };
     sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D uWear; uniform vec4 uPress; varying vec2 vWUv; varying float vDent; varying vec4 vSd;' + BODY)
+      .replace('#include <common>', '#include <common>\nattribute float aMid; uniform sampler2D uWear; uniform vec4 uPress; varying vec2 vWUv; varying float vDent; varying vec4 vSd;' + BODY)
       .replace('#include <displacementmap_vertex>', `#include <displacementmap_vertex>
         vWUv = uv; vSd = vec4(position, normal.z);
         vec3 wv = texture2D(uWear, uv).rgb; float flat_ = wv.b;
@@ -264,13 +265,13 @@ function wearMaterial(d) {
         vDent = dent + flat_ * ${d.mode === 'tap' ? '0.0' : '0.6'};
         // 눌린 만큼 솜이 옆으로 밀려 둘레가 살짝 부풂
         float ring = uPress.z * exp(-(length(dd) - 0.19) * (length(dd) - 0.19) / 0.006);
-        float z0 = transformed.z;
+        float z0 = transformed.z - aMid;
         transformed.z -= smoothstep(0.0, 0.05, z0) * (flat_ * ${d.mode === 'tap' ? '0.015' : '0.16'} + dent * 0.3 - ring * 0.035 - smoothstep(0.35, 0.7, wv.g) * 0.08);
-        transformed.z = max(transformed.z, z0 * 0.25); // 깊이 눌러도 뒷면을 뚫지 않게
+        transformed.z = max(transformed.z, aMid + z0 * 0.25); // 깊이 눌러도 뒷면을 뚫지 않게
         transformed = bodyMove(uv, transformed);`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; uniform vec4 uPress; uniform vec4 uPull; uniform sampler2D uBack; varying vec2 vWUv; varying float vDent; varying vec4 vSd;
+        uniform sampler2D uWear; uniform sampler2D uFur; uniform sampler2D uFresh; uniform float uGlow; uniform vec4 uPress; uniform vec4 uPull; uniform sampler2D uBack; varying vec2 vWUv; varying float vDent; varying vec4 vSd;
         float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
@@ -290,6 +291,7 @@ function wearMaterial(d) {
         float side = 1.0 - smoothstep(0.06, 0.42, vSd.w);
         diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(uBack, vWUv).rgb * (0.9 + 0.2 * vn(vSd.zy * 170.0)), side);
         vec3 wr = texture2D(uWear, vWUv).rgb;
+        diffuseColor.rgb *= 1.0 - texture2D(uFur, vWUv).r * 0.34; // 털 뿌리 쪽은 그늘
         float n1 = vn(vWUv * 90.0), n2 = vn(vWUv * 23.0);
         // 결 무늬는 해진 자국이 있는 곳에만(만지지 않은 곳에 얼룩이 생기지 않게)
         float tear = min(wr.g, 0.72) + ((n1 - 0.5) * 0.25 + (n2 - 0.5) * 0.2) * smoothstep(0.02, 0.12, wr.g);
@@ -316,6 +318,9 @@ function wearMaterial(d) {
         roughnessFactor = mix(roughnessFactor, ${d.mode === 'roll' ? '0.98' : '0.42'}, dirt * 0.8);
         roughnessFactor = mix(roughnessFactor, ${d.mode === 'tap' ? '0.14' : '0.4'}, clamp(wr.b * 1.8, 0.0, 1.0));
         roughnessFactor = mix(roughnessFactor, 1.0, fluff);`)
+      .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+        { float fa = texture2D(uFur, vWUv).r; material.clearcoat *= 1.0 - fa * 0.8; material.roughness = mix(material.roughness, max(material.roughness, 0.85), fa); } // 털 있는 곳은 보송하게, 눈·코는 그대로 반짝
+`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         normal = normalize(mix(normal, nonPerturbedNormal, side));
         #ifdef USE_NORMALMAP_TANGENTSPACE
@@ -330,7 +335,7 @@ function wearMaterial(d) {
         float fr = texture2D(uFresh, vWUv).r;
         totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * fr * 0.22;`);
   };
-  m.customProgramCacheKey = () => 'wear13' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
+  m.customProgramCacheKey = () => 'wear16' + (d.mode === 'tap' ? 'p' : d.mode === 'roll' ? 'r' : '');
   return m;
 }
 
@@ -375,7 +380,8 @@ function dropDoll(id) {
       m.dispose();
     });
   });
-  [d.col, d.bak, d.nor, d.wearTex, d.freshTex].forEach((t) => t && t.dispose());
+  d.g.traverse((o) => FUR.all.delete(o));
+  [d.col, d.bak, d.nor, d.bnor, d.fur !== BLANK && d.fur, d.wearTex, d.freshTex].forEach((t) => t && t.dispose());
   for (const u of [...texCache.keys()]) if (u.includes(`m/${id}_`)) texCache.delete(u);
   KEEP.set(id, { ...Object.fromEntries(KEEP_F.map((k) => [k, d[k]])), glow: { value: d.glow.value }, wc: d.wc, id, mode: d.mode });
   dolls.delete(id); making.delete(id);
@@ -383,7 +389,7 @@ function dropDoll(id) {
 // 그림 올리기·셰이더 준비를 화면에 들어오기 전 쉬는 틈에(들어오는 순간 멈칫하지 않게)
 const idle = (f) => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 900 }) : setTimeout(f, 60));
 function prewarm(d) {
-  const ts = [d.col, d.bak, d.nor, d.wearTex, d.freshTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
+  const ts = [d.col, d.bak, d.nor, d.bnor, d.fur, d.wearTex, d.freshTex]; d.g.traverse((o) => [].concat(o.material || []).forEach((m) => m && m.map && ts.push(m.map)));
   let i = 0; const step = () => { if (!dolls.has(d.id)) return; if (i < ts.length) { try { ts[i] && renderer.initTexture(ts[i]); } catch (e) {} i++; idle(step); return; }
     try { const v = d.g.visible; d.g.visible = true; renderer.compile(scene, camera); d.g.visible = v; } catch (e) {} };
   idle(step);
@@ -395,7 +401,7 @@ function makeDoll(id) {
   if (making.has(id)) return making.get(id);
   const p = (async () => {
     // 한 몸 그물(tools/muchloved-relief/mesh.py) + 휴대폰은 작은 그림
-    const SM = IS_MOBILE ? '-m' : '', [col, nor, bak, sk, TH] = await Promise.all([tex(A + `m/${id}_c${SM}.webp?v=1`, 1), tex(A + `m/${id}_n${SM}.webp?v=1`), tex(A + `m/${id}_b.webp?v=1`, 1), skin(id), thick()]);
+    const SM = IS_MOBILE ? '-m' : '', [col, nor, bak, sk, TH, fur, bnor] = await Promise.all([tex(A + `m/${id}_c${SM}.webp?v=1`, 1), tex(A + `m/${id}_n${SM}.webp?v=1`), tex(A + `m/${id}_b.webp?v=2`, 1), skin(id), thick(), FUR_LEN[id] ? tex(A + `m/${id}_f.webp?v=1`) : null, ['snow', 'dino', 'fufu'].includes(id) ? tex(A + `m/${id}_bn.webp?v=1`) : null]);
     if (!wantNear.has(id)) { making.delete(id); return null; } // 받는 사이 멀어졌으면 만들지 않음
     if (!col || !sk) { making.delete(id); setTimeout(() => wantNear.has(id) && makeDoll(id), 1500); return null; } // 인터넷이 끊겨 못 받았으면 잠시 뒤 다시(예전엔 다시 받지 않아 인형이 끝내 안 떴음)
     const asp = sk.W / sk.H;
@@ -410,13 +416,13 @@ function makeDoll(id) {
     const mc = { width: sk.mw, height: sk.mh }, grid = sk.mask, inside = [];
     for (let y = 0; y < mc.height; y++) for (let x = 0; x < mc.width; x++) if (grid[y * mc.width + x]) inside.push([(x + 0.5) / mc.width, 1 - (y + 0.5) / mc.height]);
     const isIn = (u, v) => { const x = Math.floor(u * mc.width), y = Math.floor((1 - v) * mc.height); return x >= 0 && y >= 0 && x < mc.width && y < mc.height && grid[y * mc.width + x] === 1; };
-    const d = { id, mode: MODE[id], col, bak, nor, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), ph: newPh(), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
-    const mesh = new THREE.Mesh(skinGeo(sk, dz, 0), wearMaterial(d));
+    const d = { id, mode: MODE[id], col, bak, nor, fur: fur || BLANK, bnor: bnor || null, asp, dz, bz, wc, wx, wearTex, fc, fx, freshTex, freshT: 0, eng: 0, inside, isIn, press: new THREE.Vector4(0.5, 0.5, 0, asp), pull: new THREE.Vector4(0.5, 0.5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), ph: newPh(), glow: { value: 0 }, done: false, doneAt: 0, seeds: [], stats: { dirt: 0, tear: 0, flat: 0 }, touched: false, rz: 0, rollT: 0, hug: 0, hugT: 0, out: 0, outT: 0, call: 0, n: 0, m: 0, note: '' };
+    const mesh = new THREE.Mesh(skinGeo(sk, 0), wearMaterial(d));
     mesh.castShadow = true;
     mesh.customDepthMaterial = follow(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide }), d, 'fd');
-    const back = new THREE.Mesh(skinGeo(sk, bz, 1), backMat(bak, d)); back.castShadow = true; back.customDepthMaterial = mesh.customDepthMaterial;
+    const back = new THREE.Mesh(skinGeo(sk, 1), backMat(bak, d)); back.castShadow = true; back.customDepthMaterial = mesh.customDepthMaterial;
     const hit = new THREE.Mesh(new THREE.PlaneGeometry(asp, 1), back.material); hit.visible = false; // 인형 둘레까지 넉넉히 잡는 보이지 않는 판
-    const spin = new THREE.Group(); spin.add(mesh, back, hit);
+    const spin = new THREE.Group(); spin.add(mesh, back, hit); if (fur && !furOff) spin.add(furShell(sk, 0, d), furShell(sk, 1, d));
     const g = new THREE.Group(); g.add(spin); g.visible = false; scene.add(g);
     const box = SOFA.includes(id) ? sofaCatcher(asp, MODE[id] === 'pull') : frameBox(asp);
     g.add(box);
@@ -477,27 +483,73 @@ function blanketStep(d, now) { // 인형 몸을 감싸듯 휘고, 위 가장자�
 // 한 몸 그물(2026-12-28 소유자: 봉제가 찢어져 보임): 앞면·뒷면이 테두리 점을 똑같이 써서 어느 각도에서도 갈라지지 않음
 const skins = new Map();
 function skin(id) {
-  if (!skins.has(id)) skins.set(id, fetch(A + `m/${id}.bin?v=1`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => {
-    const [nv, nt, mw, mh, W, H] = new Uint32Array(b, 0, 6); let o = 24; const P = new Uint16Array(b, o, nv * 3); o += nv * 6; const T = new Uint16Array(b, o, nt * 3); o += nt * 6;
-    const nA = new Int8Array(b, o, nv * 3); o += nv * 3; const nB = new Int8Array(b, o, nv * 3); o += nv * 3; return { nv, nt, mw, mh, W, H, P, T, nA, nB, mask: new Uint8Array(b, o, mw * mh) };
+  if (!skins.has(id)) skins.set(id, fetch(A + `m/${id}.bin?v=2`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject())).then((b) => {
+    const [nv, nt, mw, mh, W, H] = new Uint32Array(b, 0, 6); let o = 24; const P = new Uint16Array(b, o, nv * 2); o += nv * 4; const Z = new Int16Array(b, o, nv * 3); o += nv * 6; const T = new Uint16Array(b, o, nt * 3); o += nt * 6;
+    const nA = new Int8Array(b, o, nv * 3); o += nv * 3; const nB = new Int8Array(b, o, nv * 3); o += nv * 3; return { nv, nt, mw, mh, W, H, P, Z, T, nA, nB, mask: new Uint8Array(b, o, mw * mh) };
   }).catch(() => { skins.delete(id); return null; }));
   return skins.get(id);
 }
-function skinGeo(k, z, back) {
-  const pos = new Float32Array(k.nv * 3), uv = new Float32Array(k.nv * 2), nor = new Float32Array(k.nv * 3), src = back ? k.nB : k.nA, asp = k.W / k.H, sg = back ? -z : z;
-  for (let i = 0; i < k.nv; i++) { const u = k.P[i * 3] / 65535, v = k.P[i * 3 + 1] / 65535; uv[i * 2] = u; uv[i * 2 + 1] = v; pos[i * 3] = (u - 0.5) * asp; pos[i * 3 + 1] = v - 0.5; pos[i * 3 + 2] = k.P[i * 3 + 2] / 65535 * sg; for (let a = 0; a < 3; a++) nor[i * 3 + a] = src[i * 3 + a] / 127; }
+function skinGeo(k, back) { // Z: 앞 깊이·뒤 깊이·몸 가운데 깊이(실물 옆모습대로 휜 등) — 키 1에 대한 실제 값
+  const pos = new Float32Array(k.nv * 3), uv = new Float32Array(k.nv * 2), nor = new Float32Array(k.nv * 3), mid = new Float32Array(k.nv), src = back ? k.nB : k.nA, asp = k.W / k.H;
+  for (let i = 0; i < k.nv; i++) { const u = k.P[i * 2] / 65535, v = k.P[i * 2 + 1] / 65535; uv[i * 2] = u; uv[i * 2 + 1] = v; pos[i * 3] = (u - 0.5) * asp; pos[i * 3 + 1] = v - 0.5; pos[i * 3 + 2] = k.Z[i * 3 + (back ? 1 : 0)] / 65535; mid[i] = k.Z[i * 3 + 2] / 65535; for (let a = 0; a < 3; a++) nor[i * 3 + a] = src[i * 3 + a] / 127; }
   let idx = k.T; if (back) { idx = new Uint16Array(k.T.length); for (let i = 0; i < idx.length; i += 3) { idx[i] = k.T[i]; idx[i + 1] = k.T[i + 2]; idx[i + 2] = k.T[i + 1]; } }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); g.setAttribute('aMid', new THREE.BufferAttribute(mid, 1)); g.setIndex(new THREE.BufferAttribute(idx, 1)); return g;
 }
+// 털(2026-12-30 소유자: 실제 인형의 질감, 털이 살아 있게) — 겉면을 조금씩 띄운 얇은 겹마다 털 한 올씩만 남겨 그림. 눈·코·옷은 털 지도(_f)에서 0
+// 문지른 자리는 털이 눌리고 닳아 짧아짐, 흔들리면 털끝이 늦게 따라옴
+const FUR_LEN = { snow: 0.008, dino: 0.006, floopy: 0.013, fufu: 0.011, mas: 0.012, jake: 0.008, 'peanut-frame': 0.009, peanut: 0.01 };
+const FUR = { n: IS_MOBILE ? 9 : 16, all: new Set() };
+const BLANK = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); BLANK.needsUpdate = true;
+function furShell(sk, back, d) {
+  const g0 = skinGeo(sk, back), g = new THREE.InstancedBufferGeometry(); g.index = g0.index; for (const k in g0.attributes) g.setAttribute(k, g0.attributes[k]);
+  const NM = FUR.n, L = new Float32Array(NM); for (let i = 0; i < NM; i++) L[i] = (i + 1) / NM; g.setAttribute('aLay', new THREE.InstancedBufferAttribute(L, 1)); g.instanceCount = NM;
+  const m = new THREE.MeshLambertMaterial({ map: back ? d.bak : d.col });
+  m.onBeforeCompile = (sh) => {
+    bodyUni(sh, d); Object.assign(sh.uniforms, { uFur: { value: d.fur }, uBack: { value: d.bak }, uWear: { value: d.wearTex || BLANK }, uFresh: { value: d.freshTex || BLANK }, uPress: { value: d.press }, uGlow: d.glow, uLen: { value: FUR_LEN[d.id] } });
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+        attribute float aMid; attribute float aLay; uniform sampler2D uWear; uniform vec4 uPress; uniform float uLen; varying vec2 vFU; varying vec3 vFP; varying vec3 vFN; varying float vLay;` + BODY)
+      .replace('#include <displacementmap_vertex>', `
+        vFU = uv; vFP = position; vFN = normal; vLay = aLay;
+        ${back ? '' : `vec3 wv = texture2D(uWear, uv).rgb; vec2 dd = (uv - uPress.xy) * vec2(uPress.w, 1.0); float z0 = transformed.z - aMid;
+        transformed.z -= smoothstep(0.0, 0.05, z0) * (wv.b * ${d.mode === 'tap' ? '0.015' : '0.16'} + uPress.z * exp(-dot(dd, dd) / 0.012) * 0.3); transformed.z = max(transformed.z, aMid + z0 * 0.25);`}
+        transformed = bodyMove(uv, transformed);
+        float fl = uLen * aLay; transformed += normal * fl; transformed.y -= fl * aLay * 0.75;
+        transformed.xy += (uDrift * 2.0 + vec2(uLag.y, uLag.x) * 1.4) * fl * aLay;`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+        uniform sampler2D uFur; uniform sampler2D uBack; uniform sampler2D uWear; uniform sampler2D uFresh; uniform float uGlow; varying vec2 vFU; varying vec3 vFP; varying vec3 vFN; varying float vLay;
+        float h21(vec2 p) { p = fract(p * vec2(0.1031, 0.1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x); }
+        float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
+      .replace('#include <map_fragment>', `
+        vec3 an = abs(vFN); vec2 q = an.z > 0.55 ? vFP.xy : (an.x > an.y ? vFP.zy : vFP.xz); q += 3.0;
+        float cl = vn(q * 26.0), len = texture2D(uFur, vFU).r * (0.55 + 0.45 * cl);
+        vec3 wr = ${back ? 'vec3(0.0)' : 'texture2D(uWear, vFU).rgb'}; len *= 1.0 - clamp(wr.r * 0.75 + wr.g * 2.2 + wr.b * 1.6, 0.0, 0.92);
+        // 털 다발은 자리마다 조금씩 다른 쪽으로 누움
+        vec2 c = q * vec2(270.0, 125.0); c.x += (vn(q * 17.0) - 0.5) * 9.0 + vLay * (cl - 0.5) * 1.6;
+        vec2 id = floor(c), f = fract(c) - 0.5; float h = 0.35 + 0.65 * h21(id + 7.0), l = vLay / max(len * h, 1e-3);
+        f.x += (h21(id) - 0.5) * 0.4; if (l > 1.0 || abs(f.x) > 0.5 * (1.05 - l * 0.85) || abs(f.y) > 0.62 - l * 0.2) discard;
+        float side = 1.0 - smoothstep(0.06, 0.42, abs(vFN.z)); vec3 col = ${back ? 'texture2D(uBack, vFU).rgb' : 'mix(texture2D(map, vFU).rgb, texture2D(uBack, vFU).rgb, side)'};
+        col *= mix(0.7, 1.08, vLay) * (0.9 + 0.2 * h21(id + 3.0)); col = mix(col, col * vec3(0.36, 0.27, 0.19), clamp(wr.r * 1.5, 0.0, 0.92));
+        float far = clamp(fwidth(c.x) * 1.1 - 0.35, 0.0, 1.0); diffuseColor.rgb *= mix(col, col / mix(0.7, 1.08, vLay) * 0.86, far * 0.8);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        ${back ? '' : 'totalEmissiveRadiance += vec3(1.0, 0.74, 0.46) * texture2D(uFresh, vFU).r * 0.22;'}
+        totalEmissiveRadiance *= diffuseColor.rgb * 1.6; totalEmissiveRadiance += vec3(1.0, 0.72, 0.36) * uGlow * clamp(wr.r + wr.b, 0.0, 1.0) * 0.3;`);
+  };
+  m.customProgramCacheKey = () => 'fur3' + (back ? 'b' : 'f') + (d.mode === 'tap' ? 'p' : '');
+  const o = new THREE.Mesh(g, m); o.raycast = () => {}; o.frustumCulled = false; FUR.all.add(o); return o;
+}
+function furLow() { FUR.n = Math.min(FUR.n, 5); FUR.all.forEach((o) => { if (o.parent) o.geometry.instanceCount = Math.min(o.geometry.instanceCount, 0); }); } // 느린 기기: 털을 끄고 매끈하게
+
 function backMat(bak, d) {
   const m = new THREE.MeshPhysicalMaterial({ map: bak, roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55 });
+  if (d && d.bnor) { m.normalMap = d.bnor; m.normalScale.set(1.3, 1.3); } if (d && d.fur && d.fur !== BLANK) { m.clearcoat = 0.12; m.roughness = 0.82; }
+  const hasF = !!(d && d.fur && d.fur !== BLANK);
   if (d) follow(m, d, 'b'); const f0 = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => { if (d) f0(sh, r);
+  m.onBeforeCompile = (sh, r) => { if (d) f0(sh, r); if (hasF) sh.uniforms.uFurB = { value: d.fur };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLP = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLP; float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uFurB; varying vec3 vLP; float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.9 + 0.1 * vn(vLP.zy * 170.0) + 0.1 * vn(vLP.xy * 170.0);'); };
-  m.customProgramCacheKey = () => 'back2' + (d ? 'd' : ''); return m;
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.9 + 0.1 * vn(vLP.zy * 170.0) + 0.1 * vn(vLP.xy * 170.0);' + (hasF ? '\ndiffuseColor.rgb *= 1.0 - texture2D(uFurB, vMapUv).r * 0.34;' : '')); };
+  m.customProgramCacheKey = () => 'back4' + (d ? 'd' : '') + (hasF ? 'f' : ''); return m;
 }
 // 액자 상자: 깊은 나무 틀 + 안쪽 판(그림자가 드리움). 인형 크기 1을 기준으로
 const FR = { mat: new THREE.MeshStandardMaterial({ color: 0xe9e6e0, roughness: 0.7 }), inner: new THREE.MeshStandardMaterial({ color: 0x3a3936, roughness: 1 }) };
@@ -816,10 +868,13 @@ const coat3 = (() => {
   const toyM = new THREE.MeshPhysicalMaterial({ roughness: 0.62, clearcoat: 0.55, clearcoatRoughness: 0.28, specularIntensity: 0.45, envMapIntensity: 0.55, emissive: new THREE.Color(0xffc890), emissiveIntensity: 0 });
   const toy = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 120, 160), toyM); toy.visible = false; toy.castShadow = true; g.add(toy);
   const toyB = { m: null }, SMt = IS_MOBILE ? '-m' : '';
-  (function load(k) { Promise.all([tex(A + `m/snow_c${SMt}.webp?v=1`, 1), tex(A + `m/snow_n${SMt}.webp?v=1`), tex(A + 'm/snow_b.webp?v=1', 1), skin('snow')]).then(([c, n, bk, sk]) => {
+  (function load(k) { Promise.all([tex(A + `m/snow_c${SMt}.webp?v=1`, 1), tex(A + `m/snow_n${SMt}.webp?v=1`), tex(A + 'm/snow_b.webp?v=2', 1), skin('snow'), tex(A + 'm/snow_f.webp?v=1'), tex(A + 'm/snow_bn.webp?v=1')]).then(([c, n, bk, sk, fu, bn]) => {
     if (!c || !sk) { if (k < 6) setTimeout(() => load(k + 1), 1500); return; }
-    toy.geometry = skinGeo(sk, 0.2, 0); Object.assign(toyM, { map: c, emissiveMap: c, normalMap: n }); toyM.needsUpdate = true;
-    toyB.m = backMat(bk); toyB.m.emissive = toyM.emissive; toyB.m.emissiveMap = bk; const b = new THREE.Mesh(skinGeo(sk, 0.18, 1), toyB.m); b.castShadow = true; toy.add(b); toy.userData.ok = true;
+    toy.geometry = skinGeo(sk, 0); Object.assign(toyM, { map: c, emissiveMap: c, normalMap: n }); toyM.needsUpdate = true;
+    const d0 = { id: 'snow', col: c, bak: bk, fur: fu || BLANK, bnor: bn, asp: sk.W / sk.H, press: new THREE.Vector4(.5, .5, 0, 1), pull: new THREE.Vector4(.5, .5, 0, 0), lag: new THREE.Vector3(), drift: new THREE.Vector2(), glow: { value: 0 } };
+    if (fu && !furOff) { toyB.f = [furShell(sk, 0, d0), furShell(sk, 1, d0)]; toy.add(...toyB.f); toyM.clearcoat = 0.2; toyM.roughness = 0.75; }
+    toyB.m = backMat(bk, d0); toyB.m.emissive = toyM.emissive; toyB.m.emissiveMap = bk; const b = new THREE.Mesh(skinGeo(sk, 1), toyB.m); b.castShadow = true; toy.add(b); toy.userData.ok = true;
+    toy.geometry.computeBoundingBox(); { const B = toy.geometry.boundingBox; toy.userData.box = { h: B.max.y - B.min.y, w: B.max.x - B.min.x, cy: (B.max.y + B.min.y) / 2 }; }
   }); })(0);
   // 품 안의 따뜻한 빛 + 현관 불빛
   const warm = new THREE.PointLight(0xffb36b, 0, 0, 0); g.add(warm);
@@ -845,9 +900,19 @@ const coat3 = (() => {
       const fade = sm(0, 0.8, a) * 0.96; veil.visible = fade > 0.003; veil.material.opacity = fade;
       // SNOW: 코트 속 두 팔 위에 앉아 있다가, 건네받으면 눈앞으로
       toy.visible = !!toy.userData.ok && (ease > 0.02 || C0.taken);
-      const pw = VW > VH ? 1 : 0; toy.scale.setScalar(0.48 + k * 0.07 - a * (pw ? 0.25 : 0.07)); toy.position.set(0, 0.4 + k * 0.08 + a * (pw ? 0.06 : 0.1) - (1 - ease) * 0.03, 0.34 + ease * 0.01 + k * 0.52);
+      // 건네받은 뒤에는 글과 아래 로고·버튼 사이 빈칸에 온몸이 들어오게(2026-12-30 소유자: 처음에 인형이 잘림 — 낮은 화면에서 머리가 글 뒤로 올라갔음)
+      const s0s = 0.48, y0s = 0.4 - (1 - ease) * 0.03, z0s = 0.34 + ease * 0.01, z1 = 0.86;
+      if (k > 0.001 && toy.userData.box) {
+        const q = (i) => { const e = document.getElementById(i); return e && !e.hidden ? e.getBoundingClientRect() : null; };
+        const ct = q('cap'), en = q('s0end'), sk0 = q('skip0'), top = (ct ? ct.bottom : H * 0.16) + 12, bot = Math.min(C0.fin && en ? en.top - 24 : H, sk0 ? sk0.top - 26 : H, r.bottom);
+        const zw = -0.25 + z1 * sc, wpp = VH / H * (6 - zw) / 6, bx = toy.userData.box, fitH = Math.max(80, bot - top) * wpp, fitW = VW * 0.84 * (6 - zw) / 6;
+        const ts = Math.min(fitH / bx.h, fitW / bx.w, sc * 0.62) / sc, my = (H / 2 - (top + bot) / 2) * wpp;
+        const F = toy.userData.fit || (toy.userData.fit = { s: ts, y: my }); F.s += (ts - F.s) * Math.min(1, dt * 4); F.y += (my - F.y) * Math.min(1, dt * 4);
+        const ys = (F.y - g.position.y) / sc - bx.cy * F.s;
+        toy.scale.setScalar(s0s + (F.s - s0s) * k); toy.position.set(0, y0s + (ys - y0s) * k, z0s + (z1 - z0s) * k);
+      } else { toy.scale.setScalar(s0s); toy.position.set(0, y0s, z0s); }
       toy.rotation.set(0, Math.sin(t * 0.6) * 0.12 * (1 - a) + ry * 0.6, 0.05 * (1 - k));
-      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.26 * mem * ease; if (toyB.m) { toyB.m.color.copy(toyM.color); toyB.m.emissiveIntensity = toyM.emissiveIntensity; }
+      const mem = 1 - a; toyM.color.setRGB(1 + 0.22 * mem, 1 + 0.16 * mem, 1 + 0.08 * mem); toyM.emissiveIntensity = 0.26 * mem * ease; if (toyB.m) { toyB.m.color.copy(toyM.color); toyB.m.emissiveIntensity = toyM.emissiveIntensity; if (toyB.f) toyB.f.forEach((o) => { o.material.color.copy(toyM.color); o.material.emissive.copy(toyM.emissive); o.material.emissiveIntensity = toyM.emissiveIntensity; }); }
       warm.position.set(0, 0.62, 0.62); warm.intensity = 2.6 * ease * (1 - a * 0.7) * vis;
       hall.position.set(sc * 0.75, cy + sc * 1.25, sc * 1.9); hall.target.position.set(0, cy - sc * 0.08, 0); hall.target.updateMatrixWorld();
       hall.intensity = 18 * vis; hall.shadow.camera.near = 0.2 * sc; hall.shadow.camera.far = 6 * sc;
@@ -1380,4 +1445,4 @@ document.title = `MUCH LOVED — ${ARTIST} | ARTMOS`;
 { const dm = document.querySelector('meta[name=description]'); if (dm) dm.content = t('닳고 해진 애착 인형을 손끝으로 다시 만나는 온라인 전시. 김규진 《MUCH LOVED》.'); }
 langSwitcher($('.ml-top'), { before: sb, cls: 'ml-lang' });
 $('.ml-sleep-h').textContent = t('들어 올리면 깨어나요');
-if (location.hash === '#debug') window.__ml = { photo, complete, dsecs, sensor, dolls, renderer, KEEP, get active() { return active; }, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, tapAt, puff, kick, renderer, get gust() { return gust; }, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };
+if (location.hash.includes('debug')) window.__ml = { photo, complete, dsecs, sensor, dolls, renderer, KEEP, get active() { return active; }, scene, furShell, tearStep, shakeNow, stamp, measure, resetDoll, hugIds, tapAt, puff, kick, renderer, get gust() { return gust; }, snd, get cur() { return cur; }, set turn(v) { dbgTurn = v; } };

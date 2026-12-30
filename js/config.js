@@ -22,10 +22,14 @@ export const CONFIG = {
   // ★ 실제로는 data/remote.json 의 closed 가 우선(앱 안에 넣어 둔 이 파일은 앱을 다시 내야 바뀌므로). 여기는 그 파일을 못 받을 때의 기본값
   closed: ['c004', 'c006'], // c004 async(류이치 사카모토 가상 기획), c006 산사(조계종 협의 전)
   // iap: 앱 인앱결제(RevenueCat). iosKey·androidKey = RevenueCat '공개 SDK 키'(appl_… / goog_…, 공개해도 되는 키). 시크릿 키는 넣지 말 것.
-  //      entitlement = RevenueCat에서 만든 멤버십 권한 이름. 상품 id는 membership.js PRODUCTS(artmos.pass.day / artmos.member.monthly / artmos.member.yearly)와 스토어에 똑같이.
+  //      entitlement = RevenueCat에서 만든 멤버십 권한 이름. packEntitlement = 작가전 패스 권한. 전시 티켓 권한은 'show_<전시 id>'.
+  //      상품 id(스토어에 똑같이): artmos.show.<전시 id> / artmos.pack.six / artmos.member.monthly / artmos.member.yearly
   //      paywall.enabled가 false면 결제는 안 켜짐(시험: ?paytest=store). 설명 docs/paid/README.md
-  iap: { iosKey: '', androidKey: '', entitlement: 'members' },
-  paywall: { enabled: false, paid: ['c005'], previewBlocks: 3 }, // 유료 지정: c005 빛쌀(진시영, 작가 계약 완료). enabled가 false면 아무것도 잠기지 않음
+  iap: { iosKey: '', androidKey: '', entitlement: 'members', packEntitlement: 'pack_six' },
+  // paid(2026-12-29 소유자: 기본전은 무료, 작가전은 전시마다 티켓 2,900원, 멤버십은 전편): 빛쌀·If You Choose To·MUCH LOVED·자연선택·Humming Letter·SHO
+  //   머릿속 구경(c012)은 서면 계약·작품 사진 허락 전이라 넣지 않음. 앱 표시와 전시 잠금이 같은 목록을 씀
+  // pack: 작가전 6편 패스(9,900원)에 든 전시. 이미 판 뒤에는 빼지 말 것. enabled가 false면 아무것도 잠기지 않음
+  paywall: { enabled: false, paid: ['c005', 'c007', 'c008', 'c009', 'c010', 'c011'], pack: ['c005', 'c007', 'c008', 'c009', 'c010', 'c011'], previewBlocks: 3 },
   // 온라인 아트 판매(앱 '컬렉트' 탭) — 작품은 data/artworks.json, 또는 cells 시트에 'artworks' 탭을 만들면 그게 우선
   // inquiryEmail: 구매 문의를 받을 메일 주소(비어 있으면 '문의 창구 준비 중'), showSamples: 예시 작품 보이기(실제 작품이 생기면 false)
   // 실물 작품은 애플·구글 인앱결제 대상이 아님(실물 상품) → 나중에 토스페이먼츠 등 일반 결제 연결 가능. 지금은 문의 방식만.

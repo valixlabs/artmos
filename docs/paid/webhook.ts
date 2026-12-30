@@ -20,15 +20,18 @@ Deno.serve(async (req) => {
   const userId = event.app_user_id;                 // 앱에서 RevenueCat에 로그인 사용자 id를 넘겨 둠
   if (!UUID.test(String(userId ?? ''))) return new Response('ignored: anonymous user'); // 익명($RCAnonymousID)·이상한 값은 저장하지 않음
   const product = String(event.product_id || '');
-  const isPass = product.startsWith('artmos.pass'); // 하루 입장권(소모성 상품): 구매 후 30일 안에 입장, 입장하면 enter_pass()가 24시간으로 바꿈
+  const ticket = product.match(/^artmos\.show\.([a-z]\d{3})$/); // 전시 티켓(비소모성): 전시 id 는 상품 id 끝에
+  const isPack = product.startsWith('artmos.pack.');
+  const isMember = product.startsWith('artmos.member.');
+  if (!ticket && !isPack && !isMember) return new Response('ignored: unknown product');
   const row = {
     user_id: userId,
-    kind: isPass ? 'pass' : 'member',
-    cell_id: isPass ? event.subscriber_attributes?.cell_id?.value ?? null : null,
+    kind: ticket ? 'ticket' : isPack ? 'pack' : 'member',
+    cell_id: ticket ? ticket[1] : null,
     product_id: product,
     source: event.store === 'PLAY_STORE' ? 'play_store' : 'app_store',
     external_id: event.original_transaction_id ?? event.transaction_id,
-    expires_at: isPass ? new Date(Date.now() + 30 * 864e5).toISOString() : event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null,
+    expires_at: isMember && event.expiration_at_ms ? new Date(event.expiration_at_ms).toISOString() : null,
     revoked_at: null as string | null,
   };
 

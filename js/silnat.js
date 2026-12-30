@@ -1,12 +1,13 @@
 // If You Choose To(c007) — 김바늘. 원작 Take 1~5의 수놓은 선을 벡터로 따서(tools/silnat-stitch.py → assets/silnat/stitch.json)
 // 화면에서 한 땀씩 다시 수놓으며, 작가의 이야기를 장면 18개로 풀어 낸 스크롤 전시.
 // 처음부터 끝까지 붉은 실 한 가닥이 끊기지 않고 이어진다: 위에서 내려온 실 → 방의 틈 → 소녀의 손 → 복도 → 세모 → 액자 밖 → 관람객.
+import { moreLangs, tl } from './i18n-more.js?v=1';
 import { curve } from './silnat-art.js?v=3';
-import { lang, langSwitcher } from './i18n.js?v=7';
+import { lang, langSwitcher } from './i18n.js?v=10';
 import { snd } from './silnat-sound.js?v=4';
-import { sensor } from './sensors.js?v=14';
+import { sensor } from './sensors.js?v=15';
 import { makeInk } from './silnat-ink.js?v=1';
-import { PT, holdersHTML, setupHolders } from './silnat-people.js?v=1';
+import { PT, holdersHTML, setupHolders } from './silnat-people.js?v=2';
 
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const IN_FRAME = window !== window.top;
@@ -16,7 +17,7 @@ const DBG = location.hash === '#debug';
 
 // ───────── 글 — 한·영·중·일 ─────────
 // beats: 장면마다 [줄, …]. 순서는 아래 BEATS와 같음.
-const TEXT = {
+const TEXT = moreLangs({
   ko: {
     title: 'If You Choose To', sub: '당신이 그러기로 했다면', hint: '천천히 내려 보세요',
     beats: [
@@ -213,7 +214,7 @@ const TEXT = {
     introSnd: '🎧 音をオンにするとより楽しめます',
     sndOn: '音をオン', sndOff: '音をオフ',
   },
-};
+});
 const T = TEXT[lang] || TEXT.ko, TP = PT[lang] || PT.ko;
 const ARTIST = lang === 'ko' ? '김바늘' : 'Kim Baneul';
 
@@ -283,7 +284,7 @@ const BEATS = [
 ];
 const NB = BEATS.length;
 // 장면마다 길이를 글 양에 맞춤(글이 많은 장면은 더 길게 머묾 — 빨리 내려도 읽을 틈)
-const CH_PER = { ko: 62, en: 150, zh: 40, ja: 52 }[lang] || 62;
+const CH_PER = moreLangs({ ko: 62, en: 150, zh: 40, ja: 52 })[lang] || 62;
 const WB = BEATS.map((_, i) => {
   const txt = (T.beats[i] || []).join('').replace(/<[^>]+>/g, '').replace(/\s+/g, '');
   let w = Math.min(2.3, Math.max(1, .7 + txt.length / CH_PER));
@@ -880,7 +881,7 @@ const MORE_PICK = ['eternal-sunshine', 'frida', 'healing-forest', 'happiest', 's
 function loadMore() {
   const sec = $('#more'); if (!sec) return;
   const esc = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const loc = (o, k) => { const t = lang !== 'ko' && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : o[k]; };
+  const loc = (o, k) => { const t = lang !== 'ko' && tl(o.i18n, lang); return t && t[k] != null ? t[k] : o[k]; };
   fetch('data/artists.json?v=' + Date.now().toString(36).slice(0, -3)).then((r) => r.json()).then((d) => {
     const a = (d.artists || []).find((x) => x.id === 'kim-baneul'); if (!a) return;
     const ws = MORE_PICK.map((k) => (a.works || []).find((w) => w.img.endsWith('/' + k + '.webp'))).filter(Boolean);

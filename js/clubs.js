@@ -1,25 +1,26 @@
 // ARTMOS 클럽 모아 보기 (club.html) — 앱 하단 '클럽' 탭(app.js #clubpane, ?tab=1)과 웹 주소. 2026-12-17 소유자: 하단 피드 탭을 클럽으로.
 // 카드·상세·신청은 작가 페이지 클럽과 같은 club.js. 아래 작가 줄은 작가 페이지 클럽 탭으로.
-import { clubHTML, clubLead, mountClub } from './club.js?v=6';
-import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
+import { MORE, LANG, moreLangs, tl } from './i18n-more.js?v=1';
+import { clubHTML, clubLead, mountClub } from './club.js?v=7';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=2';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const IN_FRAME = window !== window.top, IN_TAB = IN_FRAME && q.get('tab') === '1';
 let lang = q.get('lang');
-try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
-lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
+lang = LANG; // 주소 → 지난번 선택 → 브라우저 언어(i18n-more.js, 다른 화면과 같은 순서)
+lang = ['en', 'zh', 'ja', ...MORE].includes(lang) ? lang : 'ko';
 document.documentElement.lang = lang;
 
-const T = {
+const T = moreLangs({
   club: { ko: '클럽', en: 'Club', zh: '俱乐部', ja: 'クラブ' },
   artists: { ko: '작가 만나기', en: 'Meet the artists', zh: '认识艺术家', ja: 'アーティストに会う' },
   err: { ko: '클럽을 불러오지 못했어요.', en: 'Couldn’t load clubs.', zh: '俱乐部加载失败。', ja: 'クラブを読み込めませんでした。' },
   retry: { ko: '다시 시도', en: 'Try again', zh: '重试', ja: 'もう一度' },
-};
+});
 const tx = (k) => T[k][lang];
-const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
+const loc = (o, k) => { const t = lang !== 'ko' && o && tl(o.i18n, lang); return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tell = (m) => { try { parent.postMessage(m, '*'); } catch (e) {} };
 const setSat = (v) => document.documentElement.style.setProperty('--sat', v + 'px');
@@ -50,7 +51,7 @@ function boot() {
       .map((a) => { const p = portraitOf(P, a.id); return { id: a.id, name: loc(a, 'name'), line: loc(a, 'line'), face: p && p.face_src, cells: a.cells || [] }; });
     const cellOf = (id) => {
       const c = cells.find((x) => x.id === id); if (!c || (appOpen && !appOpen.has(id))) return null;
-      const t = I.cells && I.cells[id] && I.cells[id][lang];
+      const t = I.cells && tl(I.cells[id], lang);
       return { id, title: (t && t.title) || String(c.title || '').replace(/^[A-Z]-\d+\s*·\s*/, ''), poster: c.poster ? c.poster.replace(/-poster\.webp$/, '-poster-s.webp') : '' };
     };
     const openCell = (id) => { const c = cells.find((x) => x.id === id); if (IN_TAB) tell({ type: 'artmos:open-exhibit', id }); else location.href = withLang((c && c.url) || 'cell.html?id=' + id).href; };

@@ -4,6 +4,7 @@
 //   AudioContext·AnalyserNode처럼 보이게 감싸, 지금까지의 분석 코드가 그대로 쓰게 함.
 // 앱이 예전 빌드라 대답이 없으면(1.5초) reject('no-relay') → 부르는 쪽이 예전처럼 직접 getUserMedia.
 // 소리는 기기 밖으로 나가지 않음.
+import { moreLangs } from './i18n-more.js?v=1';
 export const inAppFrame = () => { try { return window.parent !== window && (sessionStorage.getItem('artmos-in-app') === '1' || /[?&]app=1(?:&|$)/.test(location.search)); } catch (e) { return false; } };
 
 // ── 마이크가 켜질 때 전시 소리가 끊기는 문제(2026-12-05 소유자: 마이크가 켜지면서 소리가 안 남)
@@ -138,25 +139,25 @@ export function openRelayMic({ fftSize = 2048, smoothing = 0, echo = false } = {
 }
 
 // 웹(Safari·Chrome)에서 마이크가 막혔을 때 화면 가득 안내(앱 안은 앱 화면이 대신 보여 줌)
-const HELP = {
+const HELP = moreLangs({
   ko: ['마이크가 막혀 있어요', '브라우저에서 이 사이트의 마이크를 허용해 주세요.', '아이폰 Safari: 주소창의 aA(또는 ⓘ) → 웹사이트 설정 → 마이크 → 허용', '안드로이드 Chrome: 주소창 왼쪽 자물쇠 → 권한 → 마이크 → 허용', 'PC: 주소창 왼쪽 아이콘 → 마이크 → 허용', '허용한 뒤 다시 시도', '마이크 없이 보기'],
   en: ['Mic is blocked', 'Please allow the microphone for this site in your browser.', 'iPhone Safari: aA (or ⓘ) in the address bar → Website Settings → Microphone → Allow', 'Android Chrome: lock icon left of the address → Permissions → Microphone → Allow', 'PC: icon left of the address bar → Microphone → Allow', 'Try again after allowing', 'Continue without mic'],
   zh: ['麦克风被阻止了', '请在浏览器中允许本网站使用麦克风。', 'iPhone Safari：地址栏 aA（或 ⓘ）→ 网站设置 → 麦克风 → 允许', '安卓 Chrome：地址栏左侧锁形图标 → 权限 → 麦克风 → 允许', '电脑：地址栏左侧图标 → 麦克风 → 允许', '允许后再试一次', '不用麦克风继续'],
   ja: ['マイクがブロックされています', 'ブラウザでこのサイトのマイクを許可してください。', 'iPhone Safari：アドレスバーの aA（またはⓘ）→ Webサイトの設定 → マイク → 許可', 'Android Chrome：アドレス左の鍵アイコン → 権限 → マイク → 許可', 'PC：アドレスバー左のアイコン → マイク → 許可', '許可してからもう一度', 'マイクなしで見る'],
-};
+});
 export function showMicHelp(any) {
   if (document.getElementById('artmos-mic-help')) return;
   const app = inAppFrame();
   const lang = (document.documentElement.lang || 'ko').slice(0, 2), T = HELP[lang] || HELP.ko;
   const ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua), and = /Android/.test(ua);
-  const step = app ? ({ ko: '아이폰 설정 → ARTMOS → 마이크를 켜 주세요(초록색).', en: 'iPhone Settings → ARTMOS → turn on Microphone.', zh: 'iPhone 设置 → ARTMOS → 打开麦克风。', ja: 'iPhoneの設定 → ARTMOS → マイクをオン。' }[lang] || '') : ios ? T[2] : and ? T[3] : T[4];
+  const step = app ? (moreLangs({ ko: '아이폰 설정 → ARTMOS → 마이크를 켜 주세요(초록색).', en: 'iPhone Settings → ARTMOS → turn on Microphone.', zh: 'iPhone 设置 → ARTMOS → 打开麦克风。', ja: 'iPhoneの設定 → ARTMOS → マイクをオン。' })[lang] || '') : ios ? T[2] : and ? T[3] : T[4];
   const o = document.createElement('div'); o.id = 'artmos-mic-help';
   o.style.cssText = 'position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.82);font-family:inherit';
   o.innerHTML = `<div style="width:min(340px,100%);background:#111;border:1px solid #333;border-radius:20px;padding:26px 22px 18px;color:#fff;text-align:center">
     <div style="font-size:19px;font-weight:700;margin-bottom:8px">${T[0]}</div>
     <div style="font-size:14px;line-height:1.55;color:#bbb;margin-bottom:12px">${T[1]}</div>
     <div style="font-size:14px;line-height:1.6;color:#eee;text-align:left;background:#1c1c1c;border-radius:12px;padding:12px 14px;margin-bottom:16px">${step}</div>
-    ${app ? `<button data-h="set" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px;margin-bottom:8px">${{ ko: '설정 열기', en: 'Open Settings', zh: '打开设置', ja: '設定を開く' }[lang] || '설정 열기'}</button>` : ''}
+    ${app ? `<button data-h="set" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px;margin-bottom:8px">${moreLangs({ ko: '설정 열기', en: 'Open Settings', zh: '打开设置', ja: '設定を開く' })[lang] || '설정 열기'}</button>` : ''}
     <button data-h="retry" style="display:block;width:100%;border:0;border-radius:12px;background:#fff;color:#000;font-size:15px;font-weight:700;padding:13px">${T[5]}</button>
     <button data-h="skip" style="display:block;width:100%;border:0;background:none;color:#aaa;font-size:14px;padding:11px;margin-top:4px">${T[6]}</button>
     <div style="font-size:11px;color:#666;margin-top:8px;word-break:break-all">${MIC_DIAG.text || ''}</div></div>`;
@@ -234,7 +235,7 @@ async function openMic0({ fftSize = 2048, smoothing = 0, echo = false } = {}) {
 // 멈춘 소리 장치는 '누름'이 있어야 깨어나므로 전시 안에 작은 버튼을 띄움
 function tapChip(ac) {
   if (document.getElementById('artmos-mic-tap')) return;
-  const L = { ko: '눌러서 마이크 켜기', en: 'Tap to turn on the mic', zh: '点按开启麦克风', ja: 'タップしてマイクをオン' }[(document.documentElement.lang || 'ko').slice(0, 2)] || '눌러서 마이크 켜기';
+  const L = moreLangs({ ko: '눌러서 마이크 켜기', en: 'Tap to turn on the mic', zh: '点按开启麦克风', ja: 'タップしてマイクをオン' })[(document.documentElement.lang || 'ko').slice(0, 2)] || '눌러서 마이크 켜기';
   const b = document.createElement('button'); b.id = 'artmos-mic-tap'; b.type = 'button'; b.textContent = '🎤 ' + L;
   b.style.cssText = 'position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 84px);transform:translateX(-50%);z-index:2147482000;border:0;border-radius:999px;background:#fff;color:#000;font:600 15px/1 inherit;padding:14px 20px;box-shadow:0 6px 24px rgba(0,0,0,.5)';
   const go = () => { try { ac.resume(); } catch (e) {} setTimeout(() => { if (ac.state === 'running') b.remove(); }, 250); };

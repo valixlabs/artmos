@@ -7,10 +7,10 @@
 //   z = 지금 몇 걸음 물러났는지(0~9). (n, n+1] 사이에는 LV[n+1]을 그림. 0·1은 같은 장면(꽃 A)의 두 자리.
 // #debug면 window.__sho (go(z) = 그 자리로).
 import * as THREE from './vendor/three.module.js';
-import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=14';
+import { sensor, IS_MOBILE, keepAwake } from './sensors.js?v=15';
 import { snd } from './sho-sound.js?v=4';
 import { autoQuality } from './perf.js?v=2';
-import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=7';
+import { t, applyHTML, langSwitcher } from './sho-i18n.js?v=8';
 applyHTML();langSwitcher(document.getElementById('top'),{before:document.getElementById('mute')});
 if(document.getElementById('intro'))langSwitcher(document.getElementById('intro'),{cls:'sho-lang'});
 const IN_FRAME=window!==window.top;

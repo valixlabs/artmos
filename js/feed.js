@@ -1,19 +1,20 @@
 // ARTMOS 피드 — 모든 작가의 글을 한곳에서 보고 댓글·하트로 이야기하는 화면(2026-12-15 소유자: SNS처럼 소통하는 탭, 작가 탭의 피드와 연결).
 // 글·댓글 화면과 서버는 talk.js.
 // 열리는 곳: ① 앱 '피드' 탭(app.js #feedpane, ?tab=1) ② 웹 주소 feed.html(공유된 글 #post-번호 포함). 작가 페이지의 피드 탭은 2026-12-17 '클럽'으로 바뀜
-import { talkHTML, mountTalk } from './talk.js?v=10';
-import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=1';
+import { MORE, LANG, moreLangs, tl } from './i18n-more.js?v=1';
+import { talkHTML, mountTalk } from './talk.js?v=11';
+import { loadLive, mergeRemote, mergeCells } from './live-content.js?v=2';
 import { loadPortraits, portraitOf } from './artist-face.js?v=3';
 
 const $ = (s) => document.querySelector(s);
 const q = new URLSearchParams(location.search);
 const IN_FRAME = window !== window.top, IN_TAB = IN_FRAME && q.get('tab') === '1';
 let lang = q.get('lang');
-try { lang = lang || localStorage.getItem('xpace-lang'); } catch (e) {}
-lang = ['en', 'zh', 'ja'].includes(lang) ? lang : 'ko';
+lang = LANG; // 주소 → 지난번 선택 → 브라우저 언어(i18n-more.js, 다른 화면과 같은 순서)
+lang = ['en', 'zh', 'ja', ...MORE].includes(lang) ? lang : 'ko';
 document.documentElement.lang = lang;
 
-const T = {
+const T = moreLangs({
   feed: { ko: '피드', en: 'Feed', zh: '动态', ja: 'フィード' },
   lead: { ko: '작가가 남긴 글에 댓글로 말을 걸어 보세요.', en: 'Read what artists share, and talk with them in the comments.', zh: '看看艺术家的帖子，在评论里和他们聊聊吧。', ja: 'アーティストの投稿に、コメントで話しかけてみましょう。' },
   all: { ko: '모두', en: 'All', zh: '全部', ja: 'すべて' },
@@ -21,9 +22,9 @@ const T = {
   page: { ko: '작가 페이지', en: 'Artist page', zh: '艺术家主页', ja: 'アーティストページ' },
   err: { ko: '피드를 불러오지 못했어요.', en: 'Couldn’t load the feed.', zh: '动态加载失败。', ja: 'フィードを読み込めませんでした。' },
   retry: { ko: '다시 시도', en: 'Try again', zh: '重试', ja: 'もう一度' },
-};
+});
 const tx = (k) => T[k][lang];
-const loc = (o, k) => { const t = lang !== 'ko' && o && o.i18n && o.i18n[lang]; return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
+const loc = (o, k) => { const t = lang !== 'ko' && o && tl(o.i18n, lang); return t && t[k] != null ? t[k] : (o ? o[k] : ''); };
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tell = (m) => { try { parent.postMessage(m, '*'); } catch (e) {} };
 const setSat = (v) => document.documentElement.style.setProperty('--sat', v + 'px');

@@ -1,11 +1,12 @@
-import { lang } from './i18n.js?v=7';
+import { moreLangs } from './i18n-more.js?v=1';
+import { lang } from './i18n.js?v=10';
 
-const WORDS = {
+const WORDS = moreLangs({
   ko: { explore: '전시 둘러보기', orbit: '지금, 궤도 위에서', land: '착륙하기', landing: '당신의 궤도로 들어갑니다.', indexIntro: '당신의 다음 행성을 찾아보세요.', motion: '모션 줄이기', resume: '모션 다시 켜기', system: '모션 최소화 · 기기 설정', close: '닫기', choose: '행성 선택', select: '선택한 전시에 착륙' },
   en: { explore: 'Explore exhibitions', orbit: 'Now in orbit', land: 'Land', landing: 'Entering your orbit.', indexIntro: 'Find your next planet.', motion: 'Reduce motion', resume: 'Resume motion', system: 'Reduced motion · system', close: 'Close', choose: 'Choose a planet', select: 'Land on the selected planet' },
   zh: { explore: '探索展览', orbit: '此刻，轨道之上', land: '登陆', landing: '正在进入你的轨道。', indexIntro: '寻找你的下一颗行星。', motion: '减少动态效果', resume: '恢复动态效果', system: '减少动态 · 设备设置', close: '关闭', choose: '选择行星', select: '登陆所选展览' },
   ja: { explore: '展示を探す', orbit: 'いま、軌道の上で', land: '着陸する', landing: 'あなたの軌道へ。', indexIntro: '次の惑星を見つけよう。', motion: '動きを減らす', resume: '動きを再開', system: '動きを軽減 · 端末設定', close: '閉じる', choose: '惑星を選ぶ', select: '選んだ展示に着陸' },
-};
+});
 const copy = WORDS[lang] || WORDS.ko;
 export const homeWord = (key) => copy[key] || WORDS.ko[key] || key;
 
