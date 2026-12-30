@@ -1,10 +1,12 @@
 // ARTMOS SCREEN · 김규진 MUCH LOVED 아나모픽(착시 입체) 전광판 콘텐츠 (2026-12-30 소유자: 명동 초대형 전광판처럼 틀 밖으로 튀어나오게)
 // 원리: 관람 지점(eye)에서 본 장면을 그린 뒤 LED 곡면에 되비춤 → 그 자리에서 보면 화면 안쪽이 방처럼 깊고 인형은 틀 앞으로 나와 보임.
 //   LED 안에 '그려진 틀'(content frame)이 있고, 인형이 그 틀을 덮는 순간 밖으로 나온 것처럼 느껴짐.
+// 조작(2026-12-30 소유자: 조작할 수 있게): 휴대폰이 들어오면 반복 장면 대신 js/screen-ml3d-live.js가 인형 자리를 정함(render의 L)
 // 보기: ?view=flat(보통 가로·세로 화면, 기본) · city(모서리 곡면 전광판에 걸린 모습) · led(곡면을 편 송출용 원본)
 // 녹화: window.__m3.render(초) — 시간만 넣으면 같은 그림(무작위 없음). 도는 길이 LOOP초
 import * as THREE from './vendor/three.module.js';
-import { TRACKS, LOOP, sample, level, beat } from './screen-ml3d-tracks.js?v=1';
+import { TRACKS, LOOP, sample, level, beat } from './screen-ml3d-tracks.js?v=2';
+import { makeLive } from './screen-ml3d-live.js?v=1';
 
 const q = new URLSearchParams(location.search), VIEW = q.get('view') || 'flat', REC = q.has('rec');
 const A = 'assets/muchloved/m/', PI = Math.PI, lerp = (a, b, k) => a + (b - a) * k, cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => { x = cl((x - a) / (b - a)); return x * x * (3 - 2 * x); };
@@ -54,6 +56,15 @@ const srgb = (t) => { t.colorSpace = THREE.SRGBColorSpace; return t; };
 { const e = new THREE.Scene(); e.background = new THREE.Color(0x0b0c12); const p = (w, h, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: 2 })); m.position.set(x, y, z); m.lookAt(0, 0, 0); e.add(m); };
   p(7, 3, 0, 8, 5, 0xffe2b8, 7); p(3, 6, -9, 2, 3, 0xffc27a, 3); p(3, 6, 9, 2, 1, 0x7fa4ff, 3); p(10, 2, 0, -5, 7, 0xff9a4a, 1.2);
   const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(e, 0.03).texture; pm.dispose(); }
+
+// 위 틀에 새기는 글(진행·알림) — 화면 위에 덧씌운 글이 아니라 틀에 있어서 인형이 그 앞을 지나감
+const HUD = { c: document.createElement('canvas'), last: '' }; HUD.c.width = 2560; HUD.c.height = 128; HUD.t = new THREE.CanvasTexture(HUD.c); HUD.t.anisotropy = 8;
+function hud(text, dots = -1) {
+  const key = text + '|' + dots; if (key === HUD.last) return; HUD.last = key;
+  const draw = () => { if (HUD.last !== key) return; const x = HUD.c.getContext('2d'), w = 2560, h = 128; x.fillStyle = '#000'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.textAlign = 'left'; x.font = '700 92px Pretendard, "Noto Sans CJK KR", "Noto Sans KR", sans-serif'; const tw = x.measureText(text).width, dw = dots >= 0 ? 8 * 78 + 50 : 0; let px = (w - tw - dw) / 2; x.fillText(text, px, h / 2 + 4); px += tw + 50; if (dots >= 0) for (let i = 0; i < 8; i++) { x.beginPath(); x.roundRect(px + i * 78, h / 2 - 11, 60, 22, 11); x.globalAlpha = i < dots ? 1 : 0.22; x.fill(); } x.globalAlpha = 1; HUD.t.needsUpdate = true; };
+  draw(); document.fonts.load('700 74px Pretendard', text).then(draw).catch(() => {});
+}
+hud('');
 
 // ── 방 ──
 const stage = new THREE.Group(); S.add(stage); const wood = srgb(canvas(1024, 512, (x, w, h) => {
@@ -107,9 +118,10 @@ function buildRoom() {
   const bg = new THREE.ExtrudeGeometry(bs, { depth: 0.14, bevelEnabled: true, bevelSize: 0.09, bevelThickness: 0.08, bevelSegments: 4, curveSegments: 40 }); bg.center();
   const cols = [0xf0e4cd, 0x8f1d24, 0x26394f, 0xd29a3a, 0x3f6b52, 0xf0e4cd, 0xa8623a, 0x26394f];
   for (let i = 0; i < 8; i++) { const o = new THREE.Mesh(bg, new THREE.MeshPhysicalMaterial({ color: cols[i], roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.15 })); o.castShadow = true; stage.add(o); props.push({ o, a: i / 8 * PI * 2 + 0.4, s: 0.32 + (i * 37 % 5) * 0.07, k: i }); }
-  // 틀 아래 이름
-  const lab = canvas(2048, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '400 62px "ARTMOS Michroma", Michroma, sans-serif'; x.letterSpacing = '12px'; x.fillText('MUCH LOVED', 0, h / 2); x.textAlign = 'right'; x.letterSpacing = '3px'; x.font = '600 58px Pretendard, "Noto Sans CJK KR", "Noto Sans KR", sans-serif'; x.fillText('김규진  Kim Gyuzin', w - 6, h / 2); });
-  const lw = Math.min(LED.hw * 1.7, 18), lm = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw / 16), new THREE.MeshStandardMaterial({ color: 0x2a1608, alphaMap: lab, transparent: true, roughness: 0.6 })); lm.position.set(LED.cx, B.bot / 2, 0.02); lm.receiveShadow = true; stage.add(lm); 
+  // 틀 아래 이름(오른쪽 아래는 QR 자리라 왼쪽으로)
+  const lab = canvas(2048, 128, (x, w, h) => { x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '400 66px "ARTMOS Michroma", Michroma, sans-serif'; x.letterSpacing = '12px'; x.fillText('MUCH LOVED', 0, h / 2); x.letterSpacing = '3px'; x.font = '600 58px Pretendard, "Noto Sans CJK KR", "Noto Sans KR", sans-serif'; x.fillText('김규진  Kim Gyuzin', 800, h / 2); });
+  const lw = Math.min(LED.hw * 1.85, 18), ink = (t) => new THREE.MeshStandardMaterial({ color: 0x2a1608, alphaMap: t, transparent: true, roughness: 0.6 }), lm = new THREE.Mesh(new THREE.PlaneGeometry(lw, lw / 16), ink(lab)); lm.position.set(LED.cx - LED.hw * 0.95 + lw / 2, B.bot / 2, 0.02); lm.receiveShadow = true; stage.add(lm);
+  const hw2 = Math.min(LED.hw * 1.9, 13), hm = new THREE.Mesh(new THREE.PlaneGeometry(hw2, hw2 / 20), ink(HUD.t)); hm.position.set(LED.cx, LED.H - B.top / 2, 0.02); hm.receiveShadow = true; stage.add(hm);
 }
 
 // ── 빛 ──
@@ -127,19 +139,37 @@ const BEND = `uniform vec4 uJ; uniform vec3 uHead; uniform vec4 uLimb; uniform f
     p=Lm*(p-lv)+lv; n=Lm*n; p=Am*(p-av)+av; n=Am*n; p=H*(p-pv)+pv; n=H*n; float f=1./sqrt(uSq); p=vec3(p.x*f,(p.y+.5)*uSq-.5,p.z*f); }`;
 const JOINT = { snow: [0.145, -0.17, 0.0, 0.19], fufu: [0.2, -0.19, 0.04, 0.2], hobby: [0.085, -0.3, -0.02, 0.2], moon: [0.14, -0.45, 0, 0.28], floopy: [0.115, -0.16, 0, 0.13], dino: [0.2, -0.05, 0, 0.09], mas: [0.2, -0.12, 0, 0.13], 'peanut-frame': [0.1, -0.2, 0, 0.2], jake: [2, -2, 0, 9] };
 const dolls = {}, TL = new THREE.TextureLoader(), tex = (u, s) => new Promise((ok) => TL.load(u, (t) => { if (s) srgb(t); t.anisotropy = 8; ok(t); }, 0, () => ok(null)));
-const TH = fetch('assets/muchloved/r/depth.json').then((r) => r.json());
+// 그물 형식은 전시(muchloved.js skin·skinGeo)와 같음: 점마다 uv + 앞 깊이·뒤 깊이·몸 가운데 깊이
+const FUR_LEN = { snow: 0.008, dino: 0.006, floopy: 0.013, fufu: 0.011, mas: 0.012, jake: 0.008, 'peanut-frame': 0.009 }, FURS = [], BACKN = { snow: 1, dino: 1, fufu: 1 };
+const BASEZ = { jake: 3.66 }; // JAKE 그림은 거꾸로 누워 있어 세워 줌
 async function doll(id) {
-  const [c, n, b, buf, th] = await Promise.all([tex(A + id + '_c.webp?v=1', 1), tex(A + id + '_n.webp?v=1'), tex(A + id + '_b.webp?v=1', 1), fetch(A + id + '.bin?v=1').then((r) => r.arrayBuffer()), TH]);
-  const [nv, nt, , , W, H] = new Uint32Array(buf, 0, 6), P = new Uint16Array(buf, 24, nv * 3), T = new Uint16Array(buf, 24 + nv * 6, nt * 3), o = 24 + nv * 6 + nt * 6, N = [new Int8Array(buf, o, nv * 3), new Int8Array(buf, o + nv * 3, nv * 3)];
-  const U = { uJ: { value: new THREE.Vector4(...JOINT[id]) }, uHead: { value: new THREE.Vector3() }, uLimb: { value: new THREE.Vector4() }, uSq: { value: 1 }, uGlow: { value: 0 } }, g = new THREE.Group(); g.rotation.order = 'YXZ';
-  const hook = (m, back) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BEND).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 _p=position; bend(_p,objectNormal); }').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 _n=vec3(0.,0.,1.); bend(transformed,_n); }');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGlow;').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.2); totalEmissiveRadiance+=vec3(1.,.56,.16)*uGlow*(fr*1.5+.05); }'); }; m.customProgramCacheKey = () => 'm3' + back; return m; };
-  for (const k of [0, 1]) { const z = th[id] * (k ? -1.1 : 1.25), pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), nor = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) { const u = P[i * 3] / 65535, v = P[i * 3 + 1] / 65535; uv[i * 2] = u; uv[i * 2 + 1] = v; pos[i * 3] = (u - 0.5) * W / H; pos[i * 3 + 1] = v - 0.5; pos[i * 3 + 2] = P[i * 3 + 2] / 65535 * z; for (let a = 0; a < 3; a++) nor[i * 3 + a] = N[k][i * 3 + a] / 127; }
+  const [c, n, b, buf, f, bn] = await Promise.all([tex(A + id + '_c.webp?v=2', 1), tex(A + id + '_n.webp?v=2'), tex(A + id + '_b.webp?v=2', 1), fetch(A + id + '.bin?v=2').then((r) => r.arrayBuffer()), FUR_LEN[id] ? tex(A + id + '_f.webp?v=2') : null, BACKN[id] ? tex(A + id + '_bn.webp?v=2') : null]);
+  const [nv, nt, , , W, H] = new Uint32Array(buf, 0, 6); let o = 24; const P = new Uint16Array(buf, o, nv * 2); o += nv * 4; const Z = new Int16Array(buf, o, nv * 3); o += nv * 6; const T = new Uint16Array(buf, o, nt * 3); o += nt * 6; const N = [new Int8Array(buf, o, nv * 3), new Int8Array(buf, o + nv * 3, nv * 3)];
+  const U = { uJ: { value: new THREE.Vector4(...JOINT[id]) }, uHead: { value: new THREE.Vector3() }, uLimb: { value: new THREE.Vector4() }, uSq: { value: 1 }, uGlow: { value: 0 }, uBk: { value: b }, uFur: { value: f }, uLen: { value: (FUR_LEN[id] || 0) * 0.6 } }, g = new THREE.Group(); g.rotation.order = 'YXZ';
+  const VB = (x) => x.replace('#include <common>', '#include <common>\nvarying vec3 vFN; varying vec3 vFP;\n' + BEND).replace('#include <beginnormal_vertex>', '#include <beginnormal_vertex>\n{ vec3 _p=position; bend(_p,objectNormal); }');
+  const hook = (m, back) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = VB(s.vertexShader).replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vFN=normal; vFP=position; vec3 _n=vec3(0.,0.,1.); bend(transformed,_n); }');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uGlow; uniform sampler2D uBk; varying vec3 vFN; varying vec3 vFP;').replace('#include <map_fragment>', '#include <map_fragment>' + (back ? '' : '\ndiffuseColor.rgb=mix(diffuseColor.rgb,texture2D(uBk,vMapUv).rgb,1.-smoothstep(.06,.42,abs(vFN.z)));')).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float fr=1.-abs(dot(normalize(vViewPosition),normal)); fr*=fr; totalEmissiveRadiance+=vec3(1.,.56,.16)*uGlow*(fr*1.5+.05); }'); }; m.customProgramCacheKey = () => 'm3b' + back; return m; };
+  const lo = [9, 9], hi = [-9, -9], cz = Math.cos(BASEZ[id] || 0), sz = Math.sin(BASEZ[id] || 0);
+  for (const k of [0, 1]) { const pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), nor = new Float32Array(nv * 3);
+    for (let i = 0; i < nv; i++) { const u = P[i * 2] / 65535, v = P[i * 2 + 1] / 65535; uv[i * 2] = u; uv[i * 2 + 1] = v; const x = pos[i * 3] = (u - 0.5) * W / H, y = pos[i * 3 + 1] = v - 0.5; pos[i * 3 + 2] = Z[i * 3 + k] / 65535; for (let a = 0; a < 3; a++) nor[i * 3 + a] = N[k][i * 3 + a] / 127; const q = [x * cz - y * sz, x * sz + y * cz]; for (const a of [0, 1]) { lo[a] = Math.min(lo[a], q[a]); hi[a] = Math.max(hi[a], q[a]); } }
     let ix = T; if (k) { ix = new Uint16Array(T.length); for (let i = 0; i < T.length; i += 3) { ix[i] = T[i]; ix[i + 1] = T[i + 2]; ix[i + 2] = T[i + 1]; } }
-    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setIndex(new THREE.BufferAttribute(ix, 1));
-    const mat = hook(new THREE.MeshPhysicalMaterial({ map: k ? b : c, normalMap: k ? null : n, normalScale: new THREE.Vector2(0.9, 0.9), roughness: 0.62, clearcoat: 0.5, clearcoatRoughness: 0.3, specularIntensity: 0.5, envMapIntensity: 0.55 }), k);
-    const me = new THREE.Mesh(geo, mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: 2 }); dm.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BEND).replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 _n=vec3(0.,0.,1.); bend(transformed,_n); }'); }; dm.customProgramCacheKey = () => 'm3d'; me.customDepthMaterial = dm; g.add(me); }
-  S.add(g); dolls[id] = { g, U };
+    const at = { position: new THREE.BufferAttribute(pos, 3), uv: new THREE.BufferAttribute(uv, 2), normal: new THREE.BufferAttribute(nor, 3) }, idx = new THREE.BufferAttribute(ix, 1), geo = new THREE.BufferGeometry(); for (const a in at) geo.setAttribute(a, at[a]); geo.setIndex(idx);
+    const mat = hook(new THREE.MeshPhysicalMaterial({ map: k ? b : c, normalMap: k ? bn : n, normalScale: new THREE.Vector2(0.9, 0.9), roughness: f ? 0.8 : 0.6, clearcoat: f ? 0.12 : 0.5, clearcoatRoughness: 0.3, specularIntensity: 0.5, envMapIntensity: 0.55 }), k);
+    const me = new THREE.Mesh(geo, mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: 2 }); dm.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + BEND).replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vec3 _n=vec3(0.,0.,1.); bend(transformed,_n); }'); }; dm.customProgramCacheKey = () => 'm3d'; me.customDepthMaterial = dm; g.add(me);
+    if (f) { // 털: 겉면을 조금씩 띄운 얇은 겹(전시 furShell을 줄인 것 — 눈·코·옷은 털 지도에서 0)
+      const NM = 12, fg = new THREE.InstancedBufferGeometry(), L = new Float32Array(NM); for (let i = 0; i < NM; i++) L[i] = (i + 1) / NM; for (const a in at) fg.setAttribute(a, at[a]); fg.setIndex(idx); fg.setAttribute('aLay', new THREE.InstancedBufferAttribute(L, 1)); fg.instanceCount = NM;
+      const fm = new THREE.MeshLambertMaterial({ map: k ? b : c }); fm.onBeforeCompile = (s) => { Object.assign(s.uniforms, U); s.vertexShader = VB(s.vertexShader).replace('#include <common>', '#include <common>\nattribute float aLay; uniform float uLen; varying float vLay;').replace('#include <begin_vertex>', '#include <begin_vertex>\n{ vFN=normal; vFP=position; vLay=aLay; float fl=uLen*aLay; transformed+=normal*fl; transformed.y-=fl*aLay*.75; vec3 _n=vec3(0.,0.,1.); bend(transformed,_n); }');
+        s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
+          uniform sampler2D uFur,uBk; uniform float uGlow; varying vec3 vFN,vFP; varying float vLay;
+          float h21(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+          float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }`).replace('#include <map_fragment>', `
+          vec3 an=abs(vFN); vec2 q=an.z>.55?vFP.xy:(an.x>an.y?vFP.zy:vFP.xz); q+=3.; float cl=vn(q*26.), len=texture2D(uFur,vMapUv).r*(.55+.45*cl);
+          vec2 c=q*vec2(270.,125.); c.x+=(vn(q*17.)-.5)*9.+vLay*(cl-.5)*1.6; vec2 id=floor(c),f=fract(c)-.5; float h=.35+.65*h21(id+7.), l=vLay/max(len*h,1e-3); f.x+=(h21(id)-.5)*.4;
+          if(l>1.||abs(f.x)>.5*(1.05-l*.85)||abs(f.y)>.62-l*.2) discard;
+          vec3 col=${k ? 'texture2D(uBk,vMapUv).rgb' : 'mix(texture2D(map,vMapUv).rgb,texture2D(uBk,vMapUv).rgb,1.-smoothstep(.06,.42,abs(vFN.z)))'}; diffuseColor.rgb*=col*mix(.8,1.2,vLay)*(.9+.2*h21(id+3.));`).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=vec3(1.,.56,.16)*uGlow*.06;'); }; fm.customProgramCacheKey = () => 'm3f' + k;
+      const fo = new THREE.Mesh(fg, fm); fo.frustumCulled = false; fo.receiveShadow = true; FURS.push(fo); g.add(fo); }
+  }
+  S.add(g); dolls[id] = { id, g, U, base: BASEZ[id] || 0, box: { foot: lo[1], top: hi[1], h: hi[1] - lo[1], w: hi[0] - lo[0], x: (lo[0] + hi[0]) / 2 } };
 }
 
 // ── 바늘과 금빛 실 ──
@@ -188,23 +218,48 @@ const mO = new THREE.ShaderMaterial({ uniforms: { m: { value: null }, a: { value
 const pass = (m, t) => { FQ.material = m; R.setRenderTarget(t); R.render(FS, FC); };
 function post(src, ex, vg) { const w = b1.width, h = b1.height; mB.uniforms.m.value = src.texture; mB.uniforms.th.value = 1.1; mB.uniforms.d.value.set(1 / w, 0); pass(mB, b1); mB.uniforms.th.value = 0; mB.uniforms.m.value = b1.texture; mB.uniforms.d.value.set(0, 1 / h); pass(mB, b2); for (const k of [2.2, 4]) { mB.uniforms.m.value = (k < 3 ? b2 : b4).texture; mB.uniforms.d.value.set(k / w, 0); pass(mB, b3); mB.uniforms.m.value = b3.texture; mB.uniforms.d.value.set(0, k / h); pass(mB, b4); } mO.uniforms.m.value = src.texture; mO.uniforms.a.value = b2.texture; mO.uniforms.b.value = b4.texture; mO.uniforms.ex.value = ex; mO.uniforms.vg.value = vg; pass(mO, null); }
 function size() {
-  layout(); const dpr = REC ? 1 : Math.min(devicePixelRatio || 1, 1.75); R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr), cw = VIEW === 'led' ? 2560 : w, ch = VIEW === 'led' ? 1440 : h;
+  layout(); const dpr = REC ? 1 : Math.min(devicePixelRatio || 1, 1.75) * qK; R.setPixelRatio(dpr); R.setSize(innerWidth, innerHeight, false); const w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr), cw = VIEW === 'led' ? 2560 : w, ch = VIEW === 'led' ? 1440 : h;
   for (const t of [rt, rtC, b1, b2, b3, b4]) t && t.dispose(); rt = RT(cw, ch, 4); rtC = VIEW === 'flat' ? null : RT(w, h, 4); const m = (k) => RT(Math.max(2, w >> k), Math.max(2, h >> k)); b1 = m(2); b2 = m(2); b3 = m(3); b4 = m(3); pu.uS.value = ch * 1.4 / Math.tan(eye.fov * PI / 360) * 0.5;
   buildRoom(); placeLights(); buildThread(); pu.uC.value.set(LED.cx, LED.hw, B.bot, FH()); if (VIEW === 'city') buildCity(); if (VIEW === 'led' && !ledFlat) buildLed();
 }
 
 const string = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1, 8), new THREE.MeshStandardMaterial({ color: 0xf0a63a, emissive: 0xff7a14, emissiveIntensity: 0.6 })); string.castShadow = true; S.add(string);
 const up = new THREE.Vector3(0, 1, 0), v1 = new THREE.Vector3();
-function render(t) {
-  t = ((t % LOOP) + LOOP) % LOOP; const u = t / LOOP, lv = level(t), bt = beat(t), h = FH(), tall = VIEW === 'flat' && LED.W < LED.H, el = VIEW === 'flat' ? 0 : 0.26;
+// 움직임표(반복 장면·마지막 장면)의 값을 무대 자리로
+function trackPose(id, t) {
+  const k = sample(TRACKS[id], t); if (!k) return null; const h = FH(), tall = VIEW === 'flat' && LED.W < LED.H; let s = k.s * h, X = k.x, Y = k.y; if (tall) { s = k.s * LED.hw * 1.55; X = k.x * 0.98; Y = k.y * 0.62; } if (VIEW !== 'flat' && k.x > 0.6) X = lerp(0.6, k.x, 0.75);
+  const leap = id === 'snow' ? ss(0.5, 4.5, k.z) : 0; if (leap) { if (tall) { Y += 0.13 * leap; s *= 1 + 0.12 * leap; } else if (VIEW !== 'flat') { Y -= 0.13 * leap; X += 0.2 * leap; s *= 1 + 0.12 * leap; } }
+  return { ...k, x: LED.cx + X * LED.hw, y: B.bot + Y * h, s };
+}
+function put(d, k, bt) { // 무대 자리 → 그물. 곡면 전광판은 보는 자리 쪽으로 똑바로 나오게
+  const o = ss(-3, 2, k.z), far = VIEW !== 'flat'; let s = k.s; d.g.position.set(k.x, k.y, k.z); if (far && k.z > 0) { d.g.position.z = 0; d.g.position.lerp(eye.position, k.z * 0.8 / eye.position.z); s *= 0.94; }
+  d.g.rotation.set(k.rx + (far ? 0.26 * o : 0), k.ry + (far ? 0.42 * o : 0), k.rz); d.g.scale.setScalar(s * (1 + bt * 0.022)); d.U.uHead.value.set(k.hx, k.hy, k.hz); d.U.uLimb.value.set(k.l, k.r, k.al, k.ar); d.U.uSq.value = k.q; d.U.uLen.value = (FUR_LEN[d.id] || 0) * 0.6 * Math.min(1, 6 / s); // 가까이 커져도 털 길이는 그대로
+  d.U.uGlow.value = k.g + bt * 0.42;
+}
+// 인형 사이 금빛 실(한 땀씩)
+const NS = 22, stitch = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.075, 0.26, 4, 8), new THREE.MeshStandardMaterial({ color: 0xf0a63a, emissive: 0xff7a14, emissiveIntensity: 1.1, roughness: 0.35, metalness: 0.4 }), 8 * NS); stitch.castShadow = true; stitch.frustumCulled = false; S.add(stitch);
+const mt = new THREE.Matrix4(), qt = new THREE.Quaternion(), v2 = new THREE.Vector3(), v3 = new THREE.Vector3(), v4 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+function drawLinks(links, now) {
+  let n = 0; for (const l of links) { const a = dolls[l.a].g, b = dolls[l.b].g; v1.copy(a.position); v3.copy(b.position); v1.z += a.scale.y * 0.17; v3.z += b.scale.y * 0.17; v2.copy(v1).add(v3).multiplyScalar(0.5); v2.y -= 0.8 + v1.distanceTo(v3) * 0.12; v2.z += 0.8; const grow = cl((now - l.at) / 0.7);
+    for (let i = 0; i < NS; i++) { const t = (i + 0.5) / NS; if (t > grow) break; const u = 1 - t; v4.set(u * u * v1.x + 2 * u * t * v2.x + t * t * v3.x, u * u * v1.y + 2 * u * t * v2.y + t * t * v3.y + Math.sin(now * 2 + t * 6 + l.at) * 0.06, u * u * v1.z + 2 * u * t * v2.z + t * t * v3.z); const g = new THREE.Vector3().copy(v2).sub(v1).multiplyScalar(u).addScaledVector(v3.clone().sub(v2), t).normalize(); mt.compose(v4, qt.setFromUnitVectors(up, g), one); stitch.setMatrixAt(n++, mt); } }
+  stitch.count = n; stitch.instanceMatrix.needsUpdate = true;
+}
+// 머리 위 이름
+const tags = {}; function tag(id, text) {
+  if (tags[id] && tags[id].text === text) return; if (tags[id]) { S.remove(tags[id].o); tags[id].o.material.map.dispose(); tags[id].o.material.dispose(); delete tags[id]; } if (!text) return;
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const t = srgb(new THREE.CanvasTexture(c)), draw = () => { const x = c.getContext('2d'); x.clearRect(0, 0, 512, 96); let f = 52; do { x.font = `700 ${f}px Pretendard, "Noto Sans CJK KR", "Noto Sans KR", sans-serif`; f -= 4; } while (x.measureText(text).width > 440 && f > 20); const w = x.measureText(text).width + 52; x.fillStyle = 'rgba(20,10,4,.72)'; x.beginPath(); x.roundRect(256 - w / 2, 8, w, 80, 40); x.fill(); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 256, 51); t.needsUpdate = true; };
+  draw(); document.fonts.load('700 52px Pretendard', text).then(draw).catch(() => {}); const o = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthTest: false })); o.renderOrder = 9; S.add(o); tags[id] = { text, o };
+}
+// L이 없으면 반복 장면(t초), 있으면 휴대폰으로 움직이는 장면
+function render(t, L) {
+  t = ((t % LOOP) + LOOP) % LOOP; const u = t / LOOP, lv = L ? L.lv : level(t), bt = L ? L.beat : beat(t), h = FH(), tall = VIEW === 'flat' && LED.W < LED.H;
   spot.intensity = lerp(0.12, 3.3, lv) * (1 + bt * 0.12); moon.intensity = lerp(1.1, 1.7, lv); hemi.intensity = lerp(0.12, 0.55, lv); under.intensity = lerp(2, 7, lv) * (1 + bt * 0.5); M.glow.color.setRGB(1, 0.62, 0.25).multiplyScalar(lerp(0.7, 2.3, lv) * (1 + bt * 0.35)); fill.intensity = (VIEW === 'flat' ? 0.45 : 1.25) * lv; M.frame.envMapIntensity = lerp(0.25, 0.75, lv);
   skyM.uniforms.uT.value = u; skyM.uniforms.uL.value = lv; pu.uT.value = u; pu.uL.value = lerp(0.55, 1, lv); pu.uB.value = bt;
-  for (const id in dolls) { const d = dolls[id], k = sample(TRACKS[id], t); d.g.visible = !!k; if (!k) continue; let s = k.s * h, X = k.x, Y = k.y; if (tall) { s = k.s * LED.hw * 1.55; X = k.x * 0.98; Y = k.y * 0.62; } if (VIEW !== 'flat' && k.x > 0.6) X = lerp(0.6, k.x, 0.75);
-    const outk = ss(-3, 2, k.z), leap = id === 'snow' ? ss(0.5, 4.5, k.z) : 0; if (leap) { if (tall) { Y += 0.13 * leap; s *= 1 + 0.12 * leap; } else if (VIEW !== 'flat') { Y -= 0.13 * leap; X += 0.2 * leap; s *= 1 + 0.12 * leap; } } d.g.position.set(LED.cx + X * LED.hw, B.bot + Y * h, k.z); if (VIEW !== 'flat' && k.z > 0) { const f = k.z * 0.8 / eye.position.z; d.g.position.z = 0; d.g.position.lerp(eye.position, f); s *= 0.94; } // 보는 자리 쪽으로 똑바로 나오게
-    d.g.rotation.set(k.rx + el * outk, k.ry + (VIEW === 'flat' ? 0 : 0.42 * outk), k.rz); d.g.scale.setScalar(s * (1 + bt * 0.022)); d.U.uHead.value.set(k.hx, k.hy, k.hz); d.U.uLimb.value.set(k.l, k.r, k.al, k.ar); d.U.uSq.value = k.q; d.U.uGlow.value = k.g + bt * 0.42; }
+  for (const id in dolls) { const d = dolls[id], k = L ? L.pose[id] : trackPose(id, t); d.g.visible = !!k; if (k) put(d, k, bt); const T = tags[id]; if (T) { T.o.visible = !!(L && k && L.names && k.z < 2); if (T.o.visible) { const sc = VIEW === 'city' ? 4.6 : tall ? 3.4 : 3; T.o.position.copy(d.g.position); T.o.position.y += (d.box.top + 0.05) * d.g.scale.y * Math.cos(k.rx) + 0.55; T.o.position.y = Math.min(T.o.position.y, LED.H - 0.5); T.o.position.z += 0.5; T.o.scale.set(sc, sc * 96 / 512, 1); } } }
+  stitch.visible = !!(L && L.links.length); if (stitch.visible) drawLinks(L.links, L.now);
   // 바늘: 1~8초에 한 바퀴 돌고 실은 뒤따라 사라짐
-  const nb = ss(0.6, 1.4, t) * 0.02 + cl((t - 0.8) / 6.0) * 0.98, na = cl((t - 3.1) / 5.4); thU.b.value = nb; thU.a.value = na; needle.visible = t > 0.8 && nb < 0.995; thread.visible = na < 1 && t > 0.7; if (needle.visible) { const p = curve.getPointAt(cl(nb)), g = curve.getTangentAt(cl(nb)); needle.quaternion.setFromUnitVectors(up, g); needle.position.copy(p).addScaledVector(g, 1.35); }
-  { const d = dolls.dino, on = d.g.visible && t < 19; string.visible = on; if (on) { d.g.updateMatrixWorld(); v1.set(0, 0.36, 0).applyMatrix4(d.g.matrixWorld); const top = LED.H + 1; string.position.set(v1.x, (v1.y + top) / 2, v1.z); string.scale.set(1, top - v1.y, 1); } }
+  const nb = ss(0.6, 1.4, t) * 0.02 + cl((t - 0.8) / 6.0) * 0.98, na = cl((t - 3.1) / 5.4); thU.b.value = nb; thU.a.value = na; needle.visible = !L && t > 0.8 && nb < 0.995; thread.visible = !L && na < 1 && t > 0.7; if (needle.visible) { const p = curve.getPointAt(cl(nb)), g = curve.getTangentAt(cl(nb)); needle.quaternion.setFromUnitVectors(up, g); needle.position.copy(p).addScaledVector(g, 1.35); }
+  { const d = dolls.dino, on = d.g.visible && (L ? L.hang > 0.02 : t < 19); string.visible = on; if (on) { d.g.updateMatrixWorld(); v1.set(0, 0.36, 0).applyMatrix4(d.g.matrixWorld); const top = LED.H + 1; string.position.set(v1.x, (v1.y + top) / 2, v1.z); string.scale.set(1, top - v1.y, 1); } }
   for (const p of props) { const a = p.a + u * PI * 2 * (p.k % 2 ? 1 : -1), near = p.k % 3 === 0, sd2 = p.k % 2 ? 1 : -1; // 앞 단추 셋은 틀 모서리 위에만(얼굴을 가리지 않게), 나머지는 방 안쪽
     if (near) p.o.position.set(LED.cx + [-0.93, 0.9, -0.5][p.k / 3] * LED.hw + Math.sin(a) * 0.5, B.bot + h * ([0.86, 0.1, 0.97][p.k / 3] + Math.cos(a) * 0.035), 2.4 + Math.sin(a) * 0.8);
     else p.o.position.set(LED.cx + sd2 * LED.hw * (0.4 + 0.05 * p.k) + Math.sin(a) * 1.2, B.bot + h * (0.5 + 0.05 * p.k + 0.12 * Math.cos(a)), -9 - (p.k % 3));
@@ -216,9 +271,14 @@ function render(t) {
   ledFlat.uniforms.m.value = rt.texture; ledFlat.uniforms.vp.value.copy(vp); R.setRenderTarget(rtC); R.render(LS, LC); post(rtC, 1, 0);
 }
 
+// 느린 컴퓨터: 해상도 → 털 → 그림자 순서로 낮춤
+let qAcc = 0, qN = 0, qStep = 0, qK = 1; function pace(dt) { if (dt > 0.25) return; qAcc += dt; if (++qN < 60) return; const ms = qAcc / qN * 1000; qAcc = qN = 0; if (ms < 26 || qStep > 3) return; qStep++; if (qStep < 3) { qK *= 0.78; size(); } else if (qStep === 3) FURS.forEach((o) => { o.visible = false; }); else { spot.castShadow = false; } }
+
 (async () => {
   try { await Promise.all([document.fonts.load('60px "ARTMOS Michroma"'), document.fonts.load('600 58px Pretendard', '김규진')]); } catch { /* 글꼴이 늦으면 기본 글꼴로 */ }
   size(); await Promise.all(Object.keys(TRACKS).map(doll)); let tm; addEventListener('resize', () => { clearTimeout(tm); tm = setTimeout(size, 150); });
-  window.__m3 = { render, LOOP, R, S, dolls }; document.body.classList.add('ready'); if (REC) return;
-  const t0 = performance.now(), off = Number(q.get('t')) || 0; const loop = (n) => { requestAnimationFrame(loop); if (!document.hidden) render((n - t0) / 1000 + off); }; requestAnimationFrame(loop);
+  const live = REC && !q.has('live') ? null : makeLive({ dolls, hud, tag, trackPose, stage: () => ({ hw: LED.hw, cx: LED.cx, y0: B.bot, h: FH(), D: LED.D, tall: VIEW === 'flat' && LED.W < LED.H, flat: VIEW === 'flat' }) });
+  const both = (t, dt) => { const L = live && live.step(dt); render(t, L); }; // L이 null이면 반복 장면
+  window.__m3 = { render, both, live, LOOP, R, S, dolls }; document.body.classList.add('ready'); if (REC) return;
+  const t0 = performance.now(), off = Number(q.get('t')) || 0; let last = t0; const loop = (n) => { requestAnimationFrame(loop); if (document.hidden) { last = n; return; } const dt = (n - last) / 1000; last = n; pace(dt); both((n - t0) / 1000 + off, Math.min(0.05, dt)); }; requestAnimationFrame(loop);
 })();

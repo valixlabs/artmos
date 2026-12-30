@@ -10,6 +10,7 @@ const IN_APP = P.get('app') === '1' && window.parent !== window;
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // 2026-12-07 보안: 실시간 통로(공개 채널)로 온 값은 누구나 보낼 수 있음 → 화면에 넣기 전에 숫자·글자·같은 출처 그림 주소로만 받음
+const GAMES = ['bf', 'ml', 'm3'], gameOf = (g) => (GAMES.includes(g) ? g : 'bf'); // 나비의 정원 · 쓰다듬기 · 입체 전광판(인형이 되기)
 const num = (v, d = 0, lo = -1e6, hi = 1e6) => { const n = Number(v); return Number.isFinite(n) ? clamp(n, lo, hi) : d; };
 const str = (v, n = 40) => (v == null ? '' : String(v).slice(0, n));
 const safeImg = (u) => { if (!u) return ''; try { const x = new URL(String(u), location.href); return x.origin === location.origin ? x.href : ''; } catch (e) { return ''; } };
@@ -63,13 +64,13 @@ function connect(code, nick) {
   const s = S = { code, pid, nick, mine: 0, done: 0, total: 0, hz: 15, lastHeard: Date.now(), welcomed: false, view: 'wait' };
   s.ch = open(room(code) + '-' + pid, (m) => onScreen(s, m));
   s.main = open(room(code), (m) => onAll(s, m)); // 진행률·완성·새 작품은 모두에게 한 번에
-  s.ping = setInterval(() => { if (s.welcomed) s.ch.send({ t: 'ping' }); }, 3000);
+  s.ping = setInterval(() => { if (s.welcomed || s.view === 'queue') s.ch.send({ t: 'ping' }); }, 3000);
   Promise.all([s.ch.ready, s.main.ready]).then(([a, b]) => {
     if (S !== s) return;
     if (!a || !b) { close(s); enterView('연결하지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); return; }
     let tries = 0;
     const knock = () => {
-      if (S !== s || s.welcomed) return;
+      if (S !== s || s.welcomed || s.view === 'queue') return;
       if (tries++ >= 6) { close(s); enterView('그 숫자의 화면을 찾지 못했어요. 큰 화면의 숫자를 다시 확인해 주세요.'); return; }
       s.main.send({ t: 'join', pid, nick }); setTimeout(knock, 1500);
     };
@@ -80,41 +81,47 @@ function close(s) { if (!s) return; clearInterval(s.ping); try { s.ch.send({ t: 
 function onScreen(s, m) {
   if (S !== s || !m) return;
   s.lastHeard = Date.now();
-  if (m.t === 'welcome') { const first = !s.welcomed; s.welcomed = true; Object.assign(s, { game: m.game === 'ml' ? 'ml' : 'bf', hue: num(m.hue, 30, 0, 360), bf: safeImg(m.bf), mir: !!m.mir, formName: str(m.formName, 30), hz: num(m.hz, 15, 1, 30), title: str(m.title, 60), total: num(m.total, 0, 0, 1e5), done: num(m.done, 0, 0, 1e5), mine: num(m.mine, 0, 0, 1e5) }); if (first || s.view !== 'play') { playView(s); buzz(30); } }
-  else if (m.t === 'got') { const v = num(m.mine, s.mine, 0, 1e5); const up = v > s.mine; s.mine = v; paintHud(s); if (up) { buzz(s.game === 'ml' ? 8 : 15); popGot(); } }
-  else if (m.t === 'complete') completeView(s, { game: m.game === 'ml' ? 'ml' : 'bf', title: str(m.title, 60), line: str(m.line, 200), img: safeImg(m.img), mine: Math.round(num(m.mine, 0, 0, 1e5)), players: Math.round(num(m.players, 1, 0, 1000)), rank: Math.round(num(m.rank, 0, 0, 1000)), top: cleanTop(m.top) });
+  if (m.t === 'welcome') { const first = !s.welcomed; s.welcomed = true; Object.assign(s, { game: gameOf(m.game), hue: num(m.hue, 30, 0, 360), bf: safeImg(m.bf), mir: !!m.mir, formName: str(m.formName, 30), hz: num(m.hz, 15, 1, 30), title: str(m.title, 60), total: num(m.total, 0, 0, 1e5), done: num(m.done, 0, 0, 1e5), mine: num(m.mine, 0, 0, 1e5) }); if (first || s.view !== 'play') { playView(s); buzz(30); } }
+  else if (m.t === 'got') { const v = num(m.mine, s.mine, 0, 1e5); const up = v > s.mine; s.mine = v; paintHud(s); if (m.say) toast(str(m.say, 40)); if (up) { buzz(s.game === 'ml' ? 8 : 15); popGot(); } }
+  else if (m.t === 'complete') completeView(s, { game: gameOf(m.game), title: str(m.title, 60), line: str(m.line, 200), img: safeImg(m.img), mine: Math.round(num(m.mine, 0, 0, 1e5)), players: Math.round(num(m.players, 1, 0, 1000)), rank: Math.round(num(m.rank, 0, 0, 1000)), top: cleanTop(m.top) });
+  else if (m.t === 'queue') queueView(s, Math.round(num(m.n, 1, 1, 99)));
   else if (m.t === 'full') { close(s); enterView('지금 나비가 가득 찼어요. 조금 뒤에 다시 들어와 주세요.'); }
 }
 function onAll(s, m) {
   if (S !== s || !m) return;
   if (m.t === 'prog') { s.done = num(m.done, s.done, 0, 1e5); s.total = num(m.total, s.total, 0, 1e5); s.lastHeard = Date.now(); paintHud(s); }
   else if (m.t === 'rate') s.hz = num(m.hz, s.hz, 1, 30);
-  else if (m.t === 'round') { s.title = str(m.title, 60); s.total = num(m.total, s.total, 0, 1e5); s.done = 0; s.mine = 0; if (s.welcomed && s.view !== 'play') { playView(s); toast(s.game === 'ml' ? `새 인형 ${m.title}이 기다려요` : '새 작품이 숨었어요! 다시 모아 볼까요'); } }
+  else if (m.t === 'round') { s.title = str(m.title, 60); s.total = num(m.total, s.total, 0, 1e5); s.done = 0; s.mine = 0; if (s.welcomed && s.view !== 'play') { playView(s); toast(s.game === 'm3' ? '다시 시작해요. 잠든 인형을 깨워 볼까요' : s.game === 'ml' ? `새 인형 ${m.title}이 기다려요` : '새 작품이 숨었어요! 다시 모아 볼까요'); } }
 }
 setInterval(() => { // 화면 소식이 9초 넘게 없으면 끊긴 것
-  const s = S; if (!s || !s.welcomed) return;
+  const s = S; if (!s || !(s.welcomed || s.view === 'queue')) return;
   if (Date.now() - s.lastHeard > 9000) { close(s); enterView('큰 화면과 연결이 끊겼어요. 다시 연결해 주세요.'); }
 }, 1000);
 
 // MUCH LOVED: 손잡이에 그리는 손(화면의 내 손과 같은 색)
 const handSVG = (h) => `<svg viewBox="-60 -70 120 120" aria-hidden="true"><g fill="hsl(${h},70%,88%)" stroke="rgba(0,0,0,.35)" stroke-width="3">${[0, 1, 2, 3].map((k) => { const fx = -27 + k * 18, fh = k === 1 || k === 2 ? 37 : 30; return `<ellipse cx="${fx}" cy="${-23 - fh * .45}" rx="8" ry="${fh / 2}"/>`; }).join('')}<ellipse cx="33" cy="1" rx="8" ry="18" transform="rotate(-52 33 1)"/><ellipse cx="0" cy="0" rx="35" ry="30"/></g></svg>`;
+// 입체 전광판: 인형 아홉이 모두 움직이는 중이면 차례 기다리기
+function queueView(s, n) {
+  if (s.view !== 'queue') { stopPlay(); s.view = 'queue'; app.innerHTML = '<section class="rmt-wait"><i class="rmt-spin"></i><p>인형 아홉이 모두 움직이는 중이에요</p><small id="qn"></small></section>'; }
+  const q = $('#qn'); if (q) q.textContent = n > 1 ? `앞에 ${n - 1}명 · 이 화면을 켜 두면 저절로 들어가요` : '바로 다음 차례예요 · 이 화면을 켜 두세요';
+}
 /* ---------- 조작 화면 (조이스틱 + 날갯짓 / MUCH LOVED는 쓰다듬기) ---------- */
-let vx = 0, vy = 0, sentX = 9, sentY = 9, sentAt = 0, sendT = 0, tilt = false, off = { x: 0, y: 0 }, knob = null, padR = 1, dragId = null;
+let headX = 0, headY = 0, vx = 0, vy = 0, sentX = 9, sentY = 9, sentAt = 0, sendT = 0, tilt = false, off = { x: 0, y: 0 }, knob = null, padR = 1, dragId = null;
 function stopPlay() { clearTimeout(sendT); sendT = 0; dragId = null; vx = vy = 0; }
 function playView(s) {
-  stopPlay(); s.view = 'play'; const ML = s.game === 'ml';
+  stopPlay(); s.view = 'play'; const ML = s.game === 'ml', M3 = s.game === 'm3';
   app.innerHTML = `<section class="rmt-play">
       <div class="rmt-hud"><span class="rmt-me"><b>${esc(s.nick)}</b><small>${esc(ML ? `${s.title || ''} · 따뜻한 손` : s.formName || '나비')}</small></span><span id="mine" class="rmt-mine">${mineText(s)}</span></div>
       <div class="rmt-prog"><i id="prog"></i><span id="progT"></span></div>
-      <p class="rmt-tip" id="tip">${ML ? '손을 <b>인형 위</b>로 옮기고 아래 버튼을 누르고 있어요 · 둘 이상 함께면 꼭 안아요' : '나비로 떠다니는 <b>작품 조각</b>에 닿으면 모아져요 · 금빛 조각은 5개'}</p>
+      <p class="rmt-tip" id="tip">${M3 ? '잠든 인형에게 <b>다가가 안아</b> 깨워요<br>폰을 기울이면 고개를 돌려요' : ML ? '손을 <b>인형 위</b>로 옮기고 아래 버튼을 누르고 있어요 · 둘 이상 함께면 꼭 안아요' : '나비로 떠다니는 <b>작품 조각</b>에 닿으면 모아져요 · 금빛 조각은 5개'}</p>
       <div class="rmt-pad" id="pad"><i class="rmt-ring"></i>${ML ? `<i class="rmt-knob hand" id="knob">${handSVG(s.hue || 30)}</i>` : `<i class="rmt-knob bf" id="knob">${s.bf ? `<img src="${esc(s.bf)}" alt="" draggable="false" style="${s.mir ? 'transform:scaleX(-1)' : ''}">` : ''}</i>`}</div>
-      <div class="rmt-mode" role="group" aria-label="움직이는 방법">
+ ${M3 ? '' : `<div class="rmt-mode" role="group" aria-label="움직이는 방법">
         <button data-mode="push" class="on" type="button">밀어서</button>
         <button data-mode="tilt" type="button"${IS_MOBILE ? '' : ' disabled'}>기울여서</button>
-      </div>
-      <button id="dash" class="rmt-btn grab${ML ? ' rub' : ''}" type="button"><b>${ML ? '쓰다듬기' : '힘껏 날갯짓'}</b></button>
+      </div>`}
+      <button id="dash" class="rmt-btn grab${ML ? ' rub' : ''}" type="button"><b>${M3 ? '뛰어오르기' : ML ? '쓰다듬기' : '힘껏 날갯짓'}</b></button>
     </section>`;
-  knob = $('#knob'); tilt = false;
+  knob = $('#knob'); tilt = false; off = { x: sensor.tiltX || 0, y: sensor.tiltY || 0 }; // 처음 든 자세가 정면
   const pad = $('#pad');
   const measure = () => { const r = pad.getBoundingClientRect(); padR = r.width / 2 - 40; return r; };
   measure();
@@ -135,7 +142,7 @@ function playView(s) {
     const offR = () => { if (!g.classList.contains('down')) return; g.classList.remove('down'); clearInterval(rubT); s.ch.send({ t: 'rub', on: false }); };
     g.addEventListener('pointerdown', on); ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => g.addEventListener(ev, offR));
   } else {
-    g.addEventListener('pointerdown', (e) => { e.preventDefault(); if (g.disabled) return; g.classList.add('down'); s.ch.send({ t: 'dash' }); buzz([15, 30, 15]); g.disabled = true; setTimeout(() => g.classList.remove('down'), 160); setTimeout(() => { g.disabled = false; }, 1600); });
+    g.addEventListener('pointerdown', (e) => { e.preventDefault(); if (g.disabled) return; g.classList.add('down'); s.ch.send({ t: M3 ? 'jump' : 'dash' }); buzz([15, 30, 15]); g.disabled = true; setTimeout(() => g.classList.remove('down'), 160); setTimeout(() => { g.disabled = false; }, M3 ? 2800 : 1600); });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => g.addEventListener(ev, () => g.classList.remove('down')));
   }
   const loop = () => { pushInput(false); sendT = setTimeout(loop, 1000 / (S ? S.hz : 10)); }; loop(); // 사람이 많으면 화면이 알려 준 만큼 덜 자주
@@ -146,6 +153,11 @@ function pushInput(force) {
   const s = S; if (!s || s.view !== 'play') return;
   if (tilt) { vx = clamp((sensor.tiltX - off.x) * 1.8, -1, 1); vy = clamp((sensor.tiltY - off.y) * 1.8, -1, 1); if (Math.hypot(vx, vy) < .08) vx = vy = 0; }
   const now = Date.now();
+  if (s.game === 'm3') { // 조이스틱 = 걷기, 폰 기울이기 = 고개
+    const hy = IS_MOBILE ? clamp((sensor.tiltX - off.x) * 1.5, -1, 1) || 0 : 0, hx = IS_MOBILE ? clamp((sensor.tiltY - off.y) * 1.5, -1, 1) || 0 : 0;
+    if (force || Math.abs(vx - sentX) > .04 || Math.abs(vy - sentY) > .04 || Math.abs(hx - headX) > .07 || Math.abs(hy - headY) > .07 || now - sentAt > 2500) { s.ch.send({ t: 'in', x: +vx.toFixed(2), y: +vy.toFixed(2), hx: +hx.toFixed(2), hy: +hy.toFixed(2) }); sentX = vx; sentY = vy; headX = hx; headY = hy; sentAt = now; }
+    return;
+  }
   if (force || Math.abs(vx - sentX) > .04 || Math.abs(vy - sentY) > .04 || now - sentAt > 2500) { s.ch.send({ t: 'in', x: +vx.toFixed(2), y: +vy.toFixed(2) }); sentX = vx; sentY = vy; sentAt = now; }
 }
 function drawKnob() {
@@ -157,14 +169,29 @@ function paintHud(s) {
   const m = $('#mine'), p = $('#prog'), t = $('#progT');
   if (m) m.textContent = mineText(s);
   if (p) p.style.transform = `scaleX(${s.total ? s.done / s.total : 0})`;
-  if (t) t.textContent = s.total ? `${s.game === 'ml' ? '함께 채운 사랑' : '함께 피우기'} ${Math.round(s.done / s.total * 100)}%` : '';
+  if (t) t.textContent = s.total ? s.game === 'm3' ? `금빛 실 ${s.done} / ${s.total}` : `${s.game === 'ml' ? '함께 채운 사랑' : '함께 피우기'} ${Math.round(s.done / s.total * 100)}%` : '';
 }
-const mineText = (s) => s.game === 'ml' ? `내 손길 ${s.mine}%` : `조각 ${s.mine}`;
+const mineText = (s) => s.game === 'm3' ? `이은 인형 ${s.mine}` : s.game === 'ml' ? `내 손길 ${s.mine}%` : `조각 ${s.mine}`;
 function popGot() { const m = $('#mine'); if (!m) return; m.classList.remove('pop'); void m.offsetWidth; m.classList.add('pop'); }
 
 /* ---------- 완성 (이 휴대폰에만 내 기록) ---------- */
 function completeView(s, m) {
   stopPlay(); s.view = 'done'; buzz([30, 60, 30, 60, 80]);
+  if (m.game === 'm3') { // 입체 전광판: 내가 되어 본 인형
+    app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">${m.players > 1 ? `${esc(m.players)}명이 함께` : '혼자서 모두'}</p><h1>모두 이어졌어요</h1>
+      <div class="rmt-art"><img src="${esc(m.img)}" alt="" draggable="false" style="background:#1a1410"></div>
+      <p class="rmt-meta">나는 ${esc(m.title)} · 김규진 《MUCH LOVED》</p>
+      <p class="rmt-lead">${esc(m.line || '')}</p>
+      <p class="rmt-lead">내가 이은 인형 <b>${esc(m.mine)}</b></p>
+      <div class="rmt-row"><button id="see" class="rmt-btn main" type="button">MUCH LOVED 전시 보러 가기</button></div>
+      <p class="rmt-note">이 화면을 켜 두면 다음 판도 바로 이어져요.</p>
+      <div class="rmt-row"><button id="out" class="rmt-btn" type="button">나가기</button></div></section>`;
+    $('#see').addEventListener('click', () => {
+      if (IN_APP) { try { parent.postMessage({ type: 'artmos:open-exhibit', id: 'c008' }, '*'); } catch (e) {} return; }
+      close(S); location.href = new URL('muchloved.html', location.href).href;
+    });
+    $('#out').addEventListener('click', leaveAll); return;
+  }
   if (m.game === 'ml') { // MUCH LOVED: 인형·한 문장·내 손길 %, 전시로
     app.innerHTML = `<section class="rmt-result win"><p class="rmt-kick">손 ${esc(m.players)}개가 함께</p><h1>사랑이 가득 찼어요</h1>
       <div class="rmt-art"><img src="${esc(m.img)}" alt="" draggable="false" style="background:#1a1410"></div>

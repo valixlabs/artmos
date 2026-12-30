@@ -2,7 +2,7 @@
 // rx 숙임 · ry 돌기 · rz 기울기 · hx/hy/hz 고개 · l/r 다리 · al/ar 팔 · q 눌림(1 = 그대로) · g 금빛 테두리
 export const LOOP = 20;
 const D = { x: 0, y: 0.45, z: -9, s: 1, rx: 0, ry: 0, rz: 0, hx: 0, hy: 0, hz: 0, l: 0, r: 0, al: 0, ar: 0, q: 1, g: 0 };
-const tr = (...k) => { let p = D; return k.map(([t, o]) => (p = { ...p, ...o, t })); };
+export const tr = (...k) => { let p = D; return k.map(([t, o]) => (p = { ...p, ...o, t })); };
 const ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 export const level = (t) => ss(1.6, 5, t) * (1 - ss(17.4, 19.6, t));
 export const beat = (t) => { let v = 0; for (const b of [14.6, 14.95, 16.0, 16.35]) if (t > b) v = Math.max(v, Math.exp(-(t - b) * 5) * Math.min(1, (t - b) * 14)); return v; };
