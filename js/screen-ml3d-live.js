@@ -85,20 +85,20 @@ export function makeLive({ dolls, hud, tag, trackPose, stage }) {
   let cards = null; function finish() { doneAt = now + 0.9; const rank = [...people.values()].sort((a, b) => b.made - a.made), top = rank.slice(0, 3).map((p) => ({ nick: p.nick, n: p.made })); cards = () => { for (const p of people.values()) p.ch.send({ t: 'complete', game: 'm3', title: NAME[p.id], line: LINE[p.id], img: new URL(`assets/muchloved/r/${p.id}_color.webp`, location.href).href, mine: p.made, players: people.size, rank: rank.indexOf(p) + 1, top }); }; }
 
   const zero = { rx: 0, ry: 0, rz: 0, hx: 0, hy: 0, hz: 0, l: 0, r: 0, al: 0, ar: 0, q: 1, g: 0 };
-  const L = { lv: 1, beat: 0, pose: {}, links: [], now: 0, names: true, hang: 0 }; let lastBeat = -1;
+  const L = { lv: 1, beat: 0, pose: {}, links: [], now: 0, names: true, hang: 0, beams: [] }; let lastBeat = -1;
   function step(dt) {
     now += dt; if (mode === 'loop') { hud('휴대폰으로 인형이 되어 보세요'); return null; }
     if (mode === 'in') { veil = Math.max(0, veil - dt * 1.6); if (veil <= 0) start(); else return dim(); }
     if (mode === 'out') { veil = Math.max(0, veil - dt * 1.2); if (veil <= 0) { mode = 'loop'; veil = 1; links = []; for (const id of ORDER) { A[id].awake = false; tag(id, A[id].p ? A[id].p.nick : ''); } if (people.size) mode = 'in'; return null; } } else veil = Math.min(1, veil + dt * 1.2);
     if (mode === 'live' && !people.size && now - emptyAt > IDLE_BACK) mode = 'out';
-    const s = stage(), u = U(), n = people.size, bigK = lerp(0.62, 0.5, cl((n - 1) / 6)), fin = doneAt ? ss(0, 1.5, now - doneAt) : 0;
+    const s = stage(), u = U(), n = people.size, bigK = (s.flat && !s.tall ? 1.2 : 1) * lerp(0.62, 0.5, cl((n - 1) / 6)), fin = doneAt ? ss(0, 1.5, now - doneAt) : 0;
     // 걷기 · 뛰어오르기 · 따라가기
     for (const id of ORDER) { const a = A[id], b = dolls[id].box, sm = SMALL[id] || 1, k = 1 - Math.exp(-dt * 7); let tx = 0, tz = 0;
       if (a.p && a.jump < 0 && !doneAt) { tx = a.p.ix; tz = a.p.iy; const m = Math.hypot(tx, tz); if (m < 0.12) tx = tz = 0; tx *= s.hw * 0.46; tz *= 5; }
       else if (a.boss && !doneAt) { const h = A[a.boss], i = ORDER.indexOf(id), ox = (i % 2 ? 1 : -1) * (1.6 + (i % 3) * 0.7), oz = -1.1 - (i % 3) * 0.8, dx = h.x + ox - a.x, dz = cl(h.z, -9, 0.4) + oz - a.z, d = Math.hypot(dx, dz); if (d > 0.7 && now - a.wakeAt > 0.8) { const v = Math.min(5.5, d * 1.8) / d; tx = dx * v; tz = dz * v; } }
       a.vx += (tx - a.vx) * k; a.vz += (tz - a.vz) * k; a.x += a.vx * dt; a.z += a.vz * dt; const sp = Math.hypot(a.vx, a.vz);
       a.walk += dt * (1.1 + sp * 0.16) * Math.PI * 2 * (sp > 0.3 ? 1 : 0); a.amt += (cl(sp / 3) - a.amt) * k; a.turn += ((sp > 0.5 ? cl(a.vx / 7, -1, 1) * 0.75 : 0) - a.turn) * k;
-      const want = u * sm * (a.p ? bigK + 0.02 : a.awake ? bigK * 0.92 : 0.46); a.hgt = a.hgt ? a.hgt + (want - a.hgt) * (1 - Math.exp(-dt * 4)) : want; a.g = Math.max(a.awake ? 0.05 : 0, a.g - dt * 0.8);
+      const want = u * sm * (a.p ? bigK + 0.02 : a.awake ? bigK * 0.92 : s.flat && !s.tall ? 0.6 : 0.46); a.hgt = a.hgt ? a.hgt + (want - a.hgt) * (1 - Math.exp(-dt * 4)) : want; a.g = Math.max(a.awake ? 0.05 : 0, a.g - dt * 0.8);
       a.hx += ((a.p ? a.p.hx * 0.55 : 0) - a.hx) * k; a.hy += ((a.p ? a.p.hy * 0.9 : 0) - a.hy) * k; if (a.jump >= 0) { const o = a.jump; a.jump += dt; if (o < 2.35 && a.jump >= 2.35) play('land', 0.8); if (a.jump >= LEAP_T) a.jump = -1; } a.y += ((id === 'dino' && !a.awake ? 1 : 0) - a.y) * (1 - Math.exp(-dt * 3)); a.r = b.w / b.h * a.hgt * 0.4;
     }
     // 서로 밀치지 않고 비켜서기 + 안기
@@ -112,10 +112,11 @@ export function makeLive({ dolls, hud, tag, trackPose, stage }) {
       o.x = a.x; o.z = a.z; o.ry = a.turn; o.rz = D.base + w * 0.07 + br * 0.012; o.l = w * 0.55; o.r = -w * 0.55; o.al = -w * 0.4 - hug * 0.9; o.ar = w * 0.4 - hug * 0.9; o.q = 1 + br * 0.008 - hug * 0.04; o.hx = a.hx; o.hy = a.hy; o.hz = br * 0.035; o.g = a.g * 0.5; let lift = up * a.hgt * 0.035;
       if (!a.awake) { o.hx = 0.34 + Math.sin(now * 0.9 + ORDER.indexOf(id)) * 0.05; o.hz = 0.1; o.q = 0.975 + Math.sin(now * 1.1) * 0.01; } else { const e = now - a.wakeAt; if (e < 0.9 && !a.p) { lift += Math.sin(cl(e / 0.6) * Math.PI) * a.hgt * 0.18; } }
       let y = s.y0 - b.foot * S1 * o.q + lift; if (id === 'dino' && a.y > 0.01) { y = lerp(y, s.y0 + s.h * (s.tall ? 0.6 : 0.68), a.y); o.rz += Math.sin(now * 1.3) * 0.12 * a.y; }
-      if (a.jump >= 0) { const j = sample(LEAP, a.jump), big = u * 0.98 / b.h * lerp(1, sm(id), 0.45); S1 = lerp(S1, big, j.s); y = lerp(y, s.y0 + s.h * (s.tall ? 0.4 : s.flat ? 0.41 : 0.3), j.y); o.z = lerp(a.z, 6.6, j.z); o.x = lerp(a.x, s.cx + (a.x - s.cx) * 0.72 + (s.flat ? 0 : s.hw * 0.12), j.z); o.rx = j.rx; o.hx = j.hx + a.hx * 0.7; o.hy = a.hy * 1.1; o.l = j.l; o.r = j.r; o.al = j.al; o.ar = j.ar; o.q = j.q; o.ry *= 1 - j.s; }
+      if (a.jump >= 0) { const j = sample(LEAP, a.jump), big = u * (s.flat && !s.tall ? 0.92 : 0.98) / b.h * lerp(1, sm(id), 0.45); S1 = lerp(S1, big, j.s); y = lerp(y, s.y0 + s.h * (s.tall ? 0.4 : s.flat ? 0.415 : 0.3), j.y); o.z = lerp(a.z, 6.6, j.z); o.x = lerp(a.x, s.cx + (a.x - s.cx) * 0.72 + (s.flat ? 0 : s.hw * 0.12), j.z); o.rx = j.rx; o.hx = j.hx + a.hx * 0.7; o.hy = a.hy * 1.1; o.l = j.l; o.r = j.r; o.al = j.al; o.ar = j.ar; o.q = j.q; o.ry *= 1 - j.s; }
       o.y = y; o.s = S1;
       if (fin > 0) { const f = trackPose(id, 14.3 + Math.min(2.2, (now - doneAt) * 0.2)); if (f) for (const c in o) o[c] = lerp(o[c], f[c], fin); }
       L.pose[id] = o; }
+    L.beams = doneAt && fin > 0.7 ? [{ id: 'snow', k: ss(0.7, 1, fin) * (1 - ss(4.6, 5.4, now - doneAt)), t: now }] : ORDER.filter((id) => A[id].jump > 0.5 && A[id].jump < 2.3).map((id) => ({ id, k: ss(0.5, 1.0, A[id].jump) * (1 - ss(1.85, 2.25, A[id].jump)), t: now }));
     // 심장 · 빛 · 위 글
     if (cards && doneAt && now > doneAt + 1.6) { cards(); cards = null; }
     let bt = Math.exp(-(now - beatT) * 4) * Math.min(1, (now - beatT) * 14) * 0.7; if (fin > 0.6) { const c = (now - doneAt) % 1.4, i = Math.floor((now - doneAt) / 1.4); if (i !== lastBeat) { lastBeat = i; play('heart', 1); } for (const b of [0.05, 0.38]) if (c > b) bt = Math.max(bt, Math.exp(-(c - b) * 5) * Math.min(1, (c - b) * 14)); }
@@ -125,7 +126,7 @@ export function makeLive({ dolls, hud, tag, trackPose, stage }) {
     return L;
   }
   const sm = (id) => SMALL[id] || 1;
-  function dim() { for (const id of ORDER) L.pose[id] = null; L.lv = veil * 0.5; L.beat = 0; L.links = []; L.hang = 0; return L; }
+  function dim() { for (const id of ORDER) L.pose[id] = null; L.lv = veil * 0.5; L.beat = 0; L.links = []; L.beams = []; L.hang = 0; return L; }
 
   /* ---------- 사이니지용 ---------- */
   const KIOSK = P.has('kiosk'); if (KIOSK) document.body.classList.add('kiosk'); $('#fs').addEventListener('click', () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
